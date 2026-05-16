@@ -60,9 +60,9 @@ func load_auto_save(history_index: int = -1) -> bool:
 
 
 ## Load the most recently saved file across all slots and the auto slot.
+## Tries candidates in descending timestamp order, skipping any whose file is missing.
 func load_most_recent() -> bool:
-	var best_dir: String = ""
-	var best_timestamp: String = ""
+	var candidates: Array = []
 
 	for i in range(MAX_SLOTS):
 		var meta := _read_meta(_slot_dir(i))
@@ -72,24 +72,26 @@ func load_most_recent() -> bool:
 		if entries.is_empty():
 			continue
 		var ts: String = entries[0].get("timestamp", "")
-		if ts > best_timestamp:
-			best_timestamp = ts
-			best_dir = _slot_dir(i)
+		candidates.append([ts, _slot_dir(i)])
 
 	var auto_meta := _read_meta(_auto_dir())
 	if not auto_meta.is_empty() and auto_meta.get("history_count", 0) > 0:
 		var entries: Array = auto_meta.get("entries", [])
 		if not entries.is_empty():
 			var ts: String = entries[0].get("timestamp", "")
-			if ts > best_timestamp:
-				best_timestamp = ts
-				best_dir = _auto_dir()
+			candidates.append([ts, _auto_dir()])
 
-	if best_dir.is_empty():
+	if candidates.is_empty():
 		DebugLogger.log_warn("No saves found for load_most_recent", "SaveManager")
 		return false
 
-	return _load_from_dir(best_dir, -1)
+	candidates.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	for candidate in candidates:
+		if _load_from_dir(candidate[1], -1):
+			return true
+
+	DebugLogger.log_warn("All save candidates failed to load in load_most_recent", "SaveManager")
+	return false
 
 
 ## Returns true if any save data exists (any slot or auto).
@@ -224,7 +226,7 @@ func _load_from_dir(dir: String, history_index: int) -> bool:
 	var path := _save_path(dir, file_index)
 	var data := _read_json(path)
 	if data.is_empty():
-		DebugLogger.log_error("Failed to read save file: %s" % path, "SaveManager")
+		DebugLogger.log_warn("Failed to read save file: %s" % path, "SaveManager")
 		return false
 
 	if not _validate(data):
