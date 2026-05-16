@@ -2,7 +2,7 @@ extends Node
 ## Handles serialization/deserialization of game state to/from JSON.
 ## Supports 5 manual save slots + 1 auto-save slot, each with a ring-buffer history.
 
-const SAVE_VERSION := 9  # +completed_missions
+const SAVE_VERSION := 10  # +dungeon_states
 const MAX_SLOTS := 5
 const MAX_HISTORY := 5
 const AUTO_HISTORY := 3
@@ -349,6 +349,7 @@ func _serialize() -> Dictionary:
 		"player_step_count": GameManager.get_flag("player_step_count", 0),
 		"location": GameManager.current_location_name,
 		"map_id": GameManager.current_map_id,
+		"dungeon_states": DungeonManager.serialize(),
 	}
 
 
@@ -442,6 +443,8 @@ func _deserialize(data: Dictionary) -> void:
 
 	var step_count: int = data.get("player_step_count", 0)
 	GameManager.set_flag("player_step_count", step_count)
+
+	DungeonManager.deserialize(data.get("dungeon_states", {}))
 
 
 ## Reconstruct a Party from save data. Pure data transformation — no side effects.

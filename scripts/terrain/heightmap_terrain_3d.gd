@@ -5,12 +5,9 @@ extends Node3D
 ## Can either load an existing HeightmapData .tres or generate one from parameters.
 ## Supports ORA-based map painting workflow (export → edit in GIMP → import).
 
-const _BiomeGenerator := preload("res://scripts/terrain/biome_heightmap_generator.gd")
-const _OverworldGenerator := preload("res://scripts/terrain/overworld_heightmap_generator.gd")
 const _RiverBody := preload("res://scripts/terrain/river_body.gd")
 const _WaterBody := preload("res://scripts/terrain/water_body.gd")
 const _PropScatter := preload("res://scripts/terrain/prop_scatter.gd")
-const _OverworldPropRegistry := preload("res://scripts/terrain/overworld_prop_registry.gd")
 const _PropRegistry := preload("res://scripts/terrain/prop_registry.gd")
 
 @export var heightmap_data: HeightmapData = null:
@@ -201,17 +198,7 @@ func _ready() -> void:
 
 
 func _generate_heightmap() -> void:
-	if use_overworld_generator:
-		heightmap_data = _OverworldGenerator.generate(gen_width, gen_depth, gen_seed)
-		heightmap_data.resource_name = "overworld_%d" % gen_seed
-	else:
-		heightmap_data = _BiomeGenerator.generate(gen_width, gen_depth, gen_seed)
-		heightmap_data.resource_name = "terrain_%d" % gen_seed
-	notify_property_list_changed()
-	_rebuild()
-	print("[HeightmapTerrain3D] Generated %dx%d terrain (seed %d, overworld=%s), %d chunks" % [
-		gen_width, gen_depth, gen_seed, str(use_overworld_generator),
-		heightmap_data.get_chunk_count_x() * heightmap_data.get_chunk_count_z()])
+	push_error("[HeightmapTerrain3D] Procedural generation removed; assign heightmap_data directly.")
 
 
 # ---------------------------------------------------------------------------
@@ -317,8 +304,6 @@ func _rebuild_props() -> void:
 	if not heightmap_data:
 		return
 	var prop_defs: Array = []
-	if heightmap_data.is_overworld:
-		prop_defs = _OverworldPropRegistry.get_all()
 	var cx_count: int = heightmap_data.get_chunk_count_x()
 	var cz_count: int = heightmap_data.get_chunk_count_z()
 	for cz in range(cz_count):
@@ -539,9 +524,7 @@ func _export_zone_map() -> void:
 	# Layer 2: Mountain ridges
 	var ridge_layer := Image.create(pw, ph, false, Image.FORMAT_RGBA8)
 	ridge_layer.fill(Color(0, 0, 0, 0))
-	var ridges: Array[Array] = [
-		_OverworldGenerator._ridge_main, _OverworldGenerator._ridge_sw,
-		_OverworldGenerator._ridge_se, _OverworldGenerator._ridge_north_spur]
+	var ridges: Array[Array] = []
 	var ridge_colors: Array[Color] = [Color(1, 0, 0, 1), Color(1, 0.5, 0, 1), Color(0, 1, 1, 1), Color(1, 1, 0, 1)]
 	for ri in range(ridges.size()):
 		var ridge: Array = ridges[ri]
@@ -779,14 +762,7 @@ func _import_single(layer_key: String) -> void:
 				for x in range(w):
 					heightmap_data.zone_ids[z * w + x] = _color_to_zone(img.get_pixel(x, z))
 			_ilog(lf, "Zone classify: %dms" % (Time.get_ticks_msec() - t2))
-			# Always refresh texture layers to pick up new/changed textures
-			heightmap_data.texture_layers.clear()
-			_OverworldGenerator.refresh_texture_layers(heightmap_data)
-			_ilog(lf, "Texture layers: %d loaded" % heightmap_data.texture_layers.size())
-			if heightmap_data.is_overworld:
-				var t3: int = Time.get_ticks_msec()
-				_OverworldGenerator.rebuild_splatmap_from_zones(heightmap_data)
-				_ilog(lf, "Splatmap rebuild: %dms" % (Time.get_ticks_msec() - t3))
+			_ilog(lf, "Zone classify: done (overworld generator removed)")
 		"rivers":
 			# Process at full ORA resolution to preserve thin rivers, then downsample
 			_ilog(lf, "Starting river import at full res %dx%d..." % [img.get_width(), img.get_height()])

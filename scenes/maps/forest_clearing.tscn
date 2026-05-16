@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://v2qxtieba4ib" path="res://scripts/terrain/forest_clearing_generator.gd" id="1"]
 [ext_resource type="Script" uid="uid://chtgem6h66cxu" path="res://scripts/resources/map_connection.gd" id="2_jnokj"]
-[ext_resource type="Script" uid="uid://d385cumdcnudo" path="res://scripts/terrain/heightmap_terrain_3d.gd" id="2_yyba5"]
 [ext_resource type="Script" uid="uid://cexrklcdrxj2e" path="res://scripts/resources/point_of_interest.gd" id="3_qr4vt"]
 [ext_resource type="Script" uid="uid://dfkbfoehpb314" path="res://scripts/terrain/river_path.gd" id="4_77py3"]
 [ext_resource type="Script" uid="uid://knstcdd0caxf" path="res://scripts/terrain/heightmap_data.gd" id="5_7abss"]
@@ -121,6 +120,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 28.410568)
 [node name="RiverEnd" type="Node3D" parent="." unique_id=1712547838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254, 0, 291.93756)
 
-[node name="HeightmapTerrain3D" type="Node3D" parent="." unique_id=2110852256]
-script = ExtResource("2_yyba5")
-heightmap_data = SubResource("Resource_ixosm")

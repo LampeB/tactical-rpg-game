@@ -1,0 +1,38 @@
+[gd_scene format=4]
+
+[sub_resource type="Environment" id="Env_1"]
+ambient_light_source = 2
+ambient_light_energy = 0.4
+
+[node name="HousePlaceholderA" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="DirectionalLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 10, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Floor" type="CSGBox3D" parent="."]
+size = Vector3(10, 0.2, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="Wall_North" type="CSGBox3D" parent="."]
+size = Vector3(10, 3, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -5)
+
+[node name="Wall_South" type="CSGBox3D" parent="."]
+size = Vector3(10, 3, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 5)
+
+[node name="Wall_East" type="CSGBox3D" parent="."]
+size = Vector3(0.2, 3, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.5, 0)
+
+[node name="Wall_West" type="CSGBox3D" parent="."]
+size = Vector3(0.2, 3, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, 0)
+
+[node name="CameraAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.781, -0.625, 0, 0.625, 0.781, 0, 8, 10)

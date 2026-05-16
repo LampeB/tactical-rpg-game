@@ -71,6 +71,20 @@ signal quest_failed(quest_id: String)
 @warning_ignore("unused_signal")
 signal quest_available(quest_id: String)
 
+# === DUNGEON ===
+@warning_ignore("unused_signal")
+signal dungeon_entered(dungeon_id: String)
+@warning_ignore("unused_signal")
+signal dungeon_exited(dungeon_id: String)
+@warning_ignore("unused_signal")
+signal dungeon_completed(dungeon_id: String)
+@warning_ignore("unused_signal")
+signal room_entered(dungeon_id: String, room_id: String)
+@warning_ignore("unused_signal")
+signal clue_collected(clue_id: String)
+@warning_ignore("unused_signal")
+signal path_unlocked(dungeon_id: String, hallway_id: String)
+
 # === DATABASE ===
 @warning_ignore("unused_signal")
 signal item_database_reloaded()

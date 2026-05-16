@@ -230,6 +230,74 @@ enum PrerequisiteMode {
 	ANY,   ## Any one prerequisite suffices
 }
 
+# === DUNGEON ===
+
+enum DungeonType {
+	HOUSE,   ## Interior rooms, furniture, domestic atmosphere
+	CAVE,    ## Stone walls, underground water, torch light
+	FOREST,  ## Trees, roots, clearings, overgrown ruins
+	RUINS,   ## Crumbling stone, collapsed arches, exposed sky
+	MINE,    ## Wooden supports, ore veins, cart tracks
+	SEWER,   ## Brick channels, grates, murky water
+}
+
+enum RoomType {
+	ENTRANCE,  ## Starting point — always safe
+	EXIT,      ## Returns party to hub
+	COMBAT,    ## Enemy encounter — respawns on dungeon re-entry
+	BOSS,      ## Unique fight — permanently cleared once defeated
+	EVENT,     ## Scripted events: clues, interactables, loot, NPC
+	JUNCTION,  ## Path split with no content — purely structural
+	SHOP,      ## In-dungeon merchant or supply cache
+	REST,      ## Safe room — party can heal
+}
+
+enum DungeonEventType {
+	NONE,              ## Room is empty — no event fires
+	CLUE,              ## Clue auto-collected on room entry
+	TRAP,              ## Damage or debuff applied on entry
+	LOOT,              ## Supply cache or chest found
+	AMBUSH,            ## Enemies hidden — combat starts immediately
+	ENCOUNTER,         ## Standard combat — enemies visible before starting
+	UNIQUE_ENCOUNTER,  ## Boss/story fight — does not respawn
+	NPC_DIALOGUE,      ## Character present, triggers dialogue on entry
+	REST_POINT,        ## Safe spot to heal or take a short rest
+	INSPECTION,        ## Description panel explaining what the party observes
+}
+
+enum InteractionType {
+	EXAMINE,    ## Look at / read
+	TAKE,       ## Pick up an item
+	MOVE,       ## Push or reposition (e.g. a painting hiding a passage)
+	USE_ITEM,   ## Requires an item in inventory to interact
+	FORCE,      ## Break open / force through
+	PICK_LOCK,  ## Requires lockpick skill or item
+}
+
+enum DungeonActionType {
+	SET_STORY_FLAG,   ## Set a key in GameManager.story_flags
+	GIVE_CLUE,        ## Add a clue to the player's notebook
+	UNLOCK_PATH,      ## Make a locked hallway passable
+	SPAWN_ENCOUNTER,  ## Start a combat encounter
+	START_DIALOGUE,   ## Push the dialogue scene with an NPC
+	GIVE_ITEM,        ## Add an item to the party inventory
+	GIVE_GOLD,        ## Add gold to GameManager
+	SHOW_INSPECTION,  ## Display a text panel (no persistent effect)
+}
+
+enum ConditionType {
+	STORY_FLAG,   ## GameManager.story_flags[key] matches value
+	HAS_CLUE,     ## A specific clue ID has been collected
+	ROOM_VISITED, ## A specific room has been visited N or more times
+	NEGATION,     ## Inverts any of the above conditions
+}
+
+enum HallwayLength {
+	SHORT,   ## ~2 seconds walk
+	MEDIUM,  ## ~4 seconds walk
+	LONG,    ## ~7 seconds walk
+}
+
 
 # === DISPLAY NAME HELPERS ===
 

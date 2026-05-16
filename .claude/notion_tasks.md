@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 332 (Todo: 38, Done: 244, OnHold: 7, Canceled: 43) -->
-<\!-- Last updated: 2026-05-11 (MissionDatabase autoload → Done) -->
+<\!-- Total tasks: 343 (Todo: 49, Done: 244, OnHold: 7, Canceled: 43) -->
+<\!-- Last updated: 2026-05-16 (Dungeon System phases 1–11 added; Dungeon Exploration System doc page created) -->
 
 ## Prerequisites
 
@@ -155,6 +155,7 @@
 | INV-7: Drag-over modifier preview | 3377700f-d0fb-81d5-83e2-c4623b7d4fbb |
 | INV-8: Item displacement to stash | 3377700f-d0fb-81a2-9bcc-df35ebd5377c |
 | INV-9: Clean up debug logs and dead code | 3377700f-d0fb-8134-ad77-eecdbc016220 |
+| Dungeon System Phase 9: Dungeon map UI | 3627700f-d0fb-813a-be50-fedcb3cfd05b |
 | Make it possible to use sprites for every UI element | 3147700f-d0fb-8125-924b-dd89c0d6c368 |
 | Skill visual effects / particles | 3147700f-d0fb-81ca-b249-d2ef0b18fe13 |
 
@@ -221,6 +222,16 @@
 | Name | Notion ID |
 |---|---|
 | 3D lighting system (DirectionalLight, ambient, per-zone lighting profiles) | 31a7700f-d0fb-8145-a7c2-ef8d8cde6072 |
+| Dungeon System Phase 1: Data Foundation (resource types + enums) ⚙️ | 3627700f-d0fb-8163-9b9f-cf01df179f76 |
+| Dungeon System Phase 2: DungeonManager autoload + SaveManager integration ⚙️ | 3627700f-d0fb-815e-ba19-ea066d3c868a |
+| Dungeon System Phase 3: Dungeon scene shell + camera system ⚙️ | 3627700f-d0fb-813c-8c0c-db03180fe334 |
+| Dungeon System Phase 4: Hallway walking + room entry navigation | 3627700f-d0fb-817b-bcd2-db26c7cfd1aa |
+| Dungeon System Phase 5: Combat room integration | 3627700f-d0fb-811e-9544-ddcf84d4dc3e |
+| Dungeon System Phase 6: Event room system (clue, loot, trap, inspection, NPC) | 3627700f-d0fb-8180-98c0-f720570a021a |
+| Dungeon System Phase 7: Interactable object system | 3627700f-d0fb-8119-9c82-e558027d8d1f |
+| Dungeon System Phase 8: Investigation system + cross-dungeon unlocks + clue notebook UI | 3627700f-d0fb-81d9-961a-c59d19cd684e |
+| Dungeon System Phase 10: First content — Blackwood House + Mill Cave | 3627700f-d0fb-81e9-a831-cd9a5371aa06 |
+| Dungeon System Phase 11: Procedural layout generator tool | 3627700f-d0fb-8161-81b9-efd018a62d0d |
 | Encounter battle map variants (5-8 small static backgrounds) | 34f7700f-d0fb-8177-a385-e380baffcae9 |
 | Expand passive skill tree (PoE-style, 1000-1500 nodes) | 3147700f-d0fb-8186-a0b1-d7f151d23b39 |
 | Multi-hub system + travel UI (3-5 hubs across the game) | 34f7700f-d0fb-81c5-a0c2-ed34ca69f130 |
