@@ -38,6 +38,8 @@ func _ready() -> void:
 	_ensure_party_initialized()
 	_refresh_gold()
 	_status_label.text = ""
+	if DisplayManager.debug_mode:
+		_add_dungeon_test_button()
 
 
 func _ensure_party_initialized() -> void:
@@ -165,3 +167,11 @@ func _on_quit_pressed() -> void:
 	SaveManager.auto_save()
 	GameManager.is_game_started = false
 	SceneManager.replace_scene("res://scenes/main_menu/main_menu.tscn")
+
+
+func _add_dungeon_test_button() -> void:
+	var btn := Button.new()
+	btn.text = "[DEBUG] Test Dungeon"
+	btn.pressed.connect(func() -> void:
+		SceneManager.push_scene("res://scenes/dungeon/dungeon.tscn", {"dungeon_id": "test"}))
+	$CenterPanel/VBox.add_child(btn)

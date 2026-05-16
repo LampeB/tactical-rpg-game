@@ -5,10 +5,18 @@ extends Node3D
 const _DungeonData := preload("res://scripts/resources/dungeon/dungeon_data.gd")
 const _RoomData := preload("res://scripts/resources/dungeon/room_data.gd")
 
+## Set in the .tscn to a room scene for standalone F6 testing (leave empty in production).
+@export_file("*.tscn") var standalone_test_room: String = ""
+
 @onready var _camera: Camera3D = $DungeonCamera
 @onready var _section_container: Node3D = $SectionContainer
 
 var _dungeon_id: String = ""
+
+
+func _ready() -> void:
+	if not standalone_test_room.is_empty():
+		load_section(standalone_test_room)
 
 
 func receive_data(data: Dictionary) -> void:
