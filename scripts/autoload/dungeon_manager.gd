@@ -213,8 +213,6 @@ func find_path(dungeon_id: String, from_id: String, to_id: String) -> Array[Stri
 	if from_id == to_id:
 		return [from_id]
 	var state: DungeonState = get_or_create_state(dungeon_id)
-	if not to_id in state.explored_room_ids:
-		return []
 	var dd: _DungeonData = _load_dungeon_data(dungeon_id) as _DungeonData
 	if not dd:
 		return []
@@ -237,7 +235,7 @@ func find_path(dungeon_id: String, from_id: String, to_id: String) -> Array[Stri
 		var dirs: Array = neighbors.keys()
 		for i in range(dirs.size()):
 			var neighbor_id: String = str(neighbors[str(dirs[i])])
-			if not neighbor_id in state.explored_room_ids:
+			if not neighbor_id in state.explored_room_ids and neighbor_id != to_id:
 				continue
 			var tentative_g: int = g_score.get(current, 99999) + 1
 			if tentative_g < g_score.get(neighbor_id, 99999):

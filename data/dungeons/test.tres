@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DungeonData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="DungeonData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dungeon/room_data.gd" id="2"]
@@ -6,27 +6,91 @@
 [sub_resource type="Resource" id="Resource_room_a"]
 script = ExtResource("2")
 id = "room_a"
-display_name = "Entry Room"
+display_name = "Entry Hall"
 room_type = 0
-scene_path = "res://scenes/dungeon/rooms/house/house_placeholder_a.tscn"
-first_visit_description = "A dusty stone room. Torchlight flickers along the walls."
-connections = {}
+first_visit_description = "A dusty stone entry. Torchlight flickers along the walls."
+connections = {"E": "room_b"}
 events = []
 is_secret = false
 unlock_condition = null
 ambient_audio_key = ""
 grid_position = Vector2i(0, 0)
 
+[sub_resource type="Resource" id="Resource_room_b"]
+script = ExtResource("2")
+id = "room_b"
+display_name = "Guard Chamber"
+room_type = 2
+first_visit_description = "Old weapon racks line the walls. Something stirs in the shadows."
+connections = {"W": "room_a", "E": "room_c", "S": "room_d"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_room_c"]
+script = ExtResource("2")
+id = "room_c"
+display_name = "Storage Room"
+room_type = 4
+first_visit_description = "Dusty crates and barrels. Something of value may be hidden here."
+connections = {"W": "room_b"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_room_d"]
+script = ExtResource("2")
+id = "room_d"
+display_name = "Cellar"
+room_type = 2
+first_visit_description = "A damp cellar. Water drips from the ceiling."
+connections = {"N": "room_b", "E": "room_e", "S": "room_f"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_room_e"]
+script = ExtResource("2")
+id = "room_e"
+display_name = "Vault"
+room_type = 3
+first_visit_description = "A heavy iron door stands ajar. Whatever lives here is powerful."
+connections = {"W": "room_d"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_room_f"]
+script = ExtResource("2")
+id = "room_f"
+display_name = "Back Exit"
+room_type = 1
+first_visit_description = "A narrow passage leading back outside."
+connections = {"N": "room_d"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 2)
+
 [resource]
 script = ExtResource("1")
 id = "test"
 display_name = "Test Dungeon"
 dungeon_type = 0
-description = "A minimal single-room dungeon for testing the dungeon scene pipeline."
+description = "A small test dungeon for validating the grid map UI and navigation."
 entry_room_id = "room_a"
-grid_width = 1
-grid_height = 1
-rooms = Array[RoomData]([SubResource("Resource_room_a")])
+grid_width = 3
+grid_height = 3
+rooms = Array[RoomData]([SubResource("Resource_room_a"), SubResource("Resource_room_b"), SubResource("Resource_room_c"), SubResource("Resource_room_d"), SubResource("Resource_room_e"), SubResource("Resource_room_f")])
 completion_conditions = []
 unlock_conditions = []
 ambient_music_key = ""

@@ -11,6 +11,7 @@ const _RoomData := preload("res://scripts/resources/dungeon/room_data.gd")
 const CELL_SIZE := 64
 const CELL_GAP := 8
 const CELL_TOTAL := CELL_SIZE + CELL_GAP
+const HALF_CELL := CELL_SIZE / 2.0
 
 ## Colours per RoomType (index matches Enums.RoomType order).
 const ROOM_COLORS := [
@@ -28,6 +29,8 @@ var _dungeon_id: String = ""
 var _dungeon_data: _DungeonData = null
 ## room_id -> Button
 var _cells: Dictionary = {}
+## Pre-built list of line segments for _draw(): {from, to, color}
+var _connections: Array = []
 
 
 func setup(dungeon_id: String, dungeon_data: _DungeonData) -> void:
@@ -43,7 +46,6 @@ func refresh() -> void:
 	var visible_rooms: Array[String] = DungeonManager.get_visible_rooms(_dungeon_id)
 	var state: DungeonManager.DungeonState = DungeonManager.get_or_create_state(_dungeon_id)
 	var current_id: String = state.current_room_id
-	var neighbor_ids: Array = DungeonManager.get_neighbors(_dungeon_id, current_id).values()
 	var cell_ids: Array = _cells.keys()
 	for i in range(cell_ids.size()):
 		var rid: String = str(cell_ids[i])
@@ -51,11 +53,11 @@ func refresh() -> void:
 		var explored: bool = rid in state.explored_room_ids
 		var visible: bool = rid in visible_rooms
 		var is_current: bool = rid == current_id
-		var is_neighbor: bool = rid in neighbor_ids
 		if not visible:
 			btn.visible = false
 			continue
 		btn.visible = true
+		btn.disabled = false
 		var room: _RoomData = DungeonManager._find_room(_dungeon_data, rid)
 		if explored:
 			var color: Color = _room_color(room)
@@ -63,14 +65,53 @@ func refresh() -> void:
 				color = color.lightened(0.35)
 			_style_cell(btn, color, is_current)
 			btn.text = ROOM_LABELS[room.room_type] if room else "?"
-			btn.disabled = not is_neighbor and not explored
 		else:
 			_style_cell(btn, Color(0.15, 0.15, 0.15), false)
 			btn.text = "?"
-			btn.disabled = true
+	_rebuild_connections(visible_rooms, state)
+	queue_redraw()
+
+
+func _draw() -> void:
+	for i in range(_connections.size()):
+		var seg: Dictionary = _connections[i]
+		draw_line(seg.from, seg.to, seg.color, 2.0)
 
 
 # === Private ===
+
+func _rebuild_connections(visible_rooms: Array[String], state: DungeonManager.DungeonState) -> void:
+	_connections.clear()
+	if not _dungeon_data:
+		return
+	var drawn: Dictionary = {}
+	for i in range(_dungeon_data.rooms.size()):
+		var room: _RoomData = _dungeon_data.rooms[i] as _RoomData
+		if not room or not room.id in visible_rooms:
+			continue
+		var btn_a: Button = _cells.get(room.id)
+		if not btn_a:
+			continue
+		var center_a: Vector2 = btn_a.position + Vector2(HALF_CELL, HALF_CELL)
+		var dirs: Array = room.connections.keys()
+		for j in range(dirs.size()):
+			var neighbor_id: String = str(room.connections[str(dirs[j])])
+			if not neighbor_id in visible_rooms:
+				continue
+			var pair_key: String = (room.id + "|" + neighbor_id) if room.id < neighbor_id \
+				else (neighbor_id + "|" + room.id)
+			if drawn.has(pair_key):
+				continue
+			drawn[pair_key] = true
+			var btn_b: Button = _cells.get(neighbor_id)
+			if not btn_b:
+				continue
+			var center_b: Vector2 = btn_b.position + Vector2(HALF_CELL, HALF_CELL)
+			var both_explored: bool = room.id in state.explored_room_ids \
+				and neighbor_id in state.explored_room_ids
+			var color: Color = Color(0.55, 0.55, 0.55) if both_explored else Color(0.25, 0.25, 0.25)
+			_connections.append({"from": center_a, "to": center_b, "color": color})
+
 
 func _build_grid() -> void:
 	for child in get_children():
