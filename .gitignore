@@ -37,3 +37,4 @@ builds/
 # Agent pipeline working files (history is committed)
 .agent/*
 !.agent/history/
+.env

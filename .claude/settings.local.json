@@ -32,7 +32,9 @@
       "Bash(icacls \"e:\\\\Projects\\\\tactical-rpg-game\\\\tools\\\\orchestration\" /grant \"%USERNAME%:F\" /t /q)",
       "PowerShell(Get-Content \"e:\\\\Projects\\\\tactical-rpg-game\\\\.claude\\\\notion_tasks.md\" -TotalCount 5 | ForEach-Object { [System.Text.Encoding]::UTF8.GetBytes\\($_\\) | ForEach-Object { $_.ToString\\(\"X2\"\\) } | Join-String -Separator \" \" })",
       "PowerShell(\\(Get-Content \"e:\\\\Projects\\\\tactical-rpg-game\\\\.claude\\\\notion_tasks.md\"\\)[3])",
-      "PowerShell(\\(Get-Content \"e:\\\\Projects\\\\tactical-rpg-game\\\\.claude\\\\notion_tasks.md\"\\)[4])"
+      "PowerShell(\\(Get-Content \"e:\\\\Projects\\\\tactical-rpg-game\\\\.claude\\\\notion_tasks.md\"\\)[4])",
+      "Bash(Get-Content \"C:\\\\Users\\\\thoma\\\\.claude\\\\projects\\\\e--Projects-tactical-rpg-game\\\\503d5aee-ad74-4a3b-b2c1-b9b2522cb3d0\\\\tool-results\\\\bapglbr1f.txt\")",
+      "Bash(Select-Object -Last 30)"
     ],
     "additionalDirectories": [
       "\\tmp"
