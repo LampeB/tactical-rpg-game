@@ -12,19 +12,23 @@ extends Resource
 @export_multiline var first_visit_description: String = ""
 
 @export_group("Connections")
-## IDs of hallways that connect to this room (populated by DungeonData or the generator).
-@export var connection_ids: Array[String] = []
+## Keys: "N" / "S" / "E" / "W" — values: neighbor room_id String.
+@export var connections: Dictionary = {}
 
 @export_group("Content")
 ## Events evaluated on room entry. Single entry = fixed event; multiple entries = weighted pool.
 @export var events: Array[DungeonEventData] = []
-## Interactable objects present in this room.
-@export var interactables: Array[InteractableData] = []
+
+@export_group("Secret")
+## Hidden in fog of war until unlock_condition is satisfied.
+@export var is_secret: bool = false
+## Condition that reveals this room. Null means always visible.
+@export var unlock_condition: Resource = null
 
 @export_group("Audio")
 ## Room-level audio override. Leave empty to use the dungeon's ambient audio.
 @export var ambient_audio_key: String = ""
 
 @export_group("Map")
-## Position on the dungeon map UI in pixels. Set by the procedural generator or manually.
-@export var map_position: Vector2 = Vector2.ZERO
+## Grid cell position (column, row) within the dungeon grid.
+@export var grid_position: Vector2i = Vector2i.ZERO

@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 343 (Todo: 49, Done: 244, OnHold: 7, Canceled: 43) -->
-<\!-- Last updated: 2026-05-16 (Dungeon System phases 1–11 added; Dungeon Exploration System doc page created) -->
+<\!-- Total tasks: 353 (Todo: 48, Done: 247, OnHold: 7, Canceled: 51) -->
+<\!-- Last updated: 2026-05-23 (Phases 4–11 replanned: 8 new task entries created covering cleanup through persistence) -->
 
 ## Prerequisites
 
@@ -56,8 +56,10 @@
 | Name | Notion ID |
 |---|---|
 | Camera movements during battle action selection (attack, defend, skill, item) | 31e7700f-d0fb-812e-8d98-c9959dd2fdef |
+| Design contextual combat environment system — room type to battle background | 3687700f-d0fb-815c-b5af-faeba0398367 |
 | Dynamic enemy respawning system | 3477700f-d0fb-81a7-bc85-c28fa6540caa |
 | Dynamic spell lighting (temporary lights on fireballs, explosions, healing) | 31a7700f-d0fb-81d9-b5fd-dad335dd6b8e |
+| Investigate 3D combat scene — assess current state and identify what works | 3687700f-d0fb-8103-b62e-f117d09dfd3d |
 
 ### Done
 | Name | Notion ID |
@@ -146,6 +148,7 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Dungeon System Phase 7: Grid map UI | 3687700f-d0fb-812f-9a84-f1418c9cf9d3 |
 | INV-1: Extract InventoryDragState class | 3377700f-d0fb-81cf-8cb0-c3a93fd385c2 |
 | INV-2: Consolidate input handling | 3377700f-d0fb-816f-b4e5-fcef85480665 |
 | INV-3: Add glow effect to grid cells | 3377700f-d0fb-8179-8daa-e690d5330501 |
@@ -155,7 +158,6 @@
 | INV-7: Drag-over modifier preview | 3377700f-d0fb-81d5-83e2-c4623b7d4fbb |
 | INV-8: Item displacement to stash | 3377700f-d0fb-81a2-9bcc-df35ebd5377c |
 | INV-9: Clean up debug logs and dead code | 3377700f-d0fb-8134-ad77-eecdbc016220 |
-| Dungeon System Phase 9: Dungeon map UI | 3627700f-d0fb-813a-be50-fedcb3cfd05b |
 | Make it possible to use sprites for every UI element | 3147700f-d0fb-8125-924b-dd89c0d6c368 |
 | Skill visual effects / particles | 3147700f-d0fb-81ca-b249-d2ef0b18fe13 |
 
@@ -214,6 +216,7 @@
 | Name | Notion ID |
 |---|---|
 | Damage numbers animation in combat | 3147700f-d0fb-818f-ba77-c458d030d861 |
+| Dungeon System Phase 9: Dungeon map UI (superseded by grid design) | 3627700f-d0fb-813a-be50-fedcb3cfd05b |
 | Screen shake on critical hits | 3147700f-d0fb-81a2-aec3-c2ce33493ba1 |
 
 ## World
@@ -222,16 +225,12 @@
 | Name | Notion ID |
 |---|---|
 | 3D lighting system (DirectionalLight, ambient, per-zone lighting profiles) | 31a7700f-d0fb-8145-a7c2-ef8d8cde6072 |
-| Dungeon System Phase 1: Data Foundation (resource types + enums) ⚙️ | 3627700f-d0fb-8163-9b9f-cf01df179f76 |
-| Dungeon System Phase 2: DungeonManager autoload + SaveManager integration ⚙️ | 3627700f-d0fb-815e-ba19-ea066d3c868a |
-| Dungeon System Phase 3: Dungeon scene shell + camera system ⚙️ | 3627700f-d0fb-813c-8c0c-db03180fe334 |
-| Dungeon System Phase 4: Hallway walking + room entry navigation | 3627700f-d0fb-817b-bcd2-db26c7cfd1aa |
-| Dungeon System Phase 5: Combat room integration | 3627700f-d0fb-811e-9544-ddcf84d4dc3e |
-| Dungeon System Phase 6: Event room system (clue, loot, trap, inspection, NPC) | 3627700f-d0fb-8180-98c0-f720570a021a |
-| Dungeon System Phase 7: Interactable object system | 3627700f-d0fb-8119-9c82-e558027d8d1f |
-| Dungeon System Phase 8: Investigation system + cross-dungeon unlocks + clue notebook UI | 3627700f-d0fb-81d9-961a-c59d19cd684e |
-| Dungeon System Phase 10: First content — Blackwood House + Mill Cave | 3627700f-d0fb-81e9-a831-cd9a5371aa06 |
-| Dungeon System Phase 11: Procedural layout generator tool | 3627700f-d0fb-8161-81b9-efd018a62d0d |
+| Dungeon System Phase 5: Grid data model | 3687700f-d0fb-8144-9f09-c8b4bf0fc975 |
+| Dungeon System Phase 6: DungeonManager grid refactor | 3687700f-d0fb-81b0-9b20-e78e19024afb |
+| Dungeon System Phase 8: Party navigation + room entry | 3687700f-d0fb-8103-8361-d57ef6d6797b |
+| Dungeon System Phase 9: Combat integration with environment_type | 3687700f-d0fb-81d3-86f8-e35ba812a11b |
+| Dungeon System Phase 10: Event rooms + secret rooms | 3687700f-d0fb-8134-b5dc-d5021fbc4b25 |
+| Dungeon System Phase 11: Persistence finalization | 3687700f-d0fb-8141-ba80-dcd703e65ef2 |
 | Encounter battle map variants (5-8 small static backgrounds) | 34f7700f-d0fb-8177-a385-e380baffcae9 |
 | Expand passive skill tree (PoE-style, 1000-1500 nodes) | 3147700f-d0fb-8186-a0b1-d7f151d23b39 |
 | Multi-hub system + travel UI (3-5 hubs across the game) | 34f7700f-d0fb-81c5-a0c2-ed34ca69f130 |
@@ -277,6 +276,10 @@
 | Save/load system | 3147700f-d0fb-81da-b76d-df2d3a042f5f |
 | Perf: MapCache O(n) eviction on every insertion (no fix needed — cache size is 3, O(1) in practice) | 31e7700f-d0fb-8133-8cbf-df15c2ba40a6 |
 | Perf: Overworld enemy group queries not cached (no fix needed — event-driven, not per-frame) | 31e7700f-d0fb-81ca-bfff-df054cac4183 |
+| Dungeon System Phase 4: Cleanup — delete hallway code and data | 3687700f-d0fb-81a8-a5e6-c7fd8878d5e9 |
+| Dungeon System Phase 1: Data Foundation (resource types + enums) | 3627700f-d0fb-8163-9b9f-cf01df179f76 |
+| Dungeon System Phase 2: DungeonManager autoload + SaveManager integration | 3627700f-d0fb-815e-ba19-ea066d3c868a |
+| Dungeon System Phase 3: Dungeon scene shell + camera system | 3627700f-d0fb-813c-8c0c-db03180fe334 |
 | Refactor: Replace magic integers in MapData terrain and PassiveNodeData prerequisite_mode with enums | 31e7700f-d0fb-8196-b221-e966fc7f5a49 |
 
 ### Canceled
@@ -285,6 +288,13 @@
 | 3D terrain with elevation (hills, cliffs, heightmap support, player/camera adaptation) | 3217700f-d0fb-81cf-9733-ceb9f5de8672 |
 | Better water visuals (animated shader, transparency, reflections, waves) | 3217700f-d0fb-8151-b808-ea6b486dcc33 |
 | Complex NPC behavior (pathfinding, schedules, interactions, not just circular wandering) | 3217700f-d0fb-8127-92fa-cb86bce17ec3 |
+| Dungeon System Phase 4: Hallway walking + room entry navigation (superseded by grid design) | 3627700f-d0fb-817b-bcd2-db26c7cfd1aa |
+| Dungeon System Phase 5: Combat room integration (superseded by grid design) | 3627700f-d0fb-811e-9544-ddcf84d4dc3e |
+| Dungeon System Phase 6: Event room system — clue, trap, NPC (superseded by grid design) | 3627700f-d0fb-8180-98c0-f720570a021a |
+| Dungeon System Phase 7: Interactable object system (superseded by grid design) | 3627700f-d0fb-8119-9c82-e558027d8d1f |
+| Dungeon System Phase 8: Investigation system + cross-dungeon unlocks (superseded by grid design) | 3627700f-d0fb-81d9-961a-c59d19cd684e |
+| Dungeon System Phase 10: First content — Blackwood House + Mill Cave (content invented without request) | 3627700f-d0fb-81e9-a831-cd9a5371aa06 |
+| Dungeon System Phase 11: Procedural layout generator (superseded by grid design) | 3627700f-d0fb-8161-81b9-efd018a62d0d |
 | Enemy aggro system (monsters chase player when close enough) | 3217700f-d0fb-8192-8bff-c03350d5630d |
 | Fixed map system (editable, different placeable elements from DB) | 3147700f-d0fb-81e1-bb8b-efcc06f8f395 |
 | Fog profiles per biome (BiomeFogProfile resource) | 3477700f-d0fb-8117-af69-d4cbe9419154 |

@@ -12,6 +12,8 @@ extends Resource
 @export_group("Structure")
 ## ID of the room where the party starts. Always "room_0" for generated dungeons.
 @export var entry_room_id: String = ""
+@export var grid_width: int = 0
+@export var grid_height: int = 0
 @export var rooms: Array[RoomData] = []
 
 @export_group("Completion")

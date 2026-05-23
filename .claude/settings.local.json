@@ -27,10 +27,40 @@
       "Bash(find \"e:/Projects/tactical-rpg-game\" -name \"*.gd\" -type f | sort > /tmp/all_gd_files.txt && wc -l /tmp/all_gd_files.txt)",
       "Bash(find \"e:/Projects/tactical-rpg-game\" -name \"*.tscn\" -type f | grep -v \"addons/\" | sort > /tmp/all_tscn_files.txt && wc -l /tmp/all_tscn_files.txt)",
       "Bash(Get-Content project.godot)",
-      "Bash(Select-String -Pattern \"autoload|singleton\" -Context 0,1)"
+      "Bash(Select-String -Pattern \"autoload|singleton\" -Context 0,1)",
+      "Bash(takeown /f \"e:\\\\Projects\\\\tactical-rpg-game\\\\tools\\\\orchestration\" /r /d y)",
+      "Bash(icacls \"e:\\\\Projects\\\\tactical-rpg-game\\\\tools\\\\orchestration\" /grant \"%USERNAME%:F\" /t /q)",
+      "PowerShell(Get-Content \"e:\\\\Projects\\\\tactical-rpg-game\\\\.claude\\\\notion_tasks.md\" -TotalCount 5 | ForEach-Object { [System.Text.Encoding]::UTF8.GetBytes\\($_\\) | ForEach-Object { $_.ToString\\(\"X2\"\\) } | Join-String -Separator \" \" })",
+      "PowerShell(\\(Get-Content \"e:\\\\Projects\\\\tactical-rpg-game\\\\.claude\\\\notion_tasks.md\"\\)[3])",
+      "PowerShell(\\(Get-Content \"e:\\\\Projects\\\\tactical-rpg-game\\\\.claude\\\\notion_tasks.md\"\\)[4])"
     ],
     "additionalDirectories": [
       "\\tmp"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python tools/prompt_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python tools/review_hook.py",
+            "timeout": 75
+          }
+        ]
+      }
     ]
   }
 }

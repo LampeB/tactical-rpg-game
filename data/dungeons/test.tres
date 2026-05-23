@@ -10,11 +10,12 @@ display_name = "Entry Room"
 room_type = 0
 scene_path = "res://scenes/dungeon/rooms/house/house_placeholder_a.tscn"
 first_visit_description = "A dusty stone room. Torchlight flickers along the walls."
-connection_ids = PackedStringArray()
+connections = {}
 events = []
-interactables = []
+is_secret = false
+unlock_condition = null
 ambient_audio_key = ""
-map_position = Vector2(0, 0)
+grid_position = Vector2i(0, 0)
 
 [resource]
 script = ExtResource("1")
@@ -23,6 +24,8 @@ display_name = "Test Dungeon"
 dungeon_type = 0
 description = "A minimal single-room dungeon for testing the dungeon scene pipeline."
 entry_room_id = "room_a"
+grid_width = 1
+grid_height = 1
 rooms = Array[RoomData]([SubResource("Resource_room_a")])
 completion_conditions = []
 unlock_conditions = []
