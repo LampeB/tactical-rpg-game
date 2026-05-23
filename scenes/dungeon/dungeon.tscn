@@ -18,4 +18,53 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("2")
 
+[node name="RoomPanel" type="PanelContainer" parent="DungeonHUD"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_right = 300.0
+offset_top = -175.0
+offset_bottom = 175.0
+
+[node name="Margin" type="MarginContainer" parent="DungeonHUD/RoomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="DungeonHUD/RoomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="RoomTitle" type="Label" parent="DungeonHUD/RoomPanel/Margin/VBox"]
+layout_mode = 2
+text = "Room"
+theme_override_font_sizes/font_size = 22
+
+[node name="RoomDescription" type="Label" parent="DungeonHUD/RoomPanel/Margin/VBox"]
+layout_mode = 2
+autowrap_mode = 3
+size_flags_vertical = 3
+
+[node name="ButtonRow" type="HBoxContainer" parent="DungeonHUD/RoomPanel/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="ConfirmButton" type="Button" parent="DungeonHUD/RoomPanel/Margin/VBox/ButtonRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 40)
+text = "Yes"
+
+[node name="CancelButton" type="Button" parent="DungeonHUD/RoomPanel/Margin/VBox/ButtonRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 40)
+text = "No"
+
 [connection signal="room_clicked" from="DungeonHUD/DungeonMapUI" to="." method="navigate_to_room"]
+[connection signal="pressed" from="DungeonHUD/RoomPanel/Margin/VBox/ButtonRow/ConfirmButton" to="." method="_on_confirm_pressed"]
+[connection signal="pressed" from="DungeonHUD/RoomPanel/Margin/VBox/ButtonRow/CancelButton" to="." method="_on_cancel_pressed"]
