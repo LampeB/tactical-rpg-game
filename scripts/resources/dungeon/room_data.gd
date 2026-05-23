@@ -16,6 +16,8 @@ extends Resource
 @export var connections: Dictionary = {}
 
 @export_group("Content")
+## Encounter resource ID (filename without .tres) used when room_type is COMBAT or BOSS.
+@export var encounter_id: String = ""
 ## Events evaluated on room entry. Single entry = fixed event; multiple entries = weighted pool.
 @export var events: Array[DungeonEventData] = []
 

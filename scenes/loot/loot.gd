@@ -844,7 +844,7 @@ func _on_continue() -> void:
 
 	EventBus.loot_screen_closed.emit()
 	if _from_battle:
-		SceneManager.pop_scene({"from_battle": true})
+		SceneManager.pop_scene({"from_battle": true, "victory": true})
 	else:
 		SceneManager.pop_scene()
 

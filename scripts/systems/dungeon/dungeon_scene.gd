@@ -15,12 +15,18 @@ const _RoomData := preload("res://scripts/resources/dungeon/room_data.gd")
 var _dungeon_id: String = ""
 var _dungeon_data: _DungeonData = null
 var _navigating: bool = false
+## Stored when launching a battle so _on_battle_returned can resolve the outcome.
+var _last_combat_room_id: String = ""
+var _last_combat_is_unique: bool = false
 ## Callables set before showing the panel; drive what each button does.
 var _on_panel_confirm: Callable = Callable()
 var _on_panel_cancel: Callable = Callable()
 
 
 func receive_data(data: Dictionary) -> void:
+	if data.has("from_battle"):
+		_on_battle_returned(data)
+		return
 	_dungeon_id = str(data.get("dungeon_id", ""))
 	if _dungeon_id.is_empty():
 		DebugLogger.log_error("No dungeon_id in receive_data", "DungeonScene")
@@ -73,6 +79,15 @@ func _on_cancel_pressed() -> void:
 		_on_panel_cancel.call()
 
 
+func _on_battle_returned(data: Dictionary) -> void:
+	var victory: bool = data.get("victory", false)
+	if not _last_combat_room_id.is_empty():
+		DungeonManager.resolve_combat(_dungeon_id, _last_combat_room_id, victory, _last_combat_is_unique)
+	_last_combat_room_id = ""
+	_last_combat_is_unique = false
+	_map_ui.refresh()
+
+
 func _enter_room(room_id: String) -> void:
 	DungeonManager.mark_room_visited(_dungeon_id, room_id)
 
@@ -94,7 +109,28 @@ func _on_room_entered(room_id: String) -> void:
 			_on_panel_cancel = Callable()
 			_show_panel(room.display_name, desc, "Continue", "")
 		Enums.RoomType.COMBAT, Enums.RoomType.BOSS:
-			DebugLogger.log_info("Combat room: %s — Phase 9" % room_id, "DungeonScene")
+			var rs: DungeonManager.RoomState = DungeonManager.get_room_state(_dungeon_id, room_id)
+			var is_unique: bool = room.room_type == Enums.RoomType.BOSS
+			var already_cleared: bool = rs.unique_encounter_cleared if is_unique else rs.combat_cleared
+			if already_cleared:
+				return
+			if room.encounter_id.is_empty():
+				DebugLogger.log_warn("Combat room '%s' has no encounter_id" % room_id, "DungeonScene")
+				return
+			var enc_path: String = "res://data/encounters/" + room.encounter_id + ".tres"
+			if not ResourceLoader.exists(enc_path):
+				DebugLogger.log_error("Encounter not found: %s" % enc_path, "DungeonScene")
+				return
+			var encounter: Resource = load(enc_path)
+			_last_combat_room_id = room_id
+			_last_combat_is_unique = is_unique
+			var grid_inventories: Dictionary = GameManager.party.grid_inventories if GameManager.party else {}
+			SceneManager.push_scene("res://scenes/battle/battle.tscn", {
+				"encounter": encounter,
+				"grid_inventories": grid_inventories,
+				"fight_position": Vector3.ZERO,
+				"map_id": "",
+			})
 
 
 func _show_panel(title: String, desc: String, confirm_text: String, cancel_text: String) -> void:

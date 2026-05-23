@@ -707,12 +707,12 @@ func _on_combat_finished(victory: bool) -> void:
 			SceneManager.replace_scene("res://scenes/loot/loot.tscn", loot_data)
 		else:
 			DebugLogger.log_info("No loot generated, returning to previous scene", "Battle")
-			SceneManager.pop_scene({"from_battle": true})
+			SceneManager.pop_scene({"from_battle": true, "victory": true})
 	elif _combat_manager.player_fled:
 		DebugLogger.log_info("Player fled — returning to overworld", "Battle")
 		AudioManager.play_sfx("flee_success")
 		EventBus.combat_ended.emit(false, [])
-		SceneManager.pop_scene({"from_battle": true})
+		SceneManager.pop_scene({"from_battle": true, "victory": false})
 	else:
 		_state = BattleState.DEFEAT
 		_title.text = "Defeat..."

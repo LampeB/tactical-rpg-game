@@ -148,6 +148,7 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Fix dungeon HUD visible during battle (CanvasLayer bleeds through) | 3697700f-d0fb-81f0-9693-c255e9ae02bb |
 | INV-1: Extract InventoryDragState class | 3377700f-d0fb-81cf-8cb0-c3a93fd385c2 |
 | INV-2: Consolidate input handling | 3377700f-d0fb-816f-b4e5-fcef85480665 |
 | INV-3: Add glow effect to grid cells | 3377700f-d0fb-8179-8daa-e690d5330501 |
