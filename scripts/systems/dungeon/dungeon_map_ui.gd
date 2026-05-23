@@ -31,6 +31,8 @@ var _dungeon_data: _DungeonData = null
 var _cells: Dictionary = {}
 ## Pre-built list of line segments for _draw(): {from, to, color}
 var _connections: Array = []
+var _party_marker: Label = null
+var _input_locked: bool = false
 
 
 func setup(dungeon_id: String, dungeon_data: _DungeonData) -> void:
@@ -57,7 +59,7 @@ func refresh() -> void:
 			btn.visible = false
 			continue
 		btn.visible = true
-		btn.disabled = false
+		btn.disabled = _input_locked
 		var room: _RoomData = DungeonManager._find_room(_dungeon_data, rid)
 		if explored:
 			var color: Color = _room_color(room)
@@ -68,8 +70,31 @@ func refresh() -> void:
 		else:
 			_style_cell(btn, Color(0.15, 0.15, 0.15), false)
 			btn.text = "?"
+	_update_marker_position(current_id)
 	_rebuild_connections(visible_rooms, state)
 	queue_redraw()
+
+
+func set_input_locked(locked: bool) -> void:
+	_input_locked = locked
+	var cell_ids: Array = _cells.keys()
+	for i in range(cell_ids.size()):
+		var btn: Button = _cells[str(cell_ids[i])]
+		if btn.visible:
+			btn.disabled = locked
+
+
+## Tweens the party marker to the centre of room_id's cell. Returns the Tween so
+## the caller can await its .finished signal.
+func move_marker_to(room_id: String, duration: float) -> Tween:
+	var tween: Tween = create_tween()
+	var btn: Button = _cells.get(room_id)
+	if not btn:
+		tween.tween_interval(0.0)
+		return tween
+	var target: Vector2 = btn.position
+	tween.tween_property(_party_marker, "position", target, duration).set_ease(Tween.EASE_IN_OUT)
+	return tween
 
 
 func _draw() -> void:
@@ -79,6 +104,15 @@ func _draw() -> void:
 
 
 # === Private ===
+
+func _update_marker_position(current_id: String) -> void:
+	if not _party_marker or current_id.is_empty():
+		return
+	var btn: Button = _cells.get(current_id)
+	if btn:
+		_party_marker.position = btn.position
+		_party_marker.visible = true
+
 
 func _rebuild_connections(visible_rooms: Array[String], state: DungeonManager.DungeonState) -> void:
 	_connections.clear()
@@ -117,6 +151,7 @@ func _build_grid() -> void:
 	for child in get_children():
 		child.queue_free()
 	_cells.clear()
+	_party_marker = null
 	if not _dungeon_data:
 		return
 	for i in range(_dungeon_data.rooms.size()):
@@ -133,6 +168,20 @@ func _build_grid() -> void:
 		add_child(btn)
 		_cells[rid] = btn
 	_center_grid()
+	_create_party_marker()
+
+
+func _create_party_marker() -> void:
+	_party_marker = Label.new()
+	_party_marker.text = "★"
+	_party_marker.add_theme_color_override("font_color", Color.YELLOW)
+	_party_marker.add_theme_font_size_override("font_size", 24)
+	_party_marker.custom_minimum_size = Vector2(CELL_SIZE, CELL_SIZE)
+	_party_marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_party_marker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_party_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_party_marker.visible = false
+	add_child(_party_marker)
 
 
 func _center_grid() -> void:
