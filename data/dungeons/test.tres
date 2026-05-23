@@ -24,7 +24,6 @@ dungeon_type = 0
 description = "A minimal single-room dungeon for testing the dungeon scene pipeline."
 entry_room_id = "room_a"
 rooms = Array[RoomData]([SubResource("Resource_room_a")])
-hallways = []
 completion_conditions = []
 unlock_conditions = []
 ambient_music_key = ""

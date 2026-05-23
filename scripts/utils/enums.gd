@@ -292,12 +292,6 @@ enum ConditionType {
 	NEGATION,     ## Inverts any of the above conditions
 }
 
-enum HallwayLength {
-	SHORT,   ## ~2 seconds walk
-	MEDIUM,  ## ~4 seconds walk
-	LONG,    ## ~7 seconds walk
-}
-
 
 # === DISPLAY NAME HELPERS ===
 

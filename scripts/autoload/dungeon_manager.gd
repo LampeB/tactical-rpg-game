@@ -5,12 +5,9 @@ extends Node
 const _UnlockCondition = preload("res://scripts/resources/dungeon/unlock_condition.gd")
 const _ClueData = preload("res://scripts/resources/dungeon/clue_data.gd")
 const _DungeonData = preload("res://scripts/resources/dungeon/dungeon_data.gd")
-const _HallwayData = preload("res://scripts/resources/dungeon/hallway_data.gd")
 
 ## Emitted when a clue is collected. Passes the full ClueData resource.
 signal clue_collected(clue: Resource)
-## Emitted when a locked hallway becomes passable.
-signal path_unlocked(dungeon_id: String, hallway_id: String)
 ## Emitted when a dungeon's completion conditions are met.
 signal dungeon_completed(dungeon_id: String)
 
@@ -19,8 +16,6 @@ signal dungeon_completed(dungeon_id: String)
 class DungeonState:
 	var dungeon_id: String = ""
 	var explored_room_ids: Array[String] = []
-	var explored_hallway_ids: Array[String] = []
-	var unlocked_hallway_ids: Array[String] = []
 	var triggered_event_ids: Array[String] = []
 	var room_states: Dictionary = {}  # room_id (String) -> RoomState
 	var is_complete: bool = false
@@ -97,12 +92,6 @@ func mark_room_visited(dungeon_id: String, room_id: String) -> void:
 	EventBus.room_entered.emit(dungeon_id, room_id)
 
 
-func mark_hallway_traversed(dungeon_id: String, hallway_id: String) -> void:
-	var state: DungeonState = get_or_create_state(dungeon_id)
-	if not hallway_id in state.explored_hallway_ids:
-		state.explored_hallway_ids.append(hallway_id)
-
-
 # === Events & Interactables ===
 
 func trigger_event(dungeon_id: String, room_id: String, event_id: String) -> void:
@@ -157,17 +146,6 @@ func resolve_combat(dungeon_id: String, room_id: String, victory: bool, is_uniqu
 	DebugLogger.log_info("Combat resolved — dungeon: %s, room: %s, unique: %s" % [dungeon_id, room_id, str(is_unique)], "DungeonManager")
 
 
-# === Path Unlocks ===
-
-func unlock_path(dungeon_id: String, hallway_id: String) -> void:
-	var state: DungeonState = get_or_create_state(dungeon_id)
-	if not hallway_id in state.unlocked_hallway_ids:
-		state.unlocked_hallway_ids.append(hallway_id)
-	path_unlocked.emit(dungeon_id, hallway_id)
-	EventBus.path_unlocked.emit(dungeon_id, hallway_id)
-	DebugLogger.log_info("Path unlocked — dungeon: %s, hallway: %s" % [dungeon_id, hallway_id], "DungeonManager")
-
-
 # === Condition Evaluation ===
 
 func check_condition(condition: _UnlockCondition) -> bool:
@@ -206,31 +184,6 @@ func check_all_conditions(conditions: Array) -> bool:
 
 
 # === Exits ===
-
-## Returns all HallwayData connected to room_id that the party can currently traverse.
-## Locked hallways are included only if their unlock_conditions pass or they've been manually unlocked.
-func get_available_exits(dungeon_id: String, room_id: String) -> Array:
-	var dungeon_data: Resource = _load_dungeon_data(dungeon_id)
-	if not dungeon_data:
-		return []
-	var dd: _DungeonData = dungeon_data as _DungeonData
-	if not dd:
-		DebugLogger.log_error("Loaded resource is not a DungeonData: %s" % dungeon_id, "DungeonManager")
-		return []
-	var state: DungeonState = get_or_create_state(dungeon_id)
-	var result: Array = []
-	for i in range(dd.hallways.size()):
-		var hallway: _HallwayData = dd.hallways[i] as _HallwayData
-		if not hallway:
-			continue
-		if hallway.from_room_id != room_id and hallway.to_room_id != room_id:
-			continue
-		if hallway.unlock_conditions.is_empty() or hallway.id in state.unlocked_hallway_ids:
-			result.append(hallway)
-		elif check_all_conditions(hallway.unlock_conditions):
-			result.append(hallway)
-	return result
-
 
 ## Evaluates a dungeon's completion_conditions and marks it complete if they all pass.
 func check_dungeon_completion(dungeon_id: String) -> void:
@@ -308,8 +261,6 @@ func _serialize_dungeon_state(state: DungeonState) -> Dictionary:
 	return {
 		"dungeon_id": state.dungeon_id,
 		"explored_room_ids": state.explored_room_ids.duplicate(),
-		"explored_hallway_ids": state.explored_hallway_ids.duplicate(),
-		"unlocked_hallway_ids": state.unlocked_hallway_ids.duplicate(),
 		"triggered_event_ids": state.triggered_event_ids.duplicate(),
 		"room_states": room_states_dict,
 		"is_complete": state.is_complete,
@@ -323,12 +274,6 @@ func _deserialize_dungeon_state(dungeon_id: String, data: Dictionary) -> Dungeon
 	var explored_rooms: Array = data.get("explored_room_ids", [])
 	for i in range(explored_rooms.size()):
 		state.explored_room_ids.append(str(explored_rooms[i]))
-	var explored_hallways: Array = data.get("explored_hallway_ids", [])
-	for i in range(explored_hallways.size()):
-		state.explored_hallway_ids.append(str(explored_hallways[i]))
-	var unlocked_hallways: Array = data.get("unlocked_hallway_ids", [])
-	for i in range(unlocked_hallways.size()):
-		state.unlocked_hallway_ids.append(str(unlocked_hallways[i]))
 	var triggered_events: Array = data.get("triggered_event_ids", [])
 	for i in range(triggered_events.size()):
 		state.triggered_event_ids.append(str(triggered_events[i]))

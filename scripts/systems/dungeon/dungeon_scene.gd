@@ -1,5 +1,5 @@
 extends Node3D
-## Root controller for a dungeon visit. Swaps room/hallway sections in and out
+## Root controller for a dungeon visit. Swaps room sections in and out
 ## of SectionContainer as the player navigates, and delegates camera movement.
 
 const _DungeonData := preload("res://scripts/resources/dungeon/dungeon_data.gd")

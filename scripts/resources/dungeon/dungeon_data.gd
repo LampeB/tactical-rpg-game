@@ -13,7 +13,6 @@ extends Resource
 ## ID of the room where the party starts. Always "room_0" for generated dungeons.
 @export var entry_room_id: String = ""
 @export var rooms: Array[RoomData] = []
-@export var hallways: Array[HallwayData] = []
 
 @export_group("Completion")
 ## All conditions must be true for the dungeon to be marked complete.

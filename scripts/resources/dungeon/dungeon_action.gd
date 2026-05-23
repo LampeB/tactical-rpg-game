@@ -13,9 +13,6 @@ extends Resource
 @export_group("GIVE_CLUE")
 @export var clue_id: String = ""
 
-@export_group("UNLOCK_PATH")
-@export var hallway_id: String = ""
-
 @export_group("SPAWN_ENCOUNTER")
 @export var encounter_id: String = ""
 
