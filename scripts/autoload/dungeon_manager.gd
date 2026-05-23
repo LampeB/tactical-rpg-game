@@ -5,6 +5,7 @@ extends Node
 const _UnlockCondition = preload("res://scripts/resources/dungeon/unlock_condition.gd")
 const _ClueData = preload("res://scripts/resources/dungeon/clue_data.gd")
 const _DungeonData = preload("res://scripts/resources/dungeon/dungeon_data.gd")
+const _RoomData = preload("res://scripts/resources/dungeon/room_data.gd")
 
 ## Emitted when a clue is collected. Passes the full ClueData resource.
 signal clue_collected(clue: Resource)
@@ -15,6 +16,7 @@ signal dungeon_completed(dungeon_id: String)
 ## Runtime state for a single dungeon. Not a Resource — held in memory and serialized manually.
 class DungeonState:
 	var dungeon_id: String = ""
+	var current_room_id: String = ""
 	var explored_room_ids: Array[String] = []
 	var triggered_event_ids: Array[String] = []
 	var room_states: Dictionary = {}  # room_id (String) -> RoomState
@@ -87,6 +89,7 @@ func mark_room_visited(dungeon_id: String, room_id: String) -> void:
 	var rs: RoomState = get_room_state(dungeon_id, room_id)
 	rs.visit_count += 1
 	var state: DungeonState = get_or_create_state(dungeon_id)
+	state.current_room_id = room_id
 	if not room_id in state.explored_room_ids:
 		state.explored_room_ids.append(room_id)
 	EventBus.room_entered.emit(dungeon_id, room_id)
@@ -144,6 +147,106 @@ func resolve_combat(dungeon_id: String, room_id: String, victory: bool, is_uniqu
 	else:
 		rs.combat_cleared = true
 	DebugLogger.log_info("Combat resolved — dungeon: %s, room: %s, unique: %s" % [dungeon_id, room_id, str(is_unique)], "DungeonManager")
+
+
+# === Grid Navigation ===
+
+## Returns true if a secret room's unlock_condition passes, or the room is not secret.
+func is_secret_room_unlocked(dungeon_id: String, room_id: String) -> bool:
+	var dd: _DungeonData = _load_dungeon_data(dungeon_id) as _DungeonData
+	if not dd:
+		return false
+	var room: _RoomData = _find_room(dd, room_id)
+	if not room:
+		return false
+	if not room.is_secret:
+		return true
+	if not room.unlock_condition:
+		return true
+	var condition: _UnlockCondition = room.unlock_condition as _UnlockCondition
+	if not condition:
+		return true
+	return check_condition(condition)
+
+
+## Returns the room's connections dict filtered to directions whose neighbor is accessible
+## (not secret, or secret with a satisfied unlock_condition).
+func get_neighbors(dungeon_id: String, room_id: String) -> Dictionary:
+	var dd: _DungeonData = _load_dungeon_data(dungeon_id) as _DungeonData
+	if not dd:
+		return {}
+	var room: _RoomData = _find_room(dd, room_id)
+	if not room:
+		return {}
+	var result: Dictionary = {}
+	var dirs: Array = room.connections.keys()
+	for i in range(dirs.size()):
+		var dir: String = str(dirs[i])
+		var neighbor_id: String = str(room.connections[dir])
+		if is_secret_room_unlocked(dungeon_id, neighbor_id):
+			result[dir] = neighbor_id
+	return result
+
+
+## Returns all room_ids the player can currently see: explored rooms plus their accessible
+## neighbors (fog-of-war border). Secret rooms with unmet conditions are excluded.
+func get_visible_rooms(dungeon_id: String) -> Array[String]:
+	var state: DungeonState = get_or_create_state(dungeon_id)
+	var visible: Dictionary = {}
+	for i in range(state.explored_room_ids.size()):
+		var explored_id: String = state.explored_room_ids[i]
+		visible[explored_id] = true
+		var neighbors: Dictionary = get_neighbors(dungeon_id, explored_id)
+		var neighbor_ids: Array = neighbors.values()
+		for j in range(neighbor_ids.size()):
+			visible[str(neighbor_ids[j])] = true
+	var result: Array[String] = []
+	var keys: Array = visible.keys()
+	for i in range(keys.size()):
+		result.append(str(keys[i]))
+	return result
+
+
+## A* pathfinding through explored rooms. Returns an ordered list of room_ids from
+## from_id to to_id, or an empty array if the destination is unreachable.
+func find_path(dungeon_id: String, from_id: String, to_id: String) -> Array[String]:
+	if from_id == to_id:
+		return [from_id]
+	var state: DungeonState = get_or_create_state(dungeon_id)
+	if not to_id in state.explored_room_ids:
+		return []
+	var dd: _DungeonData = _load_dungeon_data(dungeon_id) as _DungeonData
+	if not dd:
+		return []
+	var open_set: Array[String] = [from_id]
+	var came_from: Dictionary = {}
+	var g_score: Dictionary = {}
+	var f_score: Dictionary = {}
+	g_score[from_id] = 0
+	f_score[from_id] = _heuristic(dd, from_id, to_id)
+	while open_set.size() > 0:
+		var current: String = open_set[0]
+		for i in range(1, open_set.size()):
+			var candidate: String = open_set[i]
+			if f_score.get(candidate, 99999) < f_score.get(current, 99999):
+				current = candidate
+		if current == to_id:
+			return _reconstruct_path(came_from, current)
+		open_set.erase(current)
+		var neighbors: Dictionary = get_neighbors(dungeon_id, current)
+		var dirs: Array = neighbors.keys()
+		for i in range(dirs.size()):
+			var neighbor_id: String = str(neighbors[str(dirs[i])])
+			if not neighbor_id in state.explored_room_ids:
+				continue
+			var tentative_g: int = g_score.get(current, 99999) + 1
+			if tentative_g < g_score.get(neighbor_id, 99999):
+				came_from[neighbor_id] = current
+				g_score[neighbor_id] = tentative_g
+				f_score[neighbor_id] = tentative_g + _heuristic(dd, neighbor_id, to_id)
+				if not neighbor_id in open_set:
+					open_set.append(neighbor_id)
+	return []
 
 
 # === Condition Evaluation ===
@@ -238,6 +341,35 @@ func deserialize(data: Dictionary) -> void:
 
 # === Private Helpers ===
 
+func _find_room(dd: _DungeonData, room_id: String) -> _RoomData:
+	for i in range(dd.rooms.size()):
+		var room: _RoomData = dd.rooms[i] as _RoomData
+		if room and room.id == room_id:
+			return room
+	return null
+
+
+func _heuristic(dd: _DungeonData, from_id: String, to_id: String) -> int:
+	var from_room: _RoomData = _find_room(dd, from_id)
+	var to_room: _RoomData = _find_room(dd, to_id)
+	if not from_room or not to_room:
+		return 0
+	var diff: Vector2i = (to_room.grid_position - from_room.grid_position).abs()
+	return diff.x + diff.y
+
+
+func _reconstruct_path(came_from: Dictionary, current: String) -> Array[String]:
+	var path: Array[String] = []
+	var node: String = current
+	while true:
+		path.append(node)
+		if not came_from.has(node):
+			break
+		node = str(came_from[node])
+	path.reverse()
+	return path
+
+
 func _load_dungeon_data(dungeon_id: String) -> Resource:
 	var path: String = "res://data/dungeons/" + dungeon_id + ".tres"
 	if not ResourceLoader.exists(path):
@@ -260,6 +392,7 @@ func _serialize_dungeon_state(state: DungeonState) -> Dictionary:
 		}
 	return {
 		"dungeon_id": state.dungeon_id,
+		"current_room_id": state.current_room_id,
 		"explored_room_ids": state.explored_room_ids.duplicate(),
 		"triggered_event_ids": state.triggered_event_ids.duplicate(),
 		"room_states": room_states_dict,
@@ -270,6 +403,7 @@ func _serialize_dungeon_state(state: DungeonState) -> Dictionary:
 func _deserialize_dungeon_state(dungeon_id: String, data: Dictionary) -> DungeonState:
 	var state: DungeonState = DungeonState.new()
 	state.dungeon_id = dungeon_id
+	state.current_room_id = str(data.get("current_room_id", ""))
 	state.is_complete = bool(data.get("is_complete", false))
 	var explored_rooms: Array = data.get("explored_room_ids", [])
 	for i in range(explored_rooms.size()):
