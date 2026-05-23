@@ -1,16 +1,10 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/systems/dungeon/dungeon_scene.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/systems/dungeon/dungeon_camera.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/systems/dungeon/party_group.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/systems/dungeon/dungeon_map_ui.gd" id="2"]
 
-[node name="Dungeon" type="Node3D"]
+[node name="Dungeon" type="Node"]
 script = ExtResource("1")
-
-[node name="DungeonCamera" type="Camera3D" parent="."]
-script = ExtResource("2")
-current = true
-transform = Transform3D(1, 0, 0, 0, 0.781, -0.625, 0, 0.625, 0.781, 0, 8, 10)
 
 [node name="DungeonHUD" type="CanvasLayer" parent="."]
 
@@ -19,7 +13,9 @@ text = "Dungeon"
 offset_left = 16.0
 offset_top = 16.0
 
-[node name="PartyGroup" type="Node3D" parent="."]
-script = ExtResource("3")
+[node name="DungeonMapUI" type="Control" parent="DungeonHUD"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2")
 
-[node name="SectionContainer" type="Node3D" parent="."]
+[connection signal="room_clicked" from="DungeonHUD/DungeonMapUI" to="." method="navigate_to_room"]

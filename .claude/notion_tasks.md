@@ -225,7 +225,6 @@
 | Name | Notion ID |
 |---|---|
 | 3D lighting system (DirectionalLight, ambient, per-zone lighting profiles) | 31a7700f-d0fb-8145-a7c2-ef8d8cde6072 |
-| Dungeon System Phase 5: Grid data model | 3687700f-d0fb-8144-9f09-c8b4bf0fc975 |
 | Dungeon System Phase 6: DungeonManager grid refactor | 3687700f-d0fb-81b0-9b20-e78e19024afb |
 | Dungeon System Phase 8: Party navigation + room entry | 3687700f-d0fb-8103-8361-d57ef6d6797b |
 | Dungeon System Phase 9: Combat integration with environment_type | 3687700f-d0fb-81d3-86f8-e35ba812a11b |
@@ -276,6 +275,7 @@
 | Save/load system | 3147700f-d0fb-81da-b76d-df2d3a042f5f |
 | Perf: MapCache O(n) eviction on every insertion (no fix needed — cache size is 3, O(1) in practice) | 31e7700f-d0fb-8133-8cbf-df15c2ba40a6 |
 | Perf: Overworld enemy group queries not cached (no fix needed — event-driven, not per-frame) | 31e7700f-d0fb-81ca-bfff-df054cac4183 |
+| Dungeon System Phase 5: Grid data model | 3687700f-d0fb-8144-9f09-c8b4bf0fc975 |
 | Dungeon System Phase 4: Cleanup — delete hallway code and data | 3687700f-d0fb-81a8-a5e6-c7fd8878d5e9 |
 | Dungeon System Phase 1: Data Foundation (resource types + enums) | 3627700f-d0fb-8163-9b9f-cf01df179f76 |
 | Dungeon System Phase 2: DungeonManager autoload + SaveManager integration | 3627700f-d0fb-815e-ba19-ea066d3c868a |
