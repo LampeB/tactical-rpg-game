@@ -4,6 +4,7 @@ extends Node
 
 const _DungeonData := preload("res://scripts/resources/dungeon/dungeon_data.gd")
 const _RoomData := preload("res://scripts/resources/dungeon/room_data.gd")
+const _DungeonEventData := preload("res://scripts/resources/dungeon/dungeon_event_data.gd")
 
 @onready var _map_ui: Control = $DungeonHUD/DungeonMapUI
 @onready var _room_panel: PanelContainer = $DungeonHUD/RoomPanel
@@ -18,6 +19,8 @@ var _navigating: bool = false
 ## Stored when launching a battle so _on_battle_returned can resolve the outcome.
 var _last_combat_room_id: String = ""
 var _last_combat_is_unique: bool = false
+## Snapshot of visible rooms after the last refresh — used to detect newly revealed secret rooms.
+var _last_visible_rooms: Array[String] = []
 ## Callables set before showing the panel; drive what each button does.
 var _on_panel_confirm: Callable = Callable()
 var _on_panel_cancel: Callable = Callable()
@@ -43,6 +46,9 @@ func receive_data(data: Dictionary) -> void:
 	DungeonManager.enter_dungeon(_dungeon_id)
 	_enter_room(_dungeon_data.entry_room_id)
 	_map_ui.setup(_dungeon_id, _dungeon_data)
+	_last_visible_rooms = DungeonManager.get_visible_rooms(_dungeon_id)
+	if not EventBus.story_flag_set.is_connected(_on_story_flag_set):
+		EventBus.story_flag_set.connect(_on_story_flag_set)
 	DebugLogger.log_info("Dungeon loaded: %s" % _dungeon_id, "DungeonScene")
 
 
@@ -86,6 +92,24 @@ func _on_battle_returned(data: Dictionary) -> void:
 	_last_combat_room_id = ""
 	_last_combat_is_unique = false
 	_map_ui.refresh()
+	_last_visible_rooms = DungeonManager.get_visible_rooms(_dungeon_id)
+
+
+func _on_story_flag_set(_flag_key: String, _flag_value: String) -> void:
+	if not _dungeon_data:
+		return
+	var before: Array[String] = _last_visible_rooms.duplicate()
+	_map_ui.refresh()
+	var after: Array[String] = DungeonManager.get_visible_rooms(_dungeon_id)
+	_last_visible_rooms = after.duplicate()
+	for i in range(after.size()):
+		var rid: String = after[i]
+		if rid in before:
+			continue
+		var room: _RoomData = DungeonManager._find_room(_dungeon_data, rid)
+		if room and room.is_secret:
+			EventBus.show_message.emit("A new path has been revealed.")
+			break
 
 
 func _enter_room(room_id: String) -> void:
@@ -102,12 +126,7 @@ func _on_room_entered(room_id: String) -> void:
 			_on_panel_cancel = Callable()
 			_show_panel("Leave Dungeon?", "Do you want to leave?", "Leave", "Stay")
 		Enums.RoomType.EVENT:
-			var desc: String = room.first_visit_description \
-				if not room.first_visit_description.is_empty() \
-				else "Nothing of interest here."
-			_on_panel_confirm = Callable()
-			_on_panel_cancel = Callable()
-			_show_panel(room.display_name, desc, "Continue", "")
+			_fire_room_events(room, room_id)
 		Enums.RoomType.COMBAT, Enums.RoomType.BOSS:
 			var rs: DungeonManager.RoomState = DungeonManager.get_room_state(_dungeon_id, room_id)
 			var is_unique: bool = room.room_type == Enums.RoomType.BOSS
@@ -131,6 +150,88 @@ func _on_room_entered(room_id: String) -> void:
 				"fight_position": Vector3.ZERO,
 				"map_id": "",
 			})
+
+
+## Picks one eligible DungeonEventData from room.events and dispatches it.
+## Falls back to first_visit_description when the events array is empty.
+func _fire_room_events(room: _RoomData, room_id: String) -> void:
+	if room.events.is_empty():
+		var rs: DungeonManager.RoomState = DungeonManager.get_room_state(_dungeon_id, room_id)
+		if rs.visit_count > 1:
+			return
+		var desc: String = room.first_visit_description \
+			if not room.first_visit_description.is_empty() \
+			else "Nothing of interest here."
+		_on_panel_confirm = Callable()
+		_on_panel_cancel = Callable()
+		_show_panel(room.display_name, desc, "Continue", "")
+		return
+	var rs: DungeonManager.RoomState = DungeonManager.get_room_state(_dungeon_id, room_id)
+	var eligible: Array = []
+	for i in range(room.events.size()):
+		var ev: _DungeonEventData = room.events[i] as _DungeonEventData
+		if not ev:
+			continue
+		if ev.one_shot and not ev.id.is_empty() and ev.id in rs.triggered_event_ids:
+			continue
+		if not DungeonManager.check_all_conditions(ev.conditions):
+			continue
+		eligible.append(ev)
+	if eligible.is_empty():
+		DebugLogger.log_info("No eligible events in room: %s" % room_id, "DungeonScene")
+		return
+	var total_weight: float = 0.0
+	for i in range(eligible.size()):
+		var ev: _DungeonEventData = eligible[i]
+		total_weight += ev.weight
+	var roll: float = randf() * total_weight
+	var chosen: _DungeonEventData = eligible[eligible.size() - 1]
+	var cumulative: float = 0.0
+	for i in range(eligible.size()):
+		var ev: _DungeonEventData = eligible[i]
+		cumulative += ev.weight
+		if roll < cumulative:
+			chosen = ev
+			break
+	if chosen.one_shot and not chosen.id.is_empty():
+		DungeonManager.trigger_event(_dungeon_id, room_id, chosen.id)
+	_dispatch_event(chosen, room)
+
+
+func _dispatch_event(ev: _DungeonEventData, room: _RoomData) -> void:
+	_on_panel_confirm = Callable()
+	_on_panel_cancel = Callable()
+	match ev.event_type:
+		Enums.DungeonEventType.INSPECTION:
+			var text: String = ev.inspection_text \
+				if not ev.inspection_text.is_empty() \
+				else room.first_visit_description
+			_show_panel(room.display_name, text, "Continue", "")
+		Enums.DungeonEventType.CLUE:
+			if not ev.clue_id.is_empty():
+				DungeonManager.collect_clue(ev.clue_id)
+			var clue_text: String = "You found something useful." \
+				if ev.inspection_text.is_empty() else ev.inspection_text
+			_show_panel(room.display_name, clue_text, "Continue", "")
+		Enums.DungeonEventType.TRAP:
+			_apply_trap_damage(ev.trap_damage, room.display_name)
+		_:
+			DebugLogger.log_warn("Event type %d not yet implemented" % ev.event_type, "DungeonScene")
+
+
+func _apply_trap_damage(damage: int, room_name: String) -> void:
+	if damage <= 0 or not GameManager.party:
+		return
+	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
+	var squad: Array = GameManager.party.squad
+	for i in range(squad.size()):
+		var char_id: String = str(squad[i])
+		var current_hp: int = GameManager.party.get_current_hp(char_id)
+		var new_hp: int = max(1, current_hp - damage)
+		GameManager.party.set_current_hp(char_id, new_hp, tree)
+	_on_panel_confirm = Callable()
+	_on_panel_cancel = Callable()
+	_show_panel(room_name, "The party takes %d trap damage!" % damage, "Continue", "")
 
 
 func _show_panel(title: String, desc: String, confirm_text: String, cancel_text: String) -> void:

@@ -82,6 +82,8 @@ signal dungeon_completed(dungeon_id: String)
 signal room_entered(dungeon_id: String, room_id: String)
 @warning_ignore("unused_signal")
 signal clue_collected(clue_id: String)
+@warning_ignore("unused_signal")
+signal story_flag_set(flag_key: String, flag_value: String)
 
 # === DATABASE ===
 @warning_ignore("unused_signal")

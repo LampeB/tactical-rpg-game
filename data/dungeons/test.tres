@@ -1,7 +1,17 @@
-[gd_resource type="Resource" script_class="DungeonData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="DungeonData" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dungeon/room_data.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_event_data.gd" id="3"]
+
+[sub_resource type="Resource" id="Resource_event_inspect_b"]
+script = ExtResource("3")
+id = "inspect_guard_chamber"
+event_type = 9
+weight = 1.0
+one_shot = true
+conditions = []
+inspection_text = "Faded duty rosters and broken weapons litter the floor. A crumpled note reads: \"They took the key to the vault.\""
 
 [sub_resource type="Resource" id="Resource_room_a"]
 script = ExtResource("2")
@@ -20,11 +30,10 @@ grid_position = Vector2i(0, 0)
 script = ExtResource("2")
 id = "room_b"
 display_name = "Guard Chamber"
-room_type = 2
-first_visit_description = "Old weapon racks line the walls. Something stirs in the shadows."
+room_type = 4
+first_visit_description = "Old weapon racks line the walls."
 connections = {"W": "room_a", "E": "room_c", "S": "room_d"}
-encounter_id = "encounter_goblins"
-events = []
+events = Array[DungeonEventData]([SubResource("Resource_event_inspect_b")])
 is_secret = false
 unlock_condition = null
 ambient_audio_key = ""
@@ -61,10 +70,9 @@ grid_position = Vector2i(1, 1)
 script = ExtResource("2")
 id = "room_e"
 display_name = "Vault"
-room_type = 3
-first_visit_description = "A heavy iron door stands ajar. Whatever lives here is powerful."
+room_type = 5
+first_visit_description = "An empty chamber. Whatever was stored here is long gone."
 connections = {"W": "room_d"}
-encounter_id = "encounter_minotaur"
 events = []
 is_secret = false
 unlock_condition = null

@@ -192,6 +192,7 @@ func spend_gold(amount: int) -> bool:
 
 func set_flag(flag: String, value: Variant = true) -> void:
 	story_flags[flag] = value
+	EventBus.story_flag_set.emit(flag, str(value))
 
 func get_flag(flag: String, default: Variant = false) -> Variant:
 	return story_flags.get(flag, default)

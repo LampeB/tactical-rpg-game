@@ -124,7 +124,7 @@ func collect_clue(clue_id: String) -> void:
 		clue_collected.emit(clue_resource)
 		var cd: _ClueData = clue_resource as _ClueData
 		if cd and not cd.sets_story_flag.is_empty():
-			GameManager.story_flags[cd.sets_story_flag] = "true"
+			GameManager.set_flag(cd.sets_story_flag, "true")
 	else:
 		DebugLogger.log_warn("ClueData not found at: %s" % path, "DungeonManager")
 	EventBus.clue_collected.emit(clue_id)

@@ -225,9 +225,6 @@
 | Name | Notion ID |
 |---|---|
 | 3D lighting system (DirectionalLight, ambient, per-zone lighting profiles) | 31a7700f-d0fb-8145-a7c2-ef8d8cde6072 |
-| Dungeon System Phase 9: Combat integration with environment_type | 3687700f-d0fb-81d3-86f8-e35ba812a11b |
-| Dungeon System Phase 10: Event rooms + secret rooms | 3687700f-d0fb-8134-b5dc-d5021fbc4b25 |
-| Dungeon System Phase 11: Persistence finalization | 3687700f-d0fb-8141-ba80-dcd703e65ef2 |
 | Encounter battle map variants (5-8 small static backgrounds) | 34f7700f-d0fb-8177-a385-e380baffcae9 |
 | Expand passive skill tree (PoE-style, 1000-1500 nodes) | 3147700f-d0fb-8186-a0b1-d7f151d23b39 |
 | Multi-hub system + travel UI (3-5 hubs across the game) | 34f7700f-d0fb-81c5-a0c2-ed34ca69f130 |
@@ -273,6 +270,9 @@
 | Save/load system | 3147700f-d0fb-81da-b76d-df2d3a042f5f |
 | Perf: MapCache O(n) eviction on every insertion (no fix needed — cache size is 3, O(1) in practice) | 31e7700f-d0fb-8133-8cbf-df15c2ba40a6 |
 | Perf: Overworld enemy group queries not cached (no fix needed — event-driven, not per-frame) | 31e7700f-d0fb-81ca-bfff-df054cac4183 |
+| Dungeon System Phase 11: Persistence finalization | 3687700f-d0fb-8141-ba80-dcd703e65ef2 |
+| Dungeon System Phase 10: Event rooms + secret rooms | 3687700f-d0fb-8134-b5dc-d5021fbc4b25 |
+| Dungeon System Phase 9: Combat integration with environment_type | 3687700f-d0fb-81d3-86f8-e35ba812a11b |
 | Dungeon System Phase 8: Party navigation + room entry | 3687700f-d0fb-8103-8361-d57ef6d6797b |
 | Dungeon System Phase 6: DungeonManager grid refactor | 3687700f-d0fb-81b0-9b20-e78e19024afb |
 | Dungeon System Phase 7: Grid map UI | 3687700f-d0fb-812f-9a84-f1418c9cf9d3 |
