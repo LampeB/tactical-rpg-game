@@ -6,6 +6,7 @@ const _DungeonData := preload("res://scripts/resources/dungeon/dungeon_data.gd")
 const _RoomData := preload("res://scripts/resources/dungeon/room_data.gd")
 const _DungeonEventData := preload("res://scripts/resources/dungeon/dungeon_event_data.gd")
 
+@onready var _hud: CanvasLayer = $DungeonHUD
 @onready var _map_ui: Control = $DungeonHUD/DungeonMapUI
 @onready var _room_panel: PanelContainer = $DungeonHUD/RoomPanel
 @onready var _room_title: Label = $DungeonHUD/RoomPanel/Margin/VBox/RoomTitle
@@ -86,6 +87,7 @@ func _on_cancel_pressed() -> void:
 
 
 func _on_battle_returned(data: Dictionary) -> void:
+	_hud.visible = true
 	var victory: bool = data.get("victory", false)
 	if not _last_combat_room_id.is_empty():
 		DungeonManager.resolve_combat(_dungeon_id, _last_combat_room_id, victory, _last_combat_is_unique)
@@ -143,6 +145,7 @@ func _on_room_entered(room_id: String) -> void:
 			var encounter: Resource = load(enc_path)
 			_last_combat_room_id = room_id
 			_last_combat_is_unique = is_unique
+			_hud.visible = false
 			var grid_inventories: Dictionary = GameManager.party.grid_inventories if GameManager.party else {}
 			SceneManager.push_scene("res://scenes/battle/battle.tscn", {
 				"encounter": encounter,
