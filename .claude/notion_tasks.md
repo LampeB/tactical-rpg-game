@@ -498,14 +498,14 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
-| Delete hidden MapEditorButton from main_menu.tscn | 35d7700f-d0fb-8107-bfa1-d72ddbbbff7d |
-| Remove 12 dead overworld terrain scripts | 35d7700f-d0fb-818d-aefc-f06cea650764 |
-| Remove dead EventBus signals: location_prompt_visible, quest_failed | 35d7700f-d0fb-8115-93a0-c18a40255ef9 |
-| Remove dead scenes: test_3d, ortho_test, pause_menu | 35d7700f-d0fb-8113-847e-e25493abfe0f |
 
 ### Done
 | Name | Notion ID |
 |---|---|
+| Delete hidden MapEditorButton from main_menu.tscn | 35d7700f-d0fb-8107-bfa1-d72ddbbbff7d |
+| Remove 12 dead overworld terrain scripts | 35d7700f-d0fb-818d-aefc-f06cea650764 |
+| Remove dead EventBus signals: location_prompt_visible, quest_failed | 35d7700f-d0fb-8115-93a0-c18a40255ef9 |
+| Remove dead scenes: test_3d, ortho_test, pause_menu | 35d7700f-d0fb-8113-847e-e25493abfe0f |
 
 ## 3D Migration
 

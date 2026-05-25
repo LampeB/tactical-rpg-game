@@ -5,6 +5,7 @@ const SHOP_ID := "merchant_general"
 const STATION_ID := "blacksmith"
 
 @onready var _mission_board_button: Button = $CenterPanel/VBox/MissionBoardButton
+@onready var _guild_board_button: Button = $CenterPanel/VBox/GuildBoardButton
 @onready var _party_button: Button = $CenterPanel/VBox/PartyButton
 @onready var _merchant_button: Button = $CenterPanel/VBox/MerchantButton
 @onready var _blacksmith_button: Button = $CenterPanel/VBox/BlacksmithButton
@@ -23,6 +24,7 @@ const STATION_ID := "blacksmith"
 
 func _ready() -> void:
 	_mission_board_button.pressed.connect(_on_mission_board_pressed)
+	_guild_board_button.pressed.connect(_on_guild_board_pressed)
 	_party_button.pressed.connect(_on_party_pressed)
 	_merchant_button.pressed.connect(_on_merchant_pressed)
 	_blacksmith_button.pressed.connect(_on_blacksmith_pressed)
@@ -106,6 +108,10 @@ func _refresh_gold() -> void:
 
 func _on_mission_board_pressed() -> void:
 	SceneManager.push_scene("res://scenes/hub/mission_board.tscn")
+
+
+func _on_guild_board_pressed() -> void:
+	SceneManager.push_scene("res://scenes/hub/guild_board.tscn")
 
 
 func _on_party_pressed() -> void:

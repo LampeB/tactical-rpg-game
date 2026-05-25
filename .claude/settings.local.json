@@ -45,7 +45,9 @@
       "Bash(dir /b \"e:\\\\Projects\\\\tactical-rpg-game\\\\assets\\\\sprites\\\\items\\\\\" 2>&1 | findstr /i \"boot chest helmet helm plate mail leather glove\")",
       "PowerShell(Get-ChildItem \"e:\\\\Projects\\\\tactical-rpg-game\\\\assets\\\\sprites\\\\items\\\\\" | Where-Object { $_.Name -match \"boot|chest|helmet|plate|glove|leather\" } | Select-Object -ExpandProperty Name)",
       "Bash(Get-ChildItem -Path \"e:\\\\Projects\\\\tactical-rpg-game\" -Recurse -Directory)",
-      "Bash(Select-Object -ExpandProperty FullName)"
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(Get-ChildItem -Path \"E:\\\\Projects\\\\tactical-rpg-game\" -Recurse -Filter \"hub.*\")",
+      "Bash(Select-Object FullName)"
     ],
     "additionalDirectories": [
       "\\tmp"
@@ -67,6 +69,11 @@
       {
         "matcher": "Write|Edit",
         "hooks": [
+          {
+            "type": "command",
+            "command": "python tools/gdscript_check.py",
+            "timeout": 10
+          },
           {
             "type": "command",
             "command": "python tools/review_hook.py",
