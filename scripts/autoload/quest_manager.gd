@@ -214,7 +214,6 @@ func update_objective_progress(quest_id: String, obj_index: int, value: int) -> 
 func _connect_signals() -> void:
 	EventBus.combat_ended.connect(_on_combat_ended)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
-	EventBus.location_prompt_visible.connect(_on_location_prompt)
 	EventBus.inventory_changed.connect(_on_inventory_changed)
 	EventBus.game_loaded.connect(_on_game_loaded)
 
@@ -250,18 +249,6 @@ func _on_dialogue_ended(npc_id: String) -> void:
 		for oi in range(quest.objectives.size()):
 			var obj: QuestObjective = quest.objectives[oi]
 			if obj.objective_type == QuestObjective.ObjectiveType.TALK_TO and obj.target_id == npc_id:
-				update_objective_progress(quest.id, oi, 1)
-
-
-func _on_location_prompt(visible: bool, location_name: String) -> void:
-	if not visible:
-		return
-	var active: Array = get_active_quests()
-	for qi in range(active.size()):
-		var quest: QuestData = active[qi]
-		for oi in range(quest.objectives.size()):
-			var obj: QuestObjective = quest.objectives[oi]
-			if obj.objective_type == QuestObjective.ObjectiveType.REACH_LOCATION and obj.target_id == location_name:
 				update_objective_progress(quest.id, oi, 1)
 
 

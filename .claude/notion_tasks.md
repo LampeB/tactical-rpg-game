@@ -225,11 +225,6 @@
 
 ## World
 
-### In Progress
-| Name | Notion ID |
-|---|---|
-| Passive tree: JSON source + O(1) Dictionary cache | 36b7700f-d0fb-8108-8f93-c5b51f06e1a7 |
-
 ### Todo
 | Name | Notion ID |
 |---|---|
@@ -261,6 +256,7 @@
 | Hide and confine mouse cursor during right-click camera orbit | 31d7700f-d0fb-8176-81e6-d3457debd704 |
 | Sprint option on overworld (hold Shift to run faster) | 3217700f-d0fb-81e4-b9df-fc2e8453d162 |
 | Make skill tree connections non-directional (symmetric adjacency) | 3147700f-d0fb-81f1-97ef-fdb331aa69c6 |
+| Passive tree: JSON source + O(1) Dictionary cache | 36b7700f-d0fb-8108-8f93-c5b51f06e1a7 |
 | Party management NPC/location (recruit, dismiss, swap roster) | 3147700f-d0fb-8187-8530-dd486e9eac4b |
 | Day/night cycle with sun/moon discs, stars, and moon phases | 31d7700f-d0fb-81ca-8369-d82f8404b36c |
 | NPC wandering patrol system (random movement within radius) | 3217700f-d0fb-8128-98dd-dd676430ec81 |
