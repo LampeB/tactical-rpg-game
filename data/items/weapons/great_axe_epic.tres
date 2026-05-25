@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_0nhhr"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_9gt63"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_2v9gl"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_wqm52"]
+[ext_resource type="Resource" path="res://data/shapes/shape_axe.tres" id="5_5aq12"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/great_axe.png" id="6_g5g7r"]
+[ext_resource type="Resource" path="res://data/skills/power_strike_iii.tres" id="7_mwtkf"]
+
+[sub_resource type="Resource" id="Resource_sb8eq"]
+script = ExtResource("3_2v9gl")
+stat = 4
+value = 36.0
+
+[resource]
+script = ExtResource("1_0nhhr")
+id = "great_axe_epic"
+display_name = "Great Axe"
+description = "A towering double-headed axe that splits foes in two."
+icon = ExtResource("6_g5g7r")
+category = 6
+rarity = 5
+hand_slots_required = 2
+armor_slot = 6
+shape = ExtResource("5_5aq12")
+stat_modifiers = Array[ExtResource("3_2v9gl")]([SubResource("Resource_sb8eq")])
+base_power = 36
+base_price = 374

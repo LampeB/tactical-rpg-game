@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_0ofal"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_nzoi2"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_iu8si"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_q2qx2"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_doh58"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/morning_star.png" id="6_44t10"]
+[ext_resource type="Resource" path="res://data/skills/shield_bash_iii.tres" id="7_7mu17"]
+
+[sub_resource type="Resource" id="Resource_fn054"]
+script = ExtResource("3_iu8si")
+stat = 4
+value = 21.0
+
+[resource]
+script = ExtResource("1_0ofal")
+id = "morning_star_epic"
+display_name = "Morning Star"
+description = "A heavy spiked mace that punctures the thickest plate."
+icon = ExtResource("6_44t10")
+category = 1
+rarity = 5
+hand_slots_required = 1
+armor_slot = 1
+shape = ExtResource("5_doh58")
+stat_modifiers = Array[ExtResource("3_iu8si")]([SubResource("Resource_fn054")])
+base_power = 21
+base_price = 273

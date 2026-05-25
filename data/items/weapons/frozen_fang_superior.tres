@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_r0sva"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_ts2oo"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_e2t4q"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_ezrhg"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_5zhvy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/frozen_fang.png" id="6_l5g9g"]
+[ext_resource type="Resource" path="res://data/status_effects/chilled.tres" id="7_38af7"]
+[ext_resource type="Resource" path="res://data/skills/backstab_ii.tres" id="8_q3yn3"]
+
+[sub_resource type="Resource" id="Resource_x9mpg"]
+script = ExtResource("3_e2t4q")
+stat = 4
+value = 8.0
+
+[resource]
+script = ExtResource("1_r0sva")
+id = "frozen_fang_superior"
+display_name = "Frozen Fang"
+description = "A blade of eternal ice that numbs on contact. Foes feel the cold long after the cut."
+icon = ExtResource("6_l5g9g")
+category = 4
+rarity = 4
+hand_slots_required = 1
+armor_slot = 4
+shape = ExtResource("5_5zhvy")
+stat_modifiers = Array[ExtResource("3_e2t4q")]([SubResource("Resource_x9mpg")])
+base_power = 8
+innate_status_effect = ExtResource("7_38af7")
+innate_status_effect_chance = 0.4
+innate_status_stacks = 2
+innate_crit_status_stacks = 3
+granted_skills = Array[ExtResource("4_ezrhg")]([ExtResource("8_q3yn3")])
+base_price = 170

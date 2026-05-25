@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_6xl4l"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_k0ac2"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_z394r"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_xdr25"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_zljn8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/falchion.png" id="6_bv7en"]
+[ext_resource type="Resource" path="res://data/skills/slash_iii.tres" id="7_w829i"]
+[ext_resource type="Resource" path="res://data/skills/power_strike_iii.tres" id="8_507xk"]
+
+[sub_resource type="Resource" id="Resource_8fvkg"]
+script = ExtResource("3_z394r")
+stat = 4
+value = 29.0
+
+[resource]
+script = ExtResource("1_6xl4l")
+id = "falchion_ascended"
+display_name = "Falchion"
+description = "A heavy single-edged blade favored by veteran soldiers."
+icon = ExtResource("6_bv7en")
+rarity = 7
+hand_slots_required = 1
+armor_slot = 0
+shape = ExtResource("5_zljn8")
+stat_modifiers = Array[ExtResource("3_z394r")]([SubResource("Resource_8fvkg")])
+base_power = 29
+base_price = 444

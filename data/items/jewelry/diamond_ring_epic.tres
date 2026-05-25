@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_ly9my"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2_9keze"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="3_1ow26"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/ring_common.png" id="4_9gurh"]
+
+[sub_resource type="Resource" id="Resource_tnnas"]
+script = ExtResource("2_9keze")
+stat = 8
+value = 15.0
+
+[resource]
+script = ExtResource("1_ly9my")
+id = "diamond_ring_epic"
+display_name = "Diamond Ring"
+description = "A flawless diamond that catches every glint of light. Sharpens the killer instinct."
+icon = ExtResource("4_9gurh")
+item_type = 1
+category = 13
+rarity = 5
+armor_slot = 13
+shape = ExtResource("3_1ow26")
+stat_modifiers = Array[ExtResource("2_9keze")]([SubResource("Resource_tnnas")])
+base_price = 352

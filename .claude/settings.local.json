@@ -34,7 +34,18 @@
       "PowerShell(\\(Get-Content \"e:\\\\Projects\\\\tactical-rpg-game\\\\.claude\\\\notion_tasks.md\"\\)[3])",
       "PowerShell(\\(Get-Content \"e:\\\\Projects\\\\tactical-rpg-game\\\\.claude\\\\notion_tasks.md\"\\)[4])",
       "Bash(Get-Content \"C:\\\\Users\\\\thoma\\\\.claude\\\\projects\\\\e--Projects-tactical-rpg-game\\\\503d5aee-ad74-4a3b-b2c1-b9b2522cb3d0\\\\tool-results\\\\bapglbr1f.txt\")",
-      "Bash(Select-Object -Last 30)"
+      "Bash(Select-Object -Last 30)",
+      "Bash(chest)",
+      "Bash(helmet)",
+      "Bash(helm)",
+      "Bash(plate)",
+      "Bash(mail)",
+      "Bash(leather)",
+      "Bash(glove\")",
+      "Bash(dir /b \"e:\\\\Projects\\\\tactical-rpg-game\\\\assets\\\\sprites\\\\items\\\\\" 2>&1 | findstr /i \"boot chest helmet helm plate mail leather glove\")",
+      "PowerShell(Get-ChildItem \"e:\\\\Projects\\\\tactical-rpg-game\\\\assets\\\\sprites\\\\items\\\\\" | Where-Object { $_.Name -match \"boot|chest|helmet|plate|glove|leather\" } | Select-Object -ExpandProperty Name)",
+      "Bash(Get-ChildItem -Path \"e:\\\\Projects\\\\tactical-rpg-game\" -Recurse -Directory)",
+      "Bash(Select-Object -ExpandProperty FullName)"
     ],
     "additionalDirectories": [
       "\\tmp"

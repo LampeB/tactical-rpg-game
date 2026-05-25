@@ -14,12 +14,15 @@ enum ItemType {
 }
 
 enum Rarity {
-	COMMON,         ## Green - T1
-	MAGIC,          ## Blue - T2
-	RARE,           ## Purple - T3
-	MYTHIC,         ## Orange - T4
-	LEGENDARY,      ## Red - T5
-	UNIQUE,         ## Gold - T6
+	COMMON    = 0,  ## Green - T1
+	UNCOMMON  = 1,  ## Blue - T2
+	RARE      = 2,  ## Purple - T3
+	ELITE     = 3,  ## Orange - T4
+	SUPERIOR  = 4,  ## Amber - T5
+	EPIC      = 5,  ## Crimson - T6
+	LEGENDARY = 6,  ## Dark red - T7
+	ASCENDED  = 7,  ## Deep purple - T8
+	UNIQUE    = 8,  ## Gold - T9
 }
 
 enum EquipmentCategory {

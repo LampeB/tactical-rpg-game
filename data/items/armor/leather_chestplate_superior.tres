@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_0qkht"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_3rvzq"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_5xy5x"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_0ds58"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_j6ref"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/leather_chestplate.png" id="6_cjxnz"]
+
+[sub_resource type="Resource" id="Resource_z9ctp"]
+script = ExtResource("3_5xy5x")
+stat = 5
+value = 10.0
+
+[sub_resource type="Resource" id="Resource_8y2xk"]
+script = ExtResource("3_5xy5x")
+stat = 2
+value = 5.0
+
+[sub_resource type="Resource" id="Resource_lmtmp"]
+script = ExtResource("3_5xy5x")
+stat = 8
+value = 5.0
+
+[resource]
+script = ExtResource("1_0qkht")
+id = "leather_chestplate_superior"
+display_name = "Leather Vest"
+description = "A form-fitting vest of hardened leather. Favored by scouts and thieves alike."
+icon = ExtResource("6_cjxnz")
+item_type = 1
+category = 8
+rarity = 4
+armor_slot = 8
+shape = ExtResource("5_j6ref")
+stat_modifiers = Array[ExtResource("3_5xy5x")]([SubResource("Resource_z9ctp"), SubResource("Resource_8y2xk"), SubResource("Resource_lmtmp")])
+base_price = 187

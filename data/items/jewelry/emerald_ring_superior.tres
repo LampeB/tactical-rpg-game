@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_m8c4c"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2_ux836"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="3_remb1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/ring_common.png" id="4_k5u14"]
+
+[sub_resource type="Resource" id="Resource_xbxbc"]
+script = ExtResource("2_ux836")
+stat = 0
+value = 65.0
+
+[resource]
+script = ExtResource("1_m8c4c")
+id = "emerald_ring_superior"
+display_name = "Emerald Ring"
+description = "A verdant emerald pulsing with vitality. The wearer feels invigorated."
+icon = ExtResource("4_k5u14")
+item_type = 1
+category = 13
+rarity = 4
+armor_slot = 13
+shape = ExtResource("3_remb1")
+stat_modifiers = Array[ExtResource("2_ux836")]([SubResource("Resource_xbxbc")])
+base_price = 272

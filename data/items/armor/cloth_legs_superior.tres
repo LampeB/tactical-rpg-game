@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_sybld"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_a4w5l"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_nbqlo"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_evvrs"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_cxjvk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/cloth_boots.png" id="6_vcs69"]
+
+[sub_resource type="Resource" id="Resource_w14yg"]
+script = ExtResource("3_nbqlo")
+stat = 7
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_h6ljb"]
+script = ExtResource("3_nbqlo")
+stat = 1
+value = 21.0
+
+[sub_resource type="Resource" id="Resource_swzur"]
+script = ExtResource("3_nbqlo")
+stat = 2
+value = 3.0
+
+[resource]
+script = ExtResource("1_sybld")
+id = "cloth_legs_superior"
+display_name = "Cloth Trousers"
+description = "Loose-fitting trousers sewn with glyphs of warding. Move freely, think clearly."
+icon = ExtResource("6_vcs69")
+item_type = 1
+category = 10
+rarity = 4
+armor_slot = 10
+shape = ExtResource("5_cxjvk")
+stat_modifiers = Array[ExtResource("3_nbqlo")]([SubResource("Resource_w14yg"), SubResource("Resource_h6ljb"), SubResource("Resource_swzur")])
+base_price = 119

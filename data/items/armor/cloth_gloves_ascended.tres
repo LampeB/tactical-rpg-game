@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_qakfp"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_ia8rt"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_zffa0"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_ymmoj"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_fa03v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/cloth_gloves.png" id="6_z204d"]
+
+[sub_resource type="Resource" id="Resource_hk0d3"]
+script = ExtResource("3_zffa0")
+stat = 6
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_hunum"]
+script = ExtResource("3_zffa0")
+stat = 7
+value = 4.0
+
+[resource]
+script = ExtResource("1_qakfp")
+id = "cloth_gloves_ascended"
+display_name = "Cloth Wraps"
+description = "Spell-threaded bandages that channel magic through the fingertips."
+icon = ExtResource("6_z204d")
+item_type = 1
+category = 9
+rarity = 7
+armor_slot = 9
+shape = ExtResource("5_fa03v")
+stat_modifiers = Array[ExtResource("3_zffa0")]([SubResource("Resource_hk0d3"), SubResource("Resource_hunum")])
+base_price = 148

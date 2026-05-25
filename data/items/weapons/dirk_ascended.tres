@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_jqbbq"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_ow9bo"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_1lxd9"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_4agog"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_dpj03"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/dirk.png" id="6_u29mz"]
+[ext_resource type="Resource" path="res://data/skills/backstab_iii.tres" id="7_9id16"]
+
+[sub_resource type="Resource" id="Resource_cfefn"]
+script = ExtResource("3_1lxd9")
+stat = 4
+value = 21.0
+
+[sub_resource type="Resource" id="Resource_ifa5k"]
+script = ExtResource("3_1lxd9")
+stat = 2
+value = 13.0
+
+[resource]
+script = ExtResource("1_jqbbq")
+id = "dirk_ascended"
+display_name = "Dirk"
+description = "A long thrusting dagger favored by naval fighters."
+icon = ExtResource("6_u29mz")
+category = 4
+rarity = 7
+hand_slots_required = 1
+armor_slot = 4
+shape = ExtResource("5_dpj03")
+stat_modifiers = Array[ExtResource("3_1lxd9")]([SubResource("Resource_cfefn"), SubResource("Resource_ifa5k")])
+base_power = 21
+base_price = 370

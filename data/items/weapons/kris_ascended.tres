@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_529o5"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_ajqna"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_1zkoc"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_tpxl8"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_8oiwd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/kris.png" id="6_85gao"]
+[ext_resource type="Resource" path="res://data/skills/backstab_iii.tres" id="7_sin2d"]
+
+[sub_resource type="Resource" id="Resource_m0cf4"]
+script = ExtResource("3_1zkoc")
+stat = 4
+value = 21.0
+
+[sub_resource type="Resource" id="Resource_550r7"]
+script = ExtResource("3_1zkoc")
+stat = 2
+value = 13.0
+
+[resource]
+script = ExtResource("1_529o5")
+id = "kris_ascended"
+display_name = "Kris"
+description = "A wavy-bladed dagger that leaves jagged wounds."
+icon = ExtResource("6_85gao")
+category = 4
+rarity = 7
+hand_slots_required = 1
+armor_slot = 4
+shape = ExtResource("5_8oiwd")
+stat_modifiers = Array[ExtResource("3_1zkoc")]([SubResource("Resource_m0cf4"), SubResource("Resource_550r7")])
+base_power = 21
+base_price = 333

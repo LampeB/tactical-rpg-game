@@ -20,8 +20,8 @@ const TURN_TIME_BASE := 100.0       ## ATB turn time divisor (time_increment = B
 const ENEMY_SKILL_CHANCE := 0.6     ## 60% chance for enemy AI to use a skill vs basic attack
 
 # === TIER SCALING ===
-const TIER_BASE_POWER := [5, 8, 13, 21, 35, 50]
-const TIER_PRICE_MULTIPLIER := [1.0, 2.5, 6.0, 15.0, 40.0, 100.0]
+const TIER_BASE_POWER := [5, 8, 13, 21, 28, 35, 42, 50, 60]
+const TIER_PRICE_MULTIPLIER := [1.0, 2.5, 6.0, 15.0, 25.0, 40.0, 65.0, 100.0, 150.0]
 
 # === ECONOMY ===
 const STARTING_GOLD := 100
@@ -80,32 +80,41 @@ const CHARACTER_DEFAULT_COLOR := Color(0.5, 0.5, 0.5)
 
 # === COLORS (for rarity display — matches inventory color palette) ===
 const RARITY_COLORS := {
-	Enums.Rarity.COMMON: Color(0.38, 0.65, 0.45),      # Green
-	Enums.Rarity.MAGIC: Color(0.35, 0.60, 0.75),       # Steel blue
-	Enums.Rarity.RARE: Color(0.45, 0.30, 0.60),        # Purple
-	Enums.Rarity.MYTHIC: Color(0.90, 0.55, 0.25),      # Orange
+	Enums.Rarity.COMMON:    Color(0.38, 0.65, 0.45),   # Green
+	Enums.Rarity.UNCOMMON:  Color(0.35, 0.60, 0.75),   # Steel blue
+	Enums.Rarity.RARE:      Color(0.45, 0.30, 0.60),   # Purple
+	Enums.Rarity.ELITE:     Color(0.90, 0.55, 0.25),   # Orange
+	Enums.Rarity.SUPERIOR:  Color(0.88, 0.42, 0.12),   # Deep amber
+	Enums.Rarity.EPIC:      Color(0.82, 0.18, 0.22),   # Crimson
 	Enums.Rarity.LEGENDARY: Color(0.70, 0.15, 0.15),   # Dark red
-	Enums.Rarity.UNIQUE: Color(0.70, 0.70, 0.30),      # Gold/olive
+	Enums.Rarity.ASCENDED:  Color(0.55, 0.10, 0.65),   # Deep purple
+	Enums.Rarity.UNIQUE:    Color(0.70, 0.70, 0.30),   # Gold/olive
 }
 
 ## Colorblind-safe palette (Okabe-Ito inspired, distinguishable for all CVD types).
 const RARITY_COLORS_COLORBLIND := {
-	Enums.Rarity.COMMON: Color(0.38, 0.65, 0.45),      # Green
-	Enums.Rarity.MAGIC: Color(0.0, 0.45, 0.70),        # Blue
-	Enums.Rarity.RARE: Color(0.45, 0.30, 0.60),        # Purple
-	Enums.Rarity.MYTHIC: Color(0.90, 0.55, 0.25),      # Orange
+	Enums.Rarity.COMMON:    Color(0.38, 0.65, 0.45),   # Green
+	Enums.Rarity.UNCOMMON:  Color(0.0, 0.45, 0.70),    # Blue
+	Enums.Rarity.RARE:      Color(0.45, 0.30, 0.60),   # Purple
+	Enums.Rarity.ELITE:     Color(0.90, 0.55, 0.25),   # Orange
+	Enums.Rarity.SUPERIOR:  Color(0.85, 0.35, 0.05),   # Dark orange
+	Enums.Rarity.EPIC:      Color(0.80, 0.10, 0.10),   # Bright red
 	Enums.Rarity.LEGENDARY: Color(0.80, 0.15, 0.55),   # Reddish purple
-	Enums.Rarity.UNIQUE: Color(0.95, 0.90, 0.25),      # Yellow
+	Enums.Rarity.ASCENDED:  Color(0.60, 0.05, 0.70),   # Deep magenta
+	Enums.Rarity.UNIQUE:    Color(0.95, 0.90, 0.25),   # Yellow
 }
 
 ## Inventory slot colors — 4 states per rarity: bg_normal, border_normal, bg_unselected, border_unselected
 const RARITY_SLOT_COLORS := {
-	Enums.Rarity.COMMON: [Color(0.35, 0.55, 0.40), Color(0.45, 0.72, 0.50), Color(0.18, 0.28, 0.20), Color(0.25, 0.40, 0.28)],
-	Enums.Rarity.MAGIC: [Color(0.32, 0.55, 0.68), Color(0.42, 0.68, 0.80), Color(0.18, 0.30, 0.38), Color(0.22, 0.35, 0.42)],
-	Enums.Rarity.RARE: [Color(0.40, 0.25, 0.55), Color(0.55, 0.38, 0.70), Color(0.15, 0.12, 0.28), Color(0.28, 0.20, 0.42)],
-	Enums.Rarity.MYTHIC: [Color(0.85, 0.50, 0.22), Color(0.92, 0.62, 0.35), Color(0.48, 0.30, 0.12), Color(0.55, 0.38, 0.18)],
+	Enums.Rarity.COMMON:    [Color(0.35, 0.55, 0.40), Color(0.45, 0.72, 0.50), Color(0.18, 0.28, 0.20), Color(0.25, 0.40, 0.28)],
+	Enums.Rarity.UNCOMMON:  [Color(0.32, 0.55, 0.68), Color(0.42, 0.68, 0.80), Color(0.18, 0.30, 0.38), Color(0.22, 0.35, 0.42)],
+	Enums.Rarity.RARE:      [Color(0.40, 0.25, 0.55), Color(0.55, 0.38, 0.70), Color(0.15, 0.12, 0.28), Color(0.28, 0.20, 0.42)],
+	Enums.Rarity.ELITE:     [Color(0.85, 0.50, 0.22), Color(0.92, 0.62, 0.35), Color(0.48, 0.30, 0.12), Color(0.55, 0.38, 0.18)],
+	Enums.Rarity.SUPERIOR:  [Color(0.80, 0.38, 0.10), Color(0.90, 0.50, 0.18), Color(0.45, 0.22, 0.06), Color(0.55, 0.28, 0.10)],
+	Enums.Rarity.EPIC:      [Color(0.70, 0.15, 0.18), Color(0.85, 0.22, 0.25), Color(0.35, 0.10, 0.10), Color(0.48, 0.14, 0.14)],
 	Enums.Rarity.LEGENDARY: [Color(0.55, 0.12, 0.12), Color(0.72, 0.20, 0.20), Color(0.22, 0.10, 0.08), Color(0.35, 0.12, 0.10)],
-	Enums.Rarity.UNIQUE: [Color(0.60, 0.62, 0.28), Color(0.80, 0.82, 0.35), Color(0.28, 0.32, 0.15), Color(0.40, 0.42, 0.25)],
+	Enums.Rarity.ASCENDED:  [Color(0.45, 0.08, 0.55), Color(0.60, 0.12, 0.72), Color(0.22, 0.06, 0.28), Color(0.32, 0.08, 0.40)],
+	Enums.Rarity.UNIQUE:    [Color(0.60, 0.62, 0.28), Color(0.80, 0.82, 0.35), Color(0.28, 0.32, 0.15), Color(0.40, 0.42, 0.25)],
 }
 
 ## Inventory backdrop color
@@ -159,12 +168,15 @@ const ELEMENT_NAMES := {
 }
 
 const RARITY_NAMES := {
-	Enums.Rarity.COMMON: "Common",
-	Enums.Rarity.MAGIC: "Magic",
-	Enums.Rarity.RARE: "Rare",
-	Enums.Rarity.MYTHIC: "Mythic",
+	Enums.Rarity.COMMON:    "Common",
+	Enums.Rarity.UNCOMMON:  "Uncommon",
+	Enums.Rarity.RARE:      "Rare",
+	Enums.Rarity.ELITE:     "Elite",
+	Enums.Rarity.SUPERIOR:  "Superior",
+	Enums.Rarity.EPIC:      "Epic",
 	Enums.Rarity.LEGENDARY: "Legendary",
-	Enums.Rarity.UNIQUE: "Unique",
+	Enums.Rarity.ASCENDED:  "Ascended",
+	Enums.Rarity.UNIQUE:    "Unique",
 }
 
 # === UI COLORS ===

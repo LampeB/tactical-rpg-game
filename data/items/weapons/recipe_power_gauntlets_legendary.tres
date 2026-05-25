@@ -12,6 +12,6 @@ id = "recipe_power_gauntlets_legendary"
 display_name = "Blueprint: Iron Fists"
 description = "Forging plans for gauntlets that amplify striking force. Bring this to a blacksmith."
 item_type = 5
-rarity = 4
+rarity = 6
 shape = ExtResource("2_qvry0")
 base_price = 288

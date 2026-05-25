@@ -404,6 +404,9 @@ func _try_place_on_player_grid(grid_pos: Vector2i) -> void:
 	# Check for item upgrade
 	var target: GridInventory.PlacedItem = inv.get_item_at(grid_pos)
 	if target and ItemUpgradeSystem.can_upgrade(_dragged_item, target.item_data):
+		if not ItemUpgradeSystem.has_catalyst(GameManager.party.stash, _dragged_item.rarity, _dragged_item.item_type):
+			EventBus.show_message.emit("Requires " + ItemUpgradeSystem.get_catalyst_name(_dragged_item.rarity, _dragged_item.item_type))
+			return
 		_perform_player_grid_upgrade(inv, target)
 		return
 
@@ -432,14 +435,20 @@ func _try_place_on_player_grid(grid_pos: Vector2i) -> void:
 
 
 func _perform_player_grid_upgrade(inv: GridInventory, target_placed: GridInventory.PlacedItem) -> void:
+	var from_rarity: Enums.Rarity = target_placed.item_data.rarity
+	var from_type: Enums.ItemType = target_placed.item_data.item_type
+	var needs_cat: bool = not ItemUpgradeSystem.requires_catalyst(from_rarity, from_type).is_empty()
 	var upgraded_item: ItemData = ItemUpgradeSystem.create_upgraded_item(target_placed.item_data)
 	var target_pos: Vector2i = target_placed.grid_position
 	var target_rot: int = target_placed.rotation
+	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, from_rarity, from_type)
 	inv.remove_item(target_placed)
 
 	var new_placed: GridInventory.PlacedItem = inv.place_item(upgraded_item, target_pos, target_rot)
 	if new_placed:
 		EventBus.inventory_changed.emit(_current_character_id)
+		if needs_cat:
+			EventBus.stash_changed.emit()
 		_grid_panel.refresh()
 		_update_loot_count()
 		DebugLogger.log_info("UPGRADE! %s + %s -> %s" % [
@@ -459,6 +468,9 @@ func _try_place_on_loot_grid(grid_pos: Vector2i) -> void:
 	# Check for upgrade on loot grid
 	var target: GridInventory.PlacedItem = _loot_inventory.get_item_at(grid_pos)
 	if target and ItemUpgradeSystem.can_upgrade(_dragged_item, target.item_data):
+		if not ItemUpgradeSystem.has_catalyst(GameManager.party.stash, _dragged_item.rarity, _dragged_item.item_type):
+			EventBus.show_message.emit("Requires " + ItemUpgradeSystem.get_catalyst_name(_dragged_item.rarity, _dragged_item.item_type))
+			return
 		_perform_loot_grid_upgrade(target)
 		return
 
@@ -494,6 +506,9 @@ func _try_place_on_loot_grid(grid_pos: Vector2i) -> void:
 
 
 func _perform_loot_grid_upgrade(target_placed: GridInventory.PlacedItem) -> void:
+	var from_rarity: Enums.Rarity = target_placed.item_data.rarity
+	var from_type: Enums.ItemType = target_placed.item_data.item_type
+	var needs_cat: bool = not ItemUpgradeSystem.requires_catalyst(from_rarity, from_type).is_empty()
 	var upgraded_item: ItemData = ItemUpgradeSystem.create_upgraded_item(target_placed.item_data)
 	var target_pos: Vector2i = target_placed.grid_position
 	var target_rot: int = target_placed.rotation
@@ -502,11 +517,15 @@ func _perform_loot_grid_upgrade(target_placed: GridInventory.PlacedItem) -> void
 	var target_was_inv: bool = _inventory_items_on_loot_grid.has(target_placed)
 	_inventory_items_on_loot_grid.erase(target_placed)
 
+	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, from_rarity, from_type)
 	_loot_inventory.remove_item(target_placed)
 	var new_placed: GridInventory.PlacedItem = _loot_inventory.place_item(upgraded_item, target_pos, target_rot)
 
 	if new_placed and target_was_inv:
 		_inventory_items_on_loot_grid[new_placed] = true
+
+	if needs_cat:
+		EventBus.stash_changed.emit()
 
 	DebugLogger.log_info("LOOT UPGRADE! %s + %s -> %s" % [
 		_dragged_item.display_name,
@@ -565,6 +584,35 @@ func _update_drag_preview() -> void:
 	var over_discard: bool = _discard_zone.get_global_rect().has_point(get_global_mouse_position())
 	_highlight_discard_zone(over_discard)
 
+	# Merge-preview tooltip: show when cursor is over a matching item (same id + rarity)
+	var mouse_pos: Vector2 = get_global_mouse_position()
+	var merge_candidate: ItemData = null
+
+	var inv: GridInventory = _grid_inventories.get(_current_character_id)
+	if inv and _grid_panel.get_global_rect().has_point(mouse_pos):
+		var gp: Vector2i = _grid_panel.world_to_grid(mouse_pos)
+		var placed: GridInventory.PlacedItem = inv.get_item_at(gp)
+		if placed and ItemUpgradeSystem.can_upgrade(_dragged_item, placed.item_data):
+			merge_candidate = placed.item_data
+
+	if not merge_candidate and _loot_grid_panel.get_global_rect().has_point(mouse_pos):
+		var gp: Vector2i = _loot_grid_panel.world_to_grid(mouse_pos)
+		var placed: GridInventory.PlacedItem = _loot_inventory.get_item_at(gp)
+		if placed and ItemUpgradeSystem.can_upgrade(_dragged_item, placed.item_data):
+			merge_candidate = placed.item_data
+
+	if not merge_candidate and _stash_panel.is_mouse_over():
+		var slot_info: Dictionary = _stash_panel.get_item_at_global_pos(mouse_pos)
+		if not slot_info.is_empty():
+			var stash_item: ItemData = slot_info.get("item") as ItemData
+			if stash_item and ItemUpgradeSystem.can_upgrade(_dragged_item, stash_item):
+				merge_candidate = stash_item
+
+	if merge_candidate:
+		_item_tooltip.show_merge_preview(_dragged_item, GameManager.party.stash, mouse_pos)
+	else:
+		_item_tooltip.hide_tooltip()
+
 
 func _end_drag() -> void:
 	_drag_state = DragState.IDLE
@@ -606,6 +654,9 @@ func _on_stash_item_clicked(item: ItemData, index: int) -> void:
 	if _drag_state == DragState.DRAGGING:
 		# Check for upgrade
 		if ItemUpgradeSystem.can_upgrade(_dragged_item, item):
+			if not ItemUpgradeSystem.has_catalyst(GameManager.party.stash, _dragged_item.rarity, _dragged_item.item_type):
+				EventBus.show_message.emit("Requires " + ItemUpgradeSystem.get_catalyst_name(_dragged_item.rarity, _dragged_item.item_type))
+				return
 			_perform_stash_upgrade(item, index)
 			return
 		# Drop current item to stash
@@ -682,6 +733,7 @@ func _perform_stash_upgrade(target_item: ItemData, target_index: int) -> void:
 	_end_drag()
 	GameManager.party.stash.remove_at(target_index)
 	GameManager.party.force_add_to_stash(upgraded_item)
+	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, target_item.rarity, target_item.item_type)
 	_stash_panel.refresh(GameManager.party.stash)
 	EventBus.stash_changed.emit()
 	DebugLogger.log_info("STASH UPGRADE! %s + %s -> %s" % [

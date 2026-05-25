@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_axi7s"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2_2xozr"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="3_eb9qa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/ring_common.png" id="4_a8bob"]
+
+[sub_resource type="Resource" id="Resource_o67ro"]
+script = ExtResource("2_2xozr")
+stat = 5
+value = 21.0
+
+[sub_resource type="Resource" id="Resource_imdn7"]
+script = ExtResource("2_2xozr")
+stat = 0
+value = 63.0
+
+[resource]
+script = ExtResource("1_axi7s")
+id = "gold_medallion_ascended"
+display_name = "Gold Medallion"
+description = "A heavy gold medallion engraved with wards. A bulwark against harm."
+icon = ExtResource("4_a8bob")
+item_type = 1
+category = 12
+rarity = 7
+armor_slot = 12
+shape = ExtResource("3_eb9qa")
+stat_modifiers = Array[ExtResource("2_2xozr")]([SubResource("Resource_o67ro"), SubResource("Resource_imdn7")])
+base_price = 1110

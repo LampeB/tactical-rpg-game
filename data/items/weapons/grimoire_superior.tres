@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_wtpyj"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_ds61e"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_s91xu"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_7knev"]
+[ext_resource type="Resource" path="res://data/shapes/shape_2x2.tres" id="5_v70p0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/grimoire.png" id="6_g31pi"]
+[ext_resource type="Resource" path="res://data/skills/fire_bolt_ii.tres" id="7_1p4nt"]
+[ext_resource type="Resource" path="res://data/skills/ice_shard_ii.tres" id="8_z6j78"]
+
+[sub_resource type="Resource" id="Resource_3wpiq"]
+script = ExtResource("3_s91xu")
+stat = 6
+value = 29.0
+
+[resource]
+script = ExtResource("1_wtpyj")
+id = "grimoire_superior"
+display_name = "Grimoire"
+description = "A tome of forbidden knowledge, heavy with power."
+icon = ExtResource("6_g31pi")
+category = 3
+rarity = 4
+hand_slots_required = 1
+armor_slot = 3
+shape = ExtResource("5_v70p0")
+stat_modifiers = Array[ExtResource("3_s91xu")]([SubResource("Resource_3wpiq")])
+magical_power = 18
+base_price = 238

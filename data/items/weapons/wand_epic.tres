@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_wp36f"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_x126u"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_3lk0u"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_x6rsl"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_uoon2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/wand.png" id="6_27cqx"]
+[ext_resource type="Resource" path="res://data/skills/fire_bolt_iii.tres" id="7_828p2"]
+
+[sub_resource type="Resource" id="Resource_kjp6k"]
+script = ExtResource("3_3lk0u")
+stat = 6
+value = 18.0
+
+[resource]
+script = ExtResource("1_wp36f")
+id = "wand_epic"
+display_name = "Wand"
+description = "A slender focus for channeling quick bursts of magic."
+icon = ExtResource("6_27cqx")
+category = 3
+rarity = 5
+hand_slots_required = 1
+armor_slot = 3
+shape = ExtResource("5_uoon2")
+stat_modifiers = Array[ExtResource("3_3lk0u")]([SubResource("Resource_kjp6k")])
+magical_power = 12
+base_price = 198

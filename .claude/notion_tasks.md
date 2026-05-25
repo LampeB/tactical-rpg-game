@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 353 (Todo: 48, Done: 247, OnHold: 7, Canceled: 51) -->
-<\!-- Last updated: 2026-05-23 (Phases 4–11 replanned: 8 new task entries created covering cleanup through persistence) -->
+<\!-- Total tasks: 358 (Todo: 52, Done: 248, OnHold: 7, Canceled: 51) -->
+<\!-- Last updated: 2026-05-24 (rarity expansion 6→9 tiers complete) -->
 
 ## Prerequisites
 
@@ -59,6 +59,7 @@
 | Design contextual combat environment system — room type to battle background | 3687700f-d0fb-815c-b5af-faeba0398367 |
 | Dynamic enemy respawning system | 3477700f-d0fb-81a7-bc85-c28fa6540caa |
 | Dynamic spell lighting (temporary lights on fireballs, explosions, healing) | 31a7700f-d0fb-81d9-b5fd-dad335dd6b8e |
+| Enemy drop rates (per-enemy loot tables with rarity-based chances) | 36a7700f-d0fb-8139-8efc-e59e50705724 |
 | Investigate 3D combat scene — assess current state and identify what works | 3687700f-d0fb-8103-b62e-f117d09dfd3d |
 
 ### Done
@@ -102,10 +103,13 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Shop restock policy (potions restock; weapons/gems/armor do not) | 36a7700f-d0fb-81de-9ee5-db85461c633c |
 
 ### Done
 | Name | Notion ID |
 |---|---|
+| Merge catalysts: whetstone system (consumable required to merge above Uncommon) | 36a7700f-d0fb-81a1-ab63-f3bcda605588 |
+| Rarity expansion: 6 → 9 tiers (enum, constants, upgrade system, generator) | 36a7700f-d0fb-81a8-aa12-d4820bf46a1f |
 | Fix: InventoryUndo doesn't store to_rotation on move (undo restores wrong rotation) | 31e7700f-d0fb-81e1-adc8-d2f1d325ecbd |
 | Allow modifiers (gems) to affect armor items | 3147700f-d0fb-81d1-af2d-f10546c9ff49 |
 | Design unique legendary items with special effects | 3147700f-d0fb-816e-a5dc-f950c0edc8c2 |
@@ -227,6 +231,7 @@
 | 3D lighting system (DirectionalLight, ambient, per-zone lighting profiles) | 31a7700f-d0fb-8145-a7c2-ef8d8cde6072 |
 | Encounter battle map variants (5-8 small static backgrounds) | 34f7700f-d0fb-8177-a385-e380baffcae9 |
 | Expand passive skill tree (PoE-style, 1000-1500 nodes) | 3147700f-d0fb-8186-a0b1-d7f151d23b39 |
+| Mercenary Guild + procedural Task board (missions + procedural tasks, 5 slots) | 36a7700f-d0fb-8113-9e15-c7d409c4d212 |
 | Multi-hub system + travel UI (3-5 hubs across the game) | 34f7700f-d0fb-81c5-a0c2-ed34ca69f130 |
 
 ### Done

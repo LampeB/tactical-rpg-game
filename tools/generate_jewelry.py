@@ -38,8 +38,11 @@ RARITIES = [
     {"name": "uncommon",  "enum_val": 1, "power_mult": 1.4,  "price_mult": 1.56},
     {"name": "rare",      "enum_val": 2, "power_mult": 1.8,  "price_mult": 2.04},
     {"name": "elite",     "enum_val": 3, "power_mult": 2.2,  "price_mult": 2.64},
-    {"name": "legendary", "enum_val": 4, "power_mult": 3.0,  "price_mult": 3.60},
-    {"name": "unique",    "enum_val": 5, "power_mult": 4.0,  "price_mult": 4.80},
+    {"name": "superior",  "enum_val": 4, "power_mult": 2.6,  "price_mult": 3.40},
+    {"name": "epic",      "enum_val": 5, "power_mult": 3.0,  "price_mult": 4.40},
+    {"name": "legendary", "enum_val": 6, "power_mult": 3.6,  "price_mult": 5.70},
+    {"name": "ascended",  "enum_val": 7, "power_mult": 4.2,  "price_mult": 7.40},
+    {"name": "unique",    "enum_val": 8, "power_mult": 5.0,  "price_mult": 9.60},
 ]
 
 # --- Shape paths ---
@@ -57,6 +60,9 @@ RING_ICONS = {
     3: "res://assets/sprites/items/ring_common.png",
     4: "res://assets/sprites/items/ring_common.png",
     5: "res://assets/sprites/items/ring_common.png",
+    6: "res://assets/sprites/items/ring_common.png",
+    7: "res://assets/sprites/items/ring_common.png",
+    8: "res://assets/sprites/items/ring_common.png",
 }
 
 NECKLACE_ICON = "res://assets/sprites/items/ring_common.png"  # placeholder until necklace art exists

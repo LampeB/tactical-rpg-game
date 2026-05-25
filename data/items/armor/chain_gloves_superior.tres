@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_gjhz9"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_779a3"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_py0lm"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_0zbz9"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_qgspv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/chain_gloves.png" id="6_p101g"]
+
+[sub_resource type="Resource" id="Resource_ppt45"]
+script = ExtResource("3_py0lm")
+stat = 5
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_h7o2p"]
+script = ExtResource("3_py0lm")
+stat = 4
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_bg9gf"]
+script = ExtResource("3_py0lm")
+stat = 7
+value = 3.0
+
+[resource]
+script = ExtResource("1_gjhz9")
+id = "chain_gloves_superior"
+display_name = "Chain Gauntlets"
+description = "Chain-linked gloves with padded palms. Protect without sacrificing grip."
+icon = ExtResource("6_p101g")
+item_type = 1
+category = 9
+rarity = 4
+armor_slot = 9
+shape = ExtResource("5_qgspv")
+stat_modifiers = Array[ExtResource("3_py0lm")]([SubResource("Resource_ppt45"), SubResource("Resource_h7o2p"), SubResource("Resource_bg9gf")])
+base_price = 119

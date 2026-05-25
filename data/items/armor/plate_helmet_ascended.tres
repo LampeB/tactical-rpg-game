@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_1kp0b"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_767jh"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_4ueo8"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_t9gxd"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_6672l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/plate_helmet.png" id="6_3l5jx"]
+
+[sub_resource type="Resource" id="Resource_xk31m"]
+script = ExtResource("3_4ueo8")
+stat = 5
+value = 25.0
+
+[sub_resource type="Resource" id="Resource_n1tr1"]
+script = ExtResource("3_4ueo8")
+stat = 7
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_uv8ig"]
+script = ExtResource("3_4ueo8")
+stat = 0
+value = 34.0
+
+[resource]
+script = ExtResource("1_1kp0b")
+id = "plate_helmet_ascended"
+display_name = "Plate Helm"
+description = "A full-face helm of forged steel. Heavy, but few blows can penetrate it."
+icon = ExtResource("6_3l5jx")
+item_type = 1
+category = 7
+rarity = 7
+armor_slot = 7
+shape = ExtResource("5_6672l")
+stat_modifiers = Array[ExtResource("3_4ueo8")]([SubResource("Resource_xk31m"), SubResource("Resource_n1tr1"), SubResource("Resource_uv8ig")])
+base_price = 407
