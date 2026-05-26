@@ -13,6 +13,7 @@ const _DungeonEventData := preload("res://scripts/resources/dungeon/dungeon_even
 @onready var _room_desc: Label = $DungeonHUD/RoomPanel/Margin/VBox/RoomDescription
 @onready var _confirm_btn: Button = $DungeonHUD/RoomPanel/Margin/VBox/ButtonRow/ConfirmButton
 @onready var _cancel_btn: Button = $DungeonHUD/RoomPanel/Margin/VBox/ButtonRow/CancelButton
+@onready var _choice_container: VBoxContainer = $DungeonHUD/RoomPanel/Margin/VBox/ChoiceContainer
 
 var _dungeon_id: String = ""
 var _dungeon_data: _DungeonData = null
@@ -218,6 +219,18 @@ func _dispatch_event(ev: _DungeonEventData, room: _RoomData) -> void:
 			_show_panel(room.display_name, clue_text, "Continue", "")
 		Enums.DungeonEventType.TRAP:
 			_apply_trap_damage(ev.trap_damage, room.display_name)
+		Enums.DungeonEventType.LOOT:
+			_handle_loot(ev, room.display_name)
+		Enums.DungeonEventType.ADD_ITEM:
+			_handle_add_item(ev, room.display_name)
+		Enums.DungeonEventType.UNLOCK_RECIPE:
+			_handle_unlock_recipe(ev, room.display_name)
+		Enums.DungeonEventType.CHOICE:
+			_handle_choice(ev, room.display_name)
+		Enums.DungeonEventType.BLESSING:
+			_handle_blessing(ev, room.display_name)
+		Enums.DungeonEventType.HIDDEN_PASSAGE:
+			_handle_hidden_passage(ev, room.display_name)
 		_:
 			DebugLogger.log_warn("Event type %d not yet implemented" % ev.event_type, "DungeonScene")
 
@@ -243,5 +256,128 @@ func _show_panel(title: String, desc: String, confirm_text: String, cancel_text:
 	_cancel_btn.visible = not cancel_text.is_empty()
 	_cancel_btn.text = cancel_text
 	_confirm_btn.text = confirm_text
+	_confirm_btn.visible = true
+	_choice_container.visible = false
 	_room_panel.visible = true
 	_map_ui.set_input_locked(true)
+
+
+func _show_choice_panel(title: String, prompt: String, options: Array) -> void:
+	_room_title.text = title
+	_room_desc.text = prompt
+	_confirm_btn.visible = false
+	_cancel_btn.visible = false
+	for child in _choice_container.get_children():
+		child.queue_free()
+	for i in range(options.size()):
+		var opt: DungeonChoiceOption = options[i]
+		var btn := Button.new()
+		btn.text = opt.label
+		btn.custom_minimum_size = Vector2(0, 40)
+		var captured_actions: Array = opt.actions
+		btn.pressed.connect(func() -> void:
+			_execute_actions(captured_actions)
+			_close_panel()
+		)
+		_choice_container.add_child(btn)
+	_choice_container.visible = true
+	_room_panel.visible = true
+	_map_ui.set_input_locked(true)
+
+
+func _close_panel() -> void:
+	_room_panel.visible = false
+	_map_ui.set_input_locked(false)
+
+
+func _execute_actions(actions: Array) -> void:
+	for i in range(actions.size()):
+		var action: DungeonAction = actions[i]
+		match action.action_type:
+			Enums.DungeonActionType.SET_STORY_FLAG:
+				if not action.story_flag_key.is_empty():
+					GameManager.set_flag(action.story_flag_key, action.story_flag_value)
+			Enums.DungeonActionType.GIVE_ITEM:
+				if not action.item_id.is_empty():
+					var item: ItemData = ItemDatabase.get_item(action.item_id)
+					if item and GameManager.party:
+						GameManager.party.add_to_stash(item)
+						EventBus.inventory_changed.emit("")
+			Enums.DungeonActionType.GIVE_GOLD:
+				if action.gold_amount > 0:
+					GameManager.add_gold(action.gold_amount)
+			Enums.DungeonActionType.GIVE_CLUE:
+				if not action.clue_id.is_empty():
+					DungeonManager.collect_clue(action.clue_id)
+			Enums.DungeonActionType.SHOW_INSPECTION:
+				_show_panel("", action.inspection_text, "Continue", "")
+
+
+# === Event handlers ===
+
+func _handle_loot(ev: _DungeonEventData, room_name: String) -> void:
+	if not ev.loot_table or not GameManager.party:
+		_show_panel(room_name, "The chest is empty.", "Continue", "")
+		return
+	var items: Array = LootGenerator.roll_table(ev.loot_table)
+	for i in range(items.size()):
+		GameManager.party.add_to_stash(items[i])
+	if items.size() > 0:
+		EventBus.inventory_changed.emit("")
+	var names: PackedStringArray = PackedStringArray()
+	for i in range(items.size()):
+		names.append((items[i] as ItemData).display_name)
+	var desc: String = "You open the chest and find:\n" + "\n".join(names) \
+		if items.size() > 0 else "You open the chest — it's empty."
+	_show_panel(room_name, desc, "Take All", "")
+
+
+func _handle_add_item(ev: _DungeonEventData, room_name: String) -> void:
+	if ev.add_item_id.is_empty() or not GameManager.party:
+		return
+	var item: ItemData = ItemDatabase.get_item(ev.add_item_id)
+	if not item:
+		DebugLogger.log_warn("ADD_ITEM: item not found: %s" % ev.add_item_id, "DungeonScene")
+		return
+	var qty: int = max(1, ev.add_item_quantity)
+	for i in range(qty):
+		GameManager.party.add_to_stash(item)
+	EventBus.inventory_changed.emit("")
+	var qty_text: String = "x%d " % qty if qty > 1 else ""
+	_show_panel(room_name, "You found %s%s." % [qty_text, item.display_name], "Continue", "")
+
+
+func _handle_unlock_recipe(ev: _DungeonEventData, room_name: String) -> void:
+	if ev.unlock_recipe_flag.is_empty():
+		return
+	GameManager.set_flag(ev.unlock_recipe_flag, true)
+	var recipe_text: String = ev.unlock_recipe_name \
+		if not ev.unlock_recipe_name.is_empty() else "a new recipe"
+	_show_panel(room_name,
+		"You found a worn tome.\nYou now know how to craft: %s." % recipe_text,
+		"Continue", "")
+
+
+func _handle_choice(ev: _DungeonEventData, room_name: String) -> void:
+	if ev.choice_options.is_empty():
+		return
+	var prompt: String = ev.choice_prompt \
+		if not ev.choice_prompt.is_empty() else "What do you do?"
+	_show_choice_panel(room_name, prompt, ev.choice_options)
+
+
+func _handle_blessing(ev: _DungeonEventData, room_name: String) -> void:
+	if not ev.blessing_flag.is_empty():
+		GameManager.set_flag(ev.blessing_flag, true)
+	var text: String = ev.blessing_text \
+		if not ev.blessing_text.is_empty() else "You feel a warm, reassuring presence."
+	_show_panel(room_name, text, "Continue", "")
+
+
+func _handle_hidden_passage(ev: _DungeonEventData, room_name: String) -> void:
+	if not ev.passage_flag.is_empty():
+		GameManager.set_flag(ev.passage_flag, true)
+	var text: String = ev.passage_text \
+		if not ev.passage_text.is_empty() \
+		else "You notice a gap behind a loose stone. A hidden passage."
+	_show_panel(room_name, text, "Continue", "")

@@ -22,6 +22,7 @@ _VALID_TOPLEVEL = re.compile(
     r"##?\s|##?$|"   # comments (## doc or # regular)
     r"class\b|"
     r"pass\b|"       # rare but syntactically valid at class scope
+    r"\}|"           # closing brace of enum or inner class block
     r"\s*$"          # blank line
     r")"
 )
