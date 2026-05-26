@@ -4,6 +4,8 @@ extends Resource
 ## Rooms can hold multiple events as a weighted pool; only one fires per entry.
 ## Only the payload fields relevant to event_type need to be set.
 
+const _ChoiceOption := preload("res://scripts/resources/dungeon/dungeon_choice_option.gd")
+
 @export_group("Identity")
 @export var id: String = ""
 @export var event_type: Enums.DungeonEventType = Enums.DungeonEventType.NONE
@@ -52,7 +54,7 @@ extends Resource
 ## Prompt shown above the choice buttons.
 @export_multiline var choice_prompt: String = ""
 ## Up to 3 options; each has a label and a list of DungeonActions to execute.
-@export var choice_options: Array[DungeonChoiceOption] = []
+@export var choice_options: Array[_ChoiceOption] = []
 
 @export_group("Payload — BLESSING")
 ## Flavour text shown when the party touches the shrine/font.
