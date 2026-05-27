@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 362 (Todo: 55, Done: 248, OnHold: 7, Canceled: 51) -->
-<\!-- Last updated: 2026-05-26 (dungeon event system Phase 10 in progress; +4 room-type tasks) -->
+<\!-- Total tasks: 363 (Todo: 55, Done: 249, OnHold: 7, Canceled: 51) -->
+<\!-- Last updated: 2026-05-26 (quest item pocket complete; collapsed_building dungeon + 2 quests added) -->
 
 ## Prerequisites
 
@@ -348,6 +348,11 @@
 | Name | Notion ID |
 |---|---|
 | Story chapter system (chapter tracking + advancement) | 34f7700f-d0fb-81df-af43-e61e325281ea |
+
+### Done
+| Name | Notion ID |
+|---|---|
+| Quest item pocket (key items) | 36c7700f-d0fb-81c8-9fd2-edc2f01f9758 |
 
 ### OnHold
 | Name | Notion ID |

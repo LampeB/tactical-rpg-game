@@ -1,0 +1,262 @@
+[gd_resource type="Resource" script_class="DungeonData" load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/room_data.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_event_data.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_action.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_choice_option.gd" id="5"]
+
+[sub_resource type="Resource" id="Resource_act_c1_give"]
+script = ExtResource("4")
+action_type = 5
+item_id = "moonberry"
+
+[sub_resource type="Resource" id="Resource_act_c1_flag"]
+script = ExtResource("4")
+action_type = 0
+story_flag_key = "tenant_warned_aldric"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="Resource_act_c2_give"]
+script = ExtResource("4")
+action_type = 5
+item_id = "moonberry"
+
+[sub_resource type="Resource" id="Resource_act_c3_flag"]
+script = ExtResource("4")
+action_type = 0
+story_flag_key = "tenant_encounter_ignored"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="Resource_act_landlord_give"]
+script = ExtResource("4")
+action_type = 5
+item_id = "landlord_receipt"
+
+[sub_resource type="Resource" id="Resource_act_landlord_flag"]
+script = ExtResource("4")
+action_type = 0
+story_flag_key = "landlord_evidence_found"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="Resource_act_landlord_leave"]
+script = ExtResource("4")
+action_type = 7
+inspection_text = "You leave the receipt in the ledger. You can always come back."
+
+[sub_resource type="Resource" id="Resource_opt1"]
+script = ExtResource("5")
+label = "Take the receipt"
+actions = Array[DungeonAction]([SubResource("Resource_act_landlord_give"), SubResource("Resource_act_landlord_flag")])
+
+[sub_resource type="Resource" id="Resource_opt2"]
+script = ExtResource("5")
+label = "Leave it for now"
+actions = Array[DungeonAction]([SubResource("Resource_act_landlord_leave")])
+
+[sub_resource type="Resource" id="Resource_opt_upper1"]
+script = ExtResource("5")
+label = "Take it and ask about Aldric"
+actions = Array[DungeonAction]([SubResource("Resource_act_c1_give"), SubResource("Resource_act_c1_flag")])
+
+[sub_resource type="Resource" id="Resource_opt_upper2"]
+script = ExtResource("5")
+label = "Take it and press on"
+actions = Array[DungeonAction]([SubResource("Resource_act_c2_give")])
+
+[sub_resource type="Resource" id="Resource_opt_upper3"]
+script = ExtResource("5")
+label = "Leave him"
+actions = Array[DungeonAction]([SubResource("Resource_act_c3_flag")])
+
+[sub_resource type="Resource" id="Resource_event_kitchen"]
+script = ExtResource("3")
+id = "event_kitchen_blessing"
+event_type = 13
+weight = 1.0
+one_shot = true
+conditions = []
+blessing_text = "The hearth is cold, but the space feels oddly preserved — clean dishes stacked, a cloth folded on the table. Someone kept this kitchen right up until the end. The party takes a quiet moment here. Something about the ordinariness of it steadies their nerves."
+blessing_flag = "kitchen_blessed"
+
+[sub_resource type="Resource" id="Resource_event_common"]
+script = ExtResource("3")
+id = "event_common_room_clue"
+event_type = 1
+weight = 1.0
+one_shot = true
+conditions = []
+clue_id = "clue_eviction_notice"
+inspection_text = "Pinned beneath an overturned table: an official eviction notice dated three days ago, citing 'structural risk.' Every unit, vacated in a single day. Stamped with the city surveyor's seal — but the seal is slightly wrong. A forgery."
+
+[sub_resource type="Resource" id="Resource_event_upper"]
+script = ExtResource("3")
+id = "event_upper_landing_choice"
+event_type = 12
+weight = 1.0
+one_shot = true
+conditions = []
+choice_prompt = "A wounded man slumps against the corridor wall — a tenant who didn't make it out. He presses a moonberry into your hand and murmurs a name: \"Aldric... warn him...\""
+choice_options = Array[DungeonChoiceOption]([SubResource("Resource_opt_upper1"), SubResource("Resource_opt_upper2"), SubResource("Resource_opt_upper3")])
+
+[sub_resource type="Resource" id="Resource_event_landlord"]
+script = ExtResource("3")
+id = "event_landlord_office"
+event_type = 12
+weight = 1.0
+one_shot = true
+conditions = []
+choice_prompt = "The rent ledgers show every tenant paid in full last month — unusual for a building declared unsafe. Tucked inside the last entry: a receipt stamped 'Alchemical waste disposal — sublevel access granted.'"
+choice_options = Array[DungeonChoiceOption]([SubResource("Resource_opt1"), SubResource("Resource_opt2")])
+
+[sub_resource type="Resource" id="Resource_event_sealed"]
+script = ExtResource("3")
+id = "event_sealed_room"
+event_type = 14
+weight = 1.0
+one_shot = true
+conditions = []
+passage_text = "A false bookshelf swings inward on a hidden pivot. Inside: overturned crates stamped with a merchant sigil you don't recognise. At the back, a rough-cut passage drops away into darkness — deliberate stonework, not a collapse. Whatever this connects to runs far deeper than the building's foundations."
+passage_flag = "sealed_passage_found"
+
+[sub_resource type="Resource" id="Resource_event_alcove"]
+script = ExtResource("3")
+id = "event_hidden_alcove"
+event_type = 10
+weight = 1.0
+one_shot = true
+conditions = []
+add_item_id = "moonberry"
+add_item_quantity = 2
+
+[sub_resource type="Resource" id="Resource_room_entrance"]
+script = ExtResource("2")
+id = "room_entrance"
+display_name = "Building Entrance"
+room_type = 1
+first_visit_description = "The main doorway, half-buried under fallen masonry and splintered timber. This is the only way out."
+connections = {"E": "room_common_room"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_room_kitchen"]
+script = ExtResource("2")
+id = "room_kitchen"
+display_name = "Communal Kitchen"
+room_type = 4
+first_visit_description = "A shared cookhouse for the building's tenants. The hearth has long gone cold, but the space feels strangely preserved."
+connections = {"S": "room_common_room", "E": "room_upper_landing"}
+events = Array[DungeonEventData]([SubResource("Resource_event_kitchen")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_room_upper"]
+script = ExtResource("2")
+id = "room_upper_landing"
+display_name = "Upper Landing"
+room_type = 4
+first_visit_description = "A long corridor on the upper floor, its boards groaning with every step. The ceiling has partially caved in and rubble blocks two of the three doors."
+connections = {"W": "room_kitchen", "S": "room_stairwell"}
+events = Array[DungeonEventData]([SubResource("Resource_event_upper")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="Resource_room_common"]
+script = ExtResource("2")
+id = "room_common_room"
+display_name = "Common Room"
+room_type = 4
+first_visit_description = "Overturned chairs and scattered personal effects suggest the tenants left in haste — or were made to."
+connections = {"N": "room_kitchen", "W": "room_entrance", "E": "room_stairwell"}
+events = Array[DungeonEventData]([SubResource("Resource_event_common")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_room_stairwell"]
+script = ExtResource("2")
+id = "room_stairwell"
+display_name = "Collapsed Stairwell"
+room_type = 5
+first_visit_description = "A central stairwell connecting the floors. Half the steps are missing, and a section of the upper landing has fallen through to expose the cellar below."
+connections = {"N": "room_upper_landing", "W": "room_common_room", "E": "room_landlord", "S": "room_cellar"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="Resource_room_landlord"]
+script = ExtResource("2")
+id = "room_landlord"
+display_name = "Landlord's Office"
+room_type = 4
+first_visit_description = "A small office at the end of the main corridor. Rows of ledgers and rent books have been knocked to the floor."
+connections = {"W": "room_stairwell", "E": "room_sealed_room"}
+events = Array[DungeonEventData]([SubResource("Resource_event_landlord")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="Resource_room_sealed"]
+script = ExtResource("2")
+id = "room_sealed_room"
+display_name = "Sealed Chamber"
+room_type = 4
+first_visit_description = "A narrow room concealed behind a false bookshelf. Whatever was stored here was meant to stay hidden."
+connections = {"W": "room_landlord"}
+events = Array[DungeonEventData]([SubResource("Resource_event_sealed")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(4, 1)
+
+[sub_resource type="Resource" id="Resource_room_cellar"]
+script = ExtResource("2")
+id = "room_cellar"
+display_name = "Collapsed Cellar"
+room_type = 2
+first_visit_description = "The cellar floor is slick with a dark, viscous residue. The smell is chemical and wrong. Bones clatter in the shadows — what were once the building's rats have been changed by whatever seeped down here."
+connections = {"N": "room_stairwell", "E": "room_hidden_alcove"}
+encounter_id = "encounter_skeletons"
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="Resource_room_alcove"]
+script = ExtResource("2")
+id = "room_hidden_alcove"
+display_name = "Hidden Alcove"
+room_type = 4
+first_visit_description = "A storage nook behind a false panel — likely used by tenants to hide valuables from the landlord's inspections."
+connections = {"W": "room_cellar"}
+events = Array[DungeonEventData]([SubResource("Resource_event_alcove")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(3, 2)
+
+[resource]
+script = ExtResource("1")
+id = "collapsed_building"
+display_name = "The Collapsed Tenement"
+dungeon_type = 0
+description = "A medieval apartment building on the edge of the merchant district, partially collapsed under mysterious circumstances. The official story blames poor construction — but the tenants' records tell a different tale."
+entry_room_id = "room_entrance"
+grid_width = 5
+grid_height = 3
+rooms = Array[RoomData]([SubResource("Resource_room_entrance"), SubResource("Resource_room_kitchen"), SubResource("Resource_room_upper"), SubResource("Resource_room_common"), SubResource("Resource_room_stairwell"), SubResource("Resource_room_landlord"), SubResource("Resource_room_sealed"), SubResource("Resource_room_cellar"), SubResource("Resource_room_alcove")])
+completion_conditions = []
+unlock_conditions = []
+ambient_music_key = ""

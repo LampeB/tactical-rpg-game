@@ -28,3 +28,4 @@ extends Resource
 @export var auto_accept: bool = false    ## Accept on trigger without dialog
 @export var quest_giver_npc_id: String = ""  ## NPC who offers the quest (for marker icons)
 @export var turn_in_npc_id: String = ""  ## NPC to complete the quest at ("" = auto-complete)
+@export var dungeon_template: String = ""  ## Blank = authored .tres; "basement"/"forest"/"garden" = procedural

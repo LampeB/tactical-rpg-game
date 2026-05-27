@@ -18,6 +18,7 @@ const _DungeonEventData := preload("res://scripts/resources/dungeon/dungeon_even
 var _dungeon_id: String = ""
 var _dungeon_data: _DungeonData = null
 var _navigating: bool = false
+var _active_quest_id: String = ""
 ## Stored when launching a battle so _on_battle_returned can resolve the outcome.
 var _last_combat_room_id: String = ""
 var _last_combat_is_unique: bool = false
@@ -33,17 +34,14 @@ func receive_data(data: Dictionary) -> void:
 		_on_battle_returned(data)
 		return
 	_dungeon_id = str(data.get("dungeon_id", ""))
+	_active_quest_id = str(data.get("quest_id", ""))
 	if _dungeon_id.is_empty():
 		DebugLogger.log_error("No dungeon_id in receive_data", "DungeonScene")
 		return
-	var data_path: String = "res://data/dungeons/" + _dungeon_id + ".tres"
-	if not ResourceLoader.exists(data_path):
-		DebugLogger.log_error("DungeonData not found: %s" % data_path, "DungeonScene")
-		return
-	var raw: Resource = load(data_path)
+	var raw: Resource = DungeonManager.get_dungeon_data(_dungeon_id)
 	_dungeon_data = raw as _DungeonData
 	if not _dungeon_data:
-		DebugLogger.log_error("Resource is not DungeonData: %s" % data_path, "DungeonScene")
+		DebugLogger.log_error("DungeonData not found or invalid for id: %s" % _dungeon_id, "DungeonScene")
 		return
 	DungeonManager.enter_dungeon(_dungeon_id)
 	_enter_room(_dungeon_data.entry_room_id)
@@ -94,8 +92,22 @@ func _on_battle_returned(data: Dictionary) -> void:
 		DungeonManager.resolve_combat(_dungeon_id, _last_combat_room_id, victory, _last_combat_is_unique)
 	_last_combat_room_id = ""
 	_last_combat_is_unique = false
+	if victory and not _active_quest_id.is_empty():
+		_check_kill_all_progress()
 	_map_ui.refresh()
 	_last_visible_rooms = DungeonManager.get_visible_rooms(_dungeon_id)
+
+
+func _check_kill_all_progress() -> void:
+	var quest: QuestData = QuestManager.get_quest(_active_quest_id)
+	if not quest:
+		return
+	for i in range(quest.objectives.size()):
+		var obj: QuestObjective = quest.objectives[i]
+		if obj.objective_type != QuestObjective.ObjectiveType.KILL_ALL:
+			continue
+		if DungeonManager.are_all_combat_rooms_cleared(_dungeon_id):
+			QuestManager.update_objective_progress(_active_quest_id, i, obj.target_count)
 
 
 func _on_story_flag_set(_flag_key: String, _flag_value: String) -> void:
@@ -301,8 +313,11 @@ func _execute_actions(actions: Array) -> void:
 				if not action.item_id.is_empty():
 					var item: ItemData = ItemDatabase.get_item(action.item_id)
 					if item and GameManager.party:
-						GameManager.party.add_to_stash(item)
-						EventBus.inventory_changed.emit("")
+						if item.is_quest_item:
+							GameManager.add_quest_item(action.item_id)
+						else:
+							GameManager.party.add_to_stash(item)
+							EventBus.inventory_changed.emit("")
 			Enums.DungeonActionType.GIVE_GOLD:
 				if action.gold_amount > 0:
 					GameManager.add_gold(action.gold_amount)
@@ -340,9 +355,12 @@ func _handle_add_item(ev: _DungeonEventData, room_name: String) -> void:
 		DebugLogger.log_warn("ADD_ITEM: item not found: %s" % ev.add_item_id, "DungeonScene")
 		return
 	var qty: int = max(1, ev.add_item_quantity)
-	for i in range(qty):
-		GameManager.party.add_to_stash(item)
-	EventBus.inventory_changed.emit("")
+	if item.is_quest_item:
+		GameManager.add_quest_item(ev.add_item_id, qty)
+	else:
+		for i in range(qty):
+			GameManager.party.add_to_stash(item)
+		EventBus.inventory_changed.emit("")
 	var qty_text: String = "x%d " % qty if qty > 1 else ""
 	_show_panel(room_name, "You found %s%s." % [qty_text, item.display_name], "Continue", "")
 

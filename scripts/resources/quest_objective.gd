@@ -3,7 +3,7 @@ extends Resource
 ## A single objective within a quest.
 ## Progress tracked via GameManager.story_flags using progress_flag key.
 
-enum ObjectiveType { KILL, COLLECT, TALK_TO, REACH_LOCATION, DEFEAT_BOSS, SET_FLAG }
+enum ObjectiveType { KILL, COLLECT, TALK_TO, REACH_LOCATION, DEFEAT_BOSS, SET_FLAG, KILL_ALL }
 
 @export var objective_type: ObjectiveType = ObjectiveType.KILL
 @export var description: String = ""  ## e.g. "Kill 5 goblins"

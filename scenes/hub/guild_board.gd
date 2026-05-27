@@ -1,6 +1,9 @@
 extends Control
-## Mercenary Guild Board — shows all available quests, lets the player accept them.
-## Left panel: quest list. Right panel: quest detail + Accept button.
+## Mercenary Guild Board — Quests section (authored, non-repeatable) and
+## Tasks section (repeatable, procedurally generated dungeons).
+## Tasks auto-launch their dungeon when accepted.
+
+const _DungeonGenerator = preload("res://scripts/systems/dungeon/dungeon_generator.gd")
 
 var _quest_list: VBoxContainer
 var _detail_panel: VBoxContainer
@@ -24,7 +27,7 @@ func _input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.10, 0.16, 1.0)
+	bg.color = Color(0.15, 0.12, 0.25, 1.0)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
@@ -50,12 +53,10 @@ func _build_ui() -> void:
 	title_bar.add_child(back_btn)
 
 	var title := Label.new()
-	title.text = "Mercenary Guild Board"
+	title.text = "Guild Board"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UIThemes.style_label(title, Constants.FONT_SIZE_HEADER, Constants.COLOR_TEXT_HEADER)
+	UIThemes.style_label(title, Constants.FONT_SIZE_TITLE, Constants.COLOR_TEXT_HEADER)
 	title_bar.add_child(title)
-
-	title_bar.add_child(HSeparator.new())
 
 	# Content row
 	var content := HBoxContainer.new()
@@ -63,16 +64,17 @@ func _build_ui() -> void:
 	UIThemes.set_separation(content, 20)
 	root_vbox.add_child(content)
 
-	# Left panel — quest list
-	var left := PanelContainer.new()
-	left.custom_minimum_size = Vector2(320, 0)
-	left.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Left panel — quest + task list
 	var left_style := StyleBoxFlat.new()
-	left_style.bg_color = Color(0.11, 0.13, 0.18, 1.0)
+	left_style.bg_color = Color(0.12, 0.10, 0.20, 1.0)
 	left_style.corner_radius_top_left = 4
 	left_style.corner_radius_top_right = 4
 	left_style.corner_radius_bottom_left = 4
 	left_style.corner_radius_bottom_right = 4
+
+	var left := PanelContainer.new()
+	left.custom_minimum_size = Vector2(320, 0)
+	left.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_theme_stylebox_override("panel", left_style)
 	content.add_child(left)
 
@@ -91,7 +93,7 @@ func _build_ui() -> void:
 	UIThemes.set_separation(_quest_list, 6)
 	list_margin.add_child(_quest_list)
 
-	# Right panel — detail
+	# Right panel — detail + accept
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -123,22 +125,47 @@ func _refresh_quest_list() -> void:
 	for child in _quest_list.get_children():
 		child.queue_free()
 
-	var quests: Array = QuestManager.get_available_quests()
+	var all_quests: Array = QuestManager.get_available_quests()
+	var story_quests: Array = all_quests.filter(func(q: QuestData) -> bool: return not q.is_repeatable)
+	var tasks: Array = all_quests.filter(func(q: QuestData) -> bool: return q.is_repeatable)
 
-	if quests.is_empty():
-		var empty := Label.new()
-		empty.text = "No contracts available."
-		UIThemes.style_label(empty, Constants.FONT_SIZE_SMALL, Constants.COLOR_TEXT_FADED)
-		_quest_list.add_child(empty)
-		_clear_detail()
-		return
+	_quest_list.add_child(_section_label("Quests"))
+	if story_quests.is_empty():
+		_quest_list.add_child(_empty_label("No quests available."))
+	else:
+		for i in range(story_quests.size()):
+			_quest_list.add_child(_build_quest_row(story_quests[i]))
 
-	for i in range(quests.size()):
-		var quest: QuestData = quests[i]
-		_quest_list.add_child(_build_quest_row(quest))
+	var sep := HSeparator.new()
+	sep.custom_minimum_size = Vector2(0, 8)
+	_quest_list.add_child(sep)
+
+	_quest_list.add_child(_section_label("Tasks"))
+	if tasks.is_empty():
+		_quest_list.add_child(_empty_label("No tasks available."))
+	else:
+		for i in range(tasks.size()):
+			_quest_list.add_child(_build_quest_row(tasks[i]))
 
 	if _selected_quest == null or not QuestManager.is_quest_available(_selected_quest.id):
-		_select_quest(quests[0])
+		if not all_quests.is_empty():
+			_select_quest(all_quests[0])
+		else:
+			_clear_detail()
+
+
+func _section_label(text: String) -> Label:
+	var lbl := Label.new()
+	lbl.text = text
+	UIThemes.style_label(lbl, Constants.FONT_SIZE_NORMAL, Constants.COLOR_TEXT_HEADER)
+	return lbl
+
+
+func _empty_label(text: String) -> Label:
+	var lbl := Label.new()
+	lbl.text = text
+	UIThemes.style_label(lbl, Constants.FONT_SIZE_SMALL, Constants.COLOR_TEXT_FADED)
+	return lbl
 
 
 func _build_quest_row(quest: QuestData) -> PanelContainer:
@@ -156,15 +183,15 @@ func _build_quest_row(quest: QuestData) -> PanelContainer:
 	style.corner_radius_bottom_left = 4
 	style.corner_radius_bottom_right = 4
 	if is_selected:
-		style.bg_color = Color(0.2, 0.25, 0.35)
+		style.bg_color = Color(0.22, 0.18, 0.38)
 		style.border_color = Color(0.5, 0.7, 1.0)
 		style.border_width_left = 2
 		style.border_width_right = 2
 		style.border_width_top = 2
 		style.border_width_bottom = 2
 	else:
-		style.bg_color = Color(0.13, 0.16, 0.22)
-		style.border_color = Color(0.25, 0.28, 0.35)
+		style.bg_color = Color(0.16, 0.14, 0.26)
+		style.border_color = Color(0.28, 0.24, 0.38)
 		style.border_width_left = 1
 		style.border_width_right = 1
 		style.border_width_top = 1
@@ -187,6 +214,12 @@ func _build_quest_row(quest: QuestData) -> PanelContainer:
 		var badge := Label.new()
 		badge.text = "[M]"
 		UIThemes.style_label(badge, Constants.FONT_SIZE_SMALL, Constants.COLOR_TEXT_IMPORTANT)
+		name_row.add_child(badge)
+
+	if quest.is_repeatable:
+		var badge := Label.new()
+		badge.text = "[T]"
+		UIThemes.style_label(badge, Constants.FONT_SIZE_SMALL, Constants.COLOR_TEXT_EMPHASIS)
 		name_row.add_child(badge)
 
 	var name_lbl := Label.new()
@@ -233,15 +266,15 @@ func _refresh_list_styles() -> void:
 		if not style:
 			continue
 		if is_selected:
-			style.bg_color = Color(0.2, 0.25, 0.35)
+			style.bg_color = Color(0.22, 0.18, 0.38)
 			style.border_color = Color(0.5, 0.7, 1.0)
 			style.border_width_left = 2
 			style.border_width_right = 2
 			style.border_width_top = 2
 			style.border_width_bottom = 2
 		else:
-			style.bg_color = Color(0.13, 0.16, 0.22)
-			style.border_color = Color(0.25, 0.28, 0.35)
+			style.bg_color = Color(0.16, 0.14, 0.26)
+			style.border_color = Color(0.28, 0.24, 0.38)
 			style.border_width_left = 1
 			style.border_width_right = 1
 			style.border_width_top = 1
@@ -264,6 +297,11 @@ func _refresh_detail() -> void:
 		var badge := Label.new()
 		badge.text = "Main Quest"
 		UIThemes.style_label(badge, Constants.FONT_SIZE_TINY, Constants.COLOR_TEXT_IMPORTANT)
+		_detail_panel.add_child(badge)
+	elif quest.is_repeatable:
+		var badge := Label.new()
+		badge.text = "Repeatable Task"
+		UIThemes.style_label(badge, Constants.FONT_SIZE_TINY, Constants.COLOR_TEXT_EMPHASIS)
 		_detail_panel.add_child(badge)
 
 	if not quest.description.is_empty():
@@ -336,6 +374,7 @@ func _refresh_detail() -> void:
 			UIThemes.style_label(item_name, Constants.FONT_SIZE_SMALL, Constants.get_rarity_color(item.rarity))
 			item_row.add_child(item_name)
 
+	_accept_btn.text = "Accept & Enter" if not quest.dungeon_template.is_empty() else "Accept Quest"
 	_accept_btn.visible = true
 
 
@@ -347,12 +386,13 @@ func _clear_detail() -> void:
 
 func _default_objective_text(obj: QuestObjective) -> String:
 	match obj.objective_type:
-		QuestObjective.ObjectiveType.KILL:      return "Defeat %s" % obj.target_id
-		QuestObjective.ObjectiveType.COLLECT:   return "Collect %s" % obj.target_id
-		QuestObjective.ObjectiveType.TALK_TO:   return "Talk to %s" % obj.target_id
+		QuestObjective.ObjectiveType.KILL:         return "Defeat %s" % obj.target_id
+		QuestObjective.ObjectiveType.KILL_ALL:     return "Clear all enemies"
+		QuestObjective.ObjectiveType.COLLECT:      return "Collect %s" % obj.target_id
+		QuestObjective.ObjectiveType.TALK_TO:      return "Talk to %s" % obj.target_id
 		QuestObjective.ObjectiveType.REACH_LOCATION: return "Reach %s" % obj.target_id
-		QuestObjective.ObjectiveType.DEFEAT_BOSS:    return "Defeat %s" % obj.target_id
-		QuestObjective.ObjectiveType.SET_FLAG:  return "Complete task"
+		QuestObjective.ObjectiveType.DEFEAT_BOSS:  return "Defeat %s" % obj.target_id
+		QuestObjective.ObjectiveType.SET_FLAG:     return "Complete task"
 	return obj.target_id
 
 
@@ -361,7 +401,23 @@ func _default_objective_text(obj: QuestObjective) -> String:
 func _on_accept_pressed() -> void:
 	if not _selected_quest:
 		return
-	QuestManager.accept_quest(_selected_quest.id)
+	var quest: QuestData = _selected_quest
+	QuestManager.accept_quest(quest.id)
+	if not quest.dungeon_template.is_empty():
+		_launch_task_dungeon(quest)
+
+
+func _launch_task_dungeon(quest: QuestData) -> void:
+	var dungeon_id: String = quest.id + "_" + str(Time.get_ticks_usec())
+	var dungeon_data: DungeonData = _DungeonGenerator.generate(quest.dungeon_template, dungeon_id)
+	if not dungeon_data:
+		DebugLogger.log_error("Failed to generate dungeon for template: %s" % quest.dungeon_template, "GuildBoard")
+		return
+	DungeonManager.register_generated_dungeon(dungeon_data)
+	SceneManager.push_scene("res://scenes/dungeon/dungeon.tscn", {
+		"dungeon_id": dungeon_id,
+		"quest_id": quest.id,
+	})
 
 
 func _on_quest_accepted(_quest_id: String) -> void:
