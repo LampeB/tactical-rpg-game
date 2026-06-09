@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="NpcData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "player"
+text = "We're investigating Lord Atalake's murder. You were his butler — what can you tell us about the day he died?"
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "butler_atalake"
+text = "The morning of the murder, sir — yes, there was a visitor. A merchant, by the look of him. He and the Lord exchanged words in the study."
+
+[sub_resource type="Resource" id="line_g2"]
+script = ExtResource("4")
+speaker_npc_id = "butler_atalake"
+text = "Loud words. I could not make out the particulars, but the tone was unmistakable. The merchant was furious."
+
+[sub_resource type="Resource" id="line_g3"]
+script = ExtResource("4")
+speaker_npc_id = "butler_atalake"
+text = "He left in a temper — slammed the gate hard enough to rattle the ironwork. I remember thinking someone would have to straighten it. The Lord was found dead an hour later."
+
+[sub_resource type="Resource" id="line_g4"]
+script = ExtResource("4")
+speaker_npc_id = "butler_atalake"
+text = "I have told the constables what I know. But if there is anything more I can do to help, I am at your service."
+
+[sub_resource type="Resource" id="line_p0"]
+script = ExtResource("4")
+speaker_npc_id = "butler_atalake"
+text = "They say you have found the man responsible. I hope the Lord can rest now. He was demanding, but he did not deserve this."
+
+[sub_resource type="Resource" id="choice_end_greeting"]
+script = ExtResource("3")
+text = "Thank you, Hobbs. That is very helpful."
+action = "end"
+
+[sub_resource type="Resource" id="conv_greeting"]
+script = ExtResource("2")
+id = "greeting"
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1"), SubResource("line_g2"), SubResource("line_g3"), SubResource("line_g4")])
+choices = [SubResource("choice_end_greeting")]
+
+[sub_resource type="Resource" id="conv_post_completion"]
+script = ExtResource("2")
+id = "post_completion"
+condition_flag = "atalake_p1_complete"
+condition_value = true
+lines = Array[DialogueLine]([SubResource("line_p0")])
+
+[resource]
+script = ExtResource("1")
+id = "butler_atalake"
+display_name = "Hobbs"
+model_color = Color(0.4, 0.35, 0.3, 1)
+conversations = [SubResource("conv_post_completion"), SubResource("conv_greeting")]

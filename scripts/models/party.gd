@@ -31,6 +31,10 @@ var character_vitals: Dictionary = {}
 ## purchased_cells holds every Vector2i cell the player individually unlocked.
 var backpack_states: Dictionary = {}
 
+## Quest items collected by the party. Not stored in the grid inventory.
+## Key: item_id (String) -> count (int).
+var quest_items: Dictionary = {}
+
 func add_to_roster(character: CharacterData) -> bool:
 	if roster.size() >= Constants.MAX_ROSTER_SIZE:
 		return false
@@ -115,6 +119,23 @@ func remove_from_stash(item: ItemData) -> void:
 
 func get_stash_size() -> int:
 	return stash.size()
+
+
+# === Quest Items ===
+
+func add_quest_item(item_id: String, qty: int = 1) -> void:
+	quest_items[item_id] = quest_items.get(item_id, 0) + qty
+
+func remove_quest_item(item_id: String, qty: int = 1) -> void:
+	var current: int = quest_items.get(item_id, 0)
+	var remaining: int = current - qty
+	if remaining <= 0:
+		quest_items.erase(item_id)
+	else:
+		quest_items[item_id] = remaining
+
+func get_quest_item_count(item_id: String) -> int:
+	return quest_items.get(item_id, 0)
 
 
 # === Passive Skill Tree ===

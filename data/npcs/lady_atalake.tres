@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="NpcData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_m0"]
+script = ExtResource("4")
+speaker_npc_id = "player"
+text = "Lady Atalake — we're sorry for your loss. We're here to find out what happened."
+
+[sub_resource type="Resource" id="line_m1"]
+script = ExtResource("4")
+speaker_npc_id = "lady_atalake"
+text = "Lord Atalake had many creditors, but only one who made threats. A merchant by the name of Corvin Ash."
+
+[sub_resource type="Resource" id="line_m2"]
+script = ExtResource("4")
+speaker_npc_id = "lady_atalake"
+text = "He came to the manor three weeks ago demanding repayment. My husband refused to be rushed. Ash swore he would collect what he was owed — one way or another."
+
+[sub_resource type="Resource" id="line_m3"]
+script = ExtResource("4")
+speaker_npc_id = "lady_atalake"
+text = "I want him found. I want to know if he was responsible. Will you help me?"
+
+[sub_resource type="Resource" id="line_a0"]
+script = ExtResource("4")
+speaker_npc_id = "lady_atalake"
+text = "He keeps an office near the dockside warehouses, I am told. Second floor above the chandler's shop on Redmoor Wharf."
+
+[sub_resource type="Resource" id="line_po0"]
+script = ExtResource("4")
+speaker_npc_id = "lady_atalake"
+text = "Thank you for your work. I hope this brings some peace to this house."
+
+[sub_resource type="Resource" id="choice_find_him"]
+script = ExtResource("3")
+text = "We'll find him."
+action = "end"
+set_flag = "atalake_p1_complete"
+set_flag_value = true
+
+[sub_resource type="Resource" id="choice_ask_location"]
+script = ExtResource("3")
+text = "Do you know where Ash lives?"
+next_conversation_id = "lady_ash_location"
+
+[sub_resource type="Resource" id="choice_bring_him"]
+script = ExtResource("3")
+text = "We'll bring him in."
+action = "end"
+set_flag = "atalake_p1_complete"
+set_flag_value = true
+
+[sub_resource type="Resource" id="conv_post_completion"]
+script = ExtResource("2")
+id = "post_completion"
+condition_flag = "atalake_p1_complete"
+condition_value = true
+lines = Array[DialogueLine]([SubResource("line_po0")])
+
+[sub_resource type="Resource" id="conv_main"]
+script = ExtResource("2")
+id = "main"
+lines = Array[DialogueLine]([SubResource("line_m0"), SubResource("line_m1"), SubResource("line_m2"), SubResource("line_m3")])
+choices = [SubResource("choice_ask_location"), SubResource("choice_find_him")]
+
+[sub_resource type="Resource" id="conv_ash_location"]
+script = ExtResource("2")
+id = "lady_ash_location"
+lines = Array[DialogueLine]([SubResource("line_a0")])
+choices = [SubResource("choice_bring_him")]
+
+[resource]
+script = ExtResource("1")
+id = "lady_atalake"
+display_name = "Lady Isolde Atalake"
+model_color = Color(0.55, 0.45, 0.65, 1)
+conversations = [SubResource("conv_post_completion"), SubResource("conv_main"), SubResource("conv_ash_location")]

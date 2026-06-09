@@ -27,6 +27,19 @@ var _last_visible_rooms: Array[String] = []
 ## Callables set before showing the panel; drive what each button does.
 var _on_panel_confirm: Callable = Callable()
 var _on_panel_cancel: Callable = Callable()
+## NPC dialogue overlay (portrait-left / chat-history-right). Built lazily on first use.
+var _dialogue_overlay: Control = null
+var _dialogue_portrait: ColorRect = null
+var _dialogue_npc_name_lbl: Label = null
+var _dialogue_history: VBoxContainer = null
+var _dialogue_scroll: ScrollContainer = null
+var _dialogue_continue_btn: Button = null
+var _dialogue_choice_container_dlg: VBoxContainer = null
+var _on_dialogue_continue: Callable = Callable()
+## Per-NPC history log for the current dungeon session (npc_id → Array[{speaker_id, text}]).
+var _npc_history_log: Dictionary = {}
+var _current_dialogue_npc_id: String = ""
+var _dialogue_current_conv_start: int = 0
 
 
 func receive_data(data: Dictionary) -> void:
@@ -243,6 +256,8 @@ func _dispatch_event(ev: _DungeonEventData, room: _RoomData) -> void:
 			_handle_blessing(ev, room.display_name)
 		Enums.DungeonEventType.HIDDEN_PASSAGE:
 			_handle_hidden_passage(ev, room.display_name)
+		Enums.DungeonEventType.NPC_DIALOGUE:
+			_handle_npc_dialogue(ev, room)
 		_:
 			DebugLogger.log_warn("Event type %d not yet implemented" % ev.event_type, "DungeonScene")
 
@@ -399,3 +414,379 @@ func _handle_hidden_passage(ev: _DungeonEventData, room_name: String) -> void:
 		if not ev.passage_text.is_empty() \
 		else "You notice a gap behind a loose stone. A hidden passage."
 	_show_panel(room_name, text, "Continue", "")
+
+
+func _handle_npc_dialogue(ev: _DungeonEventData, room: _RoomData) -> void:
+	var npc: NpcData = NpcDatabase.get_npc(ev.dialogue_npc_id)
+	if not npc:
+		DebugLogger.log_warn("NPC_DIALOGUE: NPC not found: %s" % ev.dialogue_npc_id, "DungeonScene")
+		_show_panel(room.display_name, "No one is here.", "Continue", "")
+		return
+	var convo: DialogueConversation = _resolve_npc_conversation(npc)
+	if not convo or convo.lines.is_empty():
+		return
+	_open_dialogue(npc, convo, ev.dialogue_npc_id)
+
+
+func _resolve_npc_conversation(npc: NpcData) -> DialogueConversation:
+	# Conditional conversations take priority — return first whose flag condition is met
+	for i in range(npc.conversations.size()):
+		var c: DialogueConversation = npc.conversations[i]
+		if c.condition_flag.is_empty():
+			continue
+		var actual: Variant = GameManager.get_flag(c.condition_flag, null)
+		if str(actual) == str(c.condition_value):
+			return c
+	# Fallback: first unconditional conversation
+	for i in range(npc.conversations.size()):
+		var c: DialogueConversation = npc.conversations[i]
+		if c.condition_flag.is_empty():
+			return c
+	return null
+
+
+func _find_conversation_by_id(npc: NpcData, convo_id: String) -> DialogueConversation:
+	for i in range(npc.conversations.size()):
+		var c: DialogueConversation = npc.conversations[i]
+		if c.id == convo_id:
+			return c
+	return null
+
+
+func _show_dialogue_line(npc_name: String, convo: DialogueConversation, line_index: int, npc_id: String) -> void:
+	var dl: DialogueLine = convo.lines[line_index]
+	_append_dialogue_line(dl.speaker_npc_id, dl.text)
+	var is_last: bool = line_index >= convo.lines.size() - 1
+	if is_last:
+		if not convo.choices.is_empty():
+			_on_dialogue_continue = func() -> void:
+				_show_dialogue_choices_in_overlay(npc_name, convo, npc_id)
+		elif not convo.auto_next_id.is_empty():
+			var next_id: String = convo.auto_next_id
+			_on_dialogue_continue = func() -> void:
+				var n: NpcData = NpcDatabase.get_npc(npc_id)
+				if n:
+					var next_convo: DialogueConversation = _find_conversation_by_id(n, next_id)
+					if next_convo and not next_convo.lines.is_empty():
+						_show_dialogue_line(npc_name, next_convo, 0, npc_id)
+						return
+				_close_dialogue(npc_id)
+		else:
+			_on_dialogue_continue = func() -> void:
+				_close_dialogue(npc_id)
+	else:
+		var next_idx: int = line_index + 1
+		_on_dialogue_continue = func() -> void:
+			_show_dialogue_line(npc_name, convo, next_idx, npc_id)
+	_dialogue_continue_btn.visible = true
+	_dialogue_choice_container_dlg.visible = false
+
+
+func _show_dialogue_choices_in_overlay(npc_name: String, convo: DialogueConversation, npc_id: String) -> void:
+	_dialogue_continue_btn.visible = false
+	for child in _dialogue_choice_container_dlg.get_children():
+		child.queue_free()
+	for i in range(convo.choices.size()):
+		var choice: DialogueChoice = convo.choices[i]
+		var btn := Button.new()
+		btn.text = choice.text
+		btn.custom_minimum_size = Vector2(0, 44)
+		btn.focus_mode = Control.FOCUS_NONE
+		var captured: DialogueChoice = choice
+		btn.pressed.connect(func() -> void:
+			_execute_dialogue_choice(npc_name, captured, npc_id)
+		)
+		_dialogue_choice_container_dlg.add_child(btn)
+	_dialogue_choice_container_dlg.visible = true
+
+
+func _execute_dialogue_choice(npc_name: String, choice: DialogueChoice, npc_id: String) -> void:
+	_append_dialogue_line("player", choice.text)
+	if not choice.set_flag.is_empty():
+		GameManager.set_flag(choice.set_flag, choice.set_flag_value)
+	if choice.action == "end" or choice.next_conversation_id.is_empty():
+		_close_dialogue(npc_id)
+		return
+	var npc: NpcData = NpcDatabase.get_npc(npc_id)
+	if not npc:
+		_close_dialogue(npc_id)
+		return
+	var next_convo: DialogueConversation = _find_conversation_by_id(npc, choice.next_conversation_id)
+	if not next_convo or next_convo.lines.is_empty():
+		_close_dialogue(npc_id)
+		return
+	_show_dialogue_line(npc_name, next_convo, 0, npc_id)
+
+
+# === Dialogue Overlay ===
+
+func _build_dialogue_overlay() -> void:
+	_dialogue_overlay = Control.new()
+	_dialogue_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dialogue_overlay.visible = false
+	_hud.add_child(_dialogue_overlay)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.0, 0.0, 0.0, 0.72)
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dialogue_overlay.add_child(backdrop)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dialogue_overlay.add_child(center)
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.10, 0.08, 0.15, 1.0)
+	panel_style.border_color = Color(0.38, 0.32, 0.50, 1.0)
+	panel_style.border_width_left = 2
+	panel_style.border_width_right = 2
+	panel_style.border_width_top = 2
+	panel_style.border_width_bottom = 2
+	panel_style.corner_radius_top_left = 4
+	panel_style.corner_radius_top_right = 4
+	panel_style.corner_radius_bottom_left = 4
+	panel_style.corner_radius_bottom_right = 4
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(960, 520)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	center.add_child(panel)
+
+	var outer_margin := MarginContainer.new()
+	UIThemes.set_margins(outer_margin, 16, 16, 16, 16)
+	panel.add_child(outer_margin)
+
+	var main_hbox := HBoxContainer.new()
+	UIThemes.set_separation(main_hbox, 16)
+	outer_margin.add_child(main_hbox)
+
+	# Left: portrait placeholder
+	var portrait_style := StyleBoxFlat.new()
+	portrait_style.bg_color = Color(0.07, 0.05, 0.10)
+	portrait_style.border_color = Color(0.32, 0.28, 0.42)
+	portrait_style.border_width_left = 1
+	portrait_style.border_width_right = 1
+	portrait_style.border_width_top = 1
+	portrait_style.border_width_bottom = 1
+	portrait_style.corner_radius_top_left = 4
+	portrait_style.corner_radius_top_right = 4
+	portrait_style.corner_radius_bottom_left = 4
+	portrait_style.corner_radius_bottom_right = 4
+
+	var portrait_container := PanelContainer.new()
+	portrait_container.custom_minimum_size = Vector2(260, 0)
+	portrait_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	portrait_container.add_theme_stylebox_override("panel", portrait_style)
+	main_hbox.add_child(portrait_container)
+
+	_dialogue_portrait = ColorRect.new()
+	_dialogue_portrait.color = Color(0.25, 0.20, 0.35)
+	portrait_container.add_child(_dialogue_portrait)
+
+	# Right: name + history + bottom bar
+	var right_vbox := VBoxContainer.new()
+	right_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	UIThemes.set_separation(right_vbox, 8)
+	main_hbox.add_child(right_vbox)
+
+	_dialogue_npc_name_lbl = Label.new()
+	_dialogue_npc_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UIThemes.style_label(_dialogue_npc_name_lbl, Constants.FONT_SIZE_HEADER, Constants.COLOR_TEXT_HEADER)
+	right_vbox.add_child(_dialogue_npc_name_lbl)
+
+	right_vbox.add_child(HSeparator.new())
+
+	var history_style := StyleBoxFlat.new()
+	history_style.bg_color = Color(0.07, 0.06, 0.12)
+	history_style.border_color = Color(0.22, 0.18, 0.30)
+	history_style.border_width_left = 1
+	history_style.border_width_right = 1
+	history_style.border_width_top = 1
+	history_style.border_width_bottom = 1
+	history_style.corner_radius_top_left = 4
+	history_style.corner_radius_top_right = 4
+	history_style.corner_radius_bottom_left = 4
+	history_style.corner_radius_bottom_right = 4
+
+	var history_panel := PanelContainer.new()
+	history_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	history_panel.add_theme_stylebox_override("panel", history_style)
+	right_vbox.add_child(history_panel)
+
+	var history_margin := MarginContainer.new()
+	UIThemes.set_margins(history_margin, 10, 10, 10, 10)
+	history_panel.add_child(history_margin)
+
+	_dialogue_scroll = ScrollContainer.new()
+	_dialogue_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_dialogue_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	history_margin.add_child(_dialogue_scroll)
+
+	_dialogue_history = VBoxContainer.new()
+	_dialogue_history.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UIThemes.set_separation(_dialogue_history, 6)
+	_dialogue_scroll.add_child(_dialogue_history)
+
+	_dialogue_continue_btn = Button.new()
+	_dialogue_continue_btn.text = "Continue"
+	_dialogue_continue_btn.custom_minimum_size = Vector2(0, 44)
+	_dialogue_continue_btn.focus_mode = Control.FOCUS_NONE
+	_dialogue_continue_btn.pressed.connect(_on_dialogue_continue_pressed)
+	right_vbox.add_child(_dialogue_continue_btn)
+
+	_dialogue_choice_container_dlg = VBoxContainer.new()
+	UIThemes.set_separation(_dialogue_choice_container_dlg, 6)
+	_dialogue_choice_container_dlg.visible = false
+	right_vbox.add_child(_dialogue_choice_container_dlg)
+
+
+func _open_dialogue(npc: NpcData, convo: DialogueConversation, npc_id: String) -> void:
+	if not _dialogue_overlay:
+		_build_dialogue_overlay()
+	for child in _dialogue_history.get_children():
+		child.queue_free()
+	for child in _dialogue_choice_container_dlg.get_children():
+		child.queue_free()
+	_current_dialogue_npc_id = npc_id
+	# Restore prior history dimmed, then add a separator
+	if _npc_history_log.has(npc_id) and not _npc_history_log[npc_id].is_empty():
+		for entry in _npc_history_log[npc_id]:
+			_render_dialogue_row(entry["speaker_id"], entry["text"], true)
+		var sep := HSeparator.new()
+		sep.modulate = Color(0.55, 0.50, 0.65, 0.6)
+		_dialogue_history.add_child(sep)
+	_dialogue_current_conv_start = _dialogue_history.get_child_count()
+	_dialogue_portrait.color = npc.model_color.darkened(0.4)
+	_dialogue_npc_name_lbl.text = npc.display_name
+	_dialogue_choice_container_dlg.visible = false
+	_dialogue_continue_btn.visible = true
+	_dialogue_overlay.visible = true
+	_map_ui.set_input_locked(true)
+	_scroll_dialogue_to_bottom()
+	_show_dialogue_line(npc.display_name, convo, 0, npc_id)
+
+
+func _close_dialogue(npc_id: String) -> void:
+	_dialogue_overlay.visible = false
+	_map_ui.set_input_locked(false)
+	_current_dialogue_npc_id = ""
+	EventBus.dialogue_ended.emit(npc_id)
+
+
+func _append_dialogue_line(speaker_id: String, text: String) -> void:
+	var is_player: bool = speaker_id == "player"
+	if not is_player and not speaker_id.is_empty():
+		var npc: NpcData = NpcDatabase.get_npc(speaker_id)
+		if npc:
+			_dialogue_portrait.color = npc.model_color.darkened(0.4)
+
+	# Dim only entries from the current conversation (not restored history)
+	for i in range(_dialogue_current_conv_start, _dialogue_history.get_child_count()):
+		_dialogue_history.get_child(i).modulate = Color(0.55, 0.52, 0.60)
+
+	_render_dialogue_row(speaker_id, text, false)
+
+	if not _current_dialogue_npc_id.is_empty():
+		if not _npc_history_log.has(_current_dialogue_npc_id):
+			_npc_history_log[_current_dialogue_npc_id] = []
+		_npc_history_log[_current_dialogue_npc_id].append({"speaker_id": speaker_id, "text": text})
+
+	_scroll_dialogue_to_bottom()
+
+
+func _render_dialogue_row(speaker_id: String, text: String, dimmed: bool) -> void:
+	var speaker_name: String
+	var speaker_color: Color
+	var is_player: bool = speaker_id == "player"
+	if is_player:
+		speaker_name = "You"
+		speaker_color = Color(1.0, 0.82, 0.35)
+	elif speaker_id.is_empty():
+		speaker_name = ""
+		speaker_color = Color.WHITE
+	else:
+		var npc: NpcData = NpcDatabase.get_npc(speaker_id)
+		if npc:
+			speaker_name = npc.display_name
+			speaker_color = npc.model_color
+		else:
+			speaker_name = speaker_id
+			speaker_color = Color(0.75, 0.72, 0.80)
+
+	var bubble_style := StyleBoxFlat.new()
+	if is_player:
+		bubble_style.bg_color = Color(0.20, 0.16, 0.06)
+		bubble_style.border_color = Color(0.70, 0.52, 0.18)
+		bubble_style.corner_radius_top_left = 10
+		bubble_style.corner_radius_top_right = 10
+		bubble_style.corner_radius_bottom_left = 10
+		bubble_style.corner_radius_bottom_right = 2
+	else:
+		bubble_style.bg_color = Color(0.14, 0.11, 0.20)
+		bubble_style.border_color = speaker_color.lerp(Color(0.3, 0.26, 0.38), 0.55)
+		bubble_style.corner_radius_top_left = 10
+		bubble_style.corner_radius_top_right = 10
+		bubble_style.corner_radius_bottom_left = 2
+		bubble_style.corner_radius_bottom_right = 10
+	bubble_style.border_width_left = 1
+	bubble_style.border_width_right = 1
+	bubble_style.border_width_top = 1
+	bubble_style.border_width_bottom = 1
+
+	var bubble := PanelContainer.new()
+	bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bubble.size_flags_stretch_ratio = 9.0
+	bubble.add_theme_stylebox_override("panel", bubble_style)
+
+	var bubble_margin := MarginContainer.new()
+	UIThemes.set_margins(bubble_margin, 10, 6, 10, 6)
+	bubble.add_child(bubble_margin)
+
+	var bubble_vbox := VBoxContainer.new()
+	UIThemes.set_separation(bubble_vbox, 2)
+	bubble_margin.add_child(bubble_vbox)
+
+	if not speaker_name.is_empty():
+		var name_lbl := Label.new()
+		name_lbl.text = speaker_name
+		if is_player:
+			name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		UIThemes.style_label(name_lbl, Constants.FONT_SIZE_TINY, speaker_color)
+		bubble_vbox.add_child(name_lbl)
+
+	var text_lbl := Label.new()
+	text_lbl.text = text
+	text_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UIThemes.style_label(text_lbl, Constants.FONT_SIZE_SMALL, Color.WHITE)
+	bubble_vbox.add_child(text_lbl)
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.size_flags_stretch_ratio = 1.0
+
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if is_player:
+		row.add_child(spacer)
+		row.add_child(bubble)
+	else:
+		row.add_child(bubble)
+		row.add_child(spacer)
+
+	if dimmed:
+		row.modulate = Color(0.45, 0.42, 0.50)
+
+	_dialogue_history.add_child(row)
+
+
+func _scroll_dialogue_to_bottom() -> void:
+	await get_tree().process_frame
+	if is_instance_valid(_dialogue_scroll):
+		_dialogue_scroll.scroll_vertical = 999999
+
+
+func _on_dialogue_continue_pressed() -> void:
+	if _on_dialogue_continue.is_valid():
+		_on_dialogue_continue.call()

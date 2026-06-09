@@ -65,6 +65,10 @@ signal quest_progressed(quest_id: String, objective_index: int, current: int, ta
 signal quest_completed(quest_id: String)
 @warning_ignore("unused_signal")
 signal quest_available(quest_id: String)
+@warning_ignore("unused_signal")
+signal quest_item_collected(item_id: String)
+@warning_ignore("unused_signal")
+signal quest_phase_advanced(quest_id: String, new_phase_idx: int)
 
 # === DUNGEON ===
 @warning_ignore("unused_signal")

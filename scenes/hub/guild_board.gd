@@ -374,7 +374,7 @@ func _refresh_detail() -> void:
 			UIThemes.style_label(item_name, Constants.FONT_SIZE_SMALL, Constants.get_rarity_color(item.rarity))
 			item_row.add_child(item_name)
 
-	_accept_btn.text = "Accept & Enter" if not quest.dungeon_template.is_empty() else "Accept Quest"
+	_accept_btn.text = "Accept Task" if quest.is_repeatable else "Accept Quest"
 	_accept_btn.visible = true
 
 
@@ -403,15 +403,27 @@ func _on_accept_pressed() -> void:
 		return
 	var quest: QuestData = _selected_quest
 	QuestManager.accept_quest(quest.id)
-	if not quest.dungeon_template.is_empty():
+	# Repeatable tasks auto-launch their dungeon from here.
+	# Story quests (non-repeatable) are launched from the Travel Map instead.
+	if quest.is_repeatable and not quest.dungeon_template.is_empty():
 		_launch_task_dungeon(quest)
 
 
 func _launch_task_dungeon(quest: QuestData) -> void:
+	var template: String = quest.dungeon_template
+	var authored_path: String = "res://data/dungeons/" + template + ".tres"
+	if ResourceLoader.exists(authored_path):
+		# Authored dungeon — ID is the template name; state persists across visits
+		SceneManager.push_scene("res://scenes/dungeon/dungeon.tscn", {
+			"dungeon_id": template,
+			"quest_id": quest.id,
+		})
+		return
+	# Procedural dungeon — generate fresh each run
 	var dungeon_id: String = quest.id + "_" + str(Time.get_ticks_usec())
-	var dungeon_data: DungeonData = _DungeonGenerator.generate(quest.dungeon_template, dungeon_id)
+	var dungeon_data: DungeonData = _DungeonGenerator.generate(template, dungeon_id)
 	if not dungeon_data:
-		DebugLogger.log_error("Failed to generate dungeon for template: %s" % quest.dungeon_template, "GuildBoard")
+		DebugLogger.log_error("Failed to generate dungeon for template: %s" % template, "GuildBoard")
 		return
 	DungeonManager.register_generated_dungeon(dungeon_data)
 	SceneManager.push_scene("res://scenes/dungeon/dungeon.tscn", {
@@ -424,6 +436,10 @@ func _on_quest_accepted(_quest_id: String) -> void:
 	_selected_quest = null
 	_refresh_quest_list()
 	_clear_detail()
+
+
+func receive_data(_data: Dictionary) -> void:
+	_refresh_quest_list()
 
 
 func _on_back() -> void:

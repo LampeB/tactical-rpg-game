@@ -29,3 +29,10 @@ extends Resource
 @export var quest_giver_npc_id: String = ""  ## NPC who offers the quest (for marker icons)
 @export var turn_in_npc_id: String = ""  ## NPC to complete the quest at ("" = auto-complete)
 @export var dungeon_template: String = ""  ## Blank = authored .tres; "basement"/"forest"/"garden" = procedural
+
+@export_group("Phases")
+## When non-empty this quest advances through phases automatically.
+## The objectives/rewards/dungeon_template fields above are ignored — each
+## QuestPhaseData supplies its own.  Phase state is stored in story_flags
+## as "quest_{id}_phase" (int, 0-based).
+@export var phases: Array[QuestPhaseData] = []

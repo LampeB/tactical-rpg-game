@@ -1,8 +1,39 @@
-[gd_resource type="Resource" script_class="NpcData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="NpcData" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_q0"]
+script = ExtResource("4")
+speaker_npc_id = "blacksmith"
+text = "Ah, you're here for Maris's supplies? I had them ready."
+
+[sub_resource type="Resource" id="line_q1"]
+script = ExtResource("4")
+speaker_npc_id = "blacksmith"
+text = "Here you go — bandages, salves, and a few tinctures. Handle them with care!"
+
+[sub_resource type="Resource" id="line_q2"]
+script = ExtResource("4")
+speaker_npc_id = "blacksmith"
+text = "Tell the good Doctor she owes me a remedy for my sore back, ha!"
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "blacksmith"
+text = "Welcome, traveler! Need your weapons sharpened?"
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "blacksmith"
+text = "I've been smithing for 30 years. You won't find better steel in this town."
+
+[sub_resource type="Resource" id="line_c0"]
+script = ExtResource("4")
+speaker_npc_id = "blacksmith"
+text = "I can forge you something special if you bring me the right materials. What'll it be?"
 
 [sub_resource type="Resource" id="choice_craft"]
 script = ExtResource("3")
@@ -29,19 +60,19 @@ script = ExtResource("2")
 id = "quest_handoff"
 condition_flag = "quest_doctors_supplies_obj_0"
 condition_value = 0
-lines = ["Ah, you're here for Maris's supplies? I had them ready.", "Here you go — bandages, salves, and a few tinctures. Handle them with care!", "Tell the good Doctor she owes me a remedy for my sore back, ha!"]
+lines = Array[DialogueLine]([SubResource("line_q0"), SubResource("line_q1"), SubResource("line_q2")])
 choices = [SubResource("choice_take_supplies"), SubResource("choice_craft")]
 
 [sub_resource type="Resource" id="conv_greeting"]
 script = ExtResource("2")
 id = "greeting"
-lines = ["Welcome, traveler! Need your weapons sharpened?", "I've been smithing for 30 years. You won't find better steel in this town."]
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1")])
 choices = [SubResource("choice_craft"), SubResource("choice_farewell")]
 
 [sub_resource type="Resource" id="conv_crafting"]
 script = ExtResource("2")
 id = "crafting"
-lines = ["I can forge you something special if you bring me the right materials. What'll it be?"]
+lines = Array[DialogueLine]([SubResource("line_c0")])
 choices = [SubResource("choice_craft"), SubResource("choice_goodbye")]
 
 [resource]

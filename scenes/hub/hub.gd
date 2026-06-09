@@ -146,11 +146,11 @@ func _on_doctor_pressed() -> void:
 
 
 func _on_quest_log_pressed() -> void:
-	SceneManager.push_scene("res://scenes/menus/quest_log_ui.tscn")
+	SceneManager.push_scene("res://scenes/hub/journal.tscn")
 
 
 func _on_map_pressed() -> void:
-	_status_label.text = "Map — coming soon."
+	SceneManager.push_scene("res://scenes/hub/travel_map.tscn")
 
 
 func _on_glossary_pressed() -> void:

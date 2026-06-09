@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 363 (Todo: 55, Done: 249, OnHold: 7, Canceled: 51) -->
-<\!-- Last updated: 2026-05-26 (quest item pocket complete; collapsed_building dungeon + 2 quests added) -->
+<\!-- Total tasks: 367 (Todo: 55, Done: 254, OnHold: 7, Canceled: 51) -->
+<\!-- Last updated: 2026-06-09 (Atalake Part 3 done; Travel Map + Quest Phase System added) -->
 
 ## Prerequisites
 
@@ -153,6 +153,7 @@
 | Name | Notion ID |
 |---|---|
 | Fix dungeon HUD visible during battle (CanvasLayer bleeds through) | 3697700f-d0fb-81f0-9693-c255e9ae02bb |
+| Quest/objective tracker HUD during dungeon exploration | 36d7700f-d0fb-8165-a3e2-f74bc94a73c3 |
 | INV-1: Extract InventoryDragState class | 3377700f-d0fb-81cf-8cb0-c3a93fd385c2 |
 | INV-2: Consolidate input handling | 3377700f-d0fb-816f-b4e5-fcef85480665 |
 | INV-3: Add glow effect to grid cells | 3377700f-d0fb-8179-8daa-e690d5330501 |
@@ -209,6 +210,7 @@
 | UI scale option in settings | 31a7700f-d0fb-8119-8d48-fe49d5aa3000 |
 | Unified screen/menu presentation (consistent pattern for all menus) | 3147700f-d0fb-81f2-bd15-d73a21e44b32 |
 | Display settings (fullscreen/borderless/windowed + resolution picker) | 31a7700f-d0fb-81fb-b2bb-f1070815de55 |
+| Fix: Guild board stale quest list on dungeon pop-back | 36d7700f-d0fb-81e7-80bc-e5df13807a0d |
 | Fix: Dialogue typewriter timer not stopped on ESC close (no fix needed — child node freed with scene) | 31e7700f-d0fb-81af-a03a-e0fb18a9d030 |
 | Fix: Empty squad crash risk in character hub (no fix needed — all access paths guarded) | 31e7700f-d0fb-8126-910c-f31a784b563e |
 | Fix: Shop purchase tracking uses object references instead of item IDs (no fix needed — object refs correct for session-local buy-back) | 31e7700f-d0fb-81dc-9d04-e4b01724e57f |
@@ -233,8 +235,8 @@
 | Expand passive skill tree (PoE-style, 1000-1500 nodes) | 3147700f-d0fb-8186-a0b1-d7f151d23b39 |
 | CURE room type: remove status effects / partial heal (Medic building equivalent in dungeons) | 36c7700f-d0fb-817a-b840-e5575423926f |
 | DEVIL DEAL room: trade HP/gold/items for powerful rewards (Binding of Isaac style) | 36c7700f-d0fb-8106-aa50-f648a68a9daf |
-| Mercenary Guild + procedural Task board (missions + procedural tasks, 5 slots) | 36a7700f-d0fb-8113-9e15-c7d409c4d212 |
 | Multi-hub system + travel UI (3-5 hubs across the game) | 34f7700f-d0fb-81c5-a0c2-ed34ca69f130 |
+| Review procedural dungeon generation algorithm | 36d7700f-d0fb-8134-9f25-f8d1193ac3f9 |
 | SHRINE room type: dedicated blessing/curse room | 36c7700f-d0fb-81f6-aa8e-de6f55d2f57e |
 | VAULT room type: locked door requiring a key found elsewhere in the dungeon | 36c7700f-d0fb-8122-9420-c01ed7d3eb41 |
 
@@ -242,6 +244,8 @@
 | Name | Notion ID |
 |---|---|
 | Add mechanic to block parts of the map if conditions aren't met | 3147700f-d0fb-8175-a151-f28116c4da26 |
+| Mercenary Guild + procedural Task board (missions + procedural tasks, 5 slots) | 36a7700f-d0fb-8113-9e15-c7d409c4d212 |
+| Travel Map scene (MapLocationData-driven pin map) | 37a7700f-d0fb-814c-badf-f86464e21acc |
 | Animated 3D character system (skeletal models + UAL animations) | 3357700f-d0fb-814b-9267-d6a50eed6735 |
 | Base map refactor (base_map + overworld + local_map architecture) | 3357700f-d0fb-813a-a9e5-efb96a5e286c |
 | Character database | 3147700f-d0fb-8131-889b-f4923fdd4e7f |
@@ -352,7 +356,10 @@
 ### Done
 | Name | Notion ID |
 |---|---|
+| Atalake Part 2 — collapsed tenement + tenant NPC + quest chain | 36d7700f-d0fb-81ce-ab62-ffa22172acd1 |
+| Atalake Part 3 — The Youngest Son (east wing boss fight) | 36e7700f-d0fb-81a2-9758-f8c7f9409696 |
 | Quest item pocket (key items) | 36c7700f-d0fb-81c8-9fd2-edc2f01f9758 |
+| Quest phase system (QuestPhaseData, phase-aware QuestManager, multi-phase quests) | 37a7700f-d0fb-8127-9328-ded6a6a14506 |
 
 ### OnHold
 | Name | Notion ID |

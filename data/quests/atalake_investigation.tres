@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/quest_phase_data.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/quest_objective.gd" id="3"]
+
+[sub_resource type="Resource" id="obj_p1"]
+script = ExtResource("3")
+objective_type = 5
+description = "Speak to the household staff and examine the scene"
+target_id = "atalake_p1_complete"
+target_count = 1
+
+[sub_resource type="Resource" id="phase_0"]
+script = ExtResource("2")
+phase_id = "part_1"
+display_name = "Part I — The Household Staff"
+description = "Lady Isolde has asked for a discreet investigation into her husband's death. Begin at the manor — speak to the staff and examine the scene."
+objectives = Array[QuestObjective]([SubResource("obj_p1")])
+reward_gold = 0
+reward_xp = 50
+dungeon_template = "atalake_manor"
+map_destination_id = "atalake_manor_pin"
+
+[sub_resource type="Resource" id="obj_p2"]
+script = ExtResource("3")
+objective_type = 5
+description = "Investigate the collapsed tenement and confront the suspect"
+target_id = "atalake_p2_complete"
+target_count = 1
+
+[sub_resource type="Resource" id="phase_1"]
+script = ExtResource("2")
+phase_id = "part_2"
+display_name = "Part II — The Collapsed Tenement"
+description = "A witness places a former tenant at the manor on the day of Lord Atalake's death. Investigate the collapsed tenement where he once lived and confront him with what you find."
+objectives = Array[QuestObjective]([SubResource("obj_p2")])
+reward_gold = 0
+reward_xp = 75
+dungeon_template = "collapsed_building"
+map_destination_id = "collapsed_tenement_pin"
+
+[sub_resource type="Resource" id="obj_p3"]
+script = ExtResource("3")
+objective_type = 4
+description = "Enter the east wing and deal with what the doll has become"
+target_id = "forest_elemental"
+target_count = 1
+
+[sub_resource type="Resource" id="phase_2"]
+script = ExtResource("2")
+phase_id = "part_3"
+display_name = "Part III — The Youngest Son"
+description = "The youngest son is missing. A carved doll found in the rubble of the collapsed tenement was brought to the manor months ago — and something came with it. Enter the sealed east wing and put an end to what has taken root there."
+objectives = Array[QuestObjective]([SubResource("obj_p3")])
+reward_gold = 50
+reward_xp = 100
+dungeon_template = "atalake_manor"
+map_destination_id = "atalake_manor_pin"
+
+[resource]
+script = ExtResource("1")
+id = "atalake_investigation"
+display_name = "The Atalake Murder"
+description = "Lady Isolde Atalake has requested a discreet investigation into the death of her husband, Lord Harlan Atalake. The household staff and a sealed east wing may hold answers."
+is_main_quest = true
+is_repeatable = false
+auto_accept = false
+phases = Array[QuestPhaseData]([SubResource("phase_0"), SubResource("phase_1"), SubResource("phase_2")])
