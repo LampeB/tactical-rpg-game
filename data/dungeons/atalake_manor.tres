@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DungeonData" load_steps=33 format=3]
+[gd_resource type="Resource" script_class="DungeonData" load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dungeon/room_data.gd" id="2"]
@@ -160,7 +160,7 @@ id = "room_great_hall"
 display_name = "Great Hall"
 room_type = 5
 first_visit_description = "A high-ceilinged entrance hall hung with portraits of the Atalake family. The house has been sealed since the murder; dust has begun to settle on the silver candlesticks."
-connections = {"W": "room_gate", "N": "room_study", "E": "room_dining"}
+connections = {"W": "room_gate", "N": "room_study", "E": "room_dining", "S": "room_kitchen"}
 events = []
 is_secret = false
 unlock_condition = null
@@ -212,7 +212,7 @@ id = "room_parlour"
 display_name = "Lady's Parlour"
 room_type = 4
 first_visit_description = "A sitting room draped in mourning cloth. Lady Isolde sits upright in the wingback chair, composed despite everything."
-connections = {"W": "room_dining", "N": "room_servants", "E": "room_east_wing"}
+connections = {"W": "room_dining", "N": "room_servants", "E": "room_east_wing", "S": "room_wine_cellar"}
 events = Array[DungeonEventData]([SubResource("ev_dialogue_lady")])
 is_secret = false
 unlock_condition = null
@@ -277,7 +277,7 @@ id = "room_east_antechamber"
 display_name = "East Antechamber"
 room_type = 4
 first_visit_description = "An antechamber at the end of the east wing. The door ahead is closed. A smell of turned earth fills the room."
-connections = {"W": "room_east_wing", "N": "room_gallery", "E": "room_boys_room"}
+connections = {"W": "room_east_wing", "N": "room_gallery", "E": "room_boys_room", "S": "room_garden_passage"}
 events = Array[DungeonEventData]([SubResource("ev_reveal_all"), SubResource("ev_reveal_some_n"), SubResource("ev_reveal_some_g"), SubResource("ev_reveal_none")])
 is_secret = false
 unlock_condition = null
@@ -298,6 +298,45 @@ unlock_condition = null
 ambient_audio_key = ""
 grid_position = Vector2i(6, 1)
 
+[sub_resource type="Resource" id="room_kitchen"]
+script = ExtResource("2")
+id = "room_kitchen"
+display_name = "Kitchen"
+room_type = 4
+first_visit_description = "A large stone kitchen, cold and still. The hearth has not been lit since the manor was sealed. Pots and pans hang motionless above the central table."
+connections = {"N": "room_great_hall"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 2)
+
+[sub_resource type="Resource" id="room_wine_cellar"]
+script = ExtResource("2")
+id = "room_wine_cellar"
+display_name = "Wine Cellar"
+room_type = 4
+first_visit_description = "A vaulted cellar lined with dusty bottles and empty racks. The air is damp and cool. Footprints in the dust suggest someone was here recently."
+connections = {"N": "room_parlour"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(3, 2)
+
+[sub_resource type="Resource" id="room_garden_passage"]
+script = ExtResource("2")
+id = "room_garden_passage"
+display_name = "Garden Passage"
+room_type = 5
+first_visit_description = "A covered passage connecting the east wing to the walled garden. The garden door is bolted from the inside. Muddy tracks lead back toward the manor."
+connections = {"N": "room_east_antechamber"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(5, 2)
+
 [resource]
 script = ExtResource("1")
 id = "atalake_manor"
@@ -306,8 +345,8 @@ dungeon_type = 0
 description = "A once-prosperous manor house, now sealed following the murder of Lord Atalake. Lady Isolde has requested a discreet investigation."
 entry_room_id = "room_gate"
 grid_width = 7
-grid_height = 2
-rooms = Array[RoomData]([SubResource("room_gate"), SubResource("room_great_hall"), SubResource("room_study"), SubResource("room_dining"), SubResource("room_bedroom"), SubResource("room_parlour"), SubResource("room_servants"), SubResource("room_east_wing"), SubResource("room_nursery"), SubResource("room_gallery"), SubResource("room_east_antechamber"), SubResource("room_boys_room")])
+grid_height = 3
+rooms = Array[RoomData]([SubResource("room_gate"), SubResource("room_great_hall"), SubResource("room_study"), SubResource("room_dining"), SubResource("room_bedroom"), SubResource("room_parlour"), SubResource("room_servants"), SubResource("room_east_wing"), SubResource("room_nursery"), SubResource("room_gallery"), SubResource("room_east_antechamber"), SubResource("room_boys_room"), SubResource("room_kitchen"), SubResource("room_wine_cellar"), SubResource("room_garden_passage")])
 completion_conditions = []
 unlock_conditions = []
 ambient_music_key = ""
