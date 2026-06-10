@@ -60,7 +60,19 @@
       "WebFetch(domain:api.github.com)",
       "Bash(curl -s \"https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/main/data.json\")",
       "Bash(curl -s *)",
-      "WebFetch(domain:game8.co)"
+      "WebFetch(domain:game8.co)",
+      "Bash(git branch *)",
+      "Bash(Remove-Item -Recurse -Force \"e:\\\\Projects\\\\tactical-rpg-game\\\\scenes\\\\dungeon_world\" -ErrorAction SilentlyContinue)",
+      "Bash(Remove-Item -Force \"e:\\\\Projects\\\\tactical-rpg-game\\\\assets\\\\shaders\\\\dungeon_wall.gdshader\" -ErrorAction SilentlyContinue)",
+      "Bash(Write-Host \"Done\")",
+      "Bash(git log *)",
+      "Bash(not exist *)",
+      "Bash(dir \"e:\\\\Projects\\\\tactical-rpg-game\\\\assets\\\\shaders\")",
+      "Bash(where godot *)",
+      "Read(//c/Users/**)",
+      "PowerShell(Get-Process -Name \"Godot_v4.6-stable_win64_console\" -ErrorAction SilentlyContinue)",
+      "PowerShell(Stop-Process -Force -ErrorAction SilentlyContinue)",
+      "PowerShell($godot = \"C:\\\\Program Files\\\\Godot_v4.6-stable_win64.exe\\\\Godot_v4.6-stable_win64_console.exe\"; $project = \"e:\\\\Projects\\\\tactical-rpg-game\"; & $godot --headless --path $project -s res://addons/gut/gut_cmdln.gd -gconfig=res://tests/.gutconfig.json 2>&1 | Select-String -Pattern \"\\(passed\\\\.|Passing|Failing|Failed|Run Summary|Totals\\)\" | Select-Object -Last 30)"
     ],
     "additionalDirectories": [
       "\\tmp"

@@ -4,7 +4,8 @@ extends Node3D
 ## Hub launches via SceneManager.push_scene with {dungeon_id, quest_id} data dict.
 ## For F6 testing: set debug_dungeon_id in the editor and run the scene directly.
 
-const _RoomInstance = preload("res://scenes/dungeon_world/room_instance.tscn")
+const _RoomInstance        = preload("res://scenes/dungeon_world/room_instance.tscn")
+const _DungeonCombatBridge = preload("res://scenes/dungeon_world/dungeon_combat_bridge.gd")
 const ROOM_SIZE  := 24.0
 ## Camera sits at target + this offset for clean isometric framing (50/sqrt(3) ≈ 28.87).
 const CAM_OFFSET := Vector3(28.87, 28.87, 28.87)
@@ -14,14 +15,17 @@ const CAM_OFFSET := Vector3(28.87, 28.87, 28.87)
 ## Registered once across scene reloads so global_shader_parameter_add is only called once.
 static var _wall_shader_param_registered: bool = false
 
-@onready var _camera:  Camera3D        = $Camera3D
-@onready var _player:  CharacterBody3D = $DungeonPlayer
-@onready var _minimap: Control         = $DungeonMinimapLayer/DungeonMinimap
+@onready var _camera:        Camera3D     = $Camera3D
+@onready var _player:        CharacterBody3D = $DungeonPlayer
+@onready var _minimap:       Control      = $DungeonMinimapLayer/DungeonMinimap
+@onready var _minimap_layer: CanvasLayer  = $DungeonMinimapLayer
 
-var _dungeon_data: DungeonData = null
-var _current_room_id: String   = ""
-var _room_nodes: Dictionary    = {}
-var _room_grid: Node3D         = null
+var _dungeon_data:    DungeonData = null
+var _current_room_id: String     = ""
+var _room_nodes:      Dictionary = {}
+var _room_grid:       Node3D     = null
+var _cleared_rooms:   Dictionary = {}  # room_id → true for rooms where combat was completed
+var _combat_bridge:   Node       = null
 
 
 func _ready() -> void:
@@ -126,11 +130,12 @@ func _room_world_pos(room_id: String) -> Vector3:
 
 
 ## Check every frame if the player has stepped into a new room cell; reveal it if so.
+## Combat rooms trigger a DungeonCombatBridge if not already cleared.
 func _check_room_entry() -> void:
-	if not _dungeon_data:
+	if not _dungeon_data or _combat_bridge:
 		return
-	var px: float = _player.position.x
-	var pz: float = _player.position.z
+	var px: float   = _player.position.x
+	var pz: float   = _player.position.z
 	var half: float = ROOM_SIZE * 0.5
 	for i in range(_dungeon_data.rooms.size()):
 		var rd: RoomData = _dungeon_data.rooms[i]
@@ -142,13 +147,48 @@ func _check_room_entry() -> void:
 				_reveal_room(rd.id)
 				_minimap.reveal_room(rd.id)
 				_minimap.set_current_room(rd.id)
+				# Start dungeon combat for uncleared COMBAT/BOSS rooms.
+				var is_combat: bool = (
+					rd.room_type == Enums.RoomType.COMBAT
+					or rd.room_type == Enums.RoomType.BOSS
+				)
+				if is_combat and not _cleared_rooms.has(rd.id) and not rd.encounter_id.is_empty():
+					_start_dungeon_combat(rd)
 			return
 
 
+func _start_dungeon_combat(rd: RoomData) -> void:
+	var room_node: Node3D = _room_nodes.get(rd.id) as Node3D
+	if not room_node:
+		push_error("[DungeonWorld] Room node not found for combat: %s" % rd.id)
+		return
+
+	_combat_bridge = _DungeonCombatBridge.new()
+	add_child(_combat_bridge)
+	_combat_bridge.room_node      = room_node
+	_combat_bridge.dungeon_camera = _camera
+	_combat_bridge.dungeon_player = _player
+	_combat_bridge.minimap_layer  = _minimap_layer
+	_combat_bridge.combat_ended.connect(_on_combat_ended.bind(rd.id))
+	_combat_bridge.start(rd.encounter_id)
+
+
+func _on_combat_ended(result: Dictionary, room_id: String) -> void:
+	if result.get("victory", false):
+		_cleared_rooms[room_id] = true
+	if _combat_bridge and is_instance_valid(_combat_bridge):
+		_combat_bridge.queue_free()
+	_combat_bridge = null
+
+
 func _clear_rooms() -> void:
-	_dungeon_data = null
+	_dungeon_data    = null
 	_current_room_id = ""
 	_room_nodes.clear()
+	_cleared_rooms.clear()
+	if _combat_bridge and is_instance_valid(_combat_bridge):
+		_combat_bridge.queue_free()
+	_combat_bridge = null
 	if _room_grid and is_instance_valid(_room_grid):
 		_room_grid.queue_free()
 	_room_grid = null
