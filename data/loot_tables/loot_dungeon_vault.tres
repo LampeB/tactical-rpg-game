@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="LootTable" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/loot_table.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/loot_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/consumables/potion_uncommon.tres" id="3"]
+[ext_resource type="Resource" path="res://data/items/consumables/potion_rare.tres" id="4"]
+[ext_resource type="Resource" path="res://data/items/modifiers/fire_gem_uncommon.tres" id="5"]
+[ext_resource type="Resource" path="res://data/items/modifiers/ice_gem_uncommon.tres" id="6"]
+[ext_resource type="Resource" path="res://data/items/modifiers/swift_gem_uncommon.tres" id="7"]
+[ext_resource type="Resource" path="res://data/items/modifiers/thunder_gem_uncommon.tres" id="8"]
+[ext_resource type="Resource" path="res://data/items/armor/leather_chestplate_uncommon.tres" id="9"]
+[ext_resource type="Resource" path="res://data/items/armor/leather_helmet_uncommon.tres" id="10"]
+[ext_resource type="Resource" path="res://data/items/consumables/whetstone_t2.tres" id="11"]
+[ext_resource type="Resource" path="res://data/items/consumables/jewelers_orb_t2.tres" id="12"]
+
+[sub_resource type="Resource" id="entry_potion_unc"]
+script = ExtResource("2")
+item = ExtResource("3")
+drop_chance = 0.9
+
+[sub_resource type="Resource" id="entry_potion_rare"]
+script = ExtResource("2")
+item = ExtResource("4")
+drop_chance = 0.4
+
+[sub_resource type="Resource" id="entry_fire_gem_unc"]
+script = ExtResource("2")
+item = ExtResource("5")
+drop_chance = 0.35
+
+[sub_resource type="Resource" id="entry_ice_gem_unc"]
+script = ExtResource("2")
+item = ExtResource("6")
+drop_chance = 0.35
+
+[sub_resource type="Resource" id="entry_swift_gem_unc"]
+script = ExtResource("2")
+item = ExtResource("7")
+drop_chance = 0.3
+
+[sub_resource type="Resource" id="entry_thunder_gem_unc"]
+script = ExtResource("2")
+item = ExtResource("8")
+drop_chance = 0.3
+
+[sub_resource type="Resource" id="entry_armor_chest"]
+script = ExtResource("2")
+item = ExtResource("9")
+drop_chance = 0.25
+
+[sub_resource type="Resource" id="entry_armor_helm"]
+script = ExtResource("2")
+item = ExtResource("10")
+drop_chance = 0.25
+
+[sub_resource type="Resource" id="entry_whetstone2"]
+script = ExtResource("2")
+item = ExtResource("11")
+drop_chance = 0.5
+
+[sub_resource type="Resource" id="entry_orb2"]
+script = ExtResource("2")
+item = ExtResource("12")
+drop_chance = 0.4
+
+[resource]
+script = ExtResource("1")
+id = "loot_dungeon_vault"
+entries = [SubResource("entry_potion_unc"), SubResource("entry_potion_rare"), SubResource("entry_fire_gem_unc"), SubResource("entry_ice_gem_unc"), SubResource("entry_swift_gem_unc"), SubResource("entry_thunder_gem_unc"), SubResource("entry_armor_chest"), SubResource("entry_armor_helm"), SubResource("entry_whetstone2"), SubResource("entry_orb2")]
+roll_count = 1

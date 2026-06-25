@@ -140,6 +140,9 @@ func receive_data(data: Dictionary) -> void:
 	_update_loot_count()
 	DebugLogger.log_info("Received %d loot items" % loot.size(), "Loot")
 	TutorialManager.show_tutorial("first_loot")
+	# Signal that the loot screen is fully built and visible. Listeners (e.g. dungeon_world)
+	# use this to restore the dungeon camera while it is hidden behind this overlay.
+	EventBus.loot_screen_shown.emit()
 
 
 # ════════════════════════════════════════════════════════════════════════════

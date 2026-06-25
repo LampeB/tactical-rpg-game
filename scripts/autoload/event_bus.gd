@@ -31,6 +31,8 @@ signal gold_changed(new_amount: int)
 
 # === LOOT ===
 @warning_ignore("unused_signal")
+signal loot_screen_shown()
+@warning_ignore("unused_signal")
 signal loot_screen_closed()
 
 # === SAVE/LOAD ===

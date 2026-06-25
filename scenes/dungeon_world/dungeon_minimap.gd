@@ -12,9 +12,29 @@ const LINE_W    := 2.0    # wall line width
 const DOOR_GAP  := 10.0   # px — opening width cut into the wall line
 
 const COLOR_BG      := Color(0.08, 0.07, 0.12, 0.85)
-const COLOR_FILL    := Color(0.22, 0.18, 0.27)
+const COLOR_FILL    := Color(0.22, 0.18, 0.27)  # fallback / junction rooms
 const COLOR_BORDER  := Color(0.70, 0.70, 0.70, 1.0)
 const COLOR_CURRENT := Color(0.35, 0.65, 1.00, 1.0)
+
+## Per-RoomType fill colours — index matches Enums.RoomType order.
+const ROOM_COLORS := [
+	Color(0.22, 0.48, 0.24), # 0  ENTRANCE  — green
+	Color(0.58, 0.36, 0.10), # 1  EXIT      — amber
+	Color(0.52, 0.16, 0.14), # 2  COMBAT    — red
+	Color(0.38, 0.06, 0.06), # 3  BOSS      — deep red
+	Color(0.16, 0.26, 0.52), # 4  EVENT     — blue
+	Color(0.22, 0.18, 0.27), # 5  JUNCTION  — default grey
+	Color(0.38, 0.22, 0.52), # 6  SHOP      — purple
+	Color(0.16, 0.30, 0.52), # 7  REST      — slate blue
+	Color(0.14, 0.42, 0.38), # 8  CURE      — teal
+	Color(0.52, 0.44, 0.08), # 9  SHRINE    — gold
+	Color(0.60, 0.52, 0.06), # 10 VAULT     — bright gold
+	Color(0.38, 0.12, 0.46), # 11 ITEM_DEAL — violet
+	Color(0.58, 0.28, 0.06), # 12 CHALLENGE — orange
+	Color(0.44, 0.32, 0.10), # 13 CACHE     — bronze
+	Color(0.16, 0.38, 0.68), # 14 PASSAGE   — sky blue
+	Color(0.54, 0.22, 0.30), # 15 NPC       — rose
+	]
 
 
 var _dungeon_data: DungeonData = null
@@ -101,7 +121,9 @@ func _draw_corridors(rd: RoomData, cx: float, cy: float) -> void:
 
 ## Draw one room: filled square + 4 walls (solid or with door gap).
 func _draw_room(rd: RoomData, cx: float, cy: float) -> void:
-	draw_rect(Rect2(cx, cy, CELL_SIZE, CELL_SIZE), COLOR_FILL)
+	var idx: int = rd.room_type
+	var fill: Color = ROOM_COLORS[idx] if idx >= 0 and idx < ROOM_COLORS.size() else COLOR_FILL
+	draw_rect(Rect2(cx, cy, CELL_SIZE, CELL_SIZE), fill)
 	var col: Color = COLOR_CURRENT if rd.id == _current_room_id else COLOR_BORDER
 	_wall_h(cx, cy,             col, rd.connections.has("N"))  # top
 	_wall_h(cx, cy + CELL_SIZE, col, rd.connections.has("S"))  # bottom

@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 367 (Todo: 55, Done: 254, OnHold: 7, Canceled: 51) -->
-<\!-- Last updated: 2026-06-09 (Atalake Part 3 done; Travel Map + Quest Phase System added) -->
+<\!-- Total tasks: 369 (Todo: 56, In Progress: 1, Done: 254, OnHold: 7, Canceled: 51) -->
+<\!-- Last updated: 2026-06-25 (Dungeon room fixes: NPC crash, vault/cache loot, travelling merchant) -->
 
 ## Prerequisites
 
@@ -51,6 +51,11 @@
 | Shopkeeper NPC integration (role=merchant opens shop UI) | 3147700f-d0fb-8106-b4f3-ff384d6a4415 |
 
 ## Combat
+
+### In Progress
+| Name | Notion ID |
+|---|---|
+| Fix dungeon combat HUD panels blocking 3D mouse picking | 37c7700f-d0fb-810d-9186-df788da328f5 |
 
 ### Todo
 | Name | Notion ID |
@@ -231,13 +236,17 @@
 | Name | Notion ID |
 |---|---|
 | 3D lighting system (DirectionalLight, ambient, per-zone lighting profiles) | 31a7700f-d0fb-8145-a7c2-ef8d8cde6072 |
+| Deviled Bargain (ITEM_DEAL) — design and implement custom UI | 38a7700f-d0fb-8183-8a44-f8da094e4233 |
 | Encounter battle map variants (5-8 small static backgrounds) | 34f7700f-d0fb-8177-a385-e380baffcae9 |
 | Expand passive skill tree (PoE-style, 1000-1500 nodes) | 3147700f-d0fb-8186-a0b1-d7f151d23b39 |
 | CURE room type: remove status effects / partial heal (Medic building equivalent in dungeons) | 36c7700f-d0fb-817a-b840-e5575423926f |
+| Dungeon room library system (multi-size rooms + embedded combat cells) | 37b7700f-d0fb-8182-b306-d49198e7cce2 |
+| Dungeon roaming enemies — patrol movement within large rooms | 37b7700f-d0fb-8115-a949-d27b0efbca46 |
 | DEVIL DEAL room: trade HP/gold/items for powerful rewards (Binding of Isaac style) | 36c7700f-d0fb-8106-aa50-f648a68a9daf |
 | Multi-hub system + travel UI (3-5 hubs across the game) | 34f7700f-d0fb-81c5-a0c2-ed34ca69f130 |
 | Review procedural dungeon generation algorithm | 36d7700f-d0fb-8134-9f25-f8d1193ac3f9 |
 | SHRINE room type: dedicated blessing/curse room | 36c7700f-d0fb-81f6-aa8e-de6f55d2f57e |
+| Dungeon interactable room type (generic quest/dialogue/item room) | 37b7700f-d0fb-81af-9f9a-edbf1df53fc8 |
 | VAULT room type: locked door requiring a key found elsewhere in the dungeon | 36c7700f-d0fb-8122-9420-c01ed7d3eb41 |
 
 ### Done
@@ -284,9 +293,9 @@
 | Save/load system | 3147700f-d0fb-81da-b76d-df2d3a042f5f |
 | Perf: MapCache O(n) eviction on every insertion (no fix needed — cache size is 3, O(1) in practice) | 31e7700f-d0fb-8133-8cbf-df15c2ba40a6 |
 | Perf: Overworld enemy group queries not cached (no fix needed — event-driven, not per-frame) | 31e7700f-d0fb-81ca-bfff-df054cac4183 |
+| Dungeon System Phase 9: Combat integration with environment_type | 3687700f-d0fb-81d3-86f8-e35ba812a11b |
 | Dungeon System Phase 10: Event rooms + secret rooms | 3687700f-d0fb-8134-b5dc-d5021fbc4b25 |
 | Dungeon System Phase 11: Persistence finalization | 3687700f-d0fb-8141-ba80-dcd703e65ef2 |
-| Dungeon System Phase 9: Combat integration with environment_type | 3687700f-d0fb-81d3-86f8-e35ba812a11b |
 | Dungeon System Phase 8: Party navigation + room entry | 3687700f-d0fb-8103-8361-d57ef6d6797b |
 | Dungeon System Phase 6: DungeonManager grid refactor | 3687700f-d0fb-81b0-9b20-e78e19024afb |
 | Dungeon System Phase 7: Grid map UI | 3687700f-d0fb-812f-9a84-f1418c9cf9d3 |
