@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="DungeonData" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="DungeonData" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dungeon/room_data.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_deal_data.gd" id="3"]
 
 ; ── HALLWAY ──────────────────────────────────────────────────────────────────
 
@@ -345,11 +346,30 @@ heal_percent = 0.5
 vault_key_flag = ""
 deal_entries = []
 passage_target_room_id = ""
-npc_ids = []
+npc_ids = ["dungeon_merchant"]
 is_secret = false
 unlock_condition = null
 ambient_audio_key = ""
 grid_position = Vector2i(3, 2)
+
+[sub_resource type="Resource" id="deal_gold"]
+script = ExtResource("3")
+offered_item_id = "potion_rare"
+cost_type = 0
+gold_cost = 150
+
+[sub_resource type="Resource" id="deal_item"]
+script = ExtResource("3")
+offered_item_id = "axe_elite"
+cost_type = 1
+required_item_type = 3
+
+[sub_resource type="Resource" id="deal_stat"]
+script = ExtResource("3")
+offered_item_id = "axe_legendary"
+cost_type = 2
+stat_to_reduce = 0
+stat_reduction = 5
 
 [sub_resource type="Resource" id="room_item_deal"]
 script = ExtResource("2")
@@ -362,7 +382,7 @@ encounter_id = ""
 events = []
 heal_percent = 0.5
 vault_key_flag = ""
-deal_entries = []
+deal_entries = Array[DungeonDealData]([SubResource("deal_gold"), SubResource("deal_item"), SubResource("deal_stat")])
 passage_target_room_id = ""
 npc_ids = []
 is_secret = false

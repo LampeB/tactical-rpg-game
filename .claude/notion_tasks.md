@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 369 (Todo: 56, In Progress: 1, Done: 254, OnHold: 7, Canceled: 51) -->
-<\!-- Last updated: 2026-06-25 (Dungeon room fixes: NPC crash, vault/cache loot, travelling merchant) -->
+<\!-- Total tasks: 379 (Todo: 55, In Progress: 0, Done: 266, OnHold: 7, Canceled: 51) -->
+<\!-- Last updated: 2026-07-02 (dungeon batch committed: special rooms, exit gate, minimap icons, Deviled Bargain, fixes, test suites — 11 tasks closed) -->
 
 ## Prerequisites
 
@@ -52,11 +52,6 @@
 
 ## Combat
 
-### In Progress
-| Name | Notion ID |
-|---|---|
-| Fix dungeon combat HUD panels blocking 3D mouse picking | 37c7700f-d0fb-810d-9186-df788da328f5 |
-
 ### Todo
 | Name | Notion ID |
 |---|---|
@@ -72,6 +67,8 @@
 |---|---|
 | 3D damage popup positioning (Camera3D.unproject_position) | 3157700f-d0fb-81ce-a429-c4b709ed7255 |
 | Battle → hub return flow (rewards + completion tracking) | 34f7700f-d0fb-81d2-8fe3-f605a60e8cb3 |
+| Fix dungeon combat HUD panels blocking 3D mouse picking | 37c7700f-d0fb-810d-9186-df788da328f5 |
+| Fix flaky test: test_state_is_victory_after_win (post-victory enemy turn race) | 3917700f-d0fb-81f4-a9df-e6c3bdae7705 |
 | Buff/debuff status effects library (minor + major tiers, 14 effects) | 31e7700f-d0fb-814f-93c7-e11a5a71d06b |
 | Buff/debuff tier override system (major replaces minor, same-tier refreshes duration) | 31e7700f-d0fb-8187-ad93-d343525886c0 |
 | Battle backgrounds from map areas (editor tool + runtime rendering) | 31d7700f-d0fb-8135-b97a-e4a8d1f2eb4c |
@@ -157,7 +154,6 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
-| Fix dungeon HUD visible during battle (CanvasLayer bleeds through) | 3697700f-d0fb-81f0-9693-c255e9ae02bb |
 | Quest/objective tracker HUD during dungeon exploration | 36d7700f-d0fb-8165-a3e2-f74bc94a73c3 |
 | INV-1: Extract InventoryDragState class | 3377700f-d0fb-81cf-8cb0-c3a93fd385c2 |
 | INV-2: Consolidate input handling | 3377700f-d0fb-816f-b4e5-fcef85480665 |
@@ -216,6 +212,7 @@
 | Unified screen/menu presentation (consistent pattern for all menus) | 3147700f-d0fb-81f2-bd15-d73a21e44b32 |
 | Display settings (fullscreen/borderless/windowed + resolution picker) | 31a7700f-d0fb-81fb-b2bb-f1070815de55 |
 | Fix: Guild board stale quest list on dungeon pop-back | 36d7700f-d0fb-81e7-80bc-e5df13807a0d |
+| Fix dungeon HUD visible during battle (already fixed in 572ec9d8, closed on audit) | 3697700f-d0fb-81f0-9693-c255e9ae02bb |
 | Fix: Dialogue typewriter timer not stopped on ESC close (no fix needed — child node freed with scene) | 31e7700f-d0fb-81af-a03a-e0fb18a9d030 |
 | Fix: Empty squad crash risk in character hub (no fix needed — all access paths guarded) | 31e7700f-d0fb-8126-910c-f31a784b563e |
 | Fix: Shop purchase tracking uses object references instead of item IDs (no fix needed — object refs correct for session-local buy-back) | 31e7700f-d0fb-81dc-9d04-e4b01724e57f |
@@ -236,23 +233,29 @@
 | Name | Notion ID |
 |---|---|
 | 3D lighting system (DirectionalLight, ambient, per-zone lighting profiles) | 31a7700f-d0fb-8145-a7c2-ef8d8cde6072 |
-| Deviled Bargain (ITEM_DEAL) — design and implement custom UI | 38a7700f-d0fb-8183-8a44-f8da094e4233 |
 | Encounter battle map variants (5-8 small static backgrounds) | 34f7700f-d0fb-8177-a385-e380baffcae9 |
 | Expand passive skill tree (PoE-style, 1000-1500 nodes) | 3147700f-d0fb-8186-a0b1-d7f151d23b39 |
-| CURE room type: remove status effects / partial heal (Medic building equivalent in dungeons) | 36c7700f-d0fb-817a-b840-e5575423926f |
 | Dungeon room library system (multi-size rooms + embedded combat cells) | 37b7700f-d0fb-8182-b306-d49198e7cce2 |
 | Dungeon roaming enemies — patrol movement within large rooms | 37b7700f-d0fb-8115-a949-d27b0efbca46 |
 | DEVIL DEAL room: trade HP/gold/items for powerful rewards (Binding of Isaac style) | 36c7700f-d0fb-8106-aa50-f648a68a9daf |
 | Multi-hub system + travel UI (3-5 hubs across the game) | 34f7700f-d0fb-81c5-a0c2-ed34ca69f130 |
+| new_game roster uses shared CharacterData resources (stat changes leak across games) | 3917700f-d0fb-81fa-baaf-d1b7f9a336b8 |
+| Place vault keys in dungeon content (grant vault_key_flag via events/quests) | 3917700f-d0fb-816f-bc13-e23390eed218 |
+| Port dungeon event system into dungeon_world (EVENT rooms currently inert) | 3917700f-d0fb-81e4-aa85-ce0e4d7bd0e6 |
 | Review procedural dungeon generation algorithm | 36d7700f-d0fb-8134-9f25-f8d1193ac3f9 |
-| SHRINE room type: dedicated blessing/curse room | 36c7700f-d0fb-81f6-aa8e-de6f55d2f57e |
 | Dungeon interactable room type (generic quest/dialogue/item room) | 37b7700f-d0fb-81af-9f9a-edbf1df53fc8 |
-| VAULT room type: locked door requiring a key found elsewhere in the dungeon | 36c7700f-d0fb-8122-9420-c01ed7d3eb41 |
 
 ### Done
 | Name | Notion ID |
 |---|---|
 | Add mechanic to block parts of the map if conditions aren't met | 3147700f-d0fb-8175-a151-f28116c4da26 |
+| CURE room type: lift dungeon-run curses (shrine maluses) | 36c7700f-d0fb-817a-b840-e5575423926f |
+| Deviled Bargain (ITEM_DEAL) — themed UI, character picker, all 3 cost types | 38a7700f-d0fb-8183-8a44-f8da094e4233 |
+| Dungeon exit room: leave dungeon via exit, sealed until boss defeated | 3917700f-d0fb-8149-a007-d36d10c1a8c2 |
+| Fix REST room ignoring heal_percent (panel meta read after free) | 3917700f-d0fb-8132-8bef-ef40f7b935e9 |
+| Fix dungeon NPC panel scene paths (shop.tscn / blacksmith.tscn don't exist) | 3917700f-d0fb-8101-8931-cca1688c7ab7 |
+| SHRINE room type: dedicated blessing/curse room | 36c7700f-d0fb-81f6-aa8e-de6f55d2f57e |
+| VAULT room type: locked door requiring a key found elsewhere in the dungeon | 36c7700f-d0fb-8122-9420-c01ed7d3eb41 |
 | Mercenary Guild + procedural Task board (missions + procedural tasks, 5 slots) | 36a7700f-d0fb-8113-9e15-c7d409c4d212 |
 | Travel Map scene (MapLocationData-driven pin map) | 37a7700f-d0fb-814c-badf-f86464e21acc |
 | Animated 3D character system (skeletal models + UAL animations) | 3357700f-d0fb-814b-9267-d6a50eed6735 |
@@ -402,6 +405,7 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
+| SceneManager: recover gracefully when a pushed scene fails to load | 3917700f-d0fb-81c8-8ee0-eb8a68008b04 |
 
 ### OnHold
 | Name | Notion ID |
@@ -412,6 +416,7 @@
 | Name | Notion ID |
 |---|---|
 | Batch sell items | 3147700f-d0fb-8156-8cd8-e5ddc36aaa8a |
+| Test coverage: scene-path integrity scan + dungeon room flow integration tests | 3917700f-d0fb-8120-983e-f45bf867f372 |
 | Set up GUT test framework + starter test suite | 3527700f-d0fb-817d-9963-e83ebe0cfec4 |
 | Colorblind-friendly item rarity palette (alternate color scheme in settings) | 31a7700f-d0fb-81eb-b63a-eb24fa14c8ab |
 | Persist audio settings across sessions (save/load volumes to disk) | 3217700f-d0fb-811f-8fff-f9cff9730f9a |

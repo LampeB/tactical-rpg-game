@@ -37,8 +37,16 @@ const ROOM_COLORS := [
 	]
 
 
+## Icon colours (drawn over the room fill).
+const COLOR_ICON       := Color(0.95, 0.93, 0.88, 0.95)
+const COLOR_ICON_USED  := Color(0.48, 0.48, 0.48, 0.85)
+## Used rooms: fill is lerped toward this grey.
+const COLOR_USED_FILL  := Color(0.22, 0.22, 0.24)
+const USED_FILL_WEIGHT := 0.75
+
 var _dungeon_data: DungeonData = null
 var _revealed: Dictionary      = {}   # room_id (String) → true
+var _used: Dictionary          = {}   # room_id (String) → true (content spent — greyed out)
 var _current_room_id: String   = ""
 
 
@@ -49,6 +57,7 @@ func _ready() -> void:
 func setup(dungeon_data: DungeonData) -> void:
 	_dungeon_data = dungeon_data
 	_revealed.clear()
+	_used.clear()
 	_current_room_id = ""
 	_resize()
 	queue_redraw()
@@ -57,6 +66,17 @@ func setup(dungeon_data: DungeonData) -> void:
 func reveal_room(room_id: String) -> void:
 	_revealed[room_id] = true
 	queue_redraw()
+
+
+## Mark a room's content as spent (fight won, one-time room used, chest emptied).
+## The room square and its icon render greyed out.
+func set_room_used(room_id: String) -> void:
+	_used[room_id] = true
+	queue_redraw()
+
+
+func is_room_used(room_id: String) -> bool:
+	return _used.has(room_id)
 
 
 func set_current_room(room_id: String) -> void:
@@ -119,16 +139,97 @@ func _draw_corridors(rd: RoomData, cx: float, cy: float) -> void:
 			draw_line(Vector2(rx,       ry + DOOR_GAP), Vector2(rx + gap, ry + DOOR_GAP), col, LINE_W)
 
 
-## Draw one room: filled square + 4 walls (solid or with door gap).
+## Draw one room: filled square + type icon + 4 walls (solid or with door gap).
 func _draw_room(rd: RoomData, cx: float, cy: float) -> void:
 	var idx: int = rd.room_type
+	var used: bool = _used.has(rd.id)
 	var fill: Color = ROOM_COLORS[idx] if idx >= 0 and idx < ROOM_COLORS.size() else COLOR_FILL
+	if used:
+		fill = fill.lerp(COLOR_USED_FILL, USED_FILL_WEIGHT)
 	draw_rect(Rect2(cx, cy, CELL_SIZE, CELL_SIZE), fill)
+	_draw_icon(idx, Vector2(cx + CELL_SIZE * 0.5, cy + CELL_SIZE * 0.5), fill, used)
 	var col: Color = COLOR_CURRENT if rd.id == _current_room_id else COLOR_BORDER
 	_wall_h(cx, cy,             col, rd.connections.has("N"))  # top
 	_wall_h(cx, cy + CELL_SIZE, col, rd.connections.has("S"))  # bottom
 	_wall_v(cx,             cy, col, rd.connections.has("W"))  # left
 	_wall_v(cx + CELL_SIZE, cy, col, rd.connections.has("E"))  # right
+
+
+## Small procedural icon per room type, centred at c. `fill` is the room's
+## square colour (needed for cut-out shapes like the crescent moon).
+func _draw_icon(room_type: int, c: Vector2, fill: Color, used: bool) -> void:
+	var i: Color = COLOR_ICON_USED if used else COLOR_ICON
+	var s: float = 7.0  # icon half-extent in px
+	match room_type:
+		Enums.RoomType.ENTRANCE:
+			# Downward triangle — "you came in here".
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(-s, -s * 0.7), c + Vector2(s, -s * 0.7), c + Vector2(0, s * 0.8)]), i)
+		Enums.RoomType.EXIT:
+			# Upward arrow — "the way out".
+			draw_line(c + Vector2(0, s), c + Vector2(0, -s), i, 2.0)
+			draw_line(c + Vector2(0, -s), c + Vector2(-s * 0.7, -s * 0.15), i, 2.0)
+			draw_line(c + Vector2(0, -s), c + Vector2(s * 0.7, -s * 0.15), i, 2.0)
+		Enums.RoomType.COMBAT:
+			# Crossed swords.
+			draw_line(c + Vector2(-s, -s), c + Vector2(s, s), i, 2.4)
+			draw_line(c + Vector2(-s, s), c + Vector2(s, -s), i, 2.4)
+		Enums.RoomType.BOSS:
+			# Skull: dome + eye cut-outs + jaw.
+			draw_circle(c + Vector2(0, -s * 0.15), s * 0.85, i)
+			draw_circle(c + Vector2(-s * 0.35, -s * 0.3), s * 0.22, fill)
+			draw_circle(c + Vector2(s * 0.35, -s * 0.3), s * 0.22, fill)
+			draw_rect(Rect2(c + Vector2(-s * 0.4, s * 0.5), Vector2(s * 0.8, s * 0.4)), i)
+		Enums.RoomType.EVENT:
+			# Question mark: open arc + dot.
+			draw_arc(c + Vector2(0, -s * 0.25), s * 0.55, PI, TAU + PI * 0.5, 12, i, 2.2)
+			draw_circle(c + Vector2(0, s * 0.85), 1.7, i)
+		Enums.RoomType.SHOP:
+			# Coin: ring + slot.
+			draw_arc(c, s * 0.8, 0.0, TAU, 20, i, 2.2)
+			draw_line(c + Vector2(-s * 0.4, 0), c + Vector2(s * 0.4, 0), i, 2.0)
+		Enums.RoomType.REST:
+			# Crescent moon: circle with an offset cut-out in the fill colour.
+			draw_circle(c, s * 0.8, i)
+			draw_circle(c + Vector2(s * 0.45, -s * 0.25), s * 0.7, fill)
+		Enums.RoomType.CURE:
+			# Plus cross.
+			draw_rect(Rect2(c + Vector2(-s * 0.25, -s * 0.8), Vector2(s * 0.5, s * 1.6)), i)
+			draw_rect(Rect2(c + Vector2(-s * 0.8, -s * 0.25), Vector2(s * 1.6, s * 0.5)), i)
+		Enums.RoomType.SHRINE:
+			# Monolith: tall upward triangle.
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(-s * 0.8, s * 0.8), c + Vector2(s * 0.8, s * 0.8), c + Vector2(0, -s * 0.9)]), i)
+		Enums.RoomType.VAULT:
+			# Keyhole: circle + downward taper.
+			draw_circle(c + Vector2(0, -s * 0.3), s * 0.5, i)
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(-s * 0.35, s * 0.9), c + Vector2(s * 0.35, s * 0.9), c + Vector2(0, -s * 0.3)]), i)
+		Enums.RoomType.ITEM_DEAL:
+			# Gem: diamond.
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(0, -s), c + Vector2(s * 0.75, 0), c + Vector2(0, s), c + Vector2(-s * 0.75, 0)]), i)
+		Enums.RoomType.CHALLENGE:
+			# Exclamation mark.
+			draw_rect(Rect2(c + Vector2(-s * 0.18, -s * 0.95), Vector2(s * 0.36, s * 1.1)), i)
+			draw_circle(c + Vector2(0, s * 0.75), s * 0.22, i)
+		Enums.RoomType.CACHE:
+			# Chest: box outline + lid line.
+			draw_rect(Rect2(c + Vector2(-s * 0.9, -s * 0.6), Vector2(s * 1.8, s * 1.2)), i, false, 2.0)
+			draw_line(c + Vector2(-s * 0.9, -s * 0.1), c + Vector2(s * 0.9, -s * 0.1), i, 2.0)
+		Enums.RoomType.PASSAGE:
+			# Double chevron — "leads elsewhere".
+			draw_line(c + Vector2(-s * 0.7, -s * 0.6), c + Vector2(0, 0), i, 2.2)
+			draw_line(c + Vector2(0, 0), c + Vector2(-s * 0.7, s * 0.6), i, 2.2)
+			draw_line(c + Vector2(s * 0.1, -s * 0.6), c + Vector2(s * 0.8, 0), i, 2.2)
+			draw_line(c + Vector2(s * 0.8, 0), c + Vector2(s * 0.1, s * 0.6), i, 2.2)
+		Enums.RoomType.NPC:
+			# Person: head + shoulders.
+			draw_circle(c + Vector2(0, -s * 0.45), s * 0.35, i)
+			draw_colored_polygon(PackedVector2Array([
+				c + Vector2(-s * 0.7, s * 0.9), c + Vector2(s * 0.7, s * 0.9), c + Vector2(0, -s * 0.1)]), i)
+		_:
+			pass  # JUNCTION — no icon
 
 
 ## Horizontal wall at (x, y) spanning CELL_SIZE. If has_door, a centred gap is cut in.

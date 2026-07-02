@@ -299,11 +299,13 @@ func _check_room_entry() -> void:
 
 
 func _on_room_entered(rd: RoomData) -> void:
-	# Only COMBAT and BOSS auto-trigger on entry. All other interactable rooms
-	# wait for the player to approach the prop and press E.
+	# COMBAT/BOSS auto-trigger on entry; EXIT prompts on entry (it has no prop).
+	# All other interactable rooms wait for the player to approach and press E.
 	if rd.room_type == Enums.RoomType.COMBAT or rd.room_type == Enums.RoomType.BOSS:
 		if not _cleared_rooms.has(rd.id) and not rd.encounter_id.is_empty():
 			_start_dungeon_combat(rd)
+	elif rd.room_type == Enums.RoomType.EXIT:
+		_open_exit_panel()
 
 
 # =============================================================
@@ -329,8 +331,10 @@ func _start_dungeon_combat(rd: RoomData) -> void:
 
 func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 	var victory: bool = result.get("victory", false)
+	DebugLogger.log_info("Combat ended — room: %s, victory: %s" % [room_id, victory], "DungeonWorld")
 	if victory:
 		_cleared_rooms[room_id] = true
+		_minimap.set_room_used(room_id)
 	if _combat_bridge and is_instance_valid(_combat_bridge):
 		_combat_bridge.queue_free()
 	_combat_bridge = null
@@ -388,8 +392,9 @@ func _dispatch_panel_action(action: String, payload: Variant) -> void:
 		"cure":        _do_cure()
 		"shrine":      _do_shrine()
 		"vault_open":  _do_vault_open()
-		"deal_buy":    _do_deal_buy(payload as int)
+		"deal_buy":    _do_deal_buy(payload)
 		"npc_select":  _do_npc_select(payload as String)
+		"exit_leave":  _do_exit_leave()
 		"challenge_fight": _do_challenge_fight()
 		"cache_loot":  _do_cache_loot()
 		"passage_travel": _do_passage_travel()
@@ -400,7 +405,6 @@ func _dispatch_panel_action(action: String, payload: Variant) -> void:
 func _open_rest_panel(rd: RoomData) -> void:
 	var panel: Node = _RoomPanel.new()
 	panel.set_meta("room_id", rd.id)
-	panel.set_meta("heal_percent", rd.heal_percent)
 	add_child(panel)  # _ready runs, builds UI
 	panel.show_rest(rd.display_name, rd.heal_percent)
 	_open_panel(panel)
@@ -409,11 +413,13 @@ func _open_rest_panel(rd: RoomData) -> void:
 func _do_rest() -> void:
 	if not GameManager.party:
 		return
-	var heal_pct: float = 0.5
-	if _room_panel and _room_panel.has_meta("heal_percent"):
-		heal_pct = float(_room_panel.get_meta("heal_percent"))
+	# Read heal_percent from the room data — the panel is already freed and
+	# nulled by the time this dispatch runs, so panel meta is unreachable here.
 	var room_id: String = _get_current_special_room_id()
+	var rest_rd: RoomData = _find_room(room_id)
+	var heal_pct: float = rest_rd.heal_percent if rest_rd else 0.5
 	_cleared_rooms[room_id] = true
+	_minimap.set_room_used(room_id)
 	for char_id in GameManager.party.squad:
 		var char_data: CharacterData = GameManager.party.roster.get(char_id)
 		if not char_data:
@@ -433,13 +439,38 @@ func _open_cure_panel(rd: RoomData) -> void:
 	_open_panel(panel)
 
 
+## Resets curse-type entries in a dungeon modifiers dict to their neutral values
+## (mutates it). Curses are "*_mult" values below 1.0 or negative regen values.
+## Returns the keys that were cured. Static so unit tests can exercise it directly.
+static func remove_curse_modifiers(mods: Dictionary) -> Array:
+	var cured: Array = []
+	var keys: Array = mods.keys()
+	for i in range(keys.size()):
+		var key: String = keys[i]
+		var value: float = float(mods[key])
+		if key.ends_with("_mult"):
+			if value < 1.0:
+				mods[key] = 1.0
+				cured.append(key)
+		elif value < 0.0:
+			mods[key] = 0.0
+			cured.append(key)
+	return cured
+
+
 func _do_cure() -> void:
-	if not GameManager.party:
+	var cured: Array = remove_curse_modifiers(_dungeon_modifiers)
+	if cured.is_empty():
+		# Nothing to cleanse — don't consume the room's one use.
+		_show_info_panel("The basin is still",
+			"The waters remain clear and calm.\nNo curse afflicts your party.")
 		return
 	var room_id: String = _get_current_special_room_id()
 	_cleared_rooms[room_id] = true
-	# Status effect clearing between dungeon rooms is not yet implemented on Party.
-	# This will be wired up when persistent status effects are added.
+	_minimap.set_room_used(room_id)
+	var plural: String = "curse" if cured.size() == 1 else "curses"
+	_show_info_panel("The waters stir...",
+		"A cleansing wave washes over the party.\n%d %s lifted." % [cured.size(), plural])
 
 
 # --- SHRINE ---
@@ -455,27 +486,22 @@ func _open_shrine_panel(rd: RoomData) -> void:
 func _do_shrine() -> void:
 	var room_id: String = _get_current_special_room_id()
 	_cleared_rooms[room_id] = true
+	_minimap.set_room_used(room_id)
 	var effect: Dictionary
 	if randf() < 0.70:
 		effect = SHRINE_BLESSINGS[randi() % SHRINE_BLESSINGS.size()]
 	else:
 		effect = SHRINE_CURSES[randi() % SHRINE_CURSES.size()]
 	_dungeon_modifiers[effect["key"]] = float(effect["value"])
-	# Show result in a brief second panel.
-	var result_panel: Node = _RoomPanel.new()
-	add_child(result_panel)
-	result_panel.show_cure("Shrine Effect")  # re-use cure layout as generic info panel
-	result_panel.set_meta("shrine_result", true)
-	_room_panel = result_panel
-	if _player:
-		_player.set_process_input(false)
-		_player.set_physics_process(false)
-	result_panel.closed.connect(_on_room_panel_closed)
-	# Override description text with the effect flavour text.
-	if result_panel.has_method("_set_desc"):
-		result_panel.call("_set_desc", effect["text"])
-	if result_panel.has_method("_set_title"):
-		result_panel.call("_set_title", "The shrine responds...")
+	_show_info_panel("The shrine responds...", effect["text"])
+
+
+## Opens a title + description panel with a single Continue button.
+func _show_info_panel(title: String, desc: String) -> void:
+	var panel: Node = _RoomPanel.new()
+	add_child(panel)
+	panel.show_info(title, desc)
+	_open_panel(panel)
 
 
 # --- VAULT ---
@@ -499,6 +525,7 @@ func _do_vault_open() -> void:
 		return
 	var loot: Array = _room_loot.get(_vault_rd.id, [])
 	_room_loot[_vault_rd.id] = []
+	_minimap.set_room_used(_vault_rd.id)
 	var loot_data: Dictionary = {
 		"loot":               loot,
 		"gold":               0,
@@ -520,15 +547,21 @@ func _open_item_deal_panel(rd: RoomData) -> void:
 	_active_deals.clear()
 	if not rd.deal_entries.is_empty():
 		_active_deals.assign(rd.deal_entries)
+	var gold: int   = GameManager.gold
+	var stash: Array = GameManager.party.stash if GameManager.party else []
 	var display_deals: Array = []
 	for i in range(_active_deals.size()):
 		var deal: DungeonDealData = _active_deals[i]
-		var item_name: String = deal.offered_item_id
-		var cost_label: String = _deal_cost_label(deal)
-		display_deals.append({"item_name": item_name, "cost_label": cost_label, "index": i})
+		display_deals.append({
+			"item_name":       _deal_item_display_name(deal.offered_item_id),
+			"cost_label":      _deal_cost_label(deal),
+			"index":           i,
+			"affordable":      is_deal_payable(deal, gold, stash),
+			"needs_char_pick": deal.cost_type == Enums.DealCostType.STAT,
+		})
 	var panel: Node = _RoomPanel.new()
 	add_child(panel)
-	panel.show_item_deal(rd.display_name, display_deals)
+	panel.show_item_deal(rd.display_name, display_deals, _squad_display_names())
 	_open_panel(panel)
 
 
@@ -543,36 +576,83 @@ func _deal_cost_label(deal: DungeonDealData) -> String:
 	return "?"
 
 
-func _do_deal_buy(idx: int) -> void:
-	if idx < 0 or idx >= _active_deals.size():
-		return
-	var deal: DungeonDealData = _active_deals[idx]
+## True if the given gold/stash can pay the deal's cost. Static for unit testing.
+## STAT costs are always payable — the price is a permanent stat reduction.
+static func is_deal_payable(deal: DungeonDealData, gold: int, stash: Array) -> bool:
 	match deal.cost_type:
 		Enums.DealCostType.GOLD:
-			if GameManager.party and GameManager.party.gold >= deal.gold_cost:
-				GameManager.add_gold(-deal.gold_cost)
-				_give_deal_item(deal.offered_item_id)
+			return gold >= deal.gold_cost
 		Enums.DealCostType.ITEM_TYPE:
-			# Remove one item of the required type from stash and give the deal item.
-			if _consume_stash_item_of_type(deal.required_item_type):
-				_give_deal_item(deal.offered_item_id)
+			for i in range(stash.size()):
+				var item = stash[i]
+				if item and item.item_type == deal.required_item_type:
+					return true
+			return false
 		Enums.DealCostType.STAT:
-			# Stat reduction — player picks a character in the panel (not yet implemented).
-			# For now, apply to the first living party member.
-			_apply_stat_reduction(deal.stat_to_reduce, deal.stat_reduction, 0)
-			_give_deal_item(deal.offered_item_id)
+			return true
+	return false
+
+
+## payload: {index: int, char_idx: int} from the panel's Sign button.
+## char_idx selects which squad member pays a STAT cost.
+func _do_deal_buy(payload: Variant) -> void:
+	var idx: int      = -1
+	var char_idx: int = 0
+	if payload is Dictionary:
+		idx      = int(payload.get("index", -1))
+		char_idx = int(payload.get("char_idx", 0))
+	elif payload is int:
+		idx = payload
+	if idx < 0 or idx >= _active_deals.size() or not GameManager.party:
+		return
+	var deal: DungeonDealData = _active_deals[idx]
+	if not is_deal_payable(deal, GameManager.gold, GameManager.party.stash):
+		_show_info_panel("The figure shakes its head", "\"You cannot pay this price.\"")
+		return
+	match deal.cost_type:
+		Enums.DealCostType.GOLD:
+			GameManager.add_gold(-deal.gold_cost)
+		Enums.DealCostType.ITEM_TYPE:
+			_consume_stash_item_of_type(deal.required_item_type)
+		Enums.DealCostType.STAT:
+			_apply_stat_reduction(deal.stat_to_reduce, deal.stat_reduction, char_idx)
+	_give_deal_item(deal.offered_item_id)
+	_show_info_panel("The bargain is struck",
+		"%s slips into your stash.\nThe contract burns away." % _deal_item_display_name(deal.offered_item_id))
+
+
+## Resolves an item id to its display name for the deal panel; falls back to the id.
+func _deal_item_display_name(item_id: String) -> String:
+	if ItemDatabase.has_item(item_id):
+		var item: ItemData = ItemDatabase.get_item(item_id)
+		if item and not item.display_name.is_empty():
+			return item.display_name
+	return item_id
+
+
+## Display names of the current squad, in squad order (for the STAT-cost picker).
+func _squad_display_names() -> Array:
+	var names: Array = []
+	if not GameManager.party:
+		return names
+	for i in range(GameManager.party.squad.size()):
+		var char_id: String = GameManager.party.squad[i]
+		var cd: CharacterData = GameManager.party.roster.get(char_id)
+		names.append(cd.display_name if cd else char_id)
+	return names
 
 
 func _give_deal_item(item_id: String) -> void:
-	if item_id.is_empty():
+	if item_id.is_empty() or not GameManager.party:
 		return
-	var path: String = "res://data/items/%s.tres" % item_id
-	if not ResourceLoader.exists(path):
-		push_error("[DungeonWorld] Deal item not found: %s" % path)
+	var item: ItemData = ItemDatabase.get_item(item_id)
+	if not item:
+		push_error("[DungeonWorld] Deal item not found in ItemDatabase: %s" % item_id)
 		return
-	var item: Resource = load(path)
-	if item and GameManager.party:
-		GameManager.party.add_to_stash(item)
+	# Duplicate so stash mutations (rotation, merging) never touch the database instance.
+	var copy: ItemData = item.duplicate() as ItemData
+	if not GameManager.party.add_to_stash(copy):
+		GameManager.party.force_add_to_stash(copy)
 
 
 func _consume_stash_item_of_type(item_type: Enums.ItemType) -> bool:
@@ -603,6 +683,33 @@ func _apply_stat_reduction(stat: Enums.Stat, amount: int, char_idx: int) -> void
 		Enums.Stat.PHYSICAL_DEFENSE:  char_data.physical_defense  = maxi(0, char_data.physical_defense  - amount)
 		Enums.Stat.MAGICAL_ATTACK:    char_data.magical_attack    = maxi(1, char_data.magical_attack    - amount)
 		Enums.Stat.MAGICAL_DEFENSE:   char_data.magical_defense   = maxi(0, char_data.magical_defense   - amount)
+
+
+# --- EXIT ---
+
+## True when every BOSS room in `rooms` is in `cleared` (or there is no boss).
+## Static for unit testing.
+static func is_boss_defeated(rooms: Array, cleared: Dictionary) -> bool:
+	for i in range(rooms.size()):
+		var rd: RoomData = rooms[i]
+		if rd.room_type == Enums.RoomType.BOSS and not cleared.has(rd.id):
+			return false
+	return true
+
+
+func _open_exit_panel() -> void:
+	var rooms: Array = _dungeon_data.rooms if _dungeon_data else []
+	var can_leave: bool = is_boss_defeated(rooms, _cleared_rooms)
+	DebugLogger.log_info("Exit check — cleared rooms: %s, can leave: %s"
+		% [str(_cleared_rooms.keys()), can_leave], "DungeonWorld")
+	var panel: Node = _RoomPanel.new()
+	add_child(panel)
+	panel.show_exit(can_leave)
+	_open_panel(panel)
+
+
+func _do_exit_leave() -> void:
+	SceneManager.pop_scene()
 
 
 # --- CHALLENGE ---
@@ -640,6 +747,7 @@ func _do_cache_loot() -> void:
 	var room_id: String = _get_current_special_room_id()
 	var loot: Array = _room_loot.get(room_id, [])
 	_room_loot[room_id] = []
+	_minimap.set_room_used(room_id)
 	var loot_data: Dictionary = {
 		"loot":               loot,
 		"gold":               0,
@@ -710,9 +818,9 @@ func _do_npc_select(npc_id: String) -> void:
 	var role: int = npc_data.role as int
 	match role:
 		Enums.NpcRole.SHOPKEEPER:
-			SceneManager.push_scene("res://scenes/shop/shop.tscn", {"shop_id": npc_data.shop_id})
+			SceneManager.push_scene("res://scenes/shop/shop_ui.tscn", {"shop_id": npc_data.shop_id})
 		Enums.NpcRole.CRAFTSMAN:
-			SceneManager.push_scene("res://scenes/blacksmith/blacksmith.tscn", {})
+			SceneManager.push_scene("res://scenes/crafting/crafting_ui.tscn", {"station_id": "blacksmith"})
 		_:
 			# GENERIC / QUEST_GIVER / PARTY_MANAGER / unknown: open first conversation.
 			if not npc_data.conversations.is_empty():

@@ -388,7 +388,10 @@ func _on_turn_ready(entity: CombatEntity) -> void:
 		if action_menu:
 			action_menu.show_disabled()
 		await get_tree().create_timer(ACTION_DELAY).timeout
-		_execute_enemy_turn(entity)
+		# Combat may have ended during the delay (DoT death, all enemies killed) —
+		# a finished fight must not play another action or overwrite VICTORY/DEFEAT.
+		if _combat_manager and _combat_manager.is_combat_active:
+			_execute_enemy_turn(entity)
 
 
 func _on_action_resolved(_results: Dictionary) -> void:

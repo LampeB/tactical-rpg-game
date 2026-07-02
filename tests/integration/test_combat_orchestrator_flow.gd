@@ -64,6 +64,20 @@ func _kill_enemy_and_advance() -> void:
 	_orch._combat_manager._check_combat_end()
 
 
+## Waits until the CombatManager exists, combat is active, and entities are
+## built. A single process_frame is NOT enough: start() can take several
+## frames, and _check_combat_end() silently no-ops while is_combat_active is
+## false — the force-kill then does nothing and the test times out mid-turn.
+func _wait_for_combat_active() -> bool:
+	for i in range(240):  # up to ~4s of frames
+		if _orch._combat_manager \
+				and _orch._combat_manager.is_combat_active \
+				and not _orch._combat_manager.enemy_entities.is_empty():
+			return true
+		await get_tree().process_frame
+	return false
+
+
 # =============================================================
 # start() transitions into PLAYER_ACTION
 # =============================================================
@@ -289,7 +303,7 @@ func test_flee_result_victory_false() -> void:
 
 func test_state_is_victory_after_win() -> void:
 	_start_minimal()
-	await get_tree().process_frame
+	assert_true(await _wait_for_combat_active(), "combat must activate before force-kill")
 	_kill_enemy_and_advance()
 	await wait_for_signal(_orch.combat_finished, SIGNAL_TIMEOUT)
 	assert_eq(_orch._state, _orch.BattleState.VICTORY)
@@ -297,7 +311,7 @@ func test_state_is_victory_after_win() -> void:
 
 func test_state_is_defeat_after_loss() -> void:
 	_start_minimal()
-	await get_tree().process_frame
+	assert_true(await _wait_for_combat_active(), "combat must activate before force-kill")
 	_kill_all_players()
 	await wait_for_signal(_orch.combat_finished, SIGNAL_TIMEOUT)
 	assert_eq(_orch._state, _orch.BattleState.DEFEAT)

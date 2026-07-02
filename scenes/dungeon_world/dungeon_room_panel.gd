@@ -10,6 +10,8 @@ const PANEL_W := 500.0
 const BTN_MIN_W := 140.0
 
 var _panel_root: Control    = null
+var _overlay:    ColorRect  = null
+var _panel_box:  PanelContainer = null
 var _title_lbl:  Label      = null
 var _desc_lbl:   Label      = null
 var _content:    VBoxContainer = null
@@ -34,9 +36,28 @@ func show_rest(room_name: String, heal_pct: float) -> void:
 
 func show_cure(room_name: String) -> void:
 	_set_title(room_name)
-	_set_desc("A cleansing aura fills the room.\nAll status effects will be removed.")
+	_set_desc("A basin of clear, luminous water.\nAll curses afflicting the party will be lifted.")
 	_add_btn("Cleanse", func(): _emit("cure", null))
 	_add_btn("Leave", func(): _emit("leave", null))
+
+
+## can_leave: false while a BOSS room in the dungeon is still uncleared.
+func show_exit(can_leave: bool) -> void:
+	_set_title("Dungeon Exit")
+	if can_leave:
+		_set_desc("The way out stands open.\nLeave the dungeon?")
+		_add_btn("Leave", func(): _emit("exit_leave", null))
+		_add_btn("Stay", func(): _emit("leave", null))
+	else:
+		_set_desc("A magical seal bars the way out.\nThe dungeon's master still lives.")
+		_add_btn("Continue", func(): _emit("leave", null))
+
+
+## Generic single-button info panel (shrine results, cure results, deal feedback).
+func show_info(title: String, desc: String) -> void:
+	_set_title(title)
+	_set_desc(desc)
+	_add_btn("Continue", func(): _emit("leave", null))
 
 
 func show_shrine(room_name: String) -> void:
@@ -58,10 +79,12 @@ func show_vault(room_name: String, has_key: bool, is_empty: bool = false) -> voi
 	_add_btn("Leave", func(): _emit("leave", null))
 
 
-## deals: Array of {item_name, cost_label, index} Dictionaries for display.
-func show_item_deal(room_name: String, deals: Array) -> void:
+## deals: Array of {item_name, cost_label, index, affordable, needs_char_pick} Dictionaries.
+## squad_names: party member display names for the STAT-cost character picker.
+func show_item_deal(room_name: String, deals: Array, squad_names: Array = []) -> void:
+	_apply_bargain_theme()
 	_set_title(room_name)
-	_set_desc("A mysterious merchant offers rare wares — at a price.")
+	_set_desc("A hooded figure unrolls a contract written in red ink.\n\"Everything has a price. Will you pay it?\"")
 	for i in range(deals.size()):
 		var deal: Dictionary = deals[i]
 		var row := HBoxContainer.new()
@@ -75,14 +98,52 @@ func show_item_deal(room_name: String, deals: Array) -> void:
 
 		var cost_lbl := Label.new()
 		cost_lbl.text = deal.get("cost_label", "?")
-		cost_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+		cost_lbl.add_theme_color_override("font_color", Color(0.90, 0.28, 0.20))
 		row.add_child(cost_lbl)
 
-		var idx: int = i
-		var buy_btn := _make_btn("Buy", func(): _emit("deal_buy", idx))
+		# STAT-cost deals: pick which party member pays the price.
+		var picker: OptionButton = null
+		if deal.get("needs_char_pick", false) and not squad_names.is_empty():
+			picker = OptionButton.new()
+			for n in range(squad_names.size()):
+				picker.add_item(str(squad_names[n]))
+			picker.selected = 0
+			row.add_child(picker)
+
+		var idx: int = int(deal.get("index", i))
+		var buy_btn := _make_btn("Sign", _make_deal_callback(idx, picker))
 		buy_btn.custom_minimum_size = Vector2(80, 0)
+		if not deal.get("affordable", true):
+			buy_btn.disabled = true
+			buy_btn.tooltip_text = "You cannot pay this price."
+			cost_lbl.add_theme_color_override("font_color", Color(0.45, 0.40, 0.40))
 		row.add_child(buy_btn)
-	_add_btn("Leave", func(): _emit("leave", null))
+	_add_btn("Walk Away", func(): _emit("leave", null))
+
+
+## Builds the Sign-button callback, reading the picker selection at press time.
+func _make_deal_callback(idx: int, picker: OptionButton) -> Callable:
+	return func():
+		var char_idx: int = picker.selected if picker else 0
+		_emit("deal_buy", {"index": idx, "char_idx": char_idx})
+
+
+## Dark contract styling — only used by the Deviled Bargain (ITEM_DEAL) panel.
+func _apply_bargain_theme() -> void:
+	if _overlay:
+		_overlay.color = Color(0.08, 0.0, 0.0, 0.72)
+	if _panel_box:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.09, 0.05, 0.06)
+		style.border_color = Color(0.55, 0.10, 0.08)
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(6)
+		style.set_content_margin_all(16)
+		_panel_box.add_theme_stylebox_override("panel", style)
+	if _title_lbl:
+		_title_lbl.add_theme_color_override("font_color", Color(0.85, 0.20, 0.15))
+	if _desc_lbl:
+		_desc_lbl.add_theme_color_override("font_color", Color(0.80, 0.70, 0.65))
 
 
 ## npcs: Array of {id, display_name} Dictionaries.
@@ -127,29 +188,29 @@ func show_passage(room_name: String, target_name: String) -> void:
 # =============================================================
 
 func _build_frame() -> void:
-	var overlay := ColorRect.new()
-	overlay.color = Color(0.0, 0.0, 0.0, 0.55)
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(overlay)
+	_overlay = ColorRect.new()
+	_overlay.color = Color(0.0, 0.0, 0.0, 0.55)
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_overlay)
 
 	var host := Control.new()
 	host.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(host)
 
-	var panel := PanelContainer.new()
-	panel.set_anchor(SIDE_LEFT,   0.5)
-	panel.set_anchor(SIDE_RIGHT,  0.5)
-	panel.set_anchor(SIDE_TOP,    0.5)
-	panel.set_anchor(SIDE_BOTTOM, 0.5)
-	panel.set_offset(SIDE_LEFT,   -PANEL_W * 0.5)
-	panel.set_offset(SIDE_RIGHT,   PANEL_W * 0.5)
-	panel.set_offset(SIDE_TOP,    -180.0)
-	panel.set_offset(SIDE_BOTTOM,  180.0)
-	host.add_child(panel)
+	_panel_box = PanelContainer.new()
+	_panel_box.set_anchor(SIDE_LEFT,   0.5)
+	_panel_box.set_anchor(SIDE_RIGHT,  0.5)
+	_panel_box.set_anchor(SIDE_TOP,    0.5)
+	_panel_box.set_anchor(SIDE_BOTTOM, 0.5)
+	_panel_box.set_offset(SIDE_LEFT,   -PANEL_W * 0.5)
+	_panel_box.set_offset(SIDE_RIGHT,   PANEL_W * 0.5)
+	_panel_box.set_offset(SIDE_TOP,    -180.0)
+	_panel_box.set_offset(SIDE_BOTTOM,  180.0)
+	host.add_child(_panel_box)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
-	panel.add_child(vbox)
+	_panel_box.add_child(vbox)
 
 	_title_lbl = Label.new()
 	_title_lbl.add_theme_font_size_override("font_size", 22)
