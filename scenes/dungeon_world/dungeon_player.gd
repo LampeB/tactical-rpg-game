@@ -1,12 +1,33 @@
 extends CharacterBody3D
 ## Party leader representation in the 3D dungeon world.
 ## WASD movement mapped to isometric screen directions (camera Y = 45°).
-## Placeholder visuals; replaced with final model in a later milestone.
+## Displays all squad members as CSG models: the leader on the CharacterBody3D
+## and up to two followers trailing behind via a position-history buffer.
+## All three use the same CSGCharacterFactory models as BattleSprite, so the
+## combat transition is seamless — BattleSprites spawn at follower world positions
+## and continue walking to their combat slots without a visible swap.
 
 const SPEED    := 6.0
 const GRAVITY  := 20.0
-const CAP_H    := 1.8   # capsule total height
-const CAP_R    := 0.3   # capsule radius
+const CAP_H    := 1.8
+const CAP_R    := 0.3
+
+## Seconds each follower lags behind the character ahead of it.
+const FOLLOW_DELAY_STEP:  float = 0.3
+## How many seconds of position history to retain (must cover all follower delays).
+const HISTORY_MAX_TIME:   float = 1.2
+
+var _visual_model:        Node3D       = null
+var _lead_animator:       ModelAnimator = null
+
+## Node3D containers for party followers (indices 0 = slot 1, 1 = slot 2).
+var _follower_nodes:      Array        = []
+## ModelAnimator for each follower, parallel array to _follower_nodes.
+var _follower_animators:  Array        = []
+
+var _accum_time:          float        = 0.0
+var _history_times:       Array[float]   = []
+var _history_positions:   Array[Vector3] = []
 
 
 func _ready() -> void:
@@ -38,6 +59,37 @@ func _physics_process(delta: float) -> void:
 	velocity.z = dir.z * SPEED
 	move_and_slide()
 
+	# Record position history for follower tracking.
+	_accum_time += delta
+	_history_times.append(_accum_time)
+	_history_positions.append(global_position)
+	while _history_times.size() > 1 and _accum_time - _history_times[0] > HISTORY_MAX_TIME:
+		_history_times.remove_at(0)
+		_history_positions.remove_at(0)
+
+	# Lead walking animation.
+	var is_moving: bool = velocity.length_squared() > 0.1
+	if _lead_animator:
+		_lead_animator.set_walking(is_moving)
+
+	_update_followers()
+
+
+## Returns world positions of all visible party members (leader first, then followers).
+## Call BEFORE hiding or disabling the player so positions are current.
+func get_party_world_positions() -> Array[Vector3]:
+	var positions: Array[Vector3] = [global_position]
+	for i in range(_follower_nodes.size()):
+		var node: Node3D = _follower_nodes[i]
+		if is_instance_valid(node):
+			positions.append(node.global_position)
+	return positions
+
+
+## Rebuild the visual model — call after the party is first available.
+func refresh_visuals() -> void:
+	_build_visuals()
+
 
 # --- setup ---
 
@@ -52,8 +104,64 @@ func _build_collision() -> void:
 
 
 func _build_visuals() -> void:
+	# Free lead visual.
+	if _visual_model and is_instance_valid(_visual_model):
+		_visual_model.queue_free()
+		_visual_model = null
+	if _lead_animator and is_instance_valid(_lead_animator):
+		_lead_animator.queue_free()
+	_lead_animator = null
+
+	# Free follower nodes.
+	for i in range(_follower_nodes.size()):
+		var node: Node3D = _follower_nodes[i]
+		if is_instance_valid(node):
+			node.queue_free()
+	_follower_nodes.clear()
+	_follower_animators.clear()
+
+	if not GameManager.party or GameManager.party.squad.is_empty():
+		_build_fallback_capsule()
+		return
+
+	var squad: Array    = GameManager.party.squad
+	var roster: Dictionary = GameManager.party.roster
+
+	# Lead character (squad slot 0).
+	var char_data_0: CharacterData = roster.get(squad[0])
+	if char_data_0:
+		_visual_model = CSGCharacterFactory.create_from_character(char_data_0)
+		add_child(_visual_model)
+		_lead_animator = ModelAnimator.new()
+		add_child(_lead_animator)
+		_lead_animator.setup(_visual_model)
+	else:
+		_build_fallback_capsule()
+
+	# Follower characters (squad slots 1 and 2, if they exist).
+	for i in range(1, mini(squad.size(), 3)):
+		var char_id: String = squad[i]
+		var char_data: CharacterData = roster.get(char_id)
+		var follower: Node3D = Node3D.new()
+		add_child(follower)
+		_follower_nodes.append(follower)
+
+		var model: Node3D
+		if char_data:
+			model = CSGCharacterFactory.create_from_character(char_data)
+		else:
+			model = _make_fallback_model()
+		follower.add_child(model)
+
+		var anim: ModelAnimator = ModelAnimator.new()
+		follower.add_child(anim)
+		anim.setup(model)
+		_follower_animators.append(anim)
+
+
+func _build_fallback_capsule() -> void:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.95, 0.75, 0.20)  # bright gold — easy to spot
+	mat.albedo_color = Color(0.95, 0.75, 0.20)
 	var mesh := CapsuleMesh.new()
 	mesh.height = CAP_H
 	mesh.radius = CAP_R
@@ -62,3 +170,43 @@ func _build_visuals() -> void:
 	inst.material_override = mat
 	inst.position = Vector3(0.0, CAP_H / 2.0, 0.0)
 	add_child(inst)
+	_visual_model = inst
+
+
+func _make_fallback_model() -> MeshInstance3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.55, 0.55, 0.75)
+	var mesh := CapsuleMesh.new()
+	mesh.height = CAP_H
+	mesh.radius = CAP_R
+	var inst := MeshInstance3D.new()
+	inst.mesh = mesh
+	inst.material_override = mat
+	inst.position = Vector3(0.0, CAP_H / 2.0, 0.0)
+	return inst
+
+
+# --- follower update ---
+
+func _update_followers() -> void:
+	for i in range(_follower_nodes.size()):
+		var follower: Node3D = _follower_nodes[i]
+		if not is_instance_valid(follower):
+			continue
+		var delay: float   = (i + 1) * FOLLOW_DELAY_STEP
+		var past_pos: Vector3 = _world_pos_at_delay(delay)
+		var prev_pos: Vector3 = follower.global_position
+		follower.global_position = past_pos
+		var follower_moving: bool = past_pos.distance_to(prev_pos) > 0.001
+		if i < _follower_animators.size():
+			var anim: ModelAnimator = _follower_animators[i]
+			if anim:
+				anim.set_walking(follower_moving)
+
+
+func _world_pos_at_delay(delay: float) -> Vector3:
+	var target_t: float = _accum_time - delay
+	for i in range(_history_times.size() - 1, -1, -1):
+		if _history_times[i] <= target_t:
+			return _history_positions[i]
+	return global_position

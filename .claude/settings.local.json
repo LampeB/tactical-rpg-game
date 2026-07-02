@@ -72,7 +72,10 @@
       "Read(//c/Users/**)",
       "PowerShell(Get-Process -Name \"Godot_v4.6-stable_win64_console\" -ErrorAction SilentlyContinue)",
       "PowerShell(Stop-Process -Force -ErrorAction SilentlyContinue)",
-      "PowerShell($godot = \"C:\\\\Program Files\\\\Godot_v4.6-stable_win64.exe\\\\Godot_v4.6-stable_win64_console.exe\"; $project = \"e:\\\\Projects\\\\tactical-rpg-game\"; & $godot --headless --path $project -s res://addons/gut/gut_cmdln.gd -gconfig=res://tests/.gutconfig.json 2>&1 | Select-String -Pattern \"\\(passed\\\\.|Passing|Failing|Failed|Run Summary|Totals\\)\" | Select-Object -Last 30)"
+      "PowerShell($godot = \"C:\\\\Program Files\\\\Godot_v4.6-stable_win64.exe\\\\Godot_v4.6-stable_win64_console.exe\"; $project = \"e:\\\\Projects\\\\tactical-rpg-game\"; & $godot --headless --path $project -s res://addons/gut/gut_cmdln.gd -gconfig=res://tests/.gutconfig.json 2>&1 | Select-String -Pattern \"\\(passed\\\\.|Passing|Failing|Failed|Run Summary|Totals\\)\" | Select-Object -Last 30)",
+      "Bash(\"C:/Program Files/Godot_v4.6-dev5_win64/Godot_v4.6-dev5_win64.exe\" --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit)",
+      "PowerShell(Get-Process -Name \"Godot_v4.6-stable_win64\" -ErrorAction SilentlyContinue)",
+      "PowerShell(Stop-Process -Force)"
     ],
     "additionalDirectories": [
       "\\tmp"

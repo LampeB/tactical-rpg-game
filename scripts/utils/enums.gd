@@ -245,14 +245,29 @@ enum DungeonType {
 }
 
 enum RoomType {
-	ENTRANCE,  ## Starting point — always safe
-	EXIT,      ## Returns party to hub
-	COMBAT,    ## Enemy encounter — respawns on dungeon re-entry
-	BOSS,      ## Unique fight — permanently cleared once defeated
-	EVENT,     ## Scripted events: clues, interactables, loot, NPC
-	JUNCTION,  ## Path split with no content — purely structural
-	SHOP,      ## In-dungeon merchant or supply cache
-	REST,      ## Safe room — party can heal
+	ENTRANCE,   ## Starting point — always safe
+	EXIT,       ## Returns party to hub
+	COMBAT,     ## Enemy encounter — respawns on dungeon re-entry
+	BOSS,       ## Unique fight — permanently cleared once defeated
+	EVENT,      ## Scripted events: clues, interactables, loot, NPC
+	JUNCTION,   ## Path split with no content — purely structural
+	SHOP,       ## In-dungeon merchant or supply cache (legacy)
+	REST,       ## Restore heal_percent of max HP — one use per visit
+	CURE,       ## Remove all status effects — one use per visit
+	SHRINE,     ## Pray for a random dungeon-run buff (70%) or curse (30%)
+	VAULT,      ## Locked chest room — requires vault_key_flag to be set
+	ITEM_DEAL,  ## Trade gold / an item / a permanent stat for powerful loot
+	CHALLENGE,  ## Optional fight — skip or accept for better rewards
+	CACHE,      ## Multiple unlocked chests — pure loot room
+	PASSAGE,    ## Teleports party to passage_target_room_id
+	NPC,        ## Dungeon-exclusive service NPCs
+}
+
+## Cost types for ITEM_DEAL rooms.
+enum DealCostType {
+	GOLD,       ## Pay with gold
+	ITEM_TYPE,  ## Sacrifice an item of a given ItemType from the stash
+	STAT,       ## Permanently reduce a chosen character's stat
 }
 
 enum DungeonEventType {

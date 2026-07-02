@@ -58,6 +58,12 @@ func _bridge_result() -> Dictionary:
 	return params[0] if not params.is_empty() else {}
 
 
+## Waits for start()'s async zoom timer to expire so orchestrator/HUD are ready.
+func _wait_for_bridge_start() -> void:
+	await get_tree().create_timer(_BridgeScript.ZOOM_DURATION + 0.2).timeout
+	await get_tree().process_frame
+
+
 func after_each() -> void:
 	if is_instance_valid(_bridge):
 		_bridge.queue_free()
@@ -155,16 +161,14 @@ func test_valid_encounter_zooms_camera_in() -> void:
 
 func test_valid_encounter_creates_orchestrator() -> void:
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _wait_for_bridge_start()
 	assert_not_null(_bridge._orchestrator,
 		"Bridge must create an orchestrator for a valid encounter")
 
 
 func test_valid_encounter_creates_hud() -> void:
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _wait_for_bridge_start()
 	assert_not_null(_bridge._hud,
 		"Bridge must create a HUD CanvasLayer for a valid encounter")
 
@@ -175,8 +179,7 @@ func test_valid_encounter_creates_hud() -> void:
 
 func test_combat_ended_emitted_on_victory() -> void:
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _wait_for_bridge_start()
 	_force_victory()
 	var emitted: bool = await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
 	assert_true(emitted, "combat_ended should be emitted after all enemies are defeated")
@@ -184,8 +187,7 @@ func test_combat_ended_emitted_on_victory() -> void:
 
 func test_combat_ended_result_victory_true() -> void:
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _wait_for_bridge_start()
 	_force_victory()
 	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
 	assert_true(_bridge_result().get("victory", false),
@@ -194,8 +196,7 @@ func test_combat_ended_result_victory_true() -> void:
 
 func test_player_input_restored_after_combat() -> void:
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _wait_for_bridge_start()
 	_force_victory()
 	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
 	assert_true(_player.is_processing_input(),
@@ -204,8 +205,7 @@ func test_player_input_restored_after_combat() -> void:
 
 func test_player_physics_restored_after_combat() -> void:
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _wait_for_bridge_start()
 	_force_victory()
 	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
 	assert_true(_player.is_physics_processing(),
@@ -214,8 +214,7 @@ func test_player_physics_restored_after_combat() -> void:
 
 func test_minimap_visible_after_combat() -> void:
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _wait_for_bridge_start()
 	_force_victory()
 	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
 	assert_true(_minimap.visible,
@@ -224,8 +223,7 @@ func test_minimap_visible_after_combat() -> void:
 
 func test_hud_freed_after_combat() -> void:
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _wait_for_bridge_start()
 	var hud_ref: CanvasLayer = _bridge._hud
 	_force_victory()
 	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
@@ -237,16 +235,15 @@ func test_hud_freed_after_combat() -> void:
 	)
 
 
-func test_camera_zooms_back_after_combat() -> void:
+func test_result_contains_nav_cam_values_for_deferred_restore() -> void:
+	# On VICTORY the bridge does NOT zoom the camera back immediately —
+	# the loot screen covers the scene, and dungeon_world restores the
+	# camera after EventBus.loot_screen_shown fires. Instead the bridge
+	# passes the restoration targets in the result dict.
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _wait_for_bridge_start()
 	_force_victory()
 	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
-	var nav_size: float = _BridgeScript.NAV_CAM_SIZE
-	# Camera should be back at or near NAV_CAM_SIZE (zoom duration is 0.6s,
-	# wait_for_signal already waited out VICTORY_DELAY + ZOOM_DURATION).
-	assert_true(
-		_camera.size >= nav_size - 1.0,
-		"Camera size should be back near NAV_CAM_SIZE (%.1f) after combat ends, got %.1f" % [nav_size, _camera.size]
-	)
+	var result: Dictionary = _bridge_result()
+	assert_eq(result.get("_nav_cam_size", 0.0), _BridgeScript.NAV_CAM_SIZE,
+		"On victory, result must carry _nav_cam_size = NAV_CAM_SIZE for dungeon_world to restore")

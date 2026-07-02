@@ -77,14 +77,20 @@ var enemy_positions: Array[Vector3] = [
 	Vector3(3.5, 0, -1.0), Vector3(5.0, 0, 0.5),
 	]
 
+## World positions of party members at the moment combat triggered (from DungeonPlayer
+## followers). When set, player BattleSprites spawn here instead of the fixed entry
+## offset, creating a seamless visual continuation from dungeon exploration.
+var party_start_world_positions: Array[Vector3] = []
+
 # ---------- Internal state ----------
 
 enum BattleState { INIT, PLAYER_ACTION, TARGET_SELECT, ENEMY_ACTION, ANIMATING, VICTORY, DEFEAT }
 var _state: BattleState = BattleState.INIT
 
-var _encounter_data:  EncounterData  = null
-var _combat_manager:  CombatManager  = null
-var _grid_inventories: Dictionary    = {}
+var _encounter_data:    EncounterData = null
+var _combat_manager:    CombatManager = null
+var _grid_inventories:  Dictionary   = {}
+var _dungeon_modifiers: Dictionary   = {}
 
 var _entity_bars:    Dictionary = {}  # CombatEntity → EntityStatusBar
 var _entity_sprites: Dictionary = {}  # CombatEntity → BattleSprite (Node3D)
@@ -105,12 +111,15 @@ var _log_lines: Array[String] = []
 
 ## Begin combat. Inject all refs before calling this.
 ## walk_in_duration: seconds for the player walk-in animation (0 to skip).
+## dungeon_modifiers: shrine buff/curse dict — keys "atk_mult", "def_mult", "gold_mult",
+##   "hp_regen_pct", "mp_regen_pct". Omit or pass {} for no modifiers.
 ## The host scene should fire any intro camera moves in parallel.
 func start(encounter_data: EncounterData, grid_inventories: Dictionary,
-		walk_in_duration: float = 2.5) -> void:
+		walk_in_duration: float = 2.5, dungeon_modifiers: Dictionary = {}) -> void:
 	_log_lines.clear()
-	_encounter_data   = encounter_data
-	_grid_inventories = grid_inventories
+	_encounter_data    = encounter_data
+	_grid_inventories  = grid_inventories
+	_dungeon_modifiers = dungeon_modifiers
 
 	if not _encounter_data:
 		push_error("[CombatOrchestrator] No encounter data!")
@@ -138,8 +147,10 @@ func start(encounter_data: EncounterData, grid_inventories: Dictionary,
 	var player_entities: Array = _build_player_entities()
 	var enemy_entities: Array  = _build_enemy_entities()
 
+	_apply_dungeon_modifiers(player_entities)
+
 	_build_entity_bars(player_entities, enemy_entities)
-	_build_entity_sprites(player_entities, enemy_entities)
+	_build_entity_sprites(player_entities, enemy_entities, walk_in_duration > 0.01)
 
 	_combat_manager = CombatManager.new()
 	_combat_manager.turn_ready.connect(_on_turn_ready)
@@ -154,9 +165,12 @@ func start(encounter_data: EncounterData, grid_inventories: Dictionary,
 
 	if walk_in_duration > 0.01:
 		_walk_players_in(player_entities, walk_in_duration)
+		_walk_enemies_in(enemy_entities, walk_in_duration)
 		await get_tree().create_timer(walk_in_duration).timeout
 
-	_combat_manager.advance_turn()
+	# Guard: combat may have ended during the walk-in (e.g. forced victory in tests).
+	if is_instance_valid(self) and _combat_manager and _combat_manager.is_combat_active:
+		_combat_manager.advance_turn()
 
 
 # =============================================================
@@ -203,6 +217,21 @@ func _build_player_entities() -> Array:
 		var entity: CombatEntity = CombatEntity.from_character(char_data, inv, passive_bonuses, starting_hp, starting_mp)
 		player_entities.append(entity)
 	return player_entities
+
+
+## Inject dungeon shrine modifiers into player entities and apply HP/MP regen.
+func _apply_dungeon_modifiers(player_entities: Array) -> void:
+	if _dungeon_modifiers.is_empty():
+		return
+	var hp_regen: float = _dungeon_modifiers.get("hp_regen_pct", 0.0)
+	var mp_regen: float = _dungeon_modifiers.get("mp_regen_pct", 0.0)
+	for i in range(player_entities.size()):
+		var entity: CombatEntity = player_entities[i]
+		entity.dungeon_modifiers = _dungeon_modifiers
+		if hp_regen > 0.0:
+			entity.current_hp = mini(entity.max_hp, entity.current_hp + int(entity.max_hp * hp_regen))
+		if mp_regen > 0.0:
+			entity.current_mp = mini(entity.max_mp, entity.current_mp + int(entity.max_mp * mp_regen))
 
 
 func _build_enemy_entities() -> Array:
@@ -269,10 +298,18 @@ func _add_entity_sprite(entity: CombatEntity, slot_index: int, is_player: bool,
 	var final_pos: Vector3 = arena_center + slot_offset.rotated(Vector3.UP, arena_rotation_y)
 
 	if walk_in:
-		var entry_offset: Vector3 = Vector3(-8.0, 0, 0).rotated(Vector3.UP, arena_rotation_y)
-		sprite.position = final_pos + entry_offset
+		if is_player and slot_index < party_start_world_positions.size():
+			# Spawn at the character's actual dungeon world position for a seamless transition.
+			var start_world: Vector3 = party_start_world_positions[slot_index]
+			start_world.y = arena_center.y  # normalise to arena floor height
+			sprite.position = battle_world.to_local(start_world)
+		else:
+			# Default: walk in from the west for players, east for enemies.
+			var entry_x: float = -8.0 if is_player else 8.0
+			var entry_offset: Vector3 = Vector3(entry_x, 0, 0).rotated(Vector3.UP, arena_rotation_y)
+			sprite.position = battle_world.to_local(final_pos + entry_offset)
 	else:
-		sprite.position = final_pos
+		sprite.position = battle_world.to_local(final_pos)
 
 	sprite.rotation.y = arena_rotation_y
 	sprite.setup(entity)
@@ -284,7 +321,7 @@ func _add_entity_sprite(entity: CombatEntity, slot_index: int, is_player: bool,
 	_entity_slots[entity]   = slot_index
 
 
-func _build_entity_sprites(players: Array, enemies: Array) -> void:
+func _build_entity_sprites(players: Array, enemies: Array, do_walk_in: bool = false) -> void:
 	var sprite_keys: Array = _entity_sprites.keys()
 	for i in range(sprite_keys.size()):
 		var old_sprite: Node3D = _entity_sprites[sprite_keys[i]]
@@ -294,9 +331,9 @@ func _build_entity_sprites(players: Array, enemies: Array) -> void:
 	_entity_slots.clear()
 
 	for pi in range(players.size()):
-		_add_entity_sprite(players[pi], pi, true, true)
+		_add_entity_sprite(players[pi], pi, true, do_walk_in)
 	for ei in range(enemies.size()):
-		_add_entity_sprite(enemies[ei], ei, false)
+		_add_entity_sprite(enemies[ei], ei, false, do_walk_in)
 
 
 func _refresh_all_ui() -> void:
@@ -367,10 +404,12 @@ func _on_combat_finished(victory: bool) -> void:
 
 	_save_player_vitals(victory)
 
+	var raw_gold: int = _combat_manager.gold_earned if _combat_manager else 0
+	var gold_mult: float = _dungeon_modifiers.get("gold_mult", 1.0)
 	var result: Dictionary = {
 		"victory":         victory,
 		"player_fled":     _combat_manager.player_fled if _combat_manager else false,
-		"gold_earned":     _combat_manager.gold_earned if _combat_manager else 0,
+		"gold_earned":     int(raw_gold * gold_mult),
 		"player_entities": _combat_manager.player_entities.duplicate() if _combat_manager else [],
 		"enemy_entities":  _combat_manager.enemy_entities.duplicate() if _combat_manager else [],
 		"encounter_data":  _encounter_data,
@@ -501,6 +540,8 @@ func _on_action_chosen(action_type: int, skill: SkillData, target_type: int,
 
 func _enter_target_selection() -> void:
 	_state = BattleState.TARGET_SELECT
+	if target_prompt:
+		target_prompt.visible = true
 	if action_menu:
 		if _pending_weapon:
 			action_menu.show_selection_info(_pending_weapon.display_name)
@@ -837,22 +878,43 @@ func _play_target_reactions_from_results(result: Dictionary) -> void:
 		await _play_hurt_animation_for(target, dmg)
 
 
+func _walk_enemies_in(enemies: Array, duration: float) -> void:
+	var walk_duration: float = duration
+	for ei in range(enemies.size()):
+		var entity: CombatEntity = enemies[ei]
+		var sprite: Node3D       = _entity_sprites.get(entity)
+		if not sprite:
+			continue
+		var slot_offset: Vector3  = enemy_positions[ei % enemy_positions.size()]
+		var final_world: Vector3  = arena_center + slot_offset.rotated(Vector3.UP, arena_rotation_y)
+		var final_local: Vector3  = battle_world.to_local(final_world) if battle_world else final_world
+		var delay: float          = ei * 0.15
+		var char_walk_time: float = maxf(walk_duration - delay, 0.5)
+		sprite.set_walking(true)
+		var tween: Tween = create_tween()
+		if delay > 0.0:
+			tween.tween_interval(delay)
+		tween.tween_property(sprite, "position", final_local, char_walk_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		tween.tween_callback(sprite.set_walking.bind(false))
+
+
 func _walk_players_in(players: Array, duration: float) -> void:
-	var walk_duration: float = duration * 0.8
+	var walk_duration: float = duration
 	for pi in range(players.size()):
 		var entity: CombatEntity = players[pi]
 		var sprite: Node3D       = _entity_sprites.get(entity)
 		if not sprite:
 			continue
 		var slot_offset: Vector3 = player_positions[pi % player_positions.size()]
-		var final_pos: Vector3   = arena_center + slot_offset.rotated(Vector3.UP, arena_rotation_y)
+		var final_world: Vector3 = arena_center + slot_offset.rotated(Vector3.UP, arena_rotation_y)
+		var final_local: Vector3 = battle_world.to_local(final_world) if battle_world else final_world
 		var delay: float         = pi * 0.15
 		var char_walk_time: float = maxf(walk_duration - delay, 0.5)
 		sprite.set_walking(true)
 		var tween: Tween = create_tween()
 		if delay > 0.0:
 			tween.tween_interval(delay)
-		tween.tween_property(sprite, "position", final_pos, char_walk_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(sprite, "position", final_local, char_walk_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 		tween.tween_callback(sprite.set_walking.bind(false))
 
 

@@ -1,7 +1,206 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://du208pkhtusq7"]
 
-[ext_resource type="Script" path="res://scenes/dungeon_world/dungeon_combat_hud.gd" id="1"]
+[ext_resource type="Script" uid="uid://gluc6trt0xps" path="res://scenes/dungeon_world/dungeon_combat_hud.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://c5turnordr01" path="res://scenes/battle/ui/turn_order_bar.tscn" id="2_turn_bar"]
+[ext_resource type="PackedScene" uid="uid://c5actmenu001" path="res://scenes/battle/ui/action_menu.tscn" id="3_action_menu"]
+[ext_resource type="PackedScene" uid="uid://c5btllog0001" path="res://scenes/battle/ui/battle_log.tscn" id="4_battle_log"]
+[ext_resource type="PackedScene" uid="uid://c5entstbar01" path="res://scenes/battle/ui/entity_status_bar.tscn" id="5_status_bar"]
 
-[node name="DungeonCombatHUD" type="CanvasLayer"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hia7f"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uo6ak"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_2"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_iom7r"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3"]
+
+[sub_resource type="Theme" id="Theme_fhurl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vnv2c"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_jn6wo"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_741c7"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nt520"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nm0dq"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_273wx"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_yycfw"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qg3d2"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_to40p"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_atgsn"]
+
+[node name="DungeonCombatHUD" type="CanvasLayer" unique_id=1156675914]
 layer = 5
-script = ExtResource("1")
+script = ExtResource("1_script")
+
+[node name="TopBar" type="HBoxContainer" parent="." unique_id=1037589506]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="TopBar" unique_id=1784039902]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.9, 0.7, 1)
+theme_override_font_sizes/font_size = 16
+text = "Battle"
+
+[node name="RoundLabel" type="Label" parent="TopBar" unique_id=537033932]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 14
+text = "Round 1"
+horizontal_alignment = 2
+
+[node name="TurnOrderBar" parent="." unique_id=797835571 instance=ExtResource("2_turn_bar")]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 112.0
+
+[node name="EnemyPanel" type="PanelContainer" parent="." unique_id=1625517388]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 30.0
+offset_bottom = 643.0
+grow_horizontal = 0
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxEmpty_1")
+
+[node name="EnemyList" type="VBoxContainer" parent="EnemyPanel" unique_id=1911622623]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Enemy1" parent="EnemyPanel/EnemyList" unique_id=712535175 instance=ExtResource("5_status_bar")]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_hia7f")
+
+[node name="Enemy2" parent="EnemyPanel/EnemyList" unique_id=1667853021 instance=ExtResource("5_status_bar")]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_uo6ak")
+
+[node name="ActionPanel" type="PanelContainer" parent="." unique_id=1472542161]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -220.0
+offset_right = 460.0
+grow_vertical = 0
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxEmpty_2")
+
+[node name="ActionMargin" type="MarginContainer" parent="ActionPanel" unique_id=254131669]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="Content" type="VBoxContainer" parent="ActionPanel/ActionMargin" unique_id=747946848]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TargetPrompt" type="HBoxContainer" parent="ActionPanel/ActionMargin/Content" unique_id=1922469201]
+visible = false
+layout_mode = 2
+
+[node name="TargetLabel" type="Label" parent="ActionPanel/ActionMargin/Content/TargetPrompt" unique_id=2143984142]
+layout_mode = 2
+text = "Select a target"
+
+[node name="ActionRow" type="HBoxContainer" parent="ActionPanel/ActionMargin/Content" unique_id=1340869964]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ActionMenu" parent="ActionPanel/ActionMargin/Content/ActionRow" unique_id=1332623885 instance=ExtResource("3_action_menu")]
+theme_override_styles/panel = SubResource("StyleBoxTexture_iom7r")
+
+[node name="PartyPanel" type="PanelContainer" parent="." unique_id=474914217]
+layout_direction = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -161.0
+offset_right = -760.0
+offset_bottom = -17.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxEmpty_3")
+
+[node name="PartyMargin" type="MarginContainer" parent="PartyPanel" unique_id=1259857509]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="PartyList" type="HBoxContainer" parent="PartyPanel/PartyMargin" unique_id=827301773]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Party1" parent="PartyPanel/PartyMargin/PartyList" unique_id=1307376570 instance=ExtResource("5_status_bar")]
+layout_mode = 2
+theme = SubResource("Theme_fhurl")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_vnv2c")
+
+[node name="Party2" parent="PartyPanel/PartyMargin/PartyList" unique_id=1561068642 instance=ExtResource("5_status_bar")]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_jn6wo")
+
+[node name="Party3" parent="PartyPanel/PartyMargin/PartyList" unique_id=1280651554 instance=ExtResource("5_status_bar")]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_741c7")
+
+[node name="LogPanel" type="PanelContainer" parent="." unique_id=1820113747]
+offset_left = 1211.0
+offset_top = 7.0
+offset_right = 1915.0
+offset_bottom = 1080.0
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxEmpty_nt520")
+
+[node name="LogMargin" type="MarginContainer" parent="LogPanel" unique_id=1304868121]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="LogSection" type="VBoxContainer" parent="LogPanel/LogMargin" unique_id=1416872466]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LogToggle" type="Button" parent="LogPanel/LogMargin/LogSection" unique_id=539197296]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_nm0dq")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_273wx")
+theme_override_styles/hover = SubResource("StyleBoxTexture_yycfw")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_qg3d2")
+theme_override_styles/focus = SubResource("StyleBoxTexture_to40p")
+toggle_mode = true
+text = "Log"
+
+[node name="BattleLog" parent="LogPanel/LogMargin/LogSection" unique_id=81526886 instance=ExtResource("4_battle_log")]
+visible = false
+theme_override_styles/panel = SubResource("StyleBoxTexture_atgsn")
