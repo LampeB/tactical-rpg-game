@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="DungeonGenTemplate" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_gen_template.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_gen_room_entry.gd" id="2"]
+
+[sub_resource type="Resource" id="entry_rest"]
+script = ExtResource("2")
+room_type = 7
+generation_mode = 2
+count = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="entry_cache"]
+script = ExtResource("2")
+room_type = 13
+generation_mode = 2
+count = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="entry_shrine"]
+script = ExtResource("2")
+room_type = 9
+generation_mode = 2
+count = 1
+chance = 0.5
+
+[resource]
+script = ExtResource("1")
+display_name = "The Basement"
+dungeon_type = 1
+description = "A damp, vermin-infested basement. Nothing gets out."
+room_names = Array[String](["Cellar", "Storage Den", "Rat Warren", "Flooded Corner", "Old Pantry", "Coal Store", "Root Cellar", "Broken Stair", "Wine Racks"])
+spine_min = 4
+spine_max = 6
+quest_combats = 2
+encounters = Array[String](["encounter_slimes", "encounter_wolves"])
+boss_encounter = ""
+collect_item = ""
+collect_total = 0
+collect_rooms = 0
+room_manifest = Array[DungeonGenRoomEntry]([SubResource("entry_rest"), SubResource("entry_cache"), SubResource("entry_shrine")])
+large_room_chance = 0.4
+vault_chance = 0.35

@@ -69,12 +69,6 @@ horizontal_alignment = 1
 [node name="Sep1" type="HSeparator" parent="CenterPanel/VBox" unique_id=831070366]
 layout_mode = 2
 
-[node name="MissionBoardButton" type="Button" parent="CenterPanel/VBox" unique_id=1445087489]
-custom_minimum_size = Vector2(420, 52)
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Mission Board"
-
 [node name="GuildBoardButton" type="Button" parent="CenterPanel/VBox" unique_id=1445087495]
 custom_minimum_size = Vector2(420, 52)
 layout_mode = 2

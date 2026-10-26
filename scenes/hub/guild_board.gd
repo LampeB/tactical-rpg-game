@@ -3,7 +3,6 @@ extends Control
 ## Tasks section (repeatable, procedurally generated dungeons).
 ## Tasks auto-launch their dungeon when accepted.
 
-const _DungeonGenerator = preload("res://scripts/systems/dungeon/dungeon_generator.gd")
 
 var _quest_list: VBoxContainer
 var _detail_panel: VBoxContainer
@@ -403,33 +402,19 @@ func _on_accept_pressed() -> void:
 		return
 	var quest: QuestData = _selected_quest
 	QuestManager.accept_quest(quest.id)
-	# Repeatable tasks auto-launch their dungeon from here.
-	# Story quests (non-repeatable) are launched from the Travel Map instead.
+	# All dungeons — tasks included — are reached through the Travel Map.
+	# Accepting only signs the party up; the journey is the player's.
 	if quest.is_repeatable and not quest.dungeon_template.is_empty():
-		_launch_task_dungeon(quest)
+		_status_hint("Task accepted — travel to the site via the Map.")
 
 
-func _launch_task_dungeon(quest: QuestData) -> void:
-	var template: String = quest.dungeon_template
-	var authored_path: String = "res://data/dungeons/" + template + ".tres"
-	if ResourceLoader.exists(authored_path):
-		# Authored dungeon — ID is the template name; state persists across visits
-		SceneManager.push_scene("res://scenes/dungeon/dungeon.tscn", {
-			"dungeon_id": template,
-			"quest_id": quest.id,
-		})
-		return
-	# Procedural dungeon — generate fresh each run
-	var dungeon_id: String = quest.id + "_" + str(Time.get_ticks_usec())
-	var dungeon_data: DungeonData = _DungeonGenerator.generate(template, dungeon_id)
-	if not dungeon_data:
-		DebugLogger.log_error("Failed to generate dungeon for template: %s" % template, "GuildBoard")
-		return
-	DungeonManager.register_generated_dungeon(dungeon_data)
-	SceneManager.push_scene("res://scenes/dungeon/dungeon.tscn", {
-		"dungeon_id": dungeon_id,
-		"quest_id": quest.id,
-	})
+func _status_hint(text: String) -> void:
+	_clear_detail()
+	var hint := Label.new()
+	hint.text = text
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UIThemes.style_label(hint, Constants.FONT_SIZE_SMALL, Constants.COLOR_TEXT_EMPHASIS)
+	_detail_panel.add_child(hint)
 
 
 func _on_quest_accepted(_quest_id: String) -> void:

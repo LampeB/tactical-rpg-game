@@ -77,6 +77,12 @@ var enemy_positions: Array[Vector3] = [
 	Vector3(3.5, 0, -1.0), Vector3(5.0, 0, 0.5),
 	]
 
+## Sprite lookup for host scenes (the dungeon bridge repositions the party at
+## the leader's final battle position when combat ends).
+func get_entity_sprite(entity: CombatEntity) -> Node3D:
+	return _entity_sprites.get(entity)
+
+
 ## World positions of party members at the moment combat triggered (from DungeonPlayer
 ## followers). When set, player BattleSprites spawn here instead of the fixed entry
 ## offset, creating a seamless visual continuation from dungeon exploration.
@@ -297,6 +303,11 @@ func _add_entity_sprite(entity: CombatEntity, slot_index: int, is_player: bool,
 	var slot_offset: Vector3 = positions[slot_index % positions.size()]
 	var final_pos: Vector3 = arena_center + slot_offset.rotated(Vector3.UP, arena_rotation_y)
 
+	# Characters KO'd in an earlier fight lie at their slot from the start —
+	# visible and targetable so single-target heals can revive them.
+	if entity.is_dead:
+		walk_in = false
+
 	if walk_in:
 		if is_player and slot_index < party_start_world_positions.size():
 			# Spawn at the character's actual dungeon world position for a seamless transition.
@@ -313,6 +324,8 @@ func _add_entity_sprite(entity: CombatEntity, slot_index: int, is_player: bool,
 
 	sprite.rotation.y = arena_rotation_y
 	sprite.setup(entity)
+	if entity.is_dead and sprite.has_method("show_ko_pose"):
+		sprite.show_ko_pose()
 	sprite.clicked.connect(_on_sprite_clicked)
 	sprite.mouse_entered_sprite.connect(_on_entity_bar_mouse_entered)
 	sprite.mouse_exited_sprite.connect(_on_entity_bar_mouse_exited)
@@ -395,6 +408,15 @@ func _on_turn_ready(entity: CombatEntity) -> void:
 
 
 func _on_action_resolved(_results: Dictionary) -> void:
+	# Revived allies stand back up.
+	if _combat_manager:
+		var players: Array = _combat_manager.player_entities
+		for i in range(players.size()):
+			var entity: CombatEntity = players[i]
+			var sprite: Node3D = _entity_sprites.get(entity)
+			if sprite and not entity.is_dead \
+					and sprite.has_method("is_ko_posed") and sprite.is_ko_posed():
+				sprite.call("stand_up")
 	_refresh_all_ui()
 
 
@@ -452,8 +474,12 @@ func _on_entity_died(entity: CombatEntity) -> void:
 	AudioManager.play_sfx("death_ko")
 	var sprite: Node3D = _entity_sprites.get(entity)
 	if sprite:
-		sprite.play_death_animation()
-		await sprite.animation_finished
+		if entity.is_player and sprite.has_method("show_ko_pose"):
+			# Players stay visible lying on the ground — revivable by heals.
+			sprite.show_ko_pose()
+		else:
+			sprite.play_death_animation()
+			await sprite.animation_finished
 	_refresh_all_ui()
 
 
@@ -622,7 +648,8 @@ func _highlight_entity_all(entity: CombatEntity, active: bool) -> void:
 
 
 func _get_targets_for_hover(hovered_entity: CombatEntity) -> Array:
-	if hovered_entity.is_dead:
+	# Dead allies stay targetable for single-target skills (heals revive them).
+	if hovered_entity.is_dead and _pending_target_type != Enums.TargetType.SINGLE_ALLY:
 		return []
 	match _pending_target_type:
 		Enums.TargetType.SINGLE_ENEMY:

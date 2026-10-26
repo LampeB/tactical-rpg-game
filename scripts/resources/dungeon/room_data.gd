@@ -53,4 +53,14 @@ extends Resource
 
 @export_group("Map")
 ## Grid cell position (column, row) within the dungeon grid.
+## For multi-cell rooms this is the room's north-west (top-left) cell.
 @export var grid_position: Vector2i = Vector2i.ZERO
+## Grid cells this room occupies, extending east (+x) and south (+y) from
+## grid_position. (1,1) = standard single-cell room.
+@export var footprint: Vector2i = Vector2i(1, 1)
+
+@export_group("Embedded Combat Cells")
+## Combat encounters bound to specific cells inside a multi-cell room.
+## The player sees the room revealed; stepping onto an uncleared cell's tile
+## triggers its encounter. Room-level encounter_id is unaffected.
+@export var combat_cells: Array[DungeonCombatCellData] = []

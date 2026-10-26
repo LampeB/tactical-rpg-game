@@ -86,6 +86,27 @@ func get_party_world_positions() -> Array[Vector3]:
 	return positions
 
 
+## Teleports the whole party: the leader lands at pos and the followers slot
+## in staggered BEHIND him along -facing_dir. The position-history buffer is
+## reseeded with a short backwards trail so trailing resumes seamlessly.
+## Used after combat: the leader stays where the fight ended instead of
+## snapping back to the room entrance.
+func teleport_party(pos: Vector3, facing_dir: Vector3) -> void:
+	var flat_dir: Vector3 = Vector3(facing_dir.x, 0.0, facing_dir.z)
+	if flat_dir.length_squared() < 0.25:
+		flat_dir = Vector3(1, 0, 0)
+	flat_dir = flat_dir.normalized()
+	global_position = Vector3(pos.x, global_position.y, pos.z)
+	velocity = Vector3.ZERO
+	_history_times.clear()
+	_history_positions.clear()
+	var steps: int = _follower_nodes.size() + 1
+	for i in range(steps, -1, -1):
+		_history_times.append(_accum_time - i * FOLLOW_DELAY_STEP)
+		_history_positions.append(global_position - flat_dir * 1.4 * float(i))
+	_update_followers()
+
+
 ## Rebuild the visual model — call after the party is first available.
 func refresh_visuals() -> void:
 	_build_visuals()

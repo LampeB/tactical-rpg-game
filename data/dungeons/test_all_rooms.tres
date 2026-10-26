@@ -1,8 +1,12 @@
-[gd_resource type="Resource" script_class="DungeonData" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="DungeonData" load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dungeon/room_data.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_deal_data.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_event_data.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_choice_option.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_action.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_combat_cell_data.gd" id="7"]
 
 ; ── HALLWAY ──────────────────────────────────────────────────────────────────
 
@@ -217,6 +221,54 @@ unlock_condition = null
 ambient_audio_key = ""
 grid_position = Vector2i(2, 0)
 
+[sub_resource type="Resource" id="act_pry_gold"]
+script = ExtResource("6")
+action_type = 6
+gold_amount = 50
+
+[sub_resource type="Resource" id="act_pry_key"]
+script = ExtResource("6")
+action_type = 0
+story_flag_key = "found_library_key"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="act_pry_text"]
+script = ExtResource("6")
+action_type = 7
+inspection_text = "The lock snaps. Inside, a purse of coins — 50 gold — and a small iron key stamped with a keyhole sigil."
+
+[sub_resource type="Resource" id="act_leave_text"]
+script = ExtResource("6")
+action_type = 7
+inspection_text = "You step away. Some things are better left untouched."
+
+[sub_resource type="Resource" id="opt_pry"]
+script = ExtResource("5")
+label = "Pry open the strongbox"
+actions = Array[DungeonAction]([SubResource("act_pry_gold"), SubResource("act_pry_key"), SubResource("act_pry_text")])
+
+[sub_resource type="Resource" id="opt_leave"]
+script = ExtResource("5")
+label = "Leave it alone"
+actions = Array[DungeonAction]([SubResource("act_leave_text")])
+
+[sub_resource type="Resource" id="ev_crate_choice"]
+script = ExtResource("4")
+id = "ev_library_strongbox"
+event_type = 12
+weight = 5.0
+one_shot = true
+choice_prompt = "Beneath a collapsed shelf sits a scorched strongbox, its lock half-melted."
+choice_options = Array[DungeonChoiceOption]([SubResource("opt_pry"), SubResource("opt_leave")])
+
+[sub_resource type="Resource" id="ev_dusty_inspect"]
+script = ExtResource("4")
+id = "ev_library_dust"
+event_type = 9
+weight = 1.0
+one_shot = false
+inspection_text = "Dust motes drift through the ruined stacks. Whatever burned here, it burned fast."
+
 [sub_resource type="Resource" id="room_event"]
 script = ExtResource("2")
 id = "event"
@@ -225,7 +277,7 @@ room_type = 4
 first_visit_description = "Scorched scrolls and overturned shelves. Something happened here."
 connections = {"S": "j3"}
 encounter_id = ""
-events = []
+events = Array[DungeonEventData]([SubResource("ev_crate_choice"), SubResource("ev_dusty_inspect")])
 heal_percent = 0.5
 vault_key_flag = ""
 deal_entries = []
@@ -260,12 +312,12 @@ script = ExtResource("2")
 id = "vault"
 display_name = "Sealed Vault"
 room_type = 10
-first_visit_description = "A reinforced door bars the way. The lock clicks — it seems unguarded today."
+first_visit_description = "A reinforced door bars the way, a keyhole sigil etched above the lock."
 connections = {"S": "j5"}
 encounter_id = ""
 events = []
 heal_percent = 0.5
-vault_key_flag = ""
+vault_key_flag = "found_library_key"
 deal_entries = []
 passage_target_room_id = ""
 npc_ids = []
@@ -301,7 +353,7 @@ id = "rest"
 display_name = "Resting Alcove"
 room_type = 7
 first_visit_description = "A dry corner with a worn bedroll. Your body aches for rest."
-connections = {"N": "j1"}
+connections = {"N": "j1", "S": "garden"}
 encounter_id = ""
 events = []
 heal_percent = 0.5
@@ -430,6 +482,33 @@ grid_position = Vector2i(6, 2)
 
 ; ── ROOT RESOURCE ─────────────────────────────────────────────────────────────
 
+[sub_resource type="Resource" id="cc_garden"]
+script = ExtResource("7")
+cell = Vector2i(1, 1)
+encounter_id = "encounter_goblins"
+patrol_waypoints = Array[Vector2i]([])
+
+[sub_resource type="Resource" id="room_garden"]
+script = ExtResource("2")
+id = "garden"
+display_name = "Overgrown Garden"
+room_type = 5
+first_visit_description = "A vast sunken garden, walls lost under strangler vines. Something rustles in the far corner."
+connections = {"N": "rest"}
+encounter_id = ""
+events = []
+heal_percent = 0.5
+vault_key_flag = ""
+deal_entries = []
+passage_target_room_id = ""
+npc_ids = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 3)
+footprint = Vector2i(2, 2)
+combat_cells = Array[DungeonCombatCellData]([SubResource("cc_garden")])
+
 [resource]
 script = ExtResource("1")
 id = "test_all_rooms"
@@ -438,8 +517,8 @@ dungeon_type = 0
 description = "Test dungeon covering every room type. Central hallway with all special rooms branching north and south."
 entry_room_id = "entrance"
 grid_width = 9
-grid_height = 3
-rooms = Array[RoomData]([SubResource("room_entrance"), SubResource("room_j1"), SubResource("room_j2"), SubResource("room_j3"), SubResource("room_j4"), SubResource("room_j5"), SubResource("room_j6"), SubResource("room_exit"), SubResource("room_passage"), SubResource("room_combat"), SubResource("room_boss"), SubResource("room_event"), SubResource("room_shrine"), SubResource("room_vault"), SubResource("room_challenge"), SubResource("room_rest"), SubResource("room_cure"), SubResource("room_shop"), SubResource("room_item_deal"), SubResource("room_cache"), SubResource("room_npc")])
+grid_height = 5
+rooms = Array[RoomData]([SubResource("room_entrance"), SubResource("room_j1"), SubResource("room_j2"), SubResource("room_j3"), SubResource("room_j4"), SubResource("room_j5"), SubResource("room_j6"), SubResource("room_exit"), SubResource("room_passage"), SubResource("room_combat"), SubResource("room_boss"), SubResource("room_event"), SubResource("room_shrine"), SubResource("room_vault"), SubResource("room_challenge"), SubResource("room_rest"), SubResource("room_cure"), SubResource("room_shop"), SubResource("room_item_deal"), SubResource("room_cache"), SubResource("room_npc"), SubResource("room_garden")])
 completion_conditions = []
 unlock_conditions = []
 ambient_music_key = ""

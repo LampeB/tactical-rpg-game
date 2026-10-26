@@ -4,7 +4,18 @@ extends Control
 ## Inactive pins (wrong quest phase) are visible but disabled.
 
 const _MapLocationData = preload("res://scripts/resources/map_location_data.gd")
+const _DungeonGenerator = preload("res://scripts/systems/dungeon/dungeon_generator.gd")
 const MAP_LOCATION_DIR := "res://data/map_locations/"
+
+## Fixed map spots for procedural task templates (normalized coordinates).
+const TEMPLATE_PIN_POS: Dictionary = {
+	"basement":       Vector2(0.32, 0.62),
+	"forest":         Vector2(0.68, 0.30),
+	"garden":         Vector2(0.56, 0.74),
+	"bandit_toll":     Vector2(0.22, 0.30),
+	"hermit_warning":  Vector2(0.78, 0.58),
+	"salvage_run":     Vector2(0.42, 0.18),
+}
 
 var _locations: Array = []
 var _pin_buttons: Dictionary = {}  # location_id (String) -> Button
@@ -18,12 +29,46 @@ var _pending_location: Resource = null
 
 func _ready() -> void:
 	_build_ui()
-	_load_locations()
-	_create_pins()
-	_refresh_pins()
+	_rebuild_locations()
 	EventBus.quest_accepted.connect(_on_quest_state_changed.bind())
 	EventBus.quest_phase_advanced.connect(_on_quest_state_changed.bind())
 	EventBus.quest_completed.connect(_on_quest_state_changed.bind())
+
+
+## Reloads authored locations + synthesizes pins for active repeatable tasks,
+## then rebuilds the pin buttons. Called on open and whenever quests change.
+func _rebuild_locations() -> void:
+	var ids: Array = _pin_buttons.keys()
+	for i in range(ids.size()):
+		var btn: Node = _pin_buttons[ids[i]]
+		if is_instance_valid(btn):
+			btn.queue_free()
+	_pin_buttons.clear()
+	_locations.clear()
+	_load_locations()
+	var task_locs: Array = build_task_locations(QuestManager.get_active_quests())
+	for i in range(task_locs.size()):
+		_locations.append(task_locs[i])
+	_create_pins()
+	_refresh_pins()
+
+
+## Synthesizes MapLocationData for active repeatable tasks — they have no
+## authored pin resources. Static for unit testing.
+static func build_task_locations(active_quests: Array) -> Array:
+	var result: Array = []
+	for i in range(active_quests.size()):
+		var quest: QuestData = active_quests[i]
+		if not quest.is_repeatable or quest.dungeon_template.is_empty():
+			continue
+		var loc := _MapLocationData.new()
+		loc.id = "task_%s" % quest.id
+		loc.display_name = quest.display_name
+		loc.dungeon_id = quest.dungeon_template
+		loc.activating_quest_id = quest.id
+		loc.map_position = TEMPLATE_PIN_POS.get(quest.dungeon_template, Vector2(0.45, 0.50))
+		result.append(loc)
+	return result
 
 
 func _input(event: InputEvent) -> void:
@@ -318,9 +363,19 @@ func _enter_dungeon(loc: _MapLocationData) -> void:
 	var quest_id: String = loc.activating_quest_id
 	var dungeon_path: String = "res://data/dungeons/" + dungeon_id + ".tres"
 	if not ResourceLoader.exists(dungeon_path):
-		DebugLogger.log_error("Dungeon not found for map pin: %s" % dungeon_id, "TravelMap")
-		return
-	SceneManager.push_scene("res://scenes/dungeon/dungeon.tscn", {
+		# Procedural task template — generate a fresh run and register it.
+		if _DungeonGenerator.has_template(dungeon_id):
+			var run_id: String = "%s_%d" % [quest_id, Time.get_ticks_usec()]
+			var dungeon_data: DungeonData = _DungeonGenerator.generate(dungeon_id, run_id)
+			if not dungeon_data:
+				DebugLogger.log_error("Failed to generate dungeon: %s" % dungeon_id, "TravelMap")
+				return
+			DungeonManager.register_generated_dungeon(dungeon_data)
+			dungeon_id = run_id
+		else:
+			DebugLogger.log_error("Dungeon not found for map pin: %s" % dungeon_id, "TravelMap")
+			return
+	SceneManager.push_scene("res://scenes/dungeon_world/dungeon_world.tscn", {
 		"dungeon_id": dungeon_id,
 		"quest_id": quest_id,
 	})
@@ -329,8 +384,8 @@ func _enter_dungeon(loc: _MapLocationData) -> void:
 # === Signals ===
 
 func _on_quest_state_changed(_ignored = null, _ignored2 = null) -> void:
-	_refresh_pins()
+	_rebuild_locations()
 
 
 func receive_data(_data: Dictionary) -> void:
-	_refresh_pins()
+	_rebuild_locations()

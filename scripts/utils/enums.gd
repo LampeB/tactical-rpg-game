@@ -270,6 +270,13 @@ enum DealCostType {
 	STAT,       ## Permanently reduce a chosen character's stat
 }
 
+## Per-entry placement rule for procedural dungeon generation manifests.
+enum GenerationMode {
+	ALWAYS,  ## Always placed (best-effort — skipped only if no slot fits)
+	NEVER,   ## Never placed — disables an entry without deleting it
+	RANDOM,  ## Placed if a roll against `chance` succeeds
+}
+
 enum DungeonEventType {
 	NONE,              ## Room is empty — no event fires
 	CLUE,              ## Clue auto-collected on room entry

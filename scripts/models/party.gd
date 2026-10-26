@@ -40,19 +40,25 @@ func add_to_roster(character: CharacterData) -> bool:
 		return false
 	if roster.has(character.id):
 		return false
-	roster[character.id] = character
+	# Store a duplicate — roster stats are save-local and may be permanently
+	# mutated (Deviled Bargain stat costs, future level-ups). Storing the
+	# shared CharacterDatabase resource would leak mutations into other
+	# games/saves. Shallow duplicate is intentional: nested resources
+	# (skills, models, grid templates) are never mutated per character.
+	var copy: CharacterData = character.duplicate() as CharacterData
+	roster[copy.id] = copy
 	# Create persistent grid inventory with tier-aware template.
-	if not grid_inventories.has(character.id):
-		var bp_state := get_or_init_backpack_state(character)
-		if not character.backpack_tiers.is_empty():
-			var tpl := BackpackUpgradeSystem.build_grid_template(character, bp_state)
-			grid_inventories[character.id] = GridInventory.new(tpl)
-		elif character.grid_template:
-			grid_inventories[character.id] = GridInventory.new(character.grid_template)
+	if not grid_inventories.has(copy.id):
+		var bp_state := get_or_init_backpack_state(copy)
+		if not copy.backpack_tiers.is_empty():
+			var tpl := BackpackUpgradeSystem.build_grid_template(copy, bp_state)
+			grid_inventories[copy.id] = GridInventory.new(tpl)
+		elif copy.grid_template:
+			grid_inventories[copy.id] = GridInventory.new(copy.grid_template)
 	roster_changed.emit()
 	# Auto-add to squad if there's room
 	if squad.size() < Constants.MAX_SQUAD_SIZE:
-		squad.append(character.id)
+		squad.append(copy.id)
 		squad_changed.emit()
 	return true
 

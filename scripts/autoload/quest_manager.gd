@@ -272,6 +272,7 @@ func _connect_signals() -> void:
 	EventBus.quest_item_collected.connect(_on_quest_item_collected)
 	EventBus.game_loaded.connect(_on_game_loaded)
 	EventBus.story_flag_set.connect(_on_story_flag_set)
+	EventBus.dungeon_completed.connect(_on_dungeon_completed)
 
 
 func _on_combat_ended(victory: bool, defeated_enemy_ids: Array) -> void:
@@ -295,6 +296,35 @@ func _on_combat_ended(victory: bool, defeated_enemy_ids: Array) -> void:
 						count += 1
 				if count > 0:
 					update_objective_progress(quest.id, oi, progress + count)
+
+
+## Fires when dungeon_world signals every combat threat in the current run
+## is cleared (see DungeonWorld.is_dungeon_fully_cleared). Progresses
+## KILL_ALL objectives — "clear everything hostile in THIS dungeon run".
+## Scoped to the triggering quest only: a generated run's id is always
+## "<quest_id>_<ticks>" (see travel_map.gd _enter_dungeon), and an authored
+## dungeon's id equals dungeon_template directly — either way, an unrelated
+## active quest's KILL_ALL must not complete just because some OTHER
+## dungeon the player is also mid-run in happened to clear.
+func _on_dungeon_completed(dungeon_id: String) -> void:
+	var active: Array = get_active_quests()
+	for qi in range(active.size()):
+		var quest: QuestData = active[qi]
+		var template: String = get_active_dungeon_template(quest.id)
+		if template.is_empty():
+			continue
+		var is_this_quests_run: bool = dungeon_id == template \
+			or dungeon_id.begins_with(quest.id + "_")
+		if not is_this_quests_run:
+			continue
+		var objectives: Array = _get_active_objectives(quest)
+		for oi in range(objectives.size()):
+			var obj: QuestObjective = objectives[oi]
+			if obj.objective_type == QuestObjective.ObjectiveType.KILL_ALL:
+				var flag := _objective_flag(quest.id, oi)
+				var progress: int = GameManager.get_flag(flag, 0)
+				if progress < obj.target_count:
+					update_objective_progress(quest.id, oi, progress + 1)
 
 
 func _on_dialogue_ended(npc_id: String) -> void:
@@ -380,6 +410,19 @@ func _get_active_objectives(quest: QuestData) -> Array:
 	if not phase:
 		return []
 	return phase.objectives
+
+
+## Public read access (HUD tracker, journal): objectives of the active phase.
+func get_active_objectives(quest_id: String) -> Array:
+	var quest: QuestData = get_quest(quest_id)
+	if not quest:
+		return []
+	return _get_active_objectives(quest)
+
+
+## Public read access: current progress value of one active objective.
+func get_objective_progress(quest_id: String, obj_index: int) -> int:
+	return int(GameManager.get_flag(_objective_flag(quest_id, obj_index), 0))
 
 
 func _advance_phase(quest_id: String) -> void:

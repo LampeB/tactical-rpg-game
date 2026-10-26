@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="StatusEffect" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="StatusEffect" format=3 uid="uid://dgu2we30li25f"]
 
-[ext_resource type="Script" path="res://scripts/resources/status_effect.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2"]
+[ext_resource type="Script" uid="uid://dj7qvxjamnpmt" path="res://scripts/resources/status_effect.gd" id="1"]
+[ext_resource type="Script" uid="uid://bf66eywdmluoj" path="res://scripts/resources/stat_modifier.gd" id="2"]
 
 [sub_resource type="Resource" id="speed_reduction"]
 script = ExtResource("2")
@@ -13,6 +13,4 @@ value = -30.0
 script = ExtResource("1")
 effect_type = 2
 duration_turns = 2
-tick_damage = 0
 stat_modifier = SubResource("speed_reduction")
-skip_turn_chance = 0.0

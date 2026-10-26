@@ -159,3 +159,41 @@ func test_rest_rooms_have_positive_heal_percent() -> void:
 				assert_gt(room.heal_percent, 0.0,
 					"REST room '%s' in dungeon '%s' must have heal_percent > 0" % [
 						room.id, dungeon.id])
+
+
+func test_room_footprints_are_positive() -> void:
+	for dungeon in _load_all_dungeons():
+		for i in range(dungeon.rooms.size()):
+			var room: RoomData = dungeon.rooms[i]
+			assert_true(room.footprint.x >= 1 and room.footprint.y >= 1,
+				"Room '%s' in dungeon '%s' has non-positive footprint %s" % [
+					room.id, dungeon.id, str(room.footprint)])
+
+
+func test_room_footprints_do_not_overlap() -> void:
+	## Every grid cell may belong to at most one room. Guards hand-authored
+	## dungeons today and generator output later.
+	for dungeon in _load_all_dungeons():
+		var occupied: Dictionary = {}
+		for i in range(dungeon.rooms.size()):
+			var room: RoomData = dungeon.rooms[i]
+			for dx in range(maxi(1, room.footprint.x)):
+				for dy in range(maxi(1, room.footprint.y)):
+					var cell: Vector2i = room.grid_position + Vector2i(dx, dy)
+					assert_false(occupied.has(cell),
+						"Cell %s claimed by both '%s' and '%s' in dungeon '%s'" % [
+							str(cell), str(occupied.get(cell, "")), room.id, dungeon.id])
+					occupied[cell] = room.id
+
+
+func test_combat_cells_lie_within_their_room_footprint() -> void:
+	for dungeon in _load_all_dungeons():
+		for i in range(dungeon.rooms.size()):
+			var room: RoomData = dungeon.rooms[i]
+			for c in range(room.combat_cells.size()):
+				var cc: DungeonCombatCellData = room.combat_cells[c]
+				assert_true(
+					cc.cell.x >= 0 and cc.cell.x < maxi(1, room.footprint.x) \
+					and cc.cell.y >= 0 and cc.cell.y < maxi(1, room.footprint.y),
+					"Combat cell %s outside footprint of room '%s' in dungeon '%s'" % [
+						str(cc.cell), room.id, dungeon.id])

@@ -42,20 +42,158 @@ var room_id: String = ""
 var _body:               StaticBody3D = null
 var _has_interactable:   bool         = false
 var _interactable_local: Vector3      = Vector3.ZERO
+## Footprint in grid cells (east/south extension from the origin cell).
+var _footprint:          Vector2i     = Vector2i.ONE
+## Local-space centre of the whole room — props anchor here.
+var _prop_origin:        Vector3      = Vector3.ZERO
+## Combat-cell markers by local cell — removed when the cell is cleared.
+var _cell_markers:       Dictionary   = {}
+## Wall albedo from the dungeon's type theme.
+var _wall_color:         Color        = Color(0.32, 0.27, 0.23)
+## Invisible barrier + ward visual per locked doorway, keyed "side_offset".
+var _door_barriers:      Dictionary   = {}
+## door_specs this room was built with (see setup()).
+var _door_specs:         Array        = []
 
 
-func setup(data: RoomData) -> void:
+## door_specs: Array of {side: String ("N"/"S"/"E"/"W"), offset: int} — which
+## cell along that side carries the door. Empty falls back to offset 0 per
+## connection side (correct for 1x1 rooms; dungeon_world always passes specs).
+## wall_color: DungeonType theme albedo for the wall shader.
+func setup(data: RoomData, door_specs: Array = [],
+		wall_color: Color = Color(0.32, 0.27, 0.23)) -> void:
+	_wall_color = wall_color
 	room_id = data.id
+	_footprint = Vector2i(maxi(1, data.footprint.x), maxi(1, data.footprint.y))
+	_prop_origin = Vector3(
+		(_footprint.x - 1) * ROOM_SIZE * 0.5, 0.0, (_footprint.y - 1) * ROOM_SIZE * 0.5)
 	_body = StaticBody3D.new()
 	add_child(_body)
 	var idx: int = data.room_type
 	var floor_color: Color = FLOOR_COLORS[idx] if idx >= 0 and idx < FLOOR_COLORS.size() \
 		else Color(0.20, 0.18, 0.15)
 	_build_floor(floor_color)
-	_build_walls(data.connections)
-	_build_light()
+	var specs: Array = door_specs
+	if specs.is_empty():
+		var sides: Array = data.connections.keys()
+		for i in range(sides.size()):
+			specs.append({"side": str(sides[i]), "offset": 0})
+	_door_specs = specs
+	_build_walls(specs)
+	_build_lights()
 	_build_prop(data.room_type)
+	_build_combat_cell_markers(data.combat_cells)
 	visible = false
+
+
+## The door_specs this room was built with — dungeon_world uses this to lock
+## every doorway on an is_secret room at once (regardless of which side).
+func get_door_specs() -> Array:
+	return _door_specs
+
+
+## Seals a doorway built by setup()'s door_specs: an invisible physical
+## barrier plus a translucent red "ward" so the player sees it's blocked
+## rather than walking into thin air. Idempotent.
+func lock_door(side: String, offset: int) -> void:
+	var key: String = "%s_%d" % [side, offset]
+	if _door_barriers.has(key):
+		return
+	var geo: Dictionary = _door_gap_geometry(side, offset)
+	var barrier := StaticBody3D.new()
+	add_child(barrier)
+	barrier.position = geo["pos"]
+
+	var shape := BoxShape3D.new()
+	shape.size = geo["size"]
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	barrier.add_child(col)
+
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.7, 0.15, 0.15, 0.35)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.emission_enabled = true
+	mat.emission = Color(0.6, 0.1, 0.1)
+	mat.emission_energy_multiplier = 0.6
+	var mesh := BoxMesh.new()
+	mesh.size = geo["size"]
+	var mesh_inst := MeshInstance3D.new()
+	mesh_inst.mesh = mesh
+	mesh_inst.material_override = mat
+	barrier.add_child(mesh_inst)
+
+	_door_barriers[key] = barrier
+
+
+## Removes a barrier added by lock_door(). Fog-of-war reveal is untouched —
+## the room only becomes visible once the player actually walks in.
+func unlock_door(side: String, offset: int) -> void:
+	var key: String = "%s_%d" % [side, offset]
+	if not _door_barriers.has(key):
+		return
+	var barrier: Node = _door_barriers[key]
+	if is_instance_valid(barrier):
+		barrier.queue_free()
+	_door_barriers.erase(key)
+
+
+## World-space rect of a door gap built by _build_walls, for the barrier
+## above. Must mirror _add_wall_edge's door-gap math exactly.
+func _door_gap_geometry(side: String, offset: int) -> Dictionary:
+	var half: float = ROOM_SIZE / 2.0
+	var cy: float = WALL_HEIGHT / 2.0
+	match side:
+		"N":
+			return {"pos": Vector3(offset * ROOM_SIZE, cy, -half),
+				"size": Vector3(DOOR_WIDTH, WALL_HEIGHT, WALL_THICK)}
+		"S":
+			return {"pos": Vector3(offset * ROOM_SIZE, cy, (_footprint.y - 1) * ROOM_SIZE + half),
+				"size": Vector3(DOOR_WIDTH, WALL_HEIGHT, WALL_THICK)}
+		"W":
+			return {"pos": Vector3(-half, cy, offset * ROOM_SIZE),
+				"size": Vector3(WALL_THICK, WALL_HEIGHT, DOOR_WIDTH)}
+		"E":
+			return {"pos": Vector3((_footprint.x - 1) * ROOM_SIZE + half, cy, offset * ROOM_SIZE),
+				"size": Vector3(WALL_THICK, WALL_HEIGHT, DOOR_WIDTH)}
+	return {"pos": Vector3.ZERO, "size": Vector3.ONE}
+
+
+## Removes the enemy marker on a cleared combat cell.
+func clear_cell_marker(cell: Vector2i) -> void:
+	if _cell_markers.has(cell):
+		var marker: Node = _cell_markers[cell]
+		if is_instance_valid(marker):
+			marker.queue_free()
+		_cell_markers.erase(cell)
+
+
+## Static enemy markers on uncleared combat cells — jagged emissive shards so
+## the player can see danger tiles inside a large room before stepping on them.
+func _build_combat_cell_markers(combat_cells: Array) -> void:
+	for i in range(combat_cells.size()):
+		var cc: DungeonCombatCellData = combat_cells[i]
+		if not cc or cc.encounter_id.is_empty():
+			continue
+		var marker := Node3D.new()
+		marker.position = Vector3(cc.cell.x * ROOM_SIZE, 0.0, cc.cell.y * ROOM_SIZE)
+		add_child(marker)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.45, 0.08, 0.08)
+		mat.emission_enabled = true
+		mat.emission = Color(0.85, 0.15, 0.10)
+		mat.emission_energy = 1.2
+		var offsets: Array = [Vector3(-0.7, 0, 0.3), Vector3(0.5, 0, -0.5), Vector3(0.2, 0, 0.8)]
+		var heights: Array = [1.1, 1.6, 0.8]
+		for s in range(offsets.size()):
+			var shard := MeshInstance3D.new()
+			var prism := PrismMesh.new()
+			prism.size = Vector3(0.5, heights[s], 0.5)
+			shard.mesh = prism
+			shard.material_override = mat
+			shard.position = offsets[s] + Vector3(0, heights[s] * 0.5, 0)
+			marker.add_child(shard)
+		_cell_markers[cc.cell] = marker
 
 
 func reveal() -> void:
@@ -109,8 +247,9 @@ func _build_prop(room_type: int) -> void:
 
 
 ## Registers the prop's local-space centre and marks this room as interactable.
+## Props anchor at the room centre (_prop_origin) — multi-cell rooms included.
 func _register_interactable(local_pos: Vector3) -> void:
-	_interactable_local = local_pos
+	_interactable_local = local_pos + _prop_origin
 	_has_interactable   = true
 
 
@@ -261,62 +400,74 @@ func _prop_campfire() -> void:
 func _build_floor(color: Color) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	_add_piece(Vector3.ZERO, Vector3(ROOM_SIZE, 0.1, ROOM_SIZE), mat)
+	_add_piece(_prop_origin,
+		Vector3(_footprint.x * ROOM_SIZE, 0.1, _footprint.y * ROOM_SIZE), mat)
 
 
-func _build_walls(connections: Dictionary) -> void:
+## Builds perimeter walls cell-edge by cell-edge. A cell edge gets a door gap
+## when door_specs contains {side, offset} for it.
+func _build_walls(door_specs: Array) -> void:
 	var z_mat := ShaderMaterial.new()
 	z_mat.shader = _WallShader
-	z_mat.set_shader_parameter("albedo", Color(0.32, 0.27, 0.23, 1.0))
+	z_mat.set_shader_parameter("albedo", Color(_wall_color, 1.0))
 	z_mat.set_shader_parameter("wall_is_z_axis", 1.0)
 	var x_mat := ShaderMaterial.new()
 	x_mat.shader = _WallShader
-	x_mat.set_shader_parameter("albedo", Color(0.32, 0.27, 0.23, 1.0))
+	x_mat.set_shader_parameter("albedo", Color(_wall_color, 1.0))
 	x_mat.set_shader_parameter("wall_is_z_axis", 0.0)
-	_build_wall_side("N", connections.has("N"), z_mat)
-	_build_wall_side("S", connections.has("S"), z_mat)
-	_build_wall_side("E", connections.has("E"), x_mat)
-	_build_wall_side("W", connections.has("W"), x_mat)
-
-
-func _build_wall_side(dir: String, has_door: bool, mat: Material) -> void:
 	var half := ROOM_SIZE / 2.0
-	var seg  := (ROOM_SIZE - DOOR_WIDTH) / 2.0
-	var off  := seg / 2.0 + DOOR_WIDTH / 2.0
-	var cy   := WALL_HEIGHT / 2.0
-	match dir:
-		"N":
-			if has_door:
-				_add_piece(Vector3(-off, cy, -half), Vector3(seg, WALL_HEIGHT, WALL_THICK), mat)
-				_add_piece(Vector3( off, cy, -half), Vector3(seg, WALL_HEIGHT, WALL_THICK), mat)
-			else:
-				_add_piece(Vector3(0.0, cy, -half), Vector3(ROOM_SIZE, WALL_HEIGHT, WALL_THICK), mat)
-		"S":
-			if has_door:
-				_add_piece(Vector3(-off, cy, half), Vector3(seg, WALL_HEIGHT, WALL_THICK), mat)
-				_add_piece(Vector3( off, cy, half), Vector3(seg, WALL_HEIGHT, WALL_THICK), mat)
-			else:
-				_add_piece(Vector3(0.0, cy, half), Vector3(ROOM_SIZE, WALL_HEIGHT, WALL_THICK), mat)
-		"E":
-			if has_door:
-				_add_piece(Vector3(half, cy, -off), Vector3(WALL_THICK, WALL_HEIGHT, seg), mat)
-				_add_piece(Vector3(half, cy,  off), Vector3(WALL_THICK, WALL_HEIGHT, seg), mat)
-			else:
-				_add_piece(Vector3(half, cy, 0.0), Vector3(WALL_THICK, WALL_HEIGHT, ROOM_SIZE), mat)
-		"W":
-			if has_door:
-				_add_piece(Vector3(-half, cy, -off), Vector3(WALL_THICK, WALL_HEIGHT, seg), mat)
-				_add_piece(Vector3(-half, cy,  off), Vector3(WALL_THICK, WALL_HEIGHT, seg), mat)
-			else:
-				_add_piece(Vector3(-half, cy, 0.0), Vector3(WALL_THICK, WALL_HEIGHT, ROOM_SIZE), mat)
+	for cx in range(_footprint.x):
+		var x: float = cx * ROOM_SIZE
+		_add_wall_edge(Vector3(x, 0, -half), true,
+			_has_door(door_specs, "N", cx), z_mat)
+		_add_wall_edge(Vector3(x, 0, (_footprint.y - 1) * ROOM_SIZE + half), true,
+			_has_door(door_specs, "S", cx), z_mat)
+	for cz in range(_footprint.y):
+		var z: float = cz * ROOM_SIZE
+		_add_wall_edge(Vector3(-half, 0, z), false,
+			_has_door(door_specs, "W", cz), x_mat)
+		_add_wall_edge(Vector3((_footprint.x - 1) * ROOM_SIZE + half, 0, z), false,
+			_has_door(door_specs, "E", cz), x_mat)
 
 
-func _build_light() -> void:
-	var light := OmniLight3D.new()
-	light.position = Vector3(0.0, WALL_HEIGHT - 0.3, 0.0)
-	light.omni_range = 30.0
-	light.light_energy = 12.0
-	add_child(light)
+static func _has_door(door_specs: Array, side: String, offset: int) -> bool:
+	for i in range(door_specs.size()):
+		var spec: Dictionary = door_specs[i]
+		if str(spec.get("side", "")) == side and int(spec.get("offset", 0)) == offset:
+			return true
+	return false
+
+
+## One cell-edge wall (length ROOM_SIZE) centred at `center`, running along X
+## when along_x, else along Z. A door cuts a centred DOOR_WIDTH gap.
+func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, mat: Material) -> void:
+	var seg := (ROOM_SIZE - DOOR_WIDTH) / 2.0
+	var off := seg / 2.0 + DOOR_WIDTH / 2.0
+	var cy  := WALL_HEIGHT / 2.0
+	var pos := Vector3(center.x, cy, center.z)
+	if along_x:
+		if has_door:
+			_add_piece(pos + Vector3(-off, 0, 0), Vector3(seg, WALL_HEIGHT, WALL_THICK), mat)
+			_add_piece(pos + Vector3(off, 0, 0), Vector3(seg, WALL_HEIGHT, WALL_THICK), mat)
+		else:
+			_add_piece(pos, Vector3(ROOM_SIZE, WALL_HEIGHT, WALL_THICK), mat)
+	else:
+		if has_door:
+			_add_piece(pos + Vector3(0, 0, -off), Vector3(WALL_THICK, WALL_HEIGHT, seg), mat)
+			_add_piece(pos + Vector3(0, 0, off), Vector3(WALL_THICK, WALL_HEIGHT, seg), mat)
+		else:
+			_add_piece(pos, Vector3(WALL_THICK, WALL_HEIGHT, ROOM_SIZE), mat)
+
+
+## One ceiling light per footprint cell so large rooms stay evenly lit.
+func _build_lights() -> void:
+	for cx in range(_footprint.x):
+		for cz in range(_footprint.y):
+			var light := OmniLight3D.new()
+			light.position = Vector3(cx * ROOM_SIZE, WALL_HEIGHT - 0.3, cz * ROOM_SIZE)
+			light.omni_range = 30.0
+			light.light_energy = 12.0
+			add_child(light)
 
 
 ## Box piece with collision — used for floors and walls.
@@ -343,7 +494,7 @@ func _add_prop(pos: Vector3, size: Vector3, mat: Material) -> void:
 	var inst := MeshInstance3D.new()
 	inst.mesh = mesh
 	inst.material_override = mat
-	inst.position = pos
+	inst.position = pos + _prop_origin
 	add_child(inst)
 
 
@@ -352,7 +503,7 @@ func _add_prop_mesh(pos: Vector3, mesh: Mesh, mat: Material) -> void:
 	var inst := MeshInstance3D.new()
 	inst.mesh = mesh
 	inst.material_override = mat
-	inst.position = pos
+	inst.position = pos + _prop_origin
 	add_child(inst)
 
 

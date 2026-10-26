@@ -27,6 +27,9 @@ var dungeon_camera:  Camera3D     = null
 var dungeon_player:  CharacterBody3D = null
 ## CanvasLayer containing the minimap — hidden during combat.
 var minimap_layer:   CanvasLayer  = null
+## Local offset from room_node origin to the arena centre — used by embedded
+## combat cells in multi-cell rooms (Vector3.ZERO for whole-room fights).
+var arena_offset:    Vector3      = Vector3.ZERO
 
 # --- Player positions relative to room center (scaled for ROOM_SIZE=24) ---
 const _PLAYER_POSITIONS: Array = [
@@ -123,7 +126,8 @@ func start(encounter_id: String) -> void:
 	_orchestrator.popup_layer    = _hud.popup_layer
 
 	# Inject 3D refs.
-	var room_center: Vector3 = room_node.global_position + Vector3(0, 1.5, 0) if room_node else Vector3.ZERO
+	var room_center: Vector3 = room_node.global_position + arena_offset + Vector3(0, 1.5, 0) \
+		if room_node else Vector3.ZERO
 	_orchestrator.battle_world          = room_node
 	_orchestrator.popup_camera          = dungeon_camera
 	_orchestrator.popup_viewport_offset = Vector2.ZERO
@@ -160,6 +164,21 @@ func start(encounter_id: String) -> void:
 # =============================================================
 
 func _on_combat_finished(result: Dictionary) -> void:
+	# Reposition the party BEFORE sprites are cleaned up: the leader stays at
+	# his final battle position; followers fall in behind (toward the door).
+	if dungeon_player and dungeon_player.has_method("teleport_party") \
+			and _orchestrator and is_instance_valid(_orchestrator):
+		var players: Array = result.get("player_entities", [])
+		for i in range(players.size()):
+			var entity: CombatEntity = players[i]
+			if entity.is_dead:
+				continue
+			var lead_sprite: Node3D = _orchestrator.get_entity_sprite(entity)
+			if lead_sprite:
+				var facing: Vector3 = Vector3(1, 0, 0).rotated(Vector3.UP, -entry_rotation_y)
+				dungeon_player.call("teleport_party", lead_sprite.global_position, facing)
+			break
+
 	if _orchestrator and is_instance_valid(_orchestrator):
 		_orchestrator.cleanup_sprites()
 
@@ -230,7 +249,7 @@ func _zoom_to_battle(duration: float) -> void:
 	else:
 		cam_offset = Vector3(-D, H,  D)
 
-	var room_center: Vector3 = room_node.global_position if room_node else Vector3.ZERO
+	var room_center: Vector3 = room_node.global_position + arena_offset if room_node else Vector3.ZERO
 
 	# Store arc state — read by _orbit_camera_pos during the tween.
 	_orbit_room_center  = room_center

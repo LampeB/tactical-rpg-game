@@ -62,6 +62,30 @@ func test_round_trip_preserves_gold() -> void:
 		"Gold should be restored to the saved value")
 
 
+func test_round_trip_preserves_mutated_character_stats() -> void:
+	# Permanent stat changes (Deviled Bargain costs) must survive save/load
+	# without polluting the shared CharacterDatabase resource.
+	GameManager.new_game()
+	var char_id: String = GameManager.party.squad[0]
+	var roster_char: CharacterData = GameManager.party.roster[char_id]
+	var pristine_hp: int = CharacterDatabase.get_character(char_id).max_hp
+	roster_char.max_hp -= 15
+	roster_char.speed  -= 2
+	var expected_hp: int    = roster_char.max_hp
+	var expected_speed: int = roster_char.speed
+	SaveManager.save_to_slot(TEST_SLOT)
+
+	GameManager.party = null
+	GameManager.is_game_started = false
+	var ok: bool = SaveManager.load_from_slot(TEST_SLOT)
+	assert_true(ok, "load_from_slot should succeed")
+	var loaded: CharacterData = GameManager.party.roster[char_id]
+	assert_eq(loaded.max_hp, expected_hp, "mutated max_hp must survive the round trip")
+	assert_eq(loaded.speed, expected_speed, "mutated speed must survive the round trip")
+	assert_eq(CharacterDatabase.get_character(char_id).max_hp, pristine_hp,
+		"database resource must stay pristine through save/load")
+
+
 func test_round_trip_preserves_party_roster() -> void:
 	GameManager.new_game()
 	var original_ids: Array = GameManager.party.roster.keys()

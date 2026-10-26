@@ -4,7 +4,6 @@ extends Control
 const SHOP_ID := "merchant_general"
 const STATION_ID := "blacksmith"
 
-@onready var _mission_board_button: Button = $CenterPanel/VBox/MissionBoardButton
 @onready var _guild_board_button: Button = $CenterPanel/VBox/GuildBoardButton
 @onready var _party_button: Button = $CenterPanel/VBox/PartyButton
 @onready var _merchant_button: Button = $CenterPanel/VBox/MerchantButton
@@ -23,7 +22,6 @@ const STATION_ID := "blacksmith"
 
 
 func _ready() -> void:
-	_mission_board_button.pressed.connect(_on_mission_board_pressed)
 	_guild_board_button.pressed.connect(_on_guild_board_pressed)
 	_party_button.pressed.connect(_on_party_pressed)
 	_merchant_button.pressed.connect(_on_merchant_pressed)
@@ -40,8 +38,6 @@ func _ready() -> void:
 	_ensure_party_initialized()
 	_refresh_gold()
 	_status_label.text = ""
-	if DisplayManager.debug_mode:
-		_add_dungeon_test_button()
 
 
 func _ensure_party_initialized() -> void:
@@ -105,10 +101,6 @@ func _refresh_gold() -> void:
 
 
 # === Navigation ===
-
-func _on_mission_board_pressed() -> void:
-	SceneManager.push_scene("res://scenes/hub/mission_board.tscn")
-
 
 func _on_guild_board_pressed() -> void:
 	SceneManager.push_scene("res://scenes/hub/guild_board.tscn")
@@ -175,9 +167,3 @@ func _on_quit_pressed() -> void:
 	SceneManager.replace_scene("res://scenes/main_menu/main_menu.tscn")
 
 
-func _add_dungeon_test_button() -> void:
-	var btn := Button.new()
-	btn.text = "[DEBUG] Test Dungeon"
-	btn.pressed.connect(func() -> void:
-		SceneManager.push_scene("res://scenes/dungeon/dungeon.tscn", {"dungeon_id": "test"}))
-	$CenterPanel/VBox.add_child(btn)

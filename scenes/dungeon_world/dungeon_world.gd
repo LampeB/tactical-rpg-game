@@ -6,6 +6,8 @@ extends Node3D
 
 const _RoomInstance        = preload("res://scenes/dungeon_world/room_instance.tscn")
 const _DungeonCombatBridge = preload("res://scenes/dungeon_world/dungeon_combat_bridge.gd")
+const _QuestTracker        = preload("res://scenes/dungeon_world/dungeon_quest_tracker.gd")
+const _GameMenuScene       = preload("res://scenes/menus/game_menu.tscn")
 const _LootGen             = preload("res://scripts/systems/loot/loot_generator.gd")
 const _RoomPanel           = preload("res://scenes/dungeon_world/dungeon_room_panel.gd")
 const _CACHE_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_cache.tres")
@@ -31,6 +33,30 @@ const SHRINE_CURSES := [
 	{"key": "gold_mult", "value": 0.70, "text": "Your gold turns to dust.\n-30% Gold from battles."},
 	]
 
+## Per-DungeonType visual theme: wall albedo, ambient light, background tint.
+## Because combat happens inside the room itself, this IS the contextual
+## combat environment — a cave fight looks like a cave, a garden like ruins.
+const DUNGEON_THEMES: Dictionary = {
+	Enums.DungeonType.HOUSE: {
+		"wall": Color(0.38, 0.28, 0.20), "ambient": Color(0.45, 0.38, 0.30),
+		"ambient_energy": 2.2, "bg": Color(0.05, 0.04, 0.03)},
+	Enums.DungeonType.CAVE: {
+		"wall": Color(0.30, 0.28, 0.27), "ambient": Color(0.30, 0.32, 0.40),
+		"ambient_energy": 2.0, "bg": Color(0.02, 0.02, 0.04)},
+	Enums.DungeonType.FOREST: {
+		"wall": Color(0.26, 0.33, 0.20), "ambient": Color(0.32, 0.42, 0.30),
+		"ambient_energy": 2.8, "bg": Color(0.03, 0.05, 0.03)},
+	Enums.DungeonType.RUINS: {
+		"wall": Color(0.42, 0.40, 0.35), "ambient": Color(0.45, 0.42, 0.38),
+		"ambient_energy": 3.0, "bg": Color(0.05, 0.05, 0.06)},
+	Enums.DungeonType.MINE: {
+		"wall": Color(0.33, 0.26, 0.18), "ambient": Color(0.40, 0.32, 0.22),
+		"ambient_energy": 2.0, "bg": Color(0.03, 0.02, 0.02)},
+	Enums.DungeonType.SEWER: {
+		"wall": Color(0.24, 0.28, 0.24), "ambient": Color(0.28, 0.35, 0.30),
+		"ambient_energy": 1.8, "bg": Color(0.02, 0.03, 0.03)},
+}
+
 @export var debug_dungeon_id: String = "test_all_rooms"
 
 static var _wall_shader_param_registered: bool = false
@@ -41,7 +67,9 @@ static var _wall_shader_param_registered: bool = false
 @onready var _minimap_layer: CanvasLayer     = $DungeonMinimapLayer
 
 var _dungeon_data:       DungeonData = null
+var _dungeon_id:         String      = ""
 var _current_room_id:   String      = ""
+var _current_cell:      Vector2i    = Vector2i(-1, -1)  # local cell within the current room
 var _prev_room_id:      String      = ""
 var _room_nodes:        Dictionary  = {}
 var _room_grid:         Node3D      = null
@@ -52,6 +80,9 @@ var _room_panel:         Node        = null  # active dungeon_room_panel instanc
 var _in_loot_transition: bool        = false
 var _interact_prompt:    Label       = null
 var _prompt_visible:     bool        = false
+var _quest_id:           String      = ""
+var _quest_tracker:      Control     = null
+var _game_menu:          CanvasLayer = null
 ## Shrine modifiers active for this dungeon run. Passed to every combat via the bridge.
 var _dungeon_modifiers: Dictionary  = {
 	"atk_mult":     1.0,
@@ -62,17 +93,78 @@ var _dungeon_modifiers: Dictionary  = {
 }
 ## Pending RoomData for challenge fight — set before panel opens, consumed on accept.
 var _pending_challenge_rd: RoomData = null
+## is_secret rooms with a non-null unlock_condition — re-checked on story flag changes.
+var _secret_rooms:  Dictionary = {}  # room_id -> RoomData
+var _secret_locked:  Dictionary = {}  # room_id -> bool (current lock state)
+var _toast_label:    Label       = null
+var _toast_timer:    Timer       = null
+## Fires EventBus.dungeon_completed once per run when every combat threat
+## (rooms + embedded cells) is cleared — drives KILL_ALL quest objectives.
+var _dungeon_cleared_fired: bool = false
 
 
 func _ready() -> void:
 	_setup_camera()
 	_setup_environment()
 	_setup_interact_prompt()
+	_setup_quest_tracker()
+	_setup_game_menu()
+	_setup_toast()
+	EventBus.story_flag_set.connect(_on_secret_room_flag_changed)
 	if not debug_dungeon_id.is_empty():
 		if not GameManager.party:
 			GameManager.new_game()
 		_player.refresh_visuals()
 		_load_dungeon(debug_dungeon_id)
+
+
+## Tracker lives inside the minimap CanvasLayer so combat hides both together.
+func _setup_quest_tracker() -> void:
+	_quest_tracker = _QuestTracker.new()
+	_minimap_layer.add_child(_quest_tracker)
+
+
+## game_menu.tscn is a persistent overlay (instantiate once, toggle visibility
+## via .toggle() — see its own doc comment), NOT a scene to push/pop. It starts
+## hidden and manages its own pause/unpause; ESC below only calls .toggle().
+func _setup_game_menu() -> void:
+	_game_menu = _GameMenuScene.instantiate()
+	add_child(_game_menu)
+
+
+## Small bottom-of-screen fade-out notice (secret-room reveals, etc.) — same
+## per-scene toast pattern used elsewhere (loot.gd, shop_ui.gd, ...).
+func _setup_toast() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 15
+	add_child(layer)
+	_toast_label = Label.new()
+	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_label.add_theme_font_size_override("font_size", 18)
+	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
+	_toast_label.set_anchor(SIDE_LEFT,   0.5)
+	_toast_label.set_anchor(SIDE_RIGHT,  0.5)
+	_toast_label.set_anchor(SIDE_TOP,    0.0)
+	_toast_label.set_anchor(SIDE_BOTTOM, 0.0)
+	_toast_label.set_offset(SIDE_LEFT,   -240.0)
+	_toast_label.set_offset(SIDE_RIGHT,   240.0)
+	_toast_label.set_offset(SIDE_TOP,     24.0)
+	_toast_label.set_offset(SIDE_BOTTOM,  56.0)
+	_toast_label.visible = false
+	layer.add_child(_toast_label)
+	_toast_timer = Timer.new()
+	_toast_timer.one_shot = true
+	_toast_timer.wait_time = 3.0
+	_toast_timer.timeout.connect(func(): _toast_label.visible = false)
+	add_child(_toast_timer)
+
+
+func _show_toast(text: String) -> void:
+	if not _toast_label:
+		return
+	_toast_label.text = text
+	_toast_label.visible = true
+	_toast_timer.start()
 
 
 func receive_data(data: Dictionary) -> void:
@@ -86,9 +178,14 @@ func receive_data(data: Dictionary) -> void:
 		if _player:
 			_player.set_process_input(true)
 			_player.set_physics_process(true)
+		if _quest_tracker:
+			_quest_tracker.refresh()
 		return
+	_quest_id = str(data.get("quest_id", ""))
 	_clear_rooms()
 	_load_dungeon(dungeon_id)
+	if _quest_tracker:
+		_quest_tracker.setup(_quest_id)
 
 
 func _process(delta: float) -> void:
@@ -102,6 +199,14 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _combat_bridge or _room_panel or _in_loot_transition:
+		return
+	# ESC opens the persistent game menu overlay (party, inventory, save...).
+	# The menu pauses the tree itself and closes on its own Escape handler —
+	# this only fires to OPEN it, since dungeon_world stops receiving
+	# unhandled_input while the tree is paused.
+	if event.is_action_pressed("escape"):
+		if _game_menu:
+			_game_menu.toggle()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E and _prompt_visible:
@@ -194,16 +299,29 @@ func _setup_camera() -> void:
 	_camera.make_current()
 
 
+var _environment: Environment = null
+
 func _setup_environment() -> void:
-	var env: Environment = Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.04, 0.03, 0.08)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.35, 0.30, 0.40)
-	env.ambient_light_energy = 2.5
+	_environment = Environment.new()
+	_environment.background_mode = Environment.BG_COLOR
+	_environment.background_color = Color(0.04, 0.03, 0.08)
+	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_environment.ambient_light_color = Color(0.35, 0.30, 0.40)
+	_environment.ambient_light_energy = 2.5
 	var we: WorldEnvironment = WorldEnvironment.new()
-	we.environment = env
+	we.environment = _environment
 	add_child(we)
+
+
+## Applies the DungeonType theme to ambience; rooms pick up the wall colour
+## through _spawn_rooms (must run before rooms are built).
+func _apply_dungeon_theme(dtype: Enums.DungeonType) -> void:
+	var theme_cfg: Dictionary = DUNGEON_THEMES.get(dtype, {})
+	if theme_cfg.is_empty() or not _environment:
+		return
+	_environment.background_color    = theme_cfg["bg"]
+	_environment.ambient_light_color = theme_cfg["ambient"]
+	_environment.ambient_light_energy = float(theme_cfg["ambient_energy"])
 	if not _wall_shader_param_registered:
 		RenderingServer.global_shader_parameter_add(
 			"dungeon_player_pos", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3.ZERO
@@ -221,6 +339,8 @@ func _load_dungeon(dungeon_id: String) -> void:
 	if not _dungeon_data:
 		push_error("[DungeonWorld] DungeonData not found: %s" % dungeon_id)
 		return
+	_dungeon_id = dungeon_id
+	_apply_dungeon_theme(_dungeon_data.dungeon_type)
 	_spawn_rooms(_dungeon_data)
 	var entry_pos: Vector3 = _room_world_pos(_dungeon_data.entry_room_id)
 	_current_room_id = _dungeon_data.entry_room_id
@@ -245,8 +365,31 @@ func _spawn_rooms(dungeon_data: DungeonData) -> void:
 			room_data.grid_position.y * ROOM_SIZE
 		)
 		_room_grid.add_child(inst)
-		inst.setup(room_data)
+		var theme_cfg: Dictionary = DUNGEON_THEMES.get(dungeon_data.dungeon_type, {})
+		inst.setup(room_data, _door_specs_for(room_data), theme_cfg.get("wall", Color(0.32, 0.27, 0.23)))
 		_room_nodes[room_data.id] = inst
+		if room_data.is_secret and room_data.unlock_condition:
+			_secret_rooms[room_data.id] = room_data
+	_refresh_secret_room_locks()
+
+
+## Resolves each connection to {side, offset}: which footprint cell along that
+## side carries the door, derived from the neighbour's grid position.
+func _door_specs_for(rd: RoomData) -> Array:
+	var specs: Array = []
+	var fp: Vector2i = Vector2i(maxi(1, rd.footprint.x), maxi(1, rd.footprint.y))
+	var sides: Array = rd.connections.keys()
+	for i in range(sides.size()):
+		var side: String = str(sides[i])
+		var nbr: RoomData = _find_room(str(rd.connections[side]))
+		var offset: int = 0
+		if nbr:
+			if side == "N" or side == "S":
+				offset = clampi(nbr.grid_position.x - rd.grid_position.x, 0, fp.x - 1)
+			else:
+				offset = clampi(nbr.grid_position.y - rd.grid_position.y, 0, fp.y - 1)
+		specs.append({"side": side, "offset": offset})
+	return specs
 
 
 func _reveal_room(room_id: String) -> void:
@@ -254,13 +397,18 @@ func _reveal_room(room_id: String) -> void:
 		_room_nodes[room_id].reveal()
 
 
+## World-space centre of a room (footprint-aware for multi-cell rooms).
 func _room_world_pos(room_id: String) -> Vector3:
 	if not _dungeon_data:
 		return Vector3.ZERO
 	for i in range(_dungeon_data.rooms.size()):
 		var rd: RoomData = _dungeon_data.rooms[i]
 		if rd.id == room_id:
-			return Vector3(rd.grid_position.x * ROOM_SIZE, 0.0, rd.grid_position.y * ROOM_SIZE)
+			var fp: Vector2i = Vector2i(maxi(1, rd.footprint.x), maxi(1, rd.footprint.y))
+			return Vector3(
+				(rd.grid_position.x + (fp.x - 1) * 0.5) * ROOM_SIZE,
+				0.0,
+				(rd.grid_position.y + (fp.y - 1) * 0.5) * ROOM_SIZE)
 	return Vector3.ZERO
 
 
@@ -274,49 +422,118 @@ func _find_room(room_id: String) -> RoomData:
 
 
 # =============================================================
+# Secret rooms (is_secret + unlock_condition)
+# =============================================================
+
+## Pure boolean gate — unit-testable without a live GameManager/DungeonManager.
+static func is_room_locked(is_secret: bool, has_unlock_condition: bool, condition_met: bool) -> bool:
+	return is_secret and has_unlock_condition and not condition_met
+
+
+## Locks/unlocks every doorway on each registered secret room based on its
+## unlock_condition. Called once after rooms are built and again whenever a
+## story flag changes. Newly-unlocked rooms get a toast — fog-of-war reveal
+## still only happens when the player physically walks in.
+func _refresh_secret_room_locks() -> void:
+	var ids: Array = _secret_rooms.keys()
+	for i in range(ids.size()):
+		var room_id: String = str(ids[i])
+		var rd: RoomData = _secret_rooms[room_id]
+		var room_node = _room_nodes.get(room_id)
+		if not room_node:
+			continue
+		var condition_met: bool = DungeonManager.check_condition(rd.unlock_condition as UnlockCondition)
+		var locked: bool = is_room_locked(rd.is_secret, rd.unlock_condition != null, condition_met)
+		var was_locked: bool = _secret_locked.get(room_id, true)
+		var specs: Array = room_node.get_door_specs()
+		if locked:
+			for s in range(specs.size()):
+				var spec: Dictionary = specs[s]
+				room_node.lock_door(str(spec.get("side", "")), int(spec.get("offset", 0)))
+		else:
+			for s in range(specs.size()):
+				var spec: Dictionary = specs[s]
+				room_node.unlock_door(str(spec.get("side", "")), int(spec.get("offset", 0)))
+			if was_locked:
+				_show_toast("A new path has been revealed.")
+		_secret_locked[room_id] = locked
+
+
+func _on_secret_room_flag_changed(_flag_key: String, _flag_value: String) -> void:
+	_refresh_secret_room_locks()
+
+
+# =============================================================
 # Room entry detection
 # =============================================================
+
+## Local footprint cell at world position (px, pz), or (-1,-1) when outside.
+static func room_cell_at(grid_pos: Vector2i, footprint: Vector2i, px: float, pz: float) -> Vector2i:
+	var fp: Vector2i = Vector2i(maxi(1, footprint.x), maxi(1, footprint.y))
+	var half: float = ROOM_SIZE * 0.5
+	var dx: float = px - (grid_pos.x * ROOM_SIZE - half)
+	var dz: float = pz - (grid_pos.y * ROOM_SIZE - half)
+	if dx < 0.0 or dz < 0.0 or dx >= fp.x * ROOM_SIZE or dz >= fp.y * ROOM_SIZE:
+		return Vector2i(-1, -1)
+	return Vector2i(int(dx / ROOM_SIZE), int(dz / ROOM_SIZE))
+
 
 func _check_room_entry() -> void:
 	if not _dungeon_data or _combat_bridge or _room_panel:
 		return
-	var px: float   = _player.position.x
-	var pz: float   = _player.position.z
-	var half: float = ROOM_SIZE * 0.5
+	var px: float = _player.position.x
+	var pz: float = _player.position.z
 	for i in range(_dungeon_data.rooms.size()):
 		var rd: RoomData = _dungeon_data.rooms[i]
-		var cx: float = rd.grid_position.x * ROOM_SIZE
-		var cz: float = rd.grid_position.y * ROOM_SIZE
-		if abs(px - cx) < half and abs(pz - cz) < half:
-			if rd.id != _current_room_id:
-				_prev_room_id    = _current_room_id
-				_current_room_id = rd.id
-				_reveal_room(rd.id)
-				_minimap.reveal_room(rd.id)
-				_minimap.set_current_room(rd.id)
-				_on_room_entered(rd)
-			return
+		var cell: Vector2i = room_cell_at(rd.grid_position, rd.footprint, px, pz)
+		if cell.x < 0:
+			continue
+		if rd.id != _current_room_id:
+			_prev_room_id    = _current_room_id
+			_current_room_id = rd.id
+			_current_cell    = cell
+			_reveal_room(rd.id)
+			_minimap.reveal_room(rd.id)
+			_minimap.set_current_room(rd.id)
+			_on_room_entered(rd)
+			_check_combat_cell(rd, cell)
+		elif cell != _current_cell:
+			# Moved between cells inside a multi-cell room.
+			_current_cell = cell
+			_check_combat_cell(rd, cell)
+		return
 
 
 func _on_room_entered(rd: RoomData) -> void:
-	# COMBAT/BOSS auto-trigger on entry; EXIT prompts on entry (it has no prop).
-	# All other interactable rooms wait for the player to approach and press E.
+	# Record the visit in DungeonManager (visit_count conditions, quest signals).
+	DungeonManager.mark_room_visited(_dungeon_id, rd.id)
+	# COMBAT/BOSS auto-trigger on entry; EXIT prompts on entry (it has no prop);
+	# EVENT rooms fire their weighted event pool on entry (traps must not be
+	# opt-in). All other interactable rooms wait for the player to press E.
 	if rd.room_type == Enums.RoomType.COMBAT or rd.room_type == Enums.RoomType.BOSS:
 		if not _cleared_rooms.has(rd.id) and not rd.encounter_id.is_empty():
 			_start_dungeon_combat(rd)
 	elif rd.room_type == Enums.RoomType.EXIT:
 		_open_exit_panel()
+	elif rd.room_type == Enums.RoomType.EVENT:
+		_fire_room_events(rd)
 
 
 # =============================================================
 # Combat
 # =============================================================
 
-func _start_dungeon_combat(rd: RoomData) -> void:
+## Starts combat in a room. encounter_override (from an event or combat cell)
+## takes priority over the room's encounter_id. clear_key defaults to the room
+## id; embedded cells pass their own key so per-cell state stays separate.
+## arena_cell centres the battle on that footprint cell instead of the origin.
+func _start_dungeon_combat(rd: RoomData, encounter_override: String = "",
+		clear_key: String = "", arena_cell: Vector2i = Vector2i(-1, -1)) -> void:
 	var room_node: Node3D = _room_nodes.get(rd.id) as Node3D
 	if not room_node:
 		push_error("[DungeonWorld] Room node not found for combat: %s" % rd.id)
 		return
+	var encounter_id: String = encounter_override if not encounter_override.is_empty() else rd.encounter_id
 	_combat_bridge = _DungeonCombatBridge.new()
 	add_child(_combat_bridge)
 	_combat_bridge.room_node        = room_node
@@ -325,8 +542,40 @@ func _start_dungeon_combat(rd: RoomData) -> void:
 	_combat_bridge.minimap_layer    = _minimap_layer
 	_combat_bridge.entry_rotation_y = _get_entry_rotation_y(_prev_room_id, rd.id)
 	_combat_bridge.dungeon_modifiers = _dungeon_modifiers
-	_combat_bridge.combat_ended.connect(_on_combat_ended.bind(rd.id))
-	_combat_bridge.start(rd.encounter_id)
+	if arena_cell.x >= 0:
+		_combat_bridge.arena_offset = Vector3(
+			arena_cell.x * ROOM_SIZE, 0.0, arena_cell.y * ROOM_SIZE)
+	var key: String = clear_key if not clear_key.is_empty() else rd.id
+	_combat_bridge.combat_ended.connect(_on_combat_ended.bind(key))
+	_combat_bridge.start(encounter_id)
+
+
+## Fires the embedded combat cell the player just stepped onto (if uncleared).
+func _check_combat_cell(rd: RoomData, cell: Vector2i) -> void:
+	if _combat_bridge or rd.combat_cells.is_empty():
+		return
+	for i in range(rd.combat_cells.size()):
+		var cc: DungeonCombatCellData = rd.combat_cells[i]
+		if cc.cell != cell or cc.encounter_id.is_empty():
+			continue
+		var key: String = combat_cell_key(rd.id, cell)
+		if not _cleared_rooms.has(key):
+			_start_dungeon_combat(rd, cc.encounter_id, key, cell)
+		return
+
+
+static func combat_cell_key(room_id: String, cell: Vector2i) -> String:
+	return "%s#%d_%d" % [room_id, cell.x, cell.y]
+
+
+func _all_combat_cells_cleared(rd: RoomData) -> bool:
+	for i in range(rd.combat_cells.size()):
+		var cc: DungeonCombatCellData = rd.combat_cells[i]
+		if cc.encounter_id.is_empty():
+			continue
+		if not _cleared_rooms.has(combat_cell_key(rd.id, cc.cell)):
+			return false
+	return true
 
 
 func _on_combat_ended(result: Dictionary, room_id: String) -> void:
@@ -334,7 +583,22 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 	DebugLogger.log_info("Combat ended — room: %s, victory: %s" % [room_id, victory], "DungeonWorld")
 	if victory:
 		_cleared_rooms[room_id] = true
-		_minimap.set_room_used(room_id)
+		var base_id: String = room_id.get_slice("#", 0)
+		if base_id == room_id:
+			_minimap.set_room_used(room_id)
+		else:
+			# Embedded combat cell: drop its danger marker; grey the room on
+			# the minimap only once every cell in it is cleared.
+			var parts: PackedStringArray = room_id.get_slice("#", 1).split("_")
+			var room_node: Node = _room_nodes.get(base_id)
+			if room_node and parts.size() == 2:
+				room_node.clear_cell_marker(Vector2i(int(parts[0]), int(parts[1])))
+			var cell_rd: RoomData = _find_room(base_id)
+			if cell_rd and _all_combat_cells_cleared(cell_rd):
+				_minimap.set_room_used(base_id)
+		if not _dungeon_cleared_fired and is_dungeon_fully_cleared(_dungeon_data.rooms, _cleared_rooms):
+			_dungeon_cleared_fired = true
+			EventBus.dungeon_completed.emit(_dungeon_id)
 	if _combat_bridge and is_instance_valid(_combat_bridge):
 		_combat_bridge.queue_free()
 	_combat_bridge = null
@@ -394,6 +658,7 @@ func _dispatch_panel_action(action: String, payload: Variant) -> void:
 		"vault_open":  _do_vault_open()
 		"deal_buy":    _do_deal_buy(payload)
 		"npc_select":  _do_npc_select(payload as String)
+		"choice_selected": _do_choice_selected(payload as int)
 		"exit_leave":  _do_exit_leave()
 		"challenge_fight": _do_challenge_fight()
 		"cache_loot":  _do_cache_loot()
@@ -697,6 +962,23 @@ static func is_boss_defeated(rooms: Array, cleared: Dictionary) -> bool:
 	return true
 
 
+## True when every COMBAT/BOSS room and every embedded combat cell (in ANY
+## room) is in `cleared` — drives KILL_ALL quest objectives via
+## EventBus.dungeon_completed. A dungeon with no combat content is trivially
+## "fully cleared". Static for unit testing.
+static func is_dungeon_fully_cleared(rooms: Array, cleared: Dictionary) -> bool:
+	for i in range(rooms.size()):
+		var rd: RoomData = rooms[i]
+		if (rd.room_type == Enums.RoomType.COMBAT or rd.room_type == Enums.RoomType.BOSS) \
+				and not cleared.has(rd.id):
+			return false
+		for c in range(rd.combat_cells.size()):
+			var cc: DungeonCombatCellData = rd.combat_cells[c]
+			if not cc.encounter_id.is_empty() and not cleared.has(combat_cell_key(rd.id, cc.cell)):
+				return false
+	return true
+
+
 func _open_exit_panel() -> void:
 	var rooms: Array = _dungeon_data.rooms if _dungeon_data else []
 	var can_leave: bool = is_boss_defeated(rooms, _cleared_rooms)
@@ -822,10 +1104,261 @@ func _do_npc_select(npc_id: String) -> void:
 		Enums.NpcRole.CRAFTSMAN:
 			SceneManager.push_scene("res://scenes/crafting/crafting_ui.tscn", {"station_id": "blacksmith"})
 		_:
-			# GENERIC / QUEST_GIVER / PARTY_MANAGER / unknown: open first conversation.
-			if not npc_data.conversations.is_empty():
+			# GENERIC / QUEST_GIVER / PARTY_MANAGER / unknown: open the
+			# flag-appropriate conversation (conditional ones take priority).
+			var convo: DialogueConversation = _resolve_npc_conversation(npc_data)
+			if convo:
 				SceneManager.push_scene("res://scenes/dialogue/dialogue_ui.tscn",
-					{"npc_id": npc_id, "dialogue_tree": npc_data.conversations[0]})
+					{"npc_id": npc_id, "dialogue_tree": convo})
+
+
+## Conditional conversations take priority — first whose flag matches wins;
+## falls back to the first unconditional conversation. (Ported from the old
+## grid dungeon so quest NPCs react to story state inside dungeons.)
+func _resolve_npc_conversation(npc: NpcData) -> DialogueConversation:
+	for i in range(npc.conversations.size()):
+		var c: DialogueConversation = npc.conversations[i]
+		if c.condition_flag.is_empty():
+			continue
+		var actual: Variant = GameManager.get_flag(c.condition_flag, null)
+		if str(actual) == str(c.condition_value):
+			return c
+	for i in range(npc.conversations.size()):
+		var c: DialogueConversation = npc.conversations[i]
+		if c.condition_flag.is_empty():
+			return c
+	return null
+
+
+# =============================================================
+# EVENT rooms — weighted one-shot event pools (ported from the
+# old grid dungeon, panels adapted to DungeonRoomPanel)
+# =============================================================
+
+var _pending_choice_options: Array = []  # DungeonChoiceOption refs while a choice panel is open
+
+## Picks one event from a pool: drops already-triggered one-shots and events
+## with unmet conditions, then weighted-rolls the rest. Null when none eligible.
+static func pick_event(events: Array, triggered_ids: Array) -> DungeonEventData:
+	var eligible: Array = []
+	for i in range(events.size()):
+		var ev: DungeonEventData = events[i] as DungeonEventData
+		if not ev:
+			continue
+		if ev.one_shot and not ev.id.is_empty() and ev.id in triggered_ids:
+			continue
+		if not DungeonManager.check_all_conditions(ev.conditions):
+			continue
+		eligible.append(ev)
+	if eligible.is_empty():
+		return null
+	var total_weight: float = 0.0
+	for i in range(eligible.size()):
+		total_weight += (eligible[i] as DungeonEventData).weight
+	var roll: float = randf() * total_weight
+	var cumulative: float = 0.0
+	for i in range(eligible.size()):
+		var ev: DungeonEventData = eligible[i]
+		cumulative += ev.weight
+		if roll < cumulative:
+			return ev
+	return eligible[eligible.size() - 1]
+
+
+func _fire_room_events(rd: RoomData) -> void:
+	var rs: DungeonManager.RoomState = DungeonManager.get_room_state(_dungeon_id, rd.id)
+	if rd.events.is_empty():
+		# Flavour text on first visit only.
+		if rs.visit_count > 1:
+			return
+		var desc: String = rd.first_visit_description \
+			if not rd.first_visit_description.is_empty() else "Nothing of interest here."
+		_show_info_panel(rd.display_name, desc)
+		return
+	var chosen: DungeonEventData = pick_event(rd.events, rs.triggered_event_ids)
+	if not chosen:
+		DebugLogger.log_info("No eligible events in room: %s" % rd.id, "DungeonWorld")
+		return
+	if chosen.one_shot and not chosen.id.is_empty():
+		DungeonManager.trigger_event(_dungeon_id, rd.id, chosen.id)
+	_dispatch_event(chosen, rd)
+
+
+func _dispatch_event(ev: DungeonEventData, rd: RoomData) -> void:
+	match ev.event_type:
+		Enums.DungeonEventType.INSPECTION:
+			var text: String = ev.inspection_text \
+				if not ev.inspection_text.is_empty() else rd.first_visit_description
+			_show_info_panel(rd.display_name, text)
+		Enums.DungeonEventType.CLUE:
+			if not ev.clue_id.is_empty():
+				DungeonManager.collect_clue(ev.clue_id)
+			var clue_text: String = "You found something useful." \
+				if ev.inspection_text.is_empty() else ev.inspection_text
+			_show_info_panel(rd.display_name, clue_text)
+		Enums.DungeonEventType.TRAP:
+			_apply_trap_damage(ev.trap_damage, rd.display_name)
+		Enums.DungeonEventType.LOOT:
+			_handle_event_loot(ev, rd.display_name)
+		Enums.DungeonEventType.ADD_ITEM:
+			_handle_event_add_item(ev, rd.display_name)
+		Enums.DungeonEventType.UNLOCK_RECIPE:
+			_handle_event_unlock_recipe(ev, rd.display_name)
+		Enums.DungeonEventType.CHOICE:
+			_handle_event_choice(ev, rd.display_name)
+		Enums.DungeonEventType.BLESSING:
+			_handle_event_blessing(ev, rd.display_name)
+		Enums.DungeonEventType.HIDDEN_PASSAGE:
+			_handle_event_hidden_passage(ev, rd.display_name)
+		Enums.DungeonEventType.NPC_DIALOGUE:
+			if not ev.dialogue_npc_id.is_empty():
+				_do_npc_select(ev.dialogue_npc_id)
+		Enums.DungeonEventType.ENCOUNTER, \
+		Enums.DungeonEventType.AMBUSH, \
+		Enums.DungeonEventType.UNIQUE_ENCOUNTER:
+			if not ev.encounter_id.is_empty():
+				_start_dungeon_combat(rd, ev.encounter_id)
+		_:
+			DebugLogger.log_warn("Event type %d not implemented" % ev.event_type, "DungeonWorld")
+
+
+func _apply_trap_damage(damage: int, room_name: String) -> void:
+	if damage <= 0 or not GameManager.party:
+		return
+	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
+	var squad: Array = GameManager.party.squad
+	for i in range(squad.size()):
+		var char_id: String = str(squad[i])
+		var current_hp: int = GameManager.party.get_current_hp(char_id)
+		GameManager.party.set_current_hp(char_id, maxi(1, current_hp - damage), tree)
+	_show_info_panel(room_name, "The party takes %d trap damage!" % damage)
+
+
+func _handle_event_loot(ev: DungeonEventData, room_name: String) -> void:
+	if not ev.loot_table or not GameManager.party:
+		_show_info_panel(room_name, "The chest is empty.")
+		return
+	var items: Array = _LootGen.roll_table(ev.loot_table)
+	var names: PackedStringArray = PackedStringArray()
+	for i in range(items.size()):
+		var item: ItemData = items[i]
+		if not GameManager.party.add_to_stash(item):
+			GameManager.party.force_add_to_stash(item)
+		names.append(item.display_name)
+	if items.size() > 0:
+		EventBus.inventory_changed.emit("")
+		_show_info_panel(room_name, "You open the chest and find:\n" + "\n".join(names))
+	else:
+		_show_info_panel(room_name, "You open the chest — it's empty.")
+
+
+func _handle_event_add_item(ev: DungeonEventData, room_name: String) -> void:
+	if ev.add_item_id.is_empty() or not GameManager.party:
+		return
+	var item: ItemData = ItemDatabase.get_item(ev.add_item_id)
+	if not item:
+		DebugLogger.log_warn("ADD_ITEM: item not found: %s" % ev.add_item_id, "DungeonWorld")
+		return
+	var qty: int = maxi(1, ev.add_item_quantity)
+	if item.is_quest_item:
+		GameManager.add_quest_item(ev.add_item_id, qty)
+	else:
+		for i in range(qty):
+			var copy: ItemData = item.duplicate() as ItemData
+			if not GameManager.party.add_to_stash(copy):
+				GameManager.party.force_add_to_stash(copy)
+		EventBus.inventory_changed.emit("")
+	var qty_text: String = "x%d " % qty if qty > 1 else ""
+	_show_info_panel(room_name, "You found %s%s." % [qty_text, item.display_name])
+
+
+func _handle_event_unlock_recipe(ev: DungeonEventData, room_name: String) -> void:
+	if ev.unlock_recipe_flag.is_empty():
+		return
+	GameManager.set_flag(ev.unlock_recipe_flag, true)
+	var recipe_text: String = ev.unlock_recipe_name \
+		if not ev.unlock_recipe_name.is_empty() else "a new recipe"
+	_show_info_panel(room_name,
+		"You found a worn tome.\nYou now know how to craft: %s." % recipe_text)
+
+
+func _handle_event_blessing(ev: DungeonEventData, room_name: String) -> void:
+	if not ev.blessing_flag.is_empty():
+		GameManager.set_flag(ev.blessing_flag, true)
+	var text: String = ev.blessing_text \
+		if not ev.blessing_text.is_empty() else "You feel a warm, reassuring presence."
+	_show_info_panel(room_name, text)
+
+
+func _handle_event_hidden_passage(ev: DungeonEventData, room_name: String) -> void:
+	if not ev.passage_flag.is_empty():
+		GameManager.set_flag(ev.passage_flag, true)
+	var text: String = ev.passage_text \
+		if not ev.passage_text.is_empty() \
+		else "You notice a gap behind a loose stone. A hidden passage."
+	_show_info_panel(room_name, text)
+
+
+func _handle_event_choice(ev: DungeonEventData, room_name: String) -> void:
+	if ev.choice_options.is_empty():
+		return
+	_pending_choice_options.clear()
+	var labels: Array = []
+	for i in range(ev.choice_options.size()):
+		var opt: DungeonChoiceOption = ev.choice_options[i]
+		_pending_choice_options.append(opt)
+		labels.append(opt.label)
+	var prompt: String = ev.choice_prompt \
+		if not ev.choice_prompt.is_empty() else "What do you do?"
+	var panel: Node = _RoomPanel.new()
+	add_child(panel)
+	panel.show_choice(room_name, prompt, labels)
+	_open_panel(panel)
+
+
+func _do_choice_selected(idx: int) -> void:
+	if idx < 0 or idx >= _pending_choice_options.size():
+		_pending_choice_options.clear()
+		return
+	var opt: DungeonChoiceOption = _pending_choice_options[idx]
+	_pending_choice_options.clear()
+	_execute_actions(opt.actions)
+
+
+func _execute_actions(actions: Array) -> void:
+	for i in range(actions.size()):
+		var action: DungeonAction = actions[i]
+		match action.action_type:
+			Enums.DungeonActionType.SET_STORY_FLAG:
+				if not action.story_flag_key.is_empty():
+					GameManager.set_flag(action.story_flag_key, action.story_flag_value)
+			Enums.DungeonActionType.GIVE_ITEM:
+				if not action.item_id.is_empty():
+					var item: ItemData = ItemDatabase.get_item(action.item_id)
+					if item and GameManager.party:
+						if item.is_quest_item:
+							GameManager.add_quest_item(action.item_id)
+						else:
+							var copy: ItemData = item.duplicate() as ItemData
+							if not GameManager.party.add_to_stash(copy):
+								GameManager.party.force_add_to_stash(copy)
+							EventBus.inventory_changed.emit("")
+			Enums.DungeonActionType.GIVE_GOLD:
+				if action.gold_amount > 0:
+					GameManager.add_gold(action.gold_amount)
+			Enums.DungeonActionType.GIVE_CLUE:
+				if not action.clue_id.is_empty():
+					DungeonManager.collect_clue(action.clue_id)
+			Enums.DungeonActionType.SPAWN_ENCOUNTER:
+				if not action.encounter_id.is_empty():
+					var rd: RoomData = _find_room(_current_room_id)
+					if rd:
+						_start_dungeon_combat(rd, action.encounter_id)
+			Enums.DungeonActionType.START_DIALOGUE:
+				if not action.dialogue_npc_id.is_empty():
+					_do_npc_select(action.dialogue_npc_id)
+			Enums.DungeonActionType.SHOW_INSPECTION:
+				_show_info_panel("", action.inspection_text)
 
 
 # =============================================================
@@ -860,7 +1393,10 @@ func _get_entry_rotation_y(from_id: String, to_id: String) -> float:
 
 func _clear_rooms() -> void:
 	_dungeon_data    = null
+	_dungeon_id      = ""
 	_current_room_id = ""
+	_current_cell    = Vector2i(-1, -1)
+	_pending_choice_options.clear()
 	_room_nodes.clear()
 	_cleared_rooms.clear()
 	_room_loot.clear()
@@ -883,3 +1419,6 @@ func _clear_rooms() -> void:
 	_npc_panel_rd         = null
 	_active_deals.clear()
 	_deal_room_id         = ""
+	_secret_rooms.clear()
+	_secret_locked.clear()
+	_dungeon_cleared_fired = false

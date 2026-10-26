@@ -60,6 +60,18 @@ func show_info(title: String, desc: String) -> void:
 	_add_btn("Continue", func(): _emit("leave", null))
 
 
+## CHOICE event panel — one button per option label. Emits choice_selected
+## with the picked index. No Leave button: event choices are commitments.
+func show_choice(room_name: String, prompt: String, labels: Array) -> void:
+	_set_title(room_name)
+	_set_desc(prompt)
+	for i in range(labels.size()):
+		var idx: int = i
+		var btn := _make_btn(str(labels[i]), func(): _emit("choice_selected", idx))
+		btn.custom_minimum_size = Vector2(BTN_MIN_W * 2, 0)
+		_content.add_child(btn)
+
+
 func show_shrine(room_name: String) -> void:
 	_set_title(room_name)
 	_set_desc("An ancient shrine hums with power.\nPray and receive a blessing — or a curse.")

@@ -359,6 +359,35 @@ func play_hurt_animation() -> void:
 	)
 
 
+var _ko_posed: bool = false
+
+
+func is_ko_posed() -> bool:
+	return _ko_posed
+
+
+## Lays the model flat on the ground, fully visible and targetable — used for
+## KO'd party members so single-target heals can revive them. Unlike
+## play_death_animation there is no sink/fade: the body stays on the field.
+func show_ko_pose() -> void:
+	if _ko_posed or not _model:
+		return
+	_ko_posed = true
+	_model.rotation_degrees.z += 90.0
+	_model.position.y += 0.3
+
+
+## Reverses show_ko_pose when the character is revived mid-battle.
+func stand_up() -> void:
+	if not _ko_posed or not _model:
+		return
+	_ko_posed = false
+	_model.rotation_degrees.z -= 90.0
+	_model.position.y -= 0.3
+	if _model.has_method("play"):
+		_model.play("idle", 0.3)
+
+
 func play_death_animation() -> void:
 	## Play death animation, then sink and fade out.
 	if _model.has_method("play"):

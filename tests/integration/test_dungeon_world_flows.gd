@@ -153,3 +153,180 @@ func test_combat_defeat_does_not_clear_room() -> void:
 	_dw._on_combat_ended({"victory": false}, "boss")
 	assert_false(_dw._cleared_rooms.has("boss"))
 	assert_false(_dw._minimap.is_room_used("boss"))
+
+
+func test_teleport_party_places_leader_and_followers_behind() -> void:
+	var target := Vector3(48.0, 1.0, 24.0)
+	var facing := Vector3(1, 0, 0)
+	_dw._player.teleport_party(target, facing)
+	assert_almost_eq(_dw._player.global_position.x, target.x, 0.01)
+	assert_almost_eq(_dw._player.global_position.z, target.z, 0.01)
+	var positions: Array = _dw._player.get_party_world_positions()
+	for i in range(1, positions.size()):
+		var p: Vector3 = positions[i]
+		assert_lt(p.x, target.x, "follower %d must be BEHIND the leader (facing +x)" % i)
+		assert_almost_eq(p.z, target.z, 0.01)
+
+
+# =============================================================
+# EVENT room dispatch (ported event system)
+# =============================================================
+
+func test_add_item_event_adds_items_to_stash() -> void:
+	var ev := DungeonEventData.new()
+	ev.event_type = Enums.DungeonEventType.ADD_ITEM
+	ev.add_item_id = "potion_common"
+	ev.add_item_quantity = 2
+	var before: int = _count_stash_items("potion_common")
+	_dw._handle_event_add_item(ev, "Test Room")
+	assert_eq(_count_stash_items("potion_common"), before + 2)
+
+
+func test_trap_event_damages_squad_but_never_kills() -> void:
+	var char_id: String = GameManager.party.squad[0]
+	GameManager.party.set_current_hp(char_id, 5)
+	_dw._apply_trap_damage(3, "Test Room")
+	assert_eq(GameManager.party.get_current_hp(char_id), 2)
+	_dw._apply_trap_damage(999, "Test Room")
+	assert_eq(GameManager.party.get_current_hp(char_id), 1,
+		"trap damage must floor at 1 HP, never kill")
+
+
+func test_choice_event_executes_selected_option_actions() -> void:
+	var act := DungeonAction.new()
+	act.action_type = Enums.DungeonActionType.GIVE_GOLD
+	act.gold_amount = 77
+	var opt := DungeonChoiceOption.new()
+	opt.label = "Take the gold"
+	opt.actions.append(act)
+	var ev := DungeonEventData.new()
+	ev.event_type = Enums.DungeonEventType.CHOICE
+	ev.choice_options.append(opt)
+
+	var gold_before: int = GameManager.gold
+	_dw._handle_event_choice(ev, "Test Room")
+	_dw._do_choice_selected(0)
+	assert_eq(GameManager.gold, gold_before + 77)
+	assert_eq(_dw._pending_choice_options.size(), 0, "pending options must clear after pick")
+
+
+func test_blessing_event_sets_story_flag() -> void:
+	var ev := DungeonEventData.new()
+	ev.event_type = Enums.DungeonEventType.BLESSING
+	ev.blessing_flag = "test_blessing_flag_flows"
+	_dw._dispatch_event(ev, _dw._find_room("event"))
+	assert_true(GameManager.get_flag("test_blessing_flag_flows", false))
+
+
+func test_quest_tracker_exists_and_hides_without_quest() -> void:
+	assert_not_null(_dw._quest_tracker, "tracker must be created at _ready")
+	assert_false(_dw._quest_tracker.visible,
+		"tracker must stay hidden when no quest_id was passed (F6 debug runs)")
+
+
+func test_quest_tracker_shows_real_quest_title_and_objectives() -> void:
+	# Exercises the full refresh path against real QuestData — catches
+	# property-name drift (quest.title crash found in play-testing 2026-07-03).
+	var quests: Array = QuestManager.get_all_quests()
+	assert_gt(quests.size(), 0, "QuestManager must have quests loaded")
+	var quest: QuestData = quests[0]
+	_dw._quest_tracker.setup(quest.id)
+	assert_true(_dw._quest_tracker.visible)
+	assert_eq(_dw._quest_tracker._title.text, quest.display_name)
+
+
+func test_dungeon_theme_applied_from_dungeon_type() -> void:
+	# test_all_rooms has no explicit type (default HOUSE) — ambient must match its theme.
+	var theme_cfg: Dictionary = _dw.DUNGEON_THEMES.get(_dw._dungeon_data.dungeon_type, {})
+	if theme_cfg.is_empty():
+		pass_test("dungeon type has no theme entry — default ambience kept")
+		return
+	assert_eq(_dw._environment.ambient_light_color, theme_cfg["ambient"])
+
+
+func test_garden_room_loads_with_footprint_and_combat_cell() -> void:
+	var rd: RoomData = _dw._find_room("garden")
+	assert_not_null(rd, "test_all_rooms must contain the multi-cell garden room")
+	assert_eq(rd.footprint, Vector2i(2, 2))
+	assert_eq(rd.combat_cells.size(), 1)
+	assert_eq((rd.combat_cells[0] as DungeonCombatCellData).cell, Vector2i(1, 1))
+
+
+func test_cleared_combat_cell_does_not_retrigger() -> void:
+	var rd: RoomData = _dw._find_room("garden")
+	var key: String = _dw.combat_cell_key("garden", Vector2i(1, 1))
+	_dw._cleared_rooms[key] = true
+	_dw._check_combat_cell(rd, Vector2i(1, 1))
+	assert_null(_dw._combat_bridge, "cleared cells must not restart combat")
+
+
+func test_all_combat_cells_cleared_gates_minimap_greying() -> void:
+	var rd: RoomData = _dw._find_room("garden")
+	assert_false(_dw._all_combat_cells_cleared(rd))
+	_dw._on_combat_ended({"victory": true}, _dw.combat_cell_key("garden", Vector2i(1, 1)))
+	assert_true(_dw._all_combat_cells_cleared(rd))
+	assert_true(_dw._minimap.is_room_used("garden"),
+		"room greys once its last combat cell is cleared")
+
+
+func test_game_menu_toggle_opens_and_closes_without_scene_push() -> void:
+	assert_not_null(_dw._game_menu, "game menu must be instantiated as a persistent child")
+	assert_false(_dw._game_menu._is_open)
+	_dw._game_menu.toggle()
+	assert_true(_dw._game_menu._is_open)
+	assert_true(get_tree().paused, "opening the menu must pause the dungeon")
+	_dw._game_menu.toggle()
+	assert_false(_dw._game_menu._is_open)
+	assert_false(get_tree().paused, "closing the menu must unpause the dungeon")
+
+
+func test_secret_room_locks_and_unlocks_on_condition_change() -> void:
+	var rd: RoomData = _dw._find_room("event")
+	rd.is_secret = true
+	var cond := UnlockCondition.new()
+	cond.condition_type = Enums.ConditionType.STORY_FLAG
+	cond.story_flag_key = "test_secret_unlock_flag"
+	rd.unlock_condition = cond
+	_dw._secret_rooms[rd.id] = rd
+	_dw._refresh_secret_room_locks()
+
+	var room_node = _dw._room_nodes[rd.id]
+	assert_gt(room_node._door_barriers.size(), 0, "room must be locked while the flag is unset")
+
+	GameManager.set_flag("test_secret_unlock_flag", true)
+	assert_eq(room_node._door_barriers.size(), 0,
+		"story_flag_set must immediately unlock the room")
+
+
+# =============================================================
+# Atalake Manor — authored dungeon, real is_secret/unlock_condition data
+# =============================================================
+
+func test_atalake_east_wing_locked_before_phase_2_and_opens_after() -> void:
+	_dw.receive_data({"dungeon_id": "atalake_manor", "quest_id": "atalake_investigation"})
+	assert_true(_dw._secret_rooms.has("room_east_wing"),
+		"the East Wing Corridor's is_secret + unlock_condition must be registered")
+	var room_node = _dw._room_nodes["room_east_wing"]
+	assert_gt(room_node._door_barriers.size(), 0,
+		"East Wing must start sealed — phase 2 is not complete on a fresh run")
+
+	GameManager.set_flag("atalake_p2_complete", true)
+	assert_eq(room_node._door_barriers.size(), 0,
+		"East Wing must open the instant atalake_p2_complete is set")
+
+
+func test_empty_event_room_shows_flavour_on_first_visit_only() -> void:
+	_dw._dungeon_id = "test_evt_isolated_%d" % randi()
+	var rd := RoomData.new()
+	rd.id = "empty_evt"
+	rd.room_type = Enums.RoomType.EVENT
+	rd.display_name = "Empty Hall"
+	rd.first_visit_description = "Cobwebs everywhere."
+	DungeonManager.mark_room_visited(_dw._dungeon_id, rd.id)
+	_dw._fire_room_events(rd)
+	assert_not_null(_dw._room_panel, "first visit must show the flavour panel")
+	_dw._room_panel.queue_free()
+	_dw._room_panel = null
+	DungeonManager.mark_room_visited(_dw._dungeon_id, rd.id)
+	_dw._fire_room_events(rd)
+	assert_null(_dw._room_panel, "revisits must not re-show flavour text")

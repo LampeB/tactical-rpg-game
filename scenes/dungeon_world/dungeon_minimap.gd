@@ -143,16 +143,19 @@ func _draw_corridors(rd: RoomData, cx: float, cy: float) -> void:
 func _draw_room(rd: RoomData, cx: float, cy: float) -> void:
 	var idx: int = rd.room_type
 	var used: bool = _used.has(rd.id)
+	var fp: Vector2i = Vector2i(maxi(1, rd.footprint.x), maxi(1, rd.footprint.y))
+	var w: float = CELL_SIZE + (fp.x - 1) * CELL_STEP
+	var h: float = CELL_SIZE + (fp.y - 1) * CELL_STEP
 	var fill: Color = ROOM_COLORS[idx] if idx >= 0 and idx < ROOM_COLORS.size() else COLOR_FILL
 	if used:
 		fill = fill.lerp(COLOR_USED_FILL, USED_FILL_WEIGHT)
-	draw_rect(Rect2(cx, cy, CELL_SIZE, CELL_SIZE), fill)
-	_draw_icon(idx, Vector2(cx + CELL_SIZE * 0.5, cy + CELL_SIZE * 0.5), fill, used)
+	draw_rect(Rect2(cx, cy, w, h), fill)
+	_draw_icon(idx, Vector2(cx + w * 0.5, cy + h * 0.5), fill, used)
 	var col: Color = COLOR_CURRENT if rd.id == _current_room_id else COLOR_BORDER
-	_wall_h(cx, cy,             col, rd.connections.has("N"))  # top
-	_wall_h(cx, cy + CELL_SIZE, col, rd.connections.has("S"))  # bottom
-	_wall_v(cx,             cy, col, rd.connections.has("W"))  # left
-	_wall_v(cx + CELL_SIZE, cy, col, rd.connections.has("E"))  # right
+	_wall_h(cx, cy,     w, col, rd.connections.has("N"))  # top
+	_wall_h(cx, cy + h, w, col, rd.connections.has("S"))  # bottom
+	_wall_v(cx,     cy, h, col, rd.connections.has("W"))  # left
+	_wall_v(cx + w, cy, h, col, rd.connections.has("E"))  # right
 
 
 ## Small procedural icon per room type, centred at c. `fill` is the room's
@@ -233,25 +236,25 @@ func _draw_icon(room_type: int, c: Vector2, fill: Color, used: bool) -> void:
 
 
 ## Horizontal wall at (x, y) spanning CELL_SIZE. If has_door, a centred gap is cut in.
-func _wall_h(x: float, y: float, col: Color, has_door: bool) -> void:
+func _wall_h(x: float, y: float, length: float, col: Color, has_door: bool) -> void:
 	if has_door:
-		var half: float = CELL_SIZE * 0.5
-		var dh: float   = DOOR_GAP  * 0.5
+		var half: float = length * 0.5
+		var dh: float   = DOOR_GAP * 0.5
 		draw_line(Vector2(x,            y), Vector2(x + half - dh, y), col, LINE_W)
-		draw_line(Vector2(x + half + dh, y), Vector2(x + CELL_SIZE, y), col, LINE_W)
+		draw_line(Vector2(x + half + dh, y), Vector2(x + length, y), col, LINE_W)
 	else:
-		draw_line(Vector2(x, y), Vector2(x + CELL_SIZE, y), col, LINE_W)
+		draw_line(Vector2(x, y), Vector2(x + length, y), col, LINE_W)
 
 
 ## Vertical wall at (x, y) spanning CELL_SIZE. If has_door, a centred gap is cut in.
-func _wall_v(x: float, y: float, col: Color, has_door: bool) -> void:
+func _wall_v(x: float, y: float, length: float, col: Color, has_door: bool) -> void:
 	if has_door:
-		var half: float = CELL_SIZE * 0.5
-		var dh: float   = DOOR_GAP  * 0.5
+		var half: float = length * 0.5
+		var dh: float   = DOOR_GAP * 0.5
 		draw_line(Vector2(x, y),            Vector2(x, y + half - dh), col, LINE_W)
-		draw_line(Vector2(x, y + half + dh), Vector2(x, y + CELL_SIZE), col, LINE_W)
+		draw_line(Vector2(x, y + half + dh), Vector2(x, y + length), col, LINE_W)
 	else:
-		draw_line(Vector2(x, y), Vector2(x, y + CELL_SIZE), col, LINE_W)
+		draw_line(Vector2(x, y), Vector2(x, y + length), col, LINE_W)
 
 
 # --- layout ---
@@ -263,8 +266,8 @@ func _resize() -> void:
 	var max_gy: int = 0
 	for i in range(_dungeon_data.rooms.size()):
 		var rd: RoomData = _dungeon_data.rooms[i]
-		max_gx = maxi(max_gx, rd.grid_position.x)
-		max_gy = maxi(max_gy, rd.grid_position.y)
+		max_gx = maxi(max_gx, rd.grid_position.x + maxi(1, rd.footprint.x) - 1)
+		max_gy = maxi(max_gy, rd.grid_position.y + maxi(1, rd.footprint.y) - 1)
 
 	var w: float = (max_gx + 1) * CELL_STEP + PADDING * 2
 	var h: float = (max_gy + 1) * CELL_STEP + PADDING * 2
