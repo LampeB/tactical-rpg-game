@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 397 (Todo: 56, In Progress: 10, Done: 270, OnHold: 7, Canceled: 54) -->
-<\!-- Last updated: 2026-10-26 (FPS dungeon camera implemented; kit-to-room_instance wiring task raised) -->
+<\!-- Total tasks: 399 (Todo: 57, In Progress: 10, Done: 271, OnHold: 7, Canceled: 54) -->
+<\!-- Last updated: 2026-10-26 (FPS dungeon navigation shipped, commit 0d516f4; kit wiring, AZERTY binds and minimap heading raised) -->
 
 <\!-- ============================================================
 NOTION SYNC RECONCILED 2026-10-24 — the pending block that sat here has been
@@ -183,6 +183,7 @@ Nothing is pending. The counts in the header above are refreshed below.
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Cap du joueur sur la minimap : décider si un graphe de salles peut en porter un | 4057700f-d0fb-81ff-8d20-c16a16936d0e |
 | INV-1: Extract InventoryDragState class | 3377700f-d0fb-81cf-8cb0-c3a93fd385c2 |
 | INV-2: Consolidate input handling | 3377700f-d0fb-816f-b4e5-fcef85480665 |
 | INV-3: Add glow effect to grid cells | 3377700f-d0fb-8179-8daa-e690d5330501 |
@@ -270,7 +271,6 @@ Nothing is pending. The counts in the header above are refreshed below.
 ### Todo
 | Name | Notion ID |
 |---|---|
-| Exploration donjon en vue FPS (caméra perspective + déplacement relatif caméra) | 4037700f-d0fb-815a-ab89-ef8f947963e1 |
 | Passe éclairage donjon : LightmapGI, fog volumétrique, sources ponctuelles | 4037700f-d0fb-818d-8489-ce545049d9a2 |
 | 3D lighting system (DirectionalLight, ambient, per-zone lighting profiles) | 31a7700f-d0fb-8145-a7c2-ef8d8cde6072 |
 | Delete old grid dungeon system once Atalake is verified in dungeon_world | 3927700f-d0fb-81d1-8d51-fcb467278315 |
@@ -283,6 +283,7 @@ Nothing is pending. The counts in the header above are refreshed below.
 ### Done
 | Name | Notion ID |
 |---|---|
+| Exploration donjon en vue FPS (caméra perspective + déplacement relatif caméra) | 4037700f-d0fb-815a-ab89-ef8f947963e1 |
 | Review procedural dungeon generation algorithm | 36d7700f-d0fb-8134-9f25-f8d1193ac3f9 |
 | Add mechanic to block parts of the map if conditions aren't met | 3147700f-d0fb-8175-a151-f28116c4da26 |
 | CURE room type: lift dungeon-run curses (shrine maluses) | 36c7700f-d0fb-817a-b840-e5575423926f |
@@ -440,6 +441,7 @@ Nothing is pending. The counts in the header above are refreshed below.
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Lier les actions move_* à physical_keycode (ZQSD inopérant en AZERTY) | 4057700f-d0fb-81bf-9f5d-f0d2b2815bf8 |
 | SceneManager: recover gracefully when a pushed scene fails to load | 3917700f-d0fb-81c8-8ee0-eb8a68008b04 |
 
 ### OnHold
