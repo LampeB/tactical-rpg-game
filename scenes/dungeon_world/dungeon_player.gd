@@ -1,16 +1,23 @@
 extends CharacterBody3D
 ## Party leader representation in the 3D dungeon world.
-## WASD movement mapped to isometric screen directions (camera Y = 45°).
+## First-person: the mouse turns the body (yaw) and tips the view (pitch), and
+## movement follows the body's own basis, so forward is wherever you look.
 ## Displays all squad members as CSG models: the leader on the CharacterBody3D
 ## and up to two followers trailing behind via a position-history buffer.
-## All three use the same CSGCharacterFactory models as BattleSprite, so the
-## combat transition is seamless — BattleSprites spawn at follower world positions
-## and continue walking to their combat slots without a visible swap.
+## The models are HIDDEN in first person but the nodes keep tracking, because
+## all three use the same CSGCharacterFactory models as BattleSprite: the combat
+## transition spawns BattleSprites at follower world positions and they continue
+## walking to their combat slots without a visible swap.
 
 const SPEED    := 6.0
 const GRAVITY  := 20.0
 const CAP_H    := 1.8
 const CAP_R    := 0.3
+
+## Radians of look per pixel of mouse movement.
+const MOUSE_SENS:  float = 0.0022
+## How far the view may tip before it would roll past vertical.
+const PITCH_LIMIT: float = 1.45
 
 ## Seconds each follower lags behind the character ahead of it.
 const FOLLOW_DELAY_STEP:  float = 0.3
@@ -29,6 +36,19 @@ var _accum_time:          float        = 0.0
 var _history_times:       Array[float]   = []
 var _history_positions:   Array[Vector3] = []
 
+## Pitch of the first-person view, in radians. Yaw lives on the body itself so
+## movement and the model face where the player looks; pitch is read by
+## dungeon_world when it places the camera.
+var look_pitch:           float        = 0.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var motion: InputEventMouseMotion = event
+		rotate_y(-motion.relative.x * MOUSE_SENS)
+		look_pitch = clampf(look_pitch - motion.relative.y * MOUSE_SENS,
+							-PITCH_LIMIT, PITCH_LIMIT)
+
 
 func _ready() -> void:
 	_build_collision()
@@ -46,12 +66,15 @@ func _physics_process(delta: float) -> void:
 	if raw.length_squared() > 0.0:
 		raw = raw.normalized()
 
-	# Isometric movement: camera looks from the +X+Z corner at 45° Y rotation.
-	# Screen "up"    → world (-1, 0, -1) normalized
-	# Screen "right" → world (+1, 0, -1) normalized
-	var fwd := Vector3(-1.0, 0.0, -1.0).normalized()
-	var rgt := Vector3( 1.0, 0.0, -1.0).normalized()
-	var dir := fwd * (-raw.y) + rgt * raw.x
+	# Movement is relative to where the player is looking. The body carries the
+	# yaw, so its own basis gives forward and right — simpler than the fixed
+	# isometric vectors this replaces, which assumed a camera at a 45 degree
+	# corner and broke the moment the view could turn.
+	var fwd: Vector3 = -global_transform.basis.z
+	var rgt: Vector3 = global_transform.basis.x
+	fwd.y = 0.0
+	rgt.y = 0.0
+	var dir := fwd.normalized() * (-raw.y) + rgt.normalized() * raw.x
 	if dir.length_squared() > 0.0:
 		dir = dir.normalized()
 
@@ -73,6 +96,21 @@ func _physics_process(delta: float) -> void:
 		_lead_animator.set_walking(is_moving)
 
 	_update_followers()
+
+
+## Hides the party's own models for the first-person view.
+##
+## The follower NODES keep existing and keep tracking — only their visuals go.
+## That matters: get_party_world_positions() reads node positions, and the
+## combat bridge spawns BattleSprites there so entering a fight has no visible
+## pop. Hiding the meshes leaves that mechanism intact.
+func _apply_first_person_visibility() -> void:
+	if _visual_model and is_instance_valid(_visual_model):
+		_visual_model.visible = false
+	for i in range(_follower_nodes.size()):
+		var node: Node3D = _follower_nodes[i]
+		if is_instance_valid(node):
+			node.visible = false
 
 
 ## Returns world positions of all visible party members (leader first, then followers).
@@ -143,6 +181,7 @@ func _build_visuals() -> void:
 
 	if not GameManager.party or GameManager.party.squad.is_empty():
 		_build_fallback_capsule()
+		_apply_first_person_visibility()
 		return
 
 	var squad: Array    = GameManager.party.squad
@@ -178,6 +217,8 @@ func _build_visuals() -> void:
 		follower.add_child(anim)
 		anim.setup(model)
 		_follower_animators.append(anim)
+
+	_apply_first_person_visibility()
 
 
 func _build_fallback_capsule() -> void:

@@ -14,7 +14,9 @@ const _CACHE_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_cache.
 const _VAULT_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_vault.tres")
 
 const ROOM_SIZE       := 24.0
-const CAM_OFFSET      := Vector3(28.87, 28.87, 28.87)
+## Camera height above the player's feet. The capsule is 1.8 m (CAP_H in
+## dungeon_player.gd); the eyes sit a little below the crown.
+const EYE_HEIGHT      := 1.7
 const INTERACT_RADIUS := 5.0
 
 ## Shrine blessing pool. Each entry: {key, value, text}.
@@ -173,7 +175,7 @@ func receive_data(data: Dictionary) -> void:
 		# Returning from a pushed scene (loot, shop, blacksmith, dialogue…).
 		if _in_loot_transition:
 			_in_loot_transition = false
-			_camera.position = _player.position + CAM_OFFSET
+			_sync_fps_camera()
 		# Re-enable player input regardless of what we returned from.
 		if _player:
 			_player.set_process_input(true)
@@ -190,8 +192,15 @@ func receive_data(data: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	if not _combat_bridge and not _in_loot_transition and not _room_panel:
-		var target: Vector3 = _player.position + CAM_OFFSET
-		_camera.position = _camera.position.lerp(target, 10.0 * delta)
+		# Snapped, not lerped: in first person the camera IS the head, and any
+		# smoothing between it and the body reads as motion sickness.
+		_sync_fps_camera()
+		# Self-healing mouse capture. The game menu pauses the tree, so this
+		# only runs once normal play has resumed — whatever released the
+		# cursor, it comes back here rather than needing every caller to
+		# remember.
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_check_room_entry()
 	_check_interact_prompt()
 	RenderingServer.global_shader_parameter_set("dungeon_player_pos", _player.global_position)
@@ -205,6 +214,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# this only fires to OPEN it, since dungeon_world stops receiving
 	# unhandled_input while the tree is paused.
 	if event.is_action_pressed("escape"):
+		# Give the cursor back so the menu is usable. _process recaptures it
+		# once play resumes.
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		if _game_menu:
 			_game_menu.toggle()
 		return
@@ -292,11 +304,25 @@ func _try_interact() -> void:
 
 
 func _setup_camera() -> void:
-	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_camera.size = 24.0
-	_camera.rotation_degrees = Vector3(-35.264, 45.0, 0.0)
-	_camera.position = CAM_OFFSET
+	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	_camera.fov = 75.0
+	_camera.near = 0.05
 	_camera.make_current()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_sync_fps_camera()
+
+
+func _sync_fps_camera() -> void:
+	## Put the camera at the player's eyes.
+	##
+	## The camera stays a sibling of the player rather than becoming its child:
+	## dungeon_combat_bridge holds a reference to this node and tweens it for
+	## the combat transition, which reparenting would break. Driving position
+	## and rotation each frame keeps that contract.
+	if not _player:
+		return
+	_camera.global_position = _player.global_position + Vector3(0.0, EYE_HEIGHT, 0.0)
+	_camera.global_rotation = Vector3(_player.look_pitch, _player.global_rotation.y, 0.0)
 
 
 var _environment: Environment = null
@@ -346,7 +372,7 @@ func _load_dungeon(dungeon_id: String) -> void:
 	_current_room_id = _dungeon_data.entry_room_id
 	_reveal_room(_dungeon_data.entry_room_id)
 	_player.position = entry_pos + Vector3(0.0, 1.0, 0.0)
-	_camera.position = entry_pos + CAM_OFFSET
+	_sync_fps_camera()
 	_minimap.setup(_dungeon_data)
 	_minimap.reveal_room(_dungeon_data.entry_room_id)
 	_minimap.set_current_room(_dungeon_data.entry_room_id)
@@ -604,7 +630,7 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 	_combat_bridge = null
 
 	if not victory:
-		_camera.position = _player.position + CAM_OFFSET
+		_sync_fps_camera()
 		return
 
 	# Restore the camera size + rotation once the loot screen signals it is fully visible.
@@ -1067,7 +1093,7 @@ func _do_passage_travel() -> void:
 	_player.position = target_pos + Vector3(0.0, 1.0, 0.0)
 	_current_room_id = _passage_target_id
 	_minimap.set_current_room(_passage_target_id)
-	_camera.position = target_pos + CAM_OFFSET
+	_sync_fps_camera()
 	_passage_target_id = ""
 
 
