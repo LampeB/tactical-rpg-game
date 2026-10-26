@@ -126,8 +126,17 @@ PALETTE = _build_palette()
 
 # === Wall design, in centimetres ===
 
-WALL_W_CM = 320
-WALL_H_CM = 320
+## The kit's unit is a cube whose side equals the ceiling height, so a wall
+## runs floor to ceiling in one piece and no horizontal seam exists in the
+## vertical direction. 4 m divides the 24 m room (ROOM_SIZE in
+## room_instance.gd) into 6, and leaves enough air above eye height in first
+## person — 3.2 m put the ceiling under a metre and a half above the view.
+BLOCK_CM = 400
+
+WALL_W_CM = BLOCK_CM
+WALL_H_CM = BLOCK_CM
+SLAB_T_CM = 20          # floor and ceiling thickness
+
 CORE_D_CM = 25          # structural slab behind the facing
 PLINTH_H_CM = 25
 CAP_H_CM = 18
@@ -467,8 +476,12 @@ def _place_stone(voxels, rng, x0, y0, x1, y1, z_bed, wear):
         voxels[(x, y, z_bed + 1)] = shades[(x, y)]
 
 
-def build_wall_straight(seed=11):
-    """A straight wall segment of coursed rubble masonry.
+def build_wall_face(seed=11):
+    """One wall face: coursed rubble masonry, generated in the XY plane.
+
+    Produced once and placed on each side of a block by compose_block, which
+    rotates the coordinates. Generating per side would make the four walls of
+    one block look like four different materials.
 
     Returns {(x, y, z): colour_index} in Godot coordinates (Y up).
     """
@@ -621,14 +634,114 @@ def _apply_plaster(v, rng, W, y_lo, y_hi, bed_z):
         v[(x, y, bed_z + 2)] = shade
 
 
+# === Floor and ceiling ===
+
+def build_slab_face(colour_index):
+    """A plain slab, one block wide and deep.
+
+    Deliberately featureless for now: the point of this pass is to see whether
+    blocks assemble into rooms correctly, and a detailed floor would make seam
+    problems harder to spot, not easier.
+    """
+    S = cm(BLOCK_CM)
+    T = cm(SLAB_T_CM)
+    v = {}
+    filled_box(v, 0, 0, 0, S - 1, T - 1, S - 1, colour_index)
+    return v
+
+
+# === Block composition ===
+#
+# Stage 2 of the pipeline: faces are authored once (stage 1) and assembled
+# here into a cube, which is then baked as one mesh. Composing at build time
+# is what gives both few authored assets and one draw call per block.
+
+## Wall sides, in the order compose_block expects them.
+NORTH, EAST, SOUTH, WEST = "N", "E", "S", "W"
+
+
+def _place_wall(block, face, side, S):
+    """Copy a wall face into the block, rotated onto `side`.
+
+    The face is authored in the XY plane with its finished surface at high Z,
+    so each side is a different remapping of (x, y, z).
+    """
+    for (x, y, z), colour in face.items():
+        if side == SOUTH:            # low Z, finished surface facing +Z
+            bx, bz = x, z
+        elif side == NORTH:          # high Z, mirrored so it faces -Z
+            bx, bz = x, S - 1 - z
+        elif side == WEST:           # low X, facing +X
+            bx, bz = z, x
+        else:                        # EAST — high X, facing -X
+            bx, bz = S - 1 - z, x
+        if 0 <= bx < S and 0 <= bz < S:
+            block[(bx, y, bz)] = colour
+
+
+def compose_block(walls, floor, ceiling, seed=11):
+    """Assemble one 4 m cube from pre-built faces.
+
+    `walls` is a set of side letters. The same wall face is reused on every
+    side, so the four walls of a block read as one material.
+    """
+    S = cm(BLOCK_CM)
+    T = cm(SLAB_T_CM)
+    block = {}
+
+    if floor:
+        for (x, y, z), c in build_slab_face(PLINTH).items():
+            block[(x, y, z)] = c
+    if ceiling:
+        for (x, y, z), c in build_slab_face(PLINTH).items():
+            block[(x, S - T + y, z)] = c
+
+    if walls:
+        face = build_wall_face(seed)
+        for side in walls:
+            _place_wall(block, face, side, S)
+
+    return block
+
+
 # === Registry ===
 
 # A kit needs several castings of each piece so a room is not visibly one
 # asset repeated. The seed is the only thing that differs between them.
+## The 24 block topologies: six wall configurations, each with or without a
+## floor and with or without a ceiling. The floor/ceiling variants are what
+## allow vertical stacking — a block with no ceiling sits under one with no
+## floor to make a double-height space.
+##
+## Rotations are free at placement, so six configurations cover all sixteen
+## possible wall arrangements.
+WALL_SETS = {
+    "0":    set(),                          # interior
+    "1":    {SOUTH},                        # edge
+    "2adj": {SOUTH, EAST},                  # corner
+    "2opp": {SOUTH, NORTH},                 # corridor
+    "3":    {SOUTH, EAST, NORTH},           # dead end
+    "4":    {SOUTH, EAST, NORTH, WEST},     # closet
+}
+
+SLAB_SETS = {
+    "fc": (True, True),      # floor + ceiling, the standard block
+    "f":  (True, False),     # floor only, bottom of a tall space
+    "c":  (False, True),     # ceiling only, top of a tall space
+    "":   (False, False),    # neither, mid-section of a tall space
+}
+
+
+def _make_piece(wall_key, slab_key):
+    walls = WALL_SETS[wall_key]
+    floor, ceiling = SLAB_SETS[slab_key]
+    return lambda: compose_block(walls, floor, ceiling)
+
+
 PIECES = {
-    "wall_straight_a": lambda: build_wall_straight(seed=11),
-    "wall_straight_b": lambda: build_wall_straight(seed=23),
-    "wall_straight_c": lambda: build_wall_straight(seed=47),
+    f"block_{wk}_{sk or 'none'}": _make_piece(wk, sk)
+    for wk in WALL_SETS
+    for sk in SLAB_SETS
 }
 
 
@@ -636,6 +749,14 @@ def main():
     os.makedirs(KIT_DIR, exist_ok=True)
     for name, builder in PIECES.items():
         voxels = builder()
+
+        # block_0_none is open space: no walls, no floor, no ceiling. It falls
+        # out of the cartesian product and is a meaningful topology — the
+        # dungeon simply places nothing there — but it has no geometry.
+        if not voxels:
+            print(f"  {name}: vide (espace ouvert), ignore")
+            continue
+
         path = os.path.join(KIT_DIR, f"{name}.vox")
         write_vox(path, voxels, PALETTE)
 

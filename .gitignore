@@ -38,3 +38,7 @@ builds/
 .agent/*
 !.agent/history/
 .env
+
+# Voxel kit build output — regenerate with tools/generate_vox_kit.py + vox_to_mesh.py
+assets/voxels/kit/
+assets/voxels/kit_mesh/

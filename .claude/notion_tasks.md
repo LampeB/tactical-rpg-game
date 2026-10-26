@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 395 (Todo: 55, In Progress: 9, Done: 270, OnHold: 7, Canceled: 54) -->
-<\!-- Last updated: 2026-10-25 (voxel kit: offline vox->mesh pipeline, preview scene, 3 wall variants; architecture decided — 4m cubic blocks, 6 wall topologies; Phase 1 + preview closed; Wang-tile seams reduced to straight runs, texture baking, block restructure and VoxImporter mirror bug raised) -->
+<\!-- Total tasks: 396 (Todo: 55, In Progress: 10, Done: 270, OnHold: 7, Canceled: 54) -->
+<\!-- Last updated: 2026-10-26 (kit restructured into 4m cubic blocks: 24 topologies, face composition, room assembly preview; block repetition raised) -->
 
 <\!-- ============================================================
 NOTION SYNC RECONCILED 2026-10-24 — the pending block that sat here has been
@@ -517,6 +517,7 @@ Nothing is pending. The counts in the header above are refreshed below.
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Répétition visible des blocs : décliner chaque topologie en plusieurs graines | 4057700f-d0fb-81d4-86b3-dd8d0c78985c |
 | Restructurer le générateur de kit autour de blocs cubiques de 4 m (6 topologies) | 4047700f-d0fb-81b8-b3c4-cbf2424b4688 |
 | Raccordement des pièces du kit : appariement de bords par tuiles de Wang | 4047700f-d0fb-8104-b962-ef02d8fc0bde |
 | Cuire la couleur des voxels en texture plutôt qu'en matériaux (UV + lightmaps) | 4047700f-d0fb-81d9-86c5-ed2629a5af7a |
