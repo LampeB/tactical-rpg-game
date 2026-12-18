@@ -8,6 +8,7 @@ extends Node
 ## Build them first in VoxelGen:  python -m voxelgen.build
 ## Run:  godot --path . res://scenes/debug/voxelgen_battle_test.tscn
 ## Screenshots and quit:  ... -- --shots=<dir>
+## Another enemy model for every enemy:  ... -- --enemy=gorilla4
 
 func _ready() -> void:
 	# The battle is pushed over this scene, which gets stashed: the driver lives on root.
@@ -41,6 +42,7 @@ class VoxelGenBattleDriver:
 	var _frames: int = 0
 	var _shot_index: int = 0
 	var _swapped: bool = false
+	var _enemy_override: String = ""
 
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
@@ -48,6 +50,8 @@ class VoxelGenBattleDriver:
 		if _assets_dir.is_empty():
 			_assets_dir = ProjectSettings.globalize_path("res://").path_join("../VoxelGen/godot/assets").simplify_path()
 		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--enemy="):
+				_enemy_override = arg.trim_prefix("--enemy=")
 			if arg.begins_with("--shots="):
 				_shots_dir = arg.trim_prefix("--shots=")
 				DirAccess.make_dir_recursive_absolute(_shots_dir)
@@ -267,6 +271,8 @@ class VoxelGenBattleDriver:
 			if ce.is_player and ce.character_data != null:
 				var asset: String = HEROES.get(ce.character_data.id, "body_male")
 				_swap_model(sprites[entity], _instance(asset), PI / 2.0)
+			elif not ce.is_player and not _enemy_override.is_empty():
+				_swap_model(sprites[entity], _instance(_enemy_override), -PI / 2.0)
 			elif not ce.is_player and ce.enemy_data != null and ENEMIES.has(ce.enemy_data.id):
 				_swap_model(sprites[entity], _instance(ENEMIES[ce.enemy_data.id]), -PI / 2.0)
 
@@ -364,8 +370,8 @@ class VoxelGenBattleDriver:
 				if _frames == 4:
 					_snap("heros_de_face")
 				if _frames == 5:
-					cam.position = c + Vector3(1.0, 1.2, -1.8)
-					cam.look_at(c + Vector3(3.0, 0.6, -1.0))
+					cam.position = c + Vector3(0.2, 1.6, -2.4)
+					cam.look_at(c + Vector3(3.0, 1.0, -1.0))
 				if _frames == 8:
 					_snap("loup_gros_plan")
 				if _frames == 9:
