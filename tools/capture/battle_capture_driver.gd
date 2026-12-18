@@ -1,0 +1,191 @@
+extends Node
+## Plays a battle automatically for video capture. See battle_capture.gd for usage.
+## Each player turn: pause on the turn, open the action category, pick an option,
+## hover the target, confirm. Alternates basic attacks and skills so both camera
+## paths are visible. Quits a few seconds after victory/defeat or after max_seconds.
+
+const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const FOREST_SCENE := "res://scenes/maps/forest_clearing.tscn"
+const DEFAULT_MISSION := "mission_medium_01"
+const DEFAULT_SEED := 1234
+const DEFAULT_MAX_SECONDS := 120.0
+const END_HOLD_SECONDS := 3.0
+
+## Pacing (seconds), tuned so a reviewer can follow each step.
+const TURN_START_PAUSE := 1.2
+const MENU_STEP_PAUSE := 1.0
+const TARGET_HOVER_PAUSE := 1.0
+
+## Mirrors battle.gd BattleState (INIT, PLAYER_ACTION, TARGET_SELECT, ENEMY_ACTION, ANIMATING, VICTORY, DEFEAT)
+const STATE_PLAYER_ACTION := 1
+const STATE_VICTORY := 5
+const STATE_DEFEAT := 6
+
+var _mission_id: String = DEFAULT_MISSION
+var _max_seconds: float = DEFAULT_MAX_SECONDS
+var _with_background: bool = true
+var _elapsed: float = 0.0
+var _busy: bool = false
+var _ending: bool = false
+var _player_turns: int = 0
+var _caption: Label
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var rng_seed: int = DEFAULT_SEED
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	for i in range(args.size()):
+		var a: String = args[i]
+		if a.begins_with("--mission="):
+			_mission_id = a.substr(10)
+		elif a.begins_with("--seed="):
+			rng_seed = int(a.substr(7))
+		elif a.begins_with("--max-seconds="):
+			_max_seconds = float(a.substr(14))
+		elif a == "--no-background":
+			_with_background = false
+	seed(rng_seed)
+	_build_caption()
+	_start_battle()
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	if _elapsed > _max_seconds and not _ending:
+		_finish("time limit reached")
+		return
+	if get_tree().paused and TutorialManager.get("_is_showing"):
+		TutorialManager._dismiss()
+	var battle: Node = _get_battle()
+	if battle == null or _busy or _ending:
+		return
+	var state: int = battle.get("_state")
+	if state == STATE_VICTORY or state == STATE_DEFEAT:
+		_finish("victory" if state == STATE_VICTORY else "defeat")
+	elif state == STATE_PLAYER_ACTION:
+		_play_player_turn(battle)
+
+
+func _start_battle() -> void:
+	GameManager.new_game()
+	# Tutorials pause the tree: mark them all as seen so the capture runs unattended.
+	for tutorial_id: String in TutorialManager.TUTORIALS.keys():
+		GameManager.set_flag(TutorialManager.FLAG_PREFIX + tutorial_id)
+	var mission: MissionData = load("res://data/missions/%s.tres" % _mission_id) as MissionData
+	if mission == null:
+		push_error("[Capture] Mission not found: %s" % _mission_id)
+		get_tree().quit(1)
+		return
+	var encounter: EncounterData = MissionLauncher.resolve_encounter(mission)
+	if _with_background:
+		_preload_background()
+	var data: Dictionary = MissionLauncher.build_battle_data(mission, encounter, GameManager.party.grid_inventories)
+	SceneManager.push_scene(BATTLE_SCENE, data)
+
+
+func _preload_background() -> void:
+	## Same background setup as mission_briefing.gd
+	var bg: Node3D = (load(FOREST_SCENE) as PackedScene).instantiate() as Node3D
+	bg.tree_entered.connect(func() -> void:
+		if bg.has_method("_generate_all"):
+			bg._generate_all(), CONNECT_ONE_SHOT)
+	GameManager.preloaded_battle_bg = bg
+	GameManager.preloaded_battle_arena_center = MissionLauncher.BATTLE_ARENA_CENTER
+	GameManager.preloaded_battle_arena_rotation = 0.0
+
+
+func _get_battle() -> Node:
+	var scene: Node = get_tree().current_scene
+	if scene and scene.scene_file_path == BATTLE_SCENE:
+		return scene
+	return null
+
+
+func _play_player_turn(battle: Node) -> void:
+	_busy = true
+	var cm: CombatManager = battle.get("_combat_manager")
+	var entity: CombatEntity = cm.current_entity
+	var menu: Node = battle.get("_action_menu")
+	_player_turns += 1
+	_set_caption("%s — tour %d" % [entity.entity_name, _player_turns])
+	await _wait(TURN_START_PAUSE)
+
+	var skills: Array = entity.get_available_skills()
+	var use_skill: bool = _player_turns % 2 == 0 and not skills.is_empty()
+	if use_skill:
+		var skill: SkillData = skills[0]
+		_set_caption("%s — Compétences" % entity.entity_name)
+		menu.call("_on_skills_open")
+		await _wait(MENU_STEP_PAUSE)
+		_set_caption("%s — %s" % [entity.entity_name, skill.display_name])
+		menu.call("_on_skill_selected", skill)
+	else:
+		_set_caption("%s — Attaque" % entity.entity_name)
+		var weapons: Array = entity.get_equipped_weapons()
+		menu.call("_on_attack")
+		if weapons.size() > 1:
+			await _wait(MENU_STEP_PAUSE)
+			var weapon: ItemData = weapons[0]
+			_set_caption("%s — Attaque (%s)" % [entity.entity_name, weapon.display_name])
+			menu.call("_on_weapon_selected", weapon)
+	await _wait(MENU_STEP_PAUSE)
+
+	var target: CombatEntity = _pick_target(battle, cm)
+	if target == null:
+		push_warning("[Capture] No valid target, cancelling action")
+		menu.call("go_back")
+		_busy = false
+		return
+	_set_caption("%s → %s" % [entity.entity_name, target.entity_name])
+	battle.call("_on_entity_bar_mouse_entered", target)
+	await _wait(TARGET_HOVER_PAUSE)
+	battle.call("_on_entity_bar_mouse_exited", target)
+	battle.call("_on_sprite_clicked", target)
+	# Wait until the turn has moved on (animation + enemy turns)
+	while is_instance_valid(battle) and battle.get("_state") != STATE_PLAYER_ACTION \
+			and battle.get("_state") != STATE_VICTORY and battle.get("_state") != STATE_DEFEAT:
+		await get_tree().process_frame
+	_set_caption("")
+	_busy = false
+
+
+func _pick_target(battle: Node, cm: CombatManager) -> CombatEntity:
+	var candidates: Array = []
+	candidates.append_array(cm.get_alive_enemies())
+	candidates.append_array(cm.get_alive_players())
+	for i in range(candidates.size()):
+		var c: CombatEntity = candidates[i]
+		var hits: Array = battle.call("_get_targets_for_hover", c)
+		if not hits.is_empty():
+			return c
+	return null
+
+
+func _finish(reason: String) -> void:
+	_ending = true
+	_set_caption("Fin : %s" % reason)
+	print("[Capture] Finished (%s) after %.1fs, %d player turns" % [reason, _elapsed, _player_turns])
+	await _wait(END_HOLD_SECONDS)
+	get_tree().quit()
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _build_caption() -> void:
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = 120
+	_caption = Label.new()
+	_caption.add_theme_font_size_override("font_size", 28)
+	_caption.add_theme_color_override("font_outline_color", Color.BLACK)
+	_caption.add_theme_constant_override("outline_size", 8)
+	_caption.position = Vector2(24, 16)
+	layer.add_child(_caption)
+	add_child(layer)
+
+
+func _set_caption(text: String) -> void:
+	if _caption:
+		_caption.text = text
