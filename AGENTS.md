@@ -111,19 +111,16 @@ repository.
 
 Carried over from the former `tools/workflow.yaml` (2026-12-19):
 
-1. Restate in 2–3 sentences what you understood the request to mean.
-2. List the files you plan to create or change, and why.
-3. Wait for Thomas's confirmation before writing code, unless he already
-   approved that plan or scope (a decision card, an approved phase or
-   checklist, or "go ahead").
-4. For a fix, keep to the minimum set of files; touch nothing else without
-   asking.
+1. Restate in 2–3 sentences what you understood the request to mean, and
+   wait for Thomas's explicit confirmation before going on.
+2. List exactly which files you plan to create or change, and why, and wait
+   for his explicit confirmation before writing any plan or code.
+3. For a fix, state the minimum set of files needed; touch nothing else
+   without asking.
 
 ## Never without being asked
 
-- Commit, push or open a PR unless Thomas explicitly asks for it (asking for
-  a whole phase or a series of PRs counts for the commits, pushes and PRs of
-  that work).
+- Commit, push or open a PR unless Thomas explicitly asks for it.
 - Merge a PR, rewrite Git history, force-push, or delete a branch.
 - Spend money (paid APIs such as the VoxelGen API agent).
 - Commit a secret: `.mcp.json`, `.codex/config.toml`,

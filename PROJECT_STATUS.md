@@ -9,8 +9,8 @@ the same commit as any work that changes the delivery state.
 ## Goal
 
 A clean alpha: about one hour of play, hub, 5 missions, 2 dungeons, 4-hero
-combat with a dynamic camera, every visual from VoxelGen, third person
-everywhere, shared on a private itch.io page. Full plan and scope:
+combat with a dynamic camera, every visual from VoxelGen, a third-person
+camera in the dungeon and in combat (the hub stays a menu), shared on a private itch.io page. Full plan and scope:
 [docs/decisions/2026-12-19-alpha-plan.md](docs/decisions/2026-12-19-alpha-plan.md).
 
 ## Where we are

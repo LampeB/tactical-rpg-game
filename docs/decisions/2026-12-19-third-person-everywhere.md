@@ -1,5 +1,9 @@
 # Third-person camera everywhere, dungeon included
 
+The question Thomas answered was about the 3D dungeon ("Dans le donjon 3D, on
+garde l'exploration en vue FPS ?" → "Non, tout en 3e personne"): every 3D
+view of the game is third person.
+
 - **Date**: 2026-12-19
 - **Decided by**: Thomas (decision card, "Non, tout en 3e personne")
 - **Status**: accepted
@@ -19,9 +23,10 @@ Options:
 
 ## Decision
 
-Third person everywhere: the hub, dungeon exploration and combat. The
-first-person navigation of the dungeon world is replaced by a third-person
-camera following the party leader.
+Third person for dungeon exploration and combat. The first-person
+navigation of the dungeon world is replaced by a third-person camera
+following the party leader. The hub stays a menu scene for the alpha (no
+camera); a walkable 3D hub remains an "after the alpha" idea.
 
 ## Consequences
 

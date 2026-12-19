@@ -52,8 +52,9 @@ fight comes from a dungeon room (Guild Board → Travel Map → dungeon world).
 
 On `_ready()` the hub calls `_ensure_party_initialized()` — if
 `GameManager.party` is null (scene launched directly with F6), it calls
-`GameManager.new_game()` and `_auto_equip_starter_weapons()` so the hub
-remains testable in isolation.
+`GameManager.new_game()` so the hub remains testable in isolation.
+(`_auto_equip_starter_weapons()` in `hub.gd` has no caller: Phase 1 dead
+code.)
 
 ## Guild board
 

@@ -212,7 +212,7 @@ re-running `_ready()`.
 3. Adds starter items to stash, sets starting gold (`Constants.STARTING_GOLD`)
 4. Resets `completed_missions` to empty
 5. `SceneManager.clear_stack()` + `SceneManager.replace_scene("res://scenes/hub/hub.tscn")`
-6. Hub auto-equips a starter weapon on each character at grid (0,0)
+6. No starter weapon is auto-equipped (the hub helper for it is dead code)
 
 ### Launching a mission
 

@@ -33,7 +33,8 @@ described a branch that was never pushed).
 6. `tools/workflow.yaml`, `tools/prompt_guard.py` and `tools/review_hook.py`
    are removed, with their hook entries. The confirmation gates of
    `workflow.yaml` (restate the request, list the files, wait for Thomas,
-   minimum set of files) move to `AGENTS.md` "Before implementing"; its
+   minimum set of files) move unchanged to `AGENTS.md` "Before
+   implementing"; its
    Notion steps are replaced by the repository docs.
 
 Simplifications compared with PonderIn: one engine (Claude) is required, a
