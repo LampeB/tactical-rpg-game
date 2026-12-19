@@ -170,3 +170,4 @@ action_impact = SubResource("preset_action_impact")
 action_impact_area = SubResource("preset_action_impact_area")
 windup_lead = 0.2
 impact_hold = 0.4
+enemy_windup_hold = 0.7

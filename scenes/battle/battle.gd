@@ -484,7 +484,7 @@ func _move_camera_behind_entity(entity: CombatEntity, duration: float = 0.6) -> 
 		_move_camera_to(cam_pos, look_pos, duration)
 
 
-func _apply_camera_preset(preset: Resource, entity: CombatEntity = null, mirror: bool = false) -> void:
+func _apply_camera_preset(preset: Resource, entity: CombatEntity = null, mirror: bool = false, duration_override: float = -1.0) -> void:
 	## Tween camera to a preset relative to the active entity's position.
 	## Falls back to arena center if no entity is provided.
 	if not preset:
@@ -505,10 +505,11 @@ func _apply_camera_preset(preset: Resource, entity: CombatEntity = null, mirror:
 	var look_pos: Vector3 = anchor + look_offset.rotated(Vector3.UP, _arena_rotation_y)
 	if preset.fov > 0:
 		_battle_camera.fov = preset.fov
-	if preset.transition_type == 1:
-		_orbit_camera_to(cam_pos, look_pos, preset.transition_duration)
+	var duration: float = preset.transition_duration if duration_override < 0.0 else duration_override
+	if preset.transition_type == 1 and duration > 0.0:
+		_orbit_camera_to(cam_pos, look_pos, duration)
 	else:
-		_move_camera_to(cam_pos, look_pos, preset.transition_duration)
+		_move_camera_to(cam_pos, look_pos, duration)
 	_cam_last_preset = preset
 	_cam_last_entity = entity
 	_cam_last_mirror = mirror
@@ -1493,9 +1494,15 @@ func _cam_action_windup(source: CombatEntity) -> void:
 		preset = _cam_config.action_travel
 	if not preset:
 		return
-	_apply_camera_preset(preset, source, not source.is_player)
-	if _cam_config.windup_lead > 0.0:
-		await get_tree().create_timer(_cam_config.windup_lead).timeout
+	if source.is_player:
+		_apply_camera_preset(preset, source, false)
+		if _cam_config.windup_lead > 0.0:
+			await get_tree().create_timer(_cam_config.windup_lead).timeout
+		return
+	# Hard cut to the side view and hold it so both sides read before the hit
+	_apply_camera_preset(preset, source, true, 0.0)
+	if _cam_config.enemy_windup_hold > 0.0:
+		await get_tree().create_timer(_cam_config.enemy_windup_hold).timeout
 
 
 func _cam_action_travel(source: CombatEntity) -> void:

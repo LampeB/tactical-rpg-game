@@ -34,3 +34,4 @@ extends Resource
 @export var action_impact_area: BattleCameraPreset  ## Area actions at impact (anchored on the arena center)
 @export var windup_lead: float = 0.2  ## Seconds the camera gets before the attack animation starts
 @export var impact_hold: float = 0.4  ## Seconds to hold the impact shot after the reactions
+@export var enemy_windup_hold: float = 0.7  ## Enemy turns: seconds the side shot holds before the attack plays
