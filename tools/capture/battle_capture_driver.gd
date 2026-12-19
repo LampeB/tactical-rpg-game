@@ -48,6 +48,10 @@ func _ready() -> void:
 			_with_background = false
 	seed(rng_seed)
 	_build_caption()
+	if args.has("--attach") or args.has("--autoplay"):
+		# Another scene already started the battle (e.g. the VoxelGen test scene)
+		_mark_tutorials_seen()
+		return
 	_start_battle()
 
 
@@ -70,9 +74,7 @@ func _process(delta: float) -> void:
 
 func _start_battle() -> void:
 	GameManager.new_game()
-	# Tutorials pause the tree: mark them all as seen so the capture runs unattended.
-	for tutorial_id: String in TutorialManager.TUTORIALS.keys():
-		GameManager.set_flag(TutorialManager.FLAG_PREFIX + tutorial_id)
+	_mark_tutorials_seen()
 	var mission: MissionData = load("res://data/missions/%s.tres" % _mission_id) as MissionData
 	if mission == null:
 		push_error("[Capture] Mission not found: %s" % _mission_id)
@@ -83,6 +85,12 @@ func _start_battle() -> void:
 		_preload_background()
 	var data: Dictionary = MissionLauncher.build_battle_data(mission, encounter, GameManager.party.grid_inventories)
 	SceneManager.push_scene(BATTLE_SCENE, data)
+
+
+func _mark_tutorials_seen() -> void:
+	## Tutorials pause the tree: mark them all as seen so the capture runs unattended.
+	for tutorial_id: String in TutorialManager.TUTORIALS.keys():
+		GameManager.set_flag(TutorialManager.FLAG_PREFIX + tutorial_id)
 
 
 func _preload_background() -> void:

@@ -9,6 +9,8 @@ extends Node
 ## Run:  godot --path . res://scenes/debug/voxelgen_battle_test.tscn
 ## Screenshots and quit:  ... -- --shots=<dir>
 ## Another enemy model for every enemy:  ... -- --enemy=gorilla4
+## Play the whole fight with the capture driver (menu browsing, poses, action shots):
+##   ... --write-movie out.avi --fixed-fps 30 -- --autoplay [--enemy=gorilla4]
 
 func _ready() -> void:
 	# The battle is pushed over this scene, which gets stashed: the driver lives on root.
@@ -47,6 +49,7 @@ class VoxelGenBattleDriver:
 	var _t: float = 0.0
 	var _turn_t: float = -1.0
 	var _step: int = 0
+	var _autoplay: bool = false
 
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
@@ -56,6 +59,8 @@ class VoxelGenBattleDriver:
 		for arg in OS.get_cmdline_user_args():
 			if arg == "--movie":
 				_movie = true
+			if arg == "--autoplay":
+				_autoplay = true
 			if arg.begins_with("--enemy="):
 				_enemy_override = arg.trim_prefix("--enemy=")
 			if arg.begins_with("--shots="):
@@ -72,6 +77,10 @@ class VoxelGenBattleDriver:
 		var party_inv: Dictionary = GameManager.party.grid_inventories if GameManager.party else {}
 		var data: Dictionary = MissionLauncher.build_battle_data(mission, encounter, party_inv)
 		SceneManager.push_scene("res://scenes/battle/battle.tscn", data)
+		if _autoplay:
+			var capture: Node = preload("res://tools/capture/battle_capture_driver.gd").new()
+			capture.name = "BattleCaptureDriver"
+			get_tree().root.add_child.call_deferred(capture)
 
 	# --- assets -----------------------------------------------------------------
 
