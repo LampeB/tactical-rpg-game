@@ -5,6 +5,9 @@ extends PanelContainer
 signal action_chosen(action_type: int, skill: SkillData, target_type: int, item: ItemData)
 signal category_selected(action_type: int)  ## Emitted when a top-level button is clicked (before sub-menu)
 signal weapon_attack_chosen(weapon: ItemData)  ## Single weapon attack
+signal category_hovered(action_type: int)  ## Mouse/focus entered an enabled top-level button
+signal category_unhovered(action_type: int)  ## Mouse/focus left a top-level button
+signal returned_to_root  ## Sub-menu closed, top-level buttons shown again
 
 var _current_entity: CombatEntity
 var _skill_buttons: Array = []
@@ -56,6 +59,11 @@ func _ready() -> void:
 	_items_btn.pressed.connect(_on_items_open)
 	_flee_btn.pressed.connect(_on_flee)
 	_confirm_btn.pressed.connect(_on_confirm)
+	_connect_category_hover(_attack_btn, Enums.CombatAction.ATTACK)
+	_connect_category_hover(_defend_btn, Enums.CombatAction.DEFEND)
+	_connect_category_hover(_skills_btn, Enums.CombatAction.SKILL)
+	_connect_category_hover(_items_btn, Enums.CombatAction.ITEM)
+	_connect_category_hover(_flee_btn, Enums.CombatAction.FLEE)
 	_cancel_btn.pressed.connect(_on_cancel)
 	_skill_list_scroll.visible = false
 	_item_list_scroll.visible = false
@@ -76,6 +84,22 @@ func _ready() -> void:
 
 	# Cap all sub-panels to MainButtons height after layout completes
 	_cap_panel_heights.call_deferred()
+
+
+func _connect_category_hover(btn: Button, action_type: int) -> void:
+	btn.mouse_entered.connect(_on_category_hover.bind(btn, action_type))
+	btn.focus_entered.connect(_on_category_hover.bind(btn, action_type))
+	btn.mouse_exited.connect(_on_category_unhover.bind(action_type))
+	btn.focus_exited.connect(_on_category_unhover.bind(action_type))
+
+
+func _on_category_hover(btn: Button, action_type: int) -> void:
+	if btn.visible and not btn.disabled:
+		category_hovered.emit(action_type)
+
+
+func _on_category_unhover(action_type: int) -> void:
+	category_unhovered.emit(action_type)
 
 
 func _cap_panel_heights() -> void:
@@ -233,6 +257,7 @@ func _on_back() -> void:
 	_hide_all_sub()
 	_clear_inline_confirm()
 	_show_action_buttons(true)
+	returned_to_root.emit()
 
 
 func show_selection_info(selected_name: String) -> void:

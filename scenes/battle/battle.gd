@@ -87,6 +87,11 @@ var _cam_config: Resource = null  # BattleCameraConfig  ## Camera angle presets
 var _cam_home_pos: Vector3 = Vector3.ZERO  ## Behind-party camera position (home)
 var _cam_home_look: Vector3 = Vector3.ZERO  ## Behind-party look target
 var _cam_tween: Tween = null  ## Active camera tween (for cancellation)
+var _cam_menu_preset: Resource = null  ## Preset the menu camera rests on (player_turn or the chosen category)
+var _cam_last_preset: Resource = null  ## Last preset applied (skip re-applying the same shot)
+var _cam_last_entity: CombatEntity = null  ## Anchor entity of the last preset
+var _cam_hover_action: int = -1  ## Top-level action currently hovered (-1 = none)
+var _cam_hover_target: CombatEntity = null  ## Entity currently hovered during target selection
 
 
 func _clear_pending_action() -> void:
@@ -110,6 +115,9 @@ func _ready() -> void:
 	_action_menu.action_chosen.connect(_on_action_chosen)
 	_action_menu.category_selected.connect(_on_category_selected)
 	_action_menu.weapon_attack_chosen.connect(_on_weapon_attack_chosen)
+	_action_menu.category_hovered.connect(_on_category_hovered)
+	_action_menu.category_unhovered.connect(_on_category_unhovered)
+	_action_menu.returned_to_root.connect(_on_menu_returned_to_root)
 	_turn_order_bar.entity_hovered.connect(_on_entity_bar_mouse_entered)
 	_turn_order_bar.entity_unhovered.connect(_on_entity_bar_mouse_exited)
 	_target_prompt.visible = false
@@ -335,6 +343,7 @@ func _shake_camera(intensity: float = 0.15, duration: float = 0.3) -> void:
 	## Shake the battle camera for impact effects, snapping back to home position.
 	if not _battle_camera:
 		return
+	_cam_last_preset = null
 	var base_pos: Vector3 = _cam_home_pos if _cam_home_pos != Vector3.ZERO else _battle_camera.position
 	var tween := create_tween()
 	var steps: int = int(duration / 0.04)
@@ -352,6 +361,7 @@ func _move_camera_to(target_pos: Vector3, look_at_pos: Vector3, duration: float 
 	## Smoothly move the camera to a new position while re-orienting to look at a target.
 	if not _battle_camera:
 		return
+	_cam_last_preset = null
 	# Kill any active camera tween to avoid conflicts
 	if _cam_tween and _cam_tween.is_valid():
 		_cam_tween.kill()
@@ -384,6 +394,7 @@ func _orbit_camera_to(target_pos: Vector3, _look_at_pos: Vector3, duration: floa
 	## Move the camera along a circular arc around the arena center to the target position.
 	if not _battle_camera:
 		return
+	_cam_last_preset = null
 	if _cam_tween and _cam_tween.is_valid():
 		_cam_tween.kill()
 
@@ -470,6 +481,8 @@ func _apply_camera_preset(preset: Resource, entity: CombatEntity = null) -> void
 	if not preset:
 		print("[Battle] _apply_camera_preset: preset is null!")
 		return
+	if preset == _cam_last_preset and entity == _cam_last_entity:
+		return
 	print("[Battle] Applying preset '%s' offset=%s entity=%s" % [
 		preset.preset_name, preset.position_offset, str(entity != null)])
 	var anchor: Vector3 = _get_entity_anchor(entity)
@@ -481,6 +494,8 @@ func _apply_camera_preset(preset: Resource, entity: CombatEntity = null) -> void
 		_orbit_camera_to(cam_pos, look_pos, preset.transition_duration)
 	else:
 		_move_camera_to(cam_pos, look_pos, preset.transition_duration)
+	_cam_last_preset = preset
+	_cam_last_entity = entity
 
 
 func _get_entity_anchor(entity: CombatEntity = null) -> Vector3:
@@ -489,7 +504,8 @@ func _get_entity_anchor(entity: CombatEntity = null) -> Vector3:
 	if entity:
 		var slot_index: int = _entity_slots.get(entity, -1)
 		if slot_index >= 0:
-			var slot_offset: Vector3 = PLAYER_POSITIONS[slot_index % PLAYER_POSITIONS.size()]
+			var positions: Array[Vector3] = PLAYER_POSITIONS if entity.is_player else ENEMY_POSITIONS
+			var slot_offset: Vector3 = positions[slot_index % positions.size()]
 			return _arena_center + slot_offset.rotated(Vector3.UP, _arena_rotation_y)
 	return _arena_center
 
@@ -635,6 +651,9 @@ func _on_turn_ready(entity: CombatEntity) -> void:
 			return
 		_state = BattleState.PLAYER_ACTION
 		DebugLogger.log_info("State -> PLAYER_ACTION: %s (HP:%d/%d MP:%d/%d)" % [entity.entity_name, entity.current_hp, entity.max_hp, entity.current_mp, entity.max_mp], "Battle")
+		_cam_hover_action = -1
+		_cam_hover_target = null
+		_cam_menu_preset = _cam_config.player_turn if _cam_config else null
 		_move_camera_behind_entity(entity)
 		var skills: Array = entity.get_available_skills()
 		var skill_names: String = ", ".join(skills.map(func(s: SkillData) -> String: return s.display_name)) if not skills.is_empty() else "none"
@@ -772,19 +791,108 @@ func _on_status_ticked(entity: CombatEntity, damage: int, status_name: String) -
 func _on_category_selected(action_type: int) -> void:
 	## Called immediately when a top-level action button is clicked (before sub-menu).
 	## Moves the camera to the action-specific angle.
-	var active_entity: CombatEntity = _combat_manager.current_entity if _combat_manager else null
-	if _cam_config:
-		match action_type:
-			Enums.CombatAction.ATTACK:
-				_apply_camera_preset(_cam_config.attack, active_entity)
-			Enums.CombatAction.SKILL:
-				_apply_camera_preset(_cam_config.skill, active_entity)
-			Enums.CombatAction.ITEM:
-				_apply_camera_preset(_cam_config.item, active_entity)
-			Enums.CombatAction.DEFEND:
-				_apply_camera_preset(_cam_config.defend, active_entity)
-			Enums.CombatAction.FLEE:
-				_apply_camera_preset(_cam_config.flee, active_entity)
+	var preset: Resource = _get_category_preset(action_type)
+	if not preset:
+		return
+	_cam_hover_action = -1
+	_cam_menu_preset = preset
+	_apply_camera_preset(preset, _get_active_entity())
+
+
+func _get_category_preset(action_type: int) -> Resource:
+	if not _cam_config:
+		return null
+	match action_type:
+		Enums.CombatAction.ATTACK:
+			return _cam_config.attack
+		Enums.CombatAction.SKILL:
+			return _cam_config.skill
+		Enums.CombatAction.ITEM:
+			return _cam_config.item
+		Enums.CombatAction.DEFEND:
+			return _cam_config.defend
+		Enums.CombatAction.FLEE:
+			return _cam_config.flee
+	return null
+
+
+func _get_active_entity() -> CombatEntity:
+	return _combat_manager.current_entity if _combat_manager else null
+
+
+# === Menu & target camera ===
+
+func _on_category_hovered(action_type: int) -> void:
+	## Preview the camera angle of the hovered top-level action.
+	if _state != BattleState.PLAYER_ACTION or not _cam_config or not _cam_config.preview_on_hover:
+		return
+	var preset: Resource = _get_category_preset(action_type)
+	if not preset or action_type == _cam_hover_action:
+		return
+	_cam_hover_action = action_type
+	_apply_camera_preset(preset, _get_active_entity())
+
+
+func _on_category_unhovered(action_type: int) -> void:
+	if action_type != _cam_hover_action:
+		return
+	_cam_hover_action = -1
+	# Deferred: moving straight to the next button hovers it in the same frame
+	_return_to_menu_camera.call_deferred()
+
+
+func _return_to_menu_camera() -> void:
+	if _state != BattleState.PLAYER_ACTION or _cam_hover_action != -1:
+		return
+	if _cam_menu_preset:
+		_apply_camera_preset(_cam_menu_preset, _get_active_entity())
+
+
+func _on_menu_returned_to_root() -> void:
+	if _state != BattleState.PLAYER_ACTION:
+		return
+	_cam_menu_preset = _cam_config.player_turn if _cam_config else null
+	_return_to_menu_camera()
+
+
+func _apply_target_base_camera() -> void:
+	## Over-the-shoulder framing while choosing a target.
+	if not _cam_config or not _cam_config.target_select:
+		return
+	if _pending_target_type == Enums.TargetType.SELF:
+		return
+	_apply_camera_preset(_cam_config.target_select, _get_active_entity())
+
+
+func _focus_camera_on_target(hovered_entity: CombatEntity) -> void:
+	## Frame a single hovered target; area actions keep the wide shot.
+	if not _cam_config:
+		return
+	var targets: Array = _get_targets_for_hover(hovered_entity)
+	if targets.size() != 1:
+		return
+	var target: CombatEntity = targets[0]
+	var preset: Resource = _cam_config.ally_focus if target.is_player else _cam_config.target_focus
+	if not preset:
+		return
+	_cam_hover_target = target
+	_apply_camera_preset(preset, target)
+
+
+func _unfocus_target_camera(entity: CombatEntity) -> void:
+	if _cam_hover_target == null:
+		return
+	var targets: Array = _get_targets_for_hover(entity)
+	if targets.size() == 1 and targets[0] != _cam_hover_target:
+		return
+	_cam_hover_target = null
+	_return_to_target_base_camera.call_deferred()
+
+
+func _return_to_target_base_camera() -> void:
+	if _state != BattleState.TARGET_SELECT or _cam_hover_target != null:
+		return
+	_apply_target_base_camera()
 
 
 func _on_weapon_attack_chosen(weapon: ItemData) -> void:
@@ -848,6 +956,9 @@ func _on_action_chosen(action_type: int, skill: SkillData, target_type: int, ite
 
 func _enter_target_selection() -> void:
 	_state = BattleState.TARGET_SELECT
+	_cam_hover_action = -1
+	_cam_hover_target = null
+	_apply_target_base_camera()
 
 	# Show what was selected (weapon or skill name)
 	if _pending_weapon:
@@ -903,12 +1014,14 @@ func _on_entity_bar_mouse_entered(entity: CombatEntity) -> void:
 	_highlight_entity_all(entity, true)
 	if _state == BattleState.TARGET_SELECT:
 		_update_target_highlights(entity)
+		_focus_camera_on_target(entity)
 
 
 func _on_entity_bar_mouse_exited(_entity: CombatEntity) -> void:
 	_highlight_entity_all(_entity, false)
 	if _state == BattleState.TARGET_SELECT:
 		_clear_target_highlights()
+		_unfocus_target_camera(_entity)
 
 
 func _highlight_entity_all(entity: CombatEntity, active: bool) -> void:
@@ -1009,6 +1122,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _exit_target_selection() -> void:
+	_cam_hover_target = null
 	_clear_target_highlights()
 	_clear_pending_action()
 	_state = BattleState.PLAYER_ACTION
@@ -1019,6 +1133,7 @@ func _cancel_target_selection() -> void:
 	_exit_target_selection()
 	DebugLogger.log_info("State -> PLAYER_ACTION (target cancelled)", "Battle")
 	_action_menu.show_for_entity(_combat_manager.current_entity, _encounter_data.can_flee)
+	_on_menu_returned_to_root()
 
 
 func _execute_player_action(targets: Array) -> void:

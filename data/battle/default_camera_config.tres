@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BattleCameraConfig" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="BattleCameraConfig" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/battle_camera_config.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/battle_camera_preset.gd" id="2"]
@@ -84,6 +84,33 @@ fov = 45.0
 transition_duration = 1.5
 transition_type = 0
 
+[sub_resource type="Resource" id="preset_target_select"]
+script = ExtResource("2")
+preset_name = "Target Select"
+position_offset = Vector3(-2.4, 2.2, 1.6)
+look_offset = Vector3(7.0, 0.6, -0.4)
+fov = 50.0
+transition_duration = 0.45
+transition_type = 0
+
+[sub_resource type="Resource" id="preset_target_focus"]
+script = ExtResource("2")
+preset_name = "Target Focus"
+position_offset = Vector3(-6.0, 3.0, 1.0)
+look_offset = Vector3(0.0, 0.9, 0.0)
+fov = 40.0
+transition_duration = 0.35
+transition_type = 0
+
+[sub_resource type="Resource" id="preset_ally_focus"]
+script = ExtResource("2")
+preset_name = "Ally Focus"
+position_offset = Vector3(5.5, 2.8, 1.0)
+look_offset = Vector3(0.0, 0.9, 0.0)
+fov = 40.0
+transition_duration = 0.35
+transition_type = 0
+
 [resource]
 script = ExtResource("1")
 home = SubResource("preset_home")
@@ -95,3 +122,7 @@ skill = SubResource("preset_skill")
 item = SubResource("preset_item")
 defend = SubResource("preset_defend")
 flee = SubResource("preset_flee")
+preview_on_hover = true
+target_select = SubResource("preset_target_select")
+target_focus = SubResource("preset_target_focus")
+ally_focus = SubResource("preset_ally_focus")

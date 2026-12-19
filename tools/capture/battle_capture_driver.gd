@@ -14,7 +14,8 @@ const END_HOLD_SECONDS := 3.0
 ## Pacing (seconds), tuned so a reviewer can follow each step.
 const TURN_START_PAUSE := 1.2
 const MENU_STEP_PAUSE := 1.0
-const TARGET_HOVER_PAUSE := 1.0
+const TARGET_HOVER_PAUSE := 1.2
+const HOVER_PAUSE := 0.8
 
 ## Mirrors battle.gd BattleState (INIT, PLAYER_ACTION, TARGET_SELECT, ENEMY_ACTION, ANIMATING, VICTORY, DEFEAT)
 const STATE_PLAYER_ACTION := 1
@@ -113,6 +114,17 @@ func _play_player_turn(battle: Node) -> void:
 
 	var skills: Array = entity.get_available_skills()
 	var use_skill: bool = _player_turns % 2 == 0 and not skills.is_empty()
+	# Browse the top-level actions like a player would (hover previews the camera)
+	var browse: Array[String] = ["_attack_btn", "_skills_btn", "_defend_btn"]
+	if use_skill:
+		browse = ["_attack_btn", "_defend_btn", "_skills_btn"]
+	for btn_name: String in browse:
+		var btn: Button = menu.get(btn_name) as Button
+		if btn == null or btn.disabled:
+			continue
+		btn.mouse_entered.emit()
+		await _wait(HOVER_PAUSE)
+		btn.mouse_exited.emit()
 	if use_skill:
 		var skill: SkillData = skills[0]
 		_set_caption("%s — Compétences" % entity.entity_name)
@@ -137,6 +149,12 @@ func _play_player_turn(battle: Node) -> void:
 		menu.call("go_back")
 		_busy = false
 		return
+	# Hover another target first, then the chosen one
+	var other: CombatEntity = _pick_target(battle, cm, target)
+	if other != null:
+		battle.call("_on_entity_bar_mouse_entered", other)
+		await _wait(HOVER_PAUSE)
+		battle.call("_on_entity_bar_mouse_exited", other)
 	_set_caption("%s → %s" % [entity.entity_name, target.entity_name])
 	battle.call("_on_entity_bar_mouse_entered", target)
 	await _wait(TARGET_HOVER_PAUSE)
@@ -150,12 +168,14 @@ func _play_player_turn(battle: Node) -> void:
 	_busy = false
 
 
-func _pick_target(battle: Node, cm: CombatManager) -> CombatEntity:
+func _pick_target(battle: Node, cm: CombatManager, exclude: CombatEntity = null) -> CombatEntity:
 	var candidates: Array = []
 	candidates.append_array(cm.get_alive_enemies())
 	candidates.append_array(cm.get_alive_players())
 	for i in range(candidates.size()):
 		var c: CombatEntity = candidates[i]
+		if c == exclude:
+			continue
 		var hits: Array = battle.call("_get_targets_for_hover", c)
 		if not hits.is_empty():
 			return c
