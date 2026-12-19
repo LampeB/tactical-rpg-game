@@ -316,6 +316,8 @@ class VoxelGenBattleDriver:
 			sprite.set(pair[0], model.find_child(pair[1], true, false))
 		sprite.set("_belly", null)
 		sprite.set("_has_limbs", sprite.get("_left_arm") != null and sprite.get("_right_arm") != null)
+		# VoxelGen parts face +Z: a positive rotation.x swings an arm backwards
+		sprite.set("_limb_forward_sign", -1.0)
 		var animator := ModelAnimator.new()
 		sprite.add_child(animator)
 		animator.setup(model)

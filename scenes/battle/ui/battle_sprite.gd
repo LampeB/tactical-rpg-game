@@ -27,6 +27,8 @@ var _click_area: Area3D = null
 var _animator: ModelAnimator = null
 var _stance: Stance = Stance.NEUTRAL
 var _stance_tween: Tween = null
+## Sign of "arm forward" on rotation.x for this model's limbs (CSG: +1; glTF rigs facing +Z: -1)
+var _limb_forward_sign: float = 1.0
 
 # Cached limb references for attack animations (humanoid models only)
 var _left_arm: Node3D = null
@@ -859,7 +861,7 @@ func get_stance() -> Stance:
 
 func _tween_limb(limb: Node3D, angle: float) -> void:
 	if limb:
-		_stance_tween.tween_property(limb, "rotation:x", angle, STANCE_TWEEN_TIME)
+		_stance_tween.tween_property(limb, "rotation:x", angle * _limb_forward_sign, STANCE_TWEEN_TIME)
 
 
 func _clear_stance() -> void:
