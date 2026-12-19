@@ -533,10 +533,13 @@ func _update_item_visuals() -> void:
 func _item_rarity_colors(rarity: Enums.Rarity) -> Array:
 	match rarity:
 		Enums.Rarity.COMMON:    return [Color(0.40, 0.64, 0.43, 1.0), Color(0.24, 0.40, 0.26, 1.0)]
-		Enums.Rarity.MAGIC:     return [Color(0.35, 0.60, 0.75, 1.0), Color(0.20, 0.38, 0.52, 1.0)]
+		Enums.Rarity.UNCOMMON:  return [Color(0.35, 0.60, 0.75, 1.0), Color(0.20, 0.38, 0.52, 1.0)]
 		Enums.Rarity.RARE:      return [Color(0.48, 0.36, 0.70, 1.0), Color(0.26, 0.18, 0.48, 1.0)]
-		Enums.Rarity.MYTHIC:    return [Color(0.85, 0.50, 0.28, 1.0), Color(0.52, 0.28, 0.12, 1.0)]
+		Enums.Rarity.ELITE:     return [Color(0.85, 0.50, 0.28, 1.0), Color(0.52, 0.28, 0.12, 1.0)]
+		Enums.Rarity.SUPERIOR:  return [Color(0.92, 0.72, 0.20, 1.0), Color(0.58, 0.42, 0.10, 1.0)]
+		Enums.Rarity.EPIC:      return [Color(0.78, 0.22, 0.30, 1.0), Color(0.48, 0.12, 0.18, 1.0)]
 		Enums.Rarity.LEGENDARY: return [Color(0.68, 0.24, 0.20, 1.0), Color(0.40, 0.12, 0.12, 1.0)]
+		Enums.Rarity.ASCENDED:  return [Color(0.52, 0.18, 0.75, 1.0), Color(0.30, 0.08, 0.48, 1.0)]
 		Enums.Rarity.UNIQUE:    return [Color(0.78, 0.754, 0.0, 1.0), Color(0.42, 0.48, 0.18, 1.0)]
 	return [Color(0.40, 0.64, 0.43, 1.0), Color(0.24, 0.40, 0.26, 1.0)]
 

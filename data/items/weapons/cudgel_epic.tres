@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_mxk1q"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_8yxes"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_y3iq2"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_apwkp"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_zc8yk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/cudgel.png" id="6_wz8bi"]
+[ext_resource type="Resource" path="res://data/skills/shield_bash_iii.tres" id="7_urjf9"]
+
+[sub_resource type="Resource" id="Resource_fshvk"]
+script = ExtResource("3_y3iq2")
+stat = 4
+value = 12.0
+
+[sub_resource type="Resource" id="Resource_7usoe"]
+script = ExtResource("3_y3iq2")
+stat = 2
+value = 6.0
+
+[resource]
+script = ExtResource("1_mxk1q")
+id = "cudgel_epic"
+display_name = "Cudgel"
+description = "A short, sturdy club. Simple but effective."
+icon = ExtResource("6_wz8bi")
+category = 1
+rarity = 5
+hand_slots_required = 1
+armor_slot = 1
+shape = ExtResource("5_zc8yk")
+stat_modifiers = Array[ExtResource("3_y3iq2")]([SubResource("Resource_fshvk"), SubResource("Resource_7usoe")])
+base_power = 12
+base_price = 176

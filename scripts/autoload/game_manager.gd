@@ -201,6 +201,14 @@ func has_flag(flag: String) -> bool:
 	return story_flags.has(flag)
 
 
+## Add a quest item to the party's key-items pocket and signal progress tracking.
+func add_quest_item(item_id: String, qty: int = 1) -> void:
+	if not party:
+		return
+	party.add_quest_item(item_id, qty)
+	EventBus.quest_item_collected.emit(item_id)
+
+
 # === Missions ===
 
 ## Mark a mission as completed. Idempotent — repeated calls are no-ops.

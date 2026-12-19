@@ -1,0 +1,459 @@
+{
+  "display_name": "Skill Tree",
+  "nodes": [
+    {
+      "id": "w_vigor",
+      "display_name": "Vigor",
+      "description": "Increases maximum health.",
+      "tier": "MINOR",
+      "gold_cost": 50,
+      "prerequisites": [],
+      "position": [346.0, 351.33],
+      "stat_modifiers": [
+        { "stat": "MAX_HP", "modifier_type": "FLAT", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "w_tough",
+      "display_name": "Tough",
+      "description": "Hardens the body against blows.",
+      "tier": "MINOR",
+      "gold_cost": 50,
+      "prerequisites": [],
+      "position": [452.67, 384.67],
+      "stat_modifiers": [
+        { "stat": "PHYSICAL_DEFENSE", "modifier_type": "FLAT", "value": 2.0 }
+      ]
+    },
+    {
+      "id": "w_fortitude",
+      "display_name": "Fortitude",
+      "description": "Toughens the warrior's resolve.",
+      "tier": "MINOR",
+      "gold_cost": 75,
+      "prerequisites": ["w_vigor"],
+      "position": [258.67, 280.67],
+      "stat_modifiers": [
+        { "stat": "MAX_HP", "modifier_type": "PERCENT", "value": 5.0 }
+      ]
+    },
+    {
+      "id": "w_might",
+      "display_name": "Might",
+      "description": "Raw physical power flows through you.",
+      "tier": "MINOR",
+      "gold_cost": 75,
+      "prerequisites": ["w_tough"],
+      "position": [496.67, 287.33],
+      "stat_modifiers": [
+        { "stat": "PHYSICAL_ATTACK", "modifier_type": "FLAT", "value": 3.0 }
+      ]
+    },
+    {
+      "id": "w_thorns",
+      "display_name": "Thorns",
+      "description": "Enemies take 5 damage when they hit you.",
+      "tier": "MINOR",
+      "gold_cost": 100,
+      "prerequisites": ["w_fortitude", "bridge_mw"],
+      "prerequisite_mode": "ANY",
+      "position": [209.33, 399.33],
+      "special_effect_id": "thorns"
+    },
+    {
+      "id": "w_lifesteal",
+      "display_name": "Lifesteal",
+      "description": "Heal 5% of physical damage dealt.",
+      "tier": "MINOR",
+      "gold_cost": 100,
+      "prerequisites": ["w_might", "bridge_rw"],
+      "prerequisite_mode": "ANY",
+      "position": [620.0, 220.0],
+      "special_effect_id": "lifesteal_5"
+    },
+    {
+      "id": "w_ironhide",
+      "display_name": "Ironhide",
+      "description": "Greatly increases physical defense.",
+      "tier": "MINOR",
+      "gold_cost": 150,
+      "prerequisites": ["w_thorns"],
+      "position": [127.33, 238.67],
+      "stat_modifiers": [
+        { "stat": "PHYSICAL_DEFENSE", "modifier_type": "PERCENT", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "w_brute_force",
+      "display_name": "Brute Force",
+      "description": "Unleash devastating physical power.",
+      "tier": "MINOR",
+      "gold_cost": 150,
+      "prerequisites": ["w_lifesteal"],
+      "position": [770.0, 122.67],
+      "stat_modifiers": [
+        { "stat": "PHYSICAL_ATTACK", "modifier_type": "PERCENT", "value": 5.0 }
+      ]
+    },
+    {
+      "id": "w_shield_wall",
+      "display_name": "Shield Wall",
+      "description": "Start each battle with a protective shield.",
+      "tier": "MINOR",
+      "gold_cost": 200,
+      "prerequisites": ["w_ironhide"],
+      "position": [264.67, 76.67],
+      "special_effect_id": "start_shield"
+    },
+    {
+      "id": "w_retaliation",
+      "display_name": "Retaliation",
+      "description": "15% chance to counter-attack when hit.",
+      "tier": "MINOR",
+      "gold_cost": 200,
+      "prerequisites": ["w_brute_force"],
+      "position": [633.33, 43.33],
+      "special_effect_id": "counter_attack"
+    },
+    {
+      "id": "w_bulwark",
+      "display_name": "Bulwark",
+      "description": "The warrior becomes an unstoppable fortress.",
+      "tier": "MINOR",
+      "gold_cost": 500,
+      "prerequisites": ["w_shield_wall", "w_retaliation"],
+      "position": [395.33, 17.33],
+      "stat_modifiers": [
+        { "stat": "MAX_HP", "modifier_type": "PERCENT", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "m_focus",
+      "display_name": "Focus",
+      "description": "Expand your mana reserves.",
+      "tier": "MINOR",
+      "gold_cost": 50,
+      "prerequisites": [],
+      "position": [-109.33, 891.33],
+      "stat_modifiers": [
+        { "stat": "MAX_MP", "modifier_type": "FLAT", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "m_ward",
+      "display_name": "Ward",
+      "description": "Magical protection hardens your mind.",
+      "tier": "MINOR",
+      "gold_cost": 50,
+      "prerequisites": [],
+      "position": [52.0, 1038.67],
+      "stat_modifiers": [
+        { "stat": "MAGICAL_DEFENSE", "modifier_type": "FLAT", "value": 2.0 }
+      ]
+    },
+    {
+      "id": "m_clarity",
+      "display_name": "Clarity",
+      "description": "Deepens mana flow.",
+      "tier": "MINOR",
+      "gold_cost": 75,
+      "prerequisites": ["m_focus"],
+      "position": [-64.67, 767.33],
+      "stat_modifiers": [
+        { "stat": "MAX_MP", "modifier_type": "PERCENT", "value": 5.0 }
+      ]
+    },
+    {
+      "id": "m_brilliance",
+      "display_name": "Brilliance",
+      "description": "Sharpen your magical aptitude.",
+      "tier": "MINOR",
+      "gold_cost": 75,
+      "prerequisites": ["m_ward"],
+      "position": [186.0, 1059.33],
+      "stat_modifiers": [
+        { "stat": "MAGICAL_ATTACK", "modifier_type": "FLAT", "value": 3.0 }
+      ]
+    },
+    {
+      "id": "m_barrier",
+      "display_name": "Barrier",
+      "description": "Start each battle with a magical shield.",
+      "tier": "MINOR",
+      "gold_cost": 100,
+      "prerequisites": ["m_clarity", "bridge_wm"],
+      "prerequisite_mode": "ANY",
+      "position": [31.33, 728.0],
+      "special_effect_id": "start_shield"
+    },
+    {
+      "id": "m_insight",
+      "display_name": "Insight",
+      "description": "Greatly boosts magical power.",
+      "tier": "MINOR",
+      "gold_cost": 100,
+      "prerequisites": ["m_brilliance", "bridge_rm"],
+      "prerequisite_mode": "ANY",
+      "position": [334.67, 1068.67],
+      "stat_modifiers": [
+        { "stat": "MAGICAL_ATTACK", "modifier_type": "PERCENT", "value": 5.0 }
+      ]
+    },
+    {
+      "id": "m_deep_pool",
+      "display_name": "Deep Pool",
+      "description": "Massively expands mana capacity.",
+      "tier": "MINOR",
+      "gold_cost": 150,
+      "prerequisites": ["m_barrier"],
+      "position": [107.33, 768.0],
+      "stat_modifiers": [
+        { "stat": "MAX_MP", "modifier_type": "PERCENT", "value": 15.0 }
+      ]
+    },
+    {
+      "id": "m_focused_mind",
+      "display_name": "Focused Mind",
+      "description": "Critical hits deal more damage.",
+      "tier": "MINOR",
+      "gold_cost": 150,
+      "prerequisites": ["m_insight"],
+      "position": [370.0, 896.67],
+      "stat_modifiers": [
+        { "stat": "CRITICAL_DAMAGE", "modifier_type": "PERCENT", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "m_mana_surge",
+      "display_name": "Mana Surge",
+      "description": "Restore 3 MP at the start of each turn.",
+      "tier": "MINOR",
+      "gold_cost": 200,
+      "prerequisites": ["m_deep_pool"],
+      "position": [93.33, 876.0],
+      "special_effect_id": "mana_regen"
+    },
+    {
+      "id": "m_first_strike",
+      "display_name": "First Strike",
+      "description": "Act first in the opening round of combat.",
+      "tier": "MINOR",
+      "gold_cost": 200,
+      "prerequisites": ["m_focused_mind"],
+      "position": [283.33, 908.67],
+      "special_effect_id": "first_strike"
+    },
+    {
+      "id": "m_archmage",
+      "display_name": "Archmage",
+      "description": "Master of the arcane arts.",
+      "tier": "MINOR",
+      "gold_cost": 500,
+      "prerequisites": ["m_mana_surge", "m_first_strike"],
+      "position": [199.33, 912.67],
+      "stat_modifiers": [
+        { "stat": "MAGICAL_ATTACK", "modifier_type": "PERCENT", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "r_agility",
+      "display_name": "Agility",
+      "description": "Move faster than the eye can follow.",
+      "tier": "MINOR",
+      "gold_cost": 50,
+      "prerequisites": [],
+      "position": [984.0, 474.67],
+      "stat_modifiers": [
+        { "stat": "SPEED", "modifier_type": "FLAT", "value": 2.0 }
+      ]
+    },
+    {
+      "id": "r_keen_eye",
+      "display_name": "Keen Eye",
+      "description": "Spot weaknesses in enemy armor.",
+      "tier": "MINOR",
+      "gold_cost": 50,
+      "prerequisites": [],
+      "position": [775.33, 780.67],
+      "stat_modifiers": [
+        { "stat": "CRITICAL_RATE", "modifier_type": "FLAT", "value": 5.0 }
+      ]
+    },
+    {
+      "id": "r_cunning",
+      "display_name": "Cunning",
+      "description": "Fortune favors the clever.",
+      "tier": "MINOR",
+      "gold_cost": 75,
+      "prerequisites": ["r_agility"],
+      "position": [826.67, 466.0],
+      "stat_modifiers": [
+        { "stat": "LUCK", "modifier_type": "FLAT", "value": 1.0 }
+      ]
+    },
+    {
+      "id": "r_sharpness",
+      "display_name": "Sharpness",
+      "description": "Hone your blades for deadlier strikes.",
+      "tier": "MINOR",
+      "gold_cost": 75,
+      "prerequisites": ["r_keen_eye"],
+      "position": [734.67, 888.0],
+      "stat_modifiers": [
+        { "stat": "PHYSICAL_ATTACK", "modifier_type": "FLAT", "value": 3.0 }
+      ]
+    },
+    {
+      "id": "r_precision",
+      "display_name": "Precision",
+      "description": "Strike with surgical accuracy.",
+      "tier": "MINOR",
+      "gold_cost": 100,
+      "prerequisites": ["r_cunning", "bridge_wr"],
+      "prerequisite_mode": "ANY",
+      "position": [716.0, 431.33],
+      "stat_modifiers": [
+        { "stat": "CRITICAL_RATE", "modifier_type": "FLAT", "value": 5.0 }
+      ]
+    },
+    {
+      "id": "r_swiftness",
+      "display_name": "Swiftness",
+      "description": "Blur of motion in combat.",
+      "tier": "MINOR",
+      "gold_cost": 100,
+      "prerequisites": ["r_sharpness", "bridge_mr"],
+      "prerequisite_mode": "ANY",
+      "position": [547.33, 956.67],
+      "stat_modifiers": [
+        { "stat": "SPEED", "modifier_type": "PERCENT", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "r_lethal",
+      "display_name": "Lethal",
+      "description": "Critical strikes become devastating.",
+      "tier": "MINOR",
+      "gold_cost": 150,
+      "prerequisites": ["r_precision"],
+      "position": [551.33, 463.33],
+      "stat_modifiers": [
+        { "stat": "CRITICAL_DAMAGE", "modifier_type": "PERCENT", "value": 20.0 }
+      ]
+    },
+    {
+      "id": "r_nimble",
+      "display_name": "Nimble",
+      "description": "10% chance to dodge incoming attacks.",
+      "tier": "MINOR",
+      "gold_cost": 150,
+      "prerequisites": ["r_swiftness"],
+      "position": [951.33, 1042.0],
+      "special_effect_id": "evasion"
+    },
+    {
+      "id": "r_first_strike",
+      "display_name": "First Strike",
+      "description": "Always act first in the opening round.",
+      "tier": "MINOR",
+      "gold_cost": 200,
+      "prerequisites": ["r_lethal"],
+      "position": [600.67, 544.67],
+      "special_effect_id": "first_strike"
+    },
+    {
+      "id": "r_fortune",
+      "display_name": "Fortune",
+      "description": "Double gold earned from battles.",
+      "tier": "MINOR",
+      "gold_cost": 200,
+      "prerequisites": ["r_nimble"],
+      "position": [772.67, 652.67],
+      "special_effect_id": "double_gold"
+    },
+    {
+      "id": "r_shadow_master",
+      "display_name": "Shadow Master",
+      "description": "The ultimate rogue — deadly and elusive.",
+      "tier": "MINOR",
+      "gold_cost": 500,
+      "prerequisites": ["r_first_strike", "r_fortune"],
+      "position": [692.67, 607.33],
+      "stat_modifiers": [
+        { "stat": "CRITICAL_RATE", "modifier_type": "FLAT", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "bridge_wm",
+      "display_name": "Mystic Guard",
+      "description": "Channel defensive energy into magical protection.",
+      "tier": "MINOR",
+      "gold_cost": 125,
+      "prerequisites": ["w_ironhide"],
+      "position": [84.67, 322.0],
+      "stat_modifiers": [
+        { "stat": "MAGICAL_DEFENSE", "modifier_type": "FLAT", "value": 3.0 }
+      ]
+    },
+    {
+      "id": "bridge_mw",
+      "display_name": "Arcane Fortitude",
+      "description": "Mana reinforces your body.",
+      "tier": "MINOR",
+      "gold_cost": 125,
+      "prerequisites": ["m_deep_pool"],
+      "position": [156.0, 550.0],
+      "stat_modifiers": [
+        { "stat": "MAX_HP", "modifier_type": "FLAT", "value": 10.0 }
+      ]
+    },
+    {
+      "id": "bridge_wr",
+      "display_name": "Predator",
+      "description": "Aggressive instincts quicken your reflexes.",
+      "tier": "MINOR",
+      "gold_cost": 125,
+      "prerequisites": ["w_brute_force"],
+      "position": [820.0, 342.0],
+      "stat_modifiers": [
+        { "stat": "SPEED", "modifier_type": "FLAT", "value": 2.0 }
+      ]
+    },
+    {
+      "id": "bridge_rw",
+      "display_name": "Iron Will",
+      "description": "Determination hardens your defenses.",
+      "tier": "MINOR",
+      "gold_cost": 125,
+      "prerequisites": ["r_lethal"],
+      "position": [604.0, 344.67],
+      "stat_modifiers": [
+        { "stat": "PHYSICAL_DEFENSE", "modifier_type": "FLAT", "value": 2.0 }
+      ]
+    },
+    {
+      "id": "bridge_mr",
+      "display_name": "Mental Acuity",
+      "description": "Keen magical awareness sharpens your luck.",
+      "tier": "MINOR",
+      "gold_cost": 125,
+      "prerequisites": ["m_focused_mind"],
+      "position": [449.33, 847.33],
+      "stat_modifiers": [
+        { "stat": "LUCK", "modifier_type": "FLAT", "value": 1.0 }
+      ]
+    },
+    {
+      "id": "bridge_rm",
+      "display_name": "Mystic Flow",
+      "description": "Fluid movement channels magical energy.",
+      "tier": "MINOR",
+      "gold_cost": 125,
+      "prerequisites": ["r_nimble"],
+      "position": [508.67, 1085.33],
+      "stat_modifiers": [
+        { "stat": "MAX_MP", "modifier_type": "FLAT", "value": 5.0 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/quest_objective.gd" id="2"]
+
+[sub_resource type="Resource" id="obj_talk_hermit"]
+script = ExtResource("2")
+objective_type = 2
+description = "Find the hermit hiding in the sewers and hear them out"
+target_id = "hermit"
+target_count = 1
+
+[resource]
+script = ExtResource("1")
+id = "hermit_warning"
+display_name = "The Hermit's Warning"
+description = "Something drove a hermit into the sewers beneath the old district. The guild wants to know what they saw."
+objectives = [SubResource("obj_talk_hermit")]
+reward_gold = 25
+reward_xp = 20
+quest_giver_npc_id = ""
+turn_in_npc_id = ""
+is_main_quest = false
+is_repeatable = true
+auto_accept = false
+dungeon_template = "hermit_warning"

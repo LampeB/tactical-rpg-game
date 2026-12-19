@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_fqevq"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_6xshy"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_6q56j"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_znq7r"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_ns739"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/leather_boots.png" id="6_guo5o"]
+
+[sub_resource type="Resource" id="Resource_fw9bt"]
+script = ExtResource("3_6q56j")
+stat = 2
+value = 12.0
+
+[sub_resource type="Resource" id="Resource_r4ypb"]
+script = ExtResource("3_6q56j")
+stat = 8
+value = 6.0
+
+[resource]
+script = ExtResource("1_fqevq")
+id = "leather_boots_epic"
+display_name = "Leather Boots"
+description = "Soft-soled boots that make no sound. Perfect for those who strike first."
+icon = ExtResource("6_guo5o")
+item_type = 1
+category = 11
+rarity = 5
+armor_slot = 11
+shape = ExtResource("5_ns739")
+stat_modifiers = Array[ExtResource("3_6q56j")]([SubResource("Resource_fw9bt"), SubResource("Resource_r4ypb")])
+base_price = 154

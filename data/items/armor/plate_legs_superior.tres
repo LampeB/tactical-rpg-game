@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_vplds"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_65dhn"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_03szt"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_hshbz"]
+[ext_resource type="Resource" path="res://data/shapes/shape_l.tres" id="5_7lezp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/plate_legs.png" id="6_8vp34"]
+
+[sub_resource type="Resource" id="Resource_t50s8"]
+script = ExtResource("3_03szt")
+stat = 5
+value = 18.0
+
+[sub_resource type="Resource" id="Resource_6ygbw"]
+script = ExtResource("3_03szt")
+stat = 7
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_iawb8"]
+script = ExtResource("3_03szt")
+stat = 0
+value = 26.0
+
+[sub_resource type="Resource" id="Resource_g5sqh"]
+script = ExtResource("3_03szt")
+stat = 2
+value = -5.0
+
+[resource]
+script = ExtResource("1_vplds")
+id = "plate_legs_superior"
+display_name = "Plate Greaves"
+description = "Massive leg plates bolted to a steel frame. Standing ground has never been easier."
+icon = ExtResource("6_8vp34")
+item_type = 1
+category = 10
+rarity = 4
+armor_slot = 10
+shape = ExtResource("5_7lezp")
+stat_modifiers = Array[ExtResource("3_03szt")]([SubResource("Resource_t50s8"), SubResource("Resource_6ygbw"), SubResource("Resource_iawb8"), SubResource("Resource_g5sqh")])
+base_price = 255

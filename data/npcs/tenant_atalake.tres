@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="NpcData" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_wr0"]
+script = ExtResource("4")
+speaker_npc_id = "player"
+text = "We found records in the landlord's office. Lord Atalake paid the contractor in full — the landlord embezzled the funds. The collapse was not Atalake's doing."
+
+[sub_resource type="Resource" id="line_wr1"]
+script = ExtResource("4")
+speaker_npc_id = "tenant_atalake"
+text = "Then it was not his fault. I spent a year holding a dead man responsible for my daughter's death. All that hatred, and none of it owed."
+
+[sub_resource type="Resource" id="line_wr2"]
+script = ExtResource("4")
+speaker_npc_id = "tenant_atalake"
+text = "I did threaten him. I went to his manor and made sure he knew my feelings. But I left him alive — and I left him something."
+
+[sub_resource type="Resource" id="line_wr3"]
+script = ExtResource("4")
+speaker_npc_id = "tenant_atalake"
+text = "A wooden doll. I found it in the rubble weeks after the collapse. I thought it was the girl's. I gave it to him as a reminder of what his building had cost. I have regretted it since."
+
+[sub_resource type="Resource" id="line_m0"]
+script = ExtResource("4")
+speaker_npc_id = "player"
+text = "You threatened Lord Atalake on the day he died. A witness placed you at the manor."
+
+[sub_resource type="Resource" id="line_m1"]
+script = ExtResource("4")
+speaker_npc_id = "tenant_atalake"
+text = "Yes. I was there. His building killed my daughter — I believed he had cheapened the materials to save money. I wanted him to understand what he had done."
+
+[sub_resource type="Resource" id="line_m2"]
+script = ExtResource("4")
+speaker_npc_id = "tenant_atalake"
+text = "But I did not kill him. I am a grieving father, not a murderer. When I left the manor, he was standing alive at his desk."
+
+[sub_resource type="Resource" id="line_m3"]
+script = ExtResource("4")
+speaker_npc_id = "tenant_atalake"
+text = "I did leave him something. A carved wooden doll I found in the rubble after the collapse. I thought it was the girl's. I wanted him to carry that weight."
+
+[sub_resource type="Resource" id="line_d0"]
+script = ExtResource("4")
+speaker_npc_id = "tenant_atalake"
+text = "Small — carved from dark wood with a grain I had never seen before. I found it buried in the cellar rubble, weeks after the building came down."
+
+[sub_resource type="Resource" id="line_d1"]
+script = ExtResource("4")
+speaker_npc_id = "tenant_atalake"
+text = "If it is still in the manor, it would be with the children. Atalake's youngest was always in the east wing. He collected odd things."
+
+[sub_resource type="Resource" id="choice_ask_doll"]
+script = ExtResource("3")
+text = "Tell us about the doll."
+next_conversation_id = "doll"
+
+[sub_resource type="Resource" id="choice_arrest_direct"]
+script = ExtResource("3")
+text = "You're coming with us."
+action = "end"
+set_flag = "atalake_p2_complete"
+set_flag_value = true
+
+[sub_resource type="Resource" id="choice_arrest_from_doll"]
+script = ExtResource("3")
+text = "We'll look into it. Come with us."
+action = "end"
+set_flag = "atalake_p2_complete"
+set_flag_value = true
+
+[sub_resource type="Resource" id="conv_with_records"]
+script = ExtResource("2")
+id = "with_records"
+condition_flag = "found_payment_records"
+condition_value = "true"
+lines = Array[DialogueLine]([SubResource("line_wr0"), SubResource("line_wr1"), SubResource("line_wr2"), SubResource("line_wr3")])
+choices = [SubResource("choice_ask_doll"), SubResource("choice_arrest_direct")]
+
+[sub_resource type="Resource" id="conv_main"]
+script = ExtResource("2")
+id = "main"
+lines = Array[DialogueLine]([SubResource("line_m0"), SubResource("line_m1"), SubResource("line_m2"), SubResource("line_m3")])
+choices = [SubResource("choice_ask_doll"), SubResource("choice_arrest_direct")]
+
+[sub_resource type="Resource" id="conv_doll"]
+script = ExtResource("2")
+id = "doll"
+lines = Array[DialogueLine]([SubResource("line_d0"), SubResource("line_d1")])
+choices = [SubResource("choice_arrest_from_doll")]
+
+[resource]
+script = ExtResource("1")
+id = "tenant_atalake"
+display_name = "Edric Voss"
+model_color = Color(0.38, 0.32, 0.28, 1)
+conversations = [SubResource("conv_with_records"), SubResource("conv_main"), SubResource("conv_doll")]

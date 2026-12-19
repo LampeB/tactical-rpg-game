@@ -1,8 +1,19 @@
-[gd_resource type="Resource" script_class="NpcData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="NpcData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "tavern_keeper"
+text = "Welcome to the Wayward Flask! I keep track of adventurers passing through."
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "tavern_keeper"
+text = "Need to reorganize your party? I can help with that."
 
 [sub_resource type="Resource" id="choice_manage"]
 script = ExtResource("3")
@@ -17,7 +28,7 @@ action = "end"
 [sub_resource type="Resource" id="conv_greeting"]
 script = ExtResource("2")
 id = "greeting"
-lines = ["Welcome to the Wayward Flask! I keep track of adventurers passing through.", "Need to reorganize your party? I can help with that."]
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1")])
 choices = [SubResource("choice_manage"), SubResource("choice_bye")]
 
 [resource]

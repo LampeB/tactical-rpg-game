@@ -487,11 +487,20 @@ func execute_skill(source: CombatEntity, skill: SkillData, targets: Array) -> Di
 	if skill.heal_amount > 0 or skill.heal_percent > 0.0:
 		for t_i in range(targets.size()):
 			var target: CombatEntity = targets[t_i]
-			if target.is_dead:
-				continue
 			var heal_val: int = DamageCalculator.calculate_healing(
 				skill.heal_amount, skill.heal_percent, target.max_hp,
 			)
+			if target.is_dead:
+				# Healing a KO'd ally revives them at the healed amount.
+				target.is_dead = false
+				target.current_hp = clampi(heal_val, 1, target.max_hp)
+				log_message.emit(
+					"%s is back on their feet with %d HP!" % [target.entity_name, target.current_hp],
+					Color(1.0, 0.84, 0.0),
+				)
+				result.target_results.append(
+					{"target": target, "heal": target.current_hp, "revived": true})
+				continue
 			var actual_heal: int = target.heal(heal_val)
 			log_message.emit(
 				"%s uses %s — %s recovers %d HP" % [source.entity_name, skill.display_name, target.entity_name, actual_heal],

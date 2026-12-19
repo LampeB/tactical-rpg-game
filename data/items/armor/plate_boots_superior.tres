@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_0m0kw"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_bfn8a"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_47x7b"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_zfcyj"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x3.tres" id="5_7mf6z"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/plate_boots.png" id="6_96xi8"]
+
+[sub_resource type="Resource" id="Resource_kab60"]
+script = ExtResource("3_47x7b")
+stat = 5
+value = 13.0
+
+[sub_resource type="Resource" id="Resource_xuqow"]
+script = ExtResource("3_47x7b")
+stat = 0
+value = 21.0
+
+[sub_resource type="Resource" id="Resource_gaxq6"]
+script = ExtResource("3_47x7b")
+stat = 2
+value = -5.0
+
+[resource]
+script = ExtResource("1_0m0kw")
+id = "plate_boots_superior"
+display_name = "Plate Sabatons"
+description = "Armored boots of solid steel. Each step shakes the earth."
+icon = ExtResource("6_96xi8")
+item_type = 1
+category = 11
+rarity = 4
+armor_slot = 11
+shape = ExtResource("5_7mf6z")
+stat_modifiers = Array[ExtResource("3_47x7b")]([SubResource("Resource_kab60"), SubResource("Resource_xuqow"), SubResource("Resource_gaxq6")])
+base_price = 187

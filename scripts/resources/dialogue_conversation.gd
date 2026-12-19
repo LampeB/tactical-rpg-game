@@ -6,6 +6,6 @@ extends Resource
 @export var id: String = ""
 @export var condition_flag: String = ""    ## Show only when GameManager flag matches condition_value.
 @export var condition_value: Variant = true
-@export var lines: Array[String] = []     ## Lines of NPC dialogue, shown one at a time.
+@export var lines: Array[DialogueLine] = []  ## Dialogue lines, each attributed to a speaker.
 @export var choices: Array[DialogueChoice] = []  ## Player choices shown after all lines.
 @export var auto_next_id: String = ""     ## If no choices, jump to this conversation id ("" = end).

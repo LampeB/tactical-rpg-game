@@ -271,7 +271,7 @@ class VoxelGenBattleDriver:
 		world.add_child(we)
 
 	func _swap_heroes(battle: Node) -> void:
-		var sprites: Dictionary = battle.get("_entity_sprites")
+		var sprites: Dictionary = _get_sprites(battle)
 		for entity in sprites.keys():
 			var ce: CombatEntity = entity
 			if ce.is_player and ce.character_data != null:
@@ -338,7 +338,7 @@ class VoxelGenBattleDriver:
 			battle.call("_on_action_chosen", Enums.CombatAction.ATTACK, null, Enums.TargetType.SINGLE_ENEMY, null)
 			_step = 2
 		elif _step == 2 and dt > 4.2:
-			var sprites: Dictionary = battle.get("_entity_sprites")
+			var sprites: Dictionary = _get_sprites(battle)
 			for e in sprites.keys():
 				if not (e as CombatEntity).is_player:
 					battle.call("_on_sprite_clicked", e)
@@ -348,7 +348,7 @@ class VoxelGenBattleDriver:
 			_step = 4
 		elif _step == 4:
 			# orbit around the first enemy for 5 s, then quit
-			var sprites2: Dictionary = battle.get("_entity_sprites")
+			var sprites2: Dictionary = _get_sprites(battle)
 			var target: Vector3 = MissionLauncher.BATTLE_ARENA_CENTER + Vector3(3, 0, -3)
 			for e in sprites2.keys():
 				if not (e as CombatEntity).is_player:
@@ -376,7 +376,7 @@ class VoxelGenBattleDriver:
 		if battle == null or not battle.has_method("_on_category_selected"):
 			return
 		_frames += 1
-		if not _swapped and battle.get("_entity_sprites") != null and not (battle.get("_entity_sprites") as Dictionary).is_empty():
+		if not _swapped and _get_sprites(battle) != null and not (_get_sprites(battle) as Dictionary).is_empty():
 			_swapped = true
 			_dungeon_lighting(battle)
 			_swap_heroes(battle)
@@ -409,7 +409,7 @@ class VoxelGenBattleDriver:
 				if _frames == 13:
 					_snap("choix_cible")
 				if _frames == 14:
-					var sprites: Dictionary = battle.get("_entity_sprites")
+					var sprites: Dictionary = _get_sprites(battle)
 					for e in sprites.keys():
 						if not (e as CombatEntity).is_player:
 							battle.call("_on_sprite_clicked", e)
@@ -442,3 +442,11 @@ class VoxelGenBattleDriver:
 					_snap("vue_ensemble")
 				if _frames > 13:
 					get_tree().quit()
+
+
+## Sprites live in the battle's CombatOrchestrator since the orchestrator refactor.
+func _get_sprites(battle: Node) -> Variant:
+	var orch: Node = battle.get("_orchestrator")
+	if orch == null:
+		return null
+	return orch.get("_entity_sprites")

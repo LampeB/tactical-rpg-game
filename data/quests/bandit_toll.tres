@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/quest_objective.gd" id="2"]
+
+[sub_resource type="Resource" id="obj_kill_bandits"]
+script = ExtResource("2")
+objective_type = 0
+description = "Kill 4 bandits terrorizing the old mine"
+target_id = "bandit"
+target_count = 4
+
+[resource]
+script = ExtResource("1")
+id = "bandit_toll"
+display_name = "Bandit Toll"
+description = "A gang of bandits has holed up in the old mine, shaking down anyone who passes. The guild wants their numbers thinned."
+objectives = [SubResource("obj_kill_bandits")]
+reward_gold = 35
+reward_xp = 25
+quest_giver_npc_id = ""
+turn_in_npc_id = ""
+is_main_quest = false
+is_repeatable = true
+auto_accept = false
+dungeon_template = "bandit_toll"

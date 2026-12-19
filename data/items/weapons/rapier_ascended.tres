@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_xqe6i"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_4o5jj"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_7ciw4"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_9voky"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_a29hm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/rapier.png" id="6_gmkqz"]
+[ext_resource type="Resource" path="res://data/skills/backstab_iii.tres" id="7_zooh6"]
+
+[sub_resource type="Resource" id="Resource_g6vlo"]
+script = ExtResource("3_7ciw4")
+stat = 4
+value = 17.0
+
+[sub_resource type="Resource" id="Resource_nlpdg"]
+script = ExtResource("3_7ciw4")
+stat = 8
+value = 21.0
+
+[resource]
+script = ExtResource("1_xqe6i")
+id = "rapier_ascended"
+display_name = "Rapier"
+description = "A thin thrusting sword that finds gaps in any defense."
+icon = ExtResource("6_gmkqz")
+rarity = 7
+hand_slots_required = 1
+armor_slot = 0
+shape = ExtResource("5_a29hm")
+stat_modifiers = Array[ExtResource("3_7ciw4")]([SubResource("Resource_g6vlo"), SubResource("Resource_nlpdg")])
+base_power = 17
+base_price = 429

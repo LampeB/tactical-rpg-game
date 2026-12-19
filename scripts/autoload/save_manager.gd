@@ -2,7 +2,7 @@ extends Node
 ## Handles serialization/deserialization of game state to/from JSON.
 ## Supports 5 manual save slots + 1 auto-save slot, each with a ring-buffer history.
 
-const SAVE_VERSION := 10  # +dungeon_states
+const SAVE_VERSION := 11  # +quest_items
 const MAX_SLOTS := 5
 const MAX_HISTORY := 5
 const AUTO_HISTORY := 3
@@ -340,7 +340,7 @@ func _serialize() -> Dictionary:
 		"gold": GameManager.gold,
 		"story_flags": GameManager.story_flags.duplicate(),
 		"completed_missions": Array(GameManager.completed_missions),
-		"roster": party.roster.keys(),
+		"roster": _serialize_roster(party.roster),
 		"squad": Array(party.squad),
 		"stash": _serialize_stash(party.stash),
 		"grid_inventories": _serialize_grid_inventories(party.grid_inventories),
@@ -352,6 +352,7 @@ func _serialize() -> Dictionary:
 		"location": GameManager.current_location_name,
 		"map_id": GameManager.current_map_id,
 		"dungeon_states": DungeonManager.serialize(),
+		"quest_items": party.quest_items.duplicate(),
 	}
 
 
@@ -363,6 +364,41 @@ func _get_overworld_position() -> Vector3:
 	if saved is Vector2:
 		return Vector3(saved.x / Constants.PIXEL_TO_WORLD, 0.0, saved.y / Constants.PIXEL_TO_WORLD)
 	return Vector3.ZERO
+
+## Restores saved base stats onto a freshly duplicated roster CharacterData.
+## Missing keys keep the database defaults (forward/backward compatible).
+func _apply_roster_stats(cd: CharacterData, entry: Dictionary) -> void:
+	cd.max_hp           = int(entry.get("max_hp", cd.max_hp))
+	cd.max_mp           = int(entry.get("max_mp", cd.max_mp))
+	cd.speed            = int(entry.get("speed", cd.speed))
+	cd.luck             = int(entry.get("luck", cd.luck))
+	cd.physical_attack  = int(entry.get("physical_attack", cd.physical_attack))
+	cd.physical_defense = int(entry.get("physical_defense", cd.physical_defense))
+	cd.magical_attack   = int(entry.get("magical_attack", cd.magical_attack))
+	cd.magical_defense  = int(entry.get("magical_defense", cd.magical_defense))
+
+
+## Serializes roster entries with their base stats. Roster CharacterData are
+## save-local duplicates whose stats can be permanently mutated (Deviled
+## Bargain costs, future level-ups) — ids alone would lose those changes.
+func _serialize_roster(roster: Dictionary) -> Array:
+	var result: Array = []
+	var ids: Array = roster.keys()
+	for i in range(ids.size()):
+		var cd: CharacterData = roster[ids[i]]
+		result.append({
+			"id": cd.id,
+			"max_hp": cd.max_hp,
+			"max_mp": cd.max_mp,
+			"speed": cd.speed,
+			"luck": cd.luck,
+			"physical_attack": cd.physical_attack,
+			"physical_defense": cd.physical_defense,
+			"magical_attack": cd.magical_attack,
+			"magical_defense": cd.magical_defense,
+		})
+	return result
+
 
 func _serialize_stash(stash: Array) -> Array:
 	var result: Array = []
@@ -448,6 +484,12 @@ func _deserialize(data: Dictionary) -> void:
 
 	DungeonManager.deserialize(data.get("dungeon_states", {}))
 
+	# Restore quest items (added in SAVE_VERSION 11; default to empty for older saves).
+	var saved_quest_items: Dictionary = data.get("quest_items", {})
+	party.quest_items.clear()
+	for item_id in saved_quest_items:
+		party.quest_items[str(item_id)] = int(saved_quest_items[item_id])
+
 
 ## Reconstruct a Party from save data. Pure data transformation — no side effects.
 func _build_party(data: Dictionary) -> Party:
@@ -471,13 +513,18 @@ func _build_party(data: Dictionary) -> Party:
 			"purchased_cells": cells,
 		}
 
-	var roster_ids: Array = data.get("roster", [])
-	for char_id in roster_ids:
-		var character: CharacterData = CharacterDatabase.get_character(str(char_id))
+	# Roster entries are Dictionaries with per-character stats (current format)
+	# or bare id Strings (legacy saves — stats fall back to database values).
+	var roster_entries: Array = data.get("roster", [])
+	for entry in roster_entries:
+		var char_id: String = str(entry.get("id", "")) if entry is Dictionary else str(entry)
+		var character: CharacterData = CharacterDatabase.get_character(char_id)
 		if character:
-			party.add_to_roster(character)
+			party.add_to_roster(character)  # stores a save-local duplicate
+			if entry is Dictionary:
+				_apply_roster_stats(party.roster[char_id], entry)
 		else:
-			DebugLogger.log_warn("Character not found: %s" % str(char_id), "SaveManager")
+			DebugLogger.log_warn("Character not found: %s" % char_id, "SaveManager")
 
 	var squad_ids: Array = data.get("squad", [])
 	var typed_squad: Array[String] = []

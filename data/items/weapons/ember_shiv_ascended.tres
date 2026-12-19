@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_yr5tn"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_yl3xs"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_365w9"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_of3n9"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_kuwll"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/ember_shiv.png" id="6_vxgsy"]
+[ext_resource type="Resource" path="res://data/status_effects/burn.tres" id="7_vqpjr"]
+[ext_resource type="Resource" path="res://data/skills/backstab_iii.tres" id="8_gvnza"]
+
+[sub_resource type="Resource" id="Resource_ngfl4"]
+script = ExtResource("3_365w9")
+stat = 4
+value = 13.0
+
+[sub_resource type="Resource" id="Resource_ll03k"]
+script = ExtResource("3_365w9")
+stat = 2
+value = 17.0
+
+[resource]
+script = ExtResource("1_yr5tn")
+id = "ember_shiv_ascended"
+display_name = "Ember Shiv"
+description = "A red-hot sliver of metal that sears flesh on contact. Quick and agonizing."
+icon = ExtResource("6_vxgsy")
+category = 4
+rarity = 7
+hand_slots_required = 1
+armor_slot = 4
+shape = ExtResource("5_kuwll")
+stat_modifiers = Array[ExtResource("3_365w9")]([SubResource("Resource_ngfl4"), SubResource("Resource_ll03k")])
+base_power = 13
+innate_status_effect = ExtResource("7_vqpjr")
+innate_status_effect_chance = 0.55
+innate_status_stacks = 3
+innate_crit_status_stacks = 4
+granted_skills = Array[ExtResource("4_of3n9")]([ExtResource("8_gvnza")])
+base_price = 407

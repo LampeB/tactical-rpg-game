@@ -1,8 +1,39 @@
-[gd_resource type="Resource" script_class="NpcData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="NpcData" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "weaver"
+text = "Traveler. I am the Weaver — one who bends the seams of space to fit more within less."
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "weaver"
+text = "You can expand individual cells from your inventory screen. Come to me only when you are ready to forge a finer vessel entirely."
+
+[sub_resource type="Resource" id="line_u0"]
+script = ExtResource("4")
+speaker_npc_id = "weaver"
+text = "Ah — you seek a finer vessel. A superior pack begins larger and can grow further than what you carry now."
+
+[sub_resource type="Resource" id="line_u1"]
+script = ExtResource("4")
+speaker_npc_id = "weaver"
+text = "It requires gold and a Spatial Rune — a crystallized fragment of compressed space. Your current possessions will transfer, though some may not fit the new shape."
+
+[sub_resource type="Resource" id="line_u2"]
+script = ExtResource("4")
+speaker_npc_id = "weaver"
+text = "Say the word, and it is done."
+
+[sub_resource type="Resource" id="line_r0"]
+script = ExtResource("4")
+speaker_npc_id = "weaver"
+text = "A Spatial Rune, you say? I happen to have one. Take it — you will need it when you are ready to ascend."
 
 [sub_resource type="Resource" id="choice_bye"]
 script = ExtResource("3")
@@ -43,19 +74,19 @@ next_conversation_id = "greeting"
 [sub_resource type="Resource" id="conv_greeting"]
 script = ExtResource("2")
 id = "greeting"
-lines = ["Traveler. I am the Weaver — one who bends the seams of space to fit more within less.", "You can expand individual cells from your inventory screen. Come to me only when you are ready to forge a finer vessel entirely."]
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1")])
 choices = [SubResource("choice_ask_upgrade"), SubResource("choice_give_rune"), SubResource("choice_bye")]
 
 [sub_resource type="Resource" id="conv_unlock_offer"]
 script = ExtResource("2")
 id = "unlock_offer"
-lines = ["Ah — you seek a finer vessel. A superior pack begins larger and can grow further than what you carry now.", "It requires gold and a Spatial Rune — a crystallized fragment of compressed space. Your current possessions will transfer, though some may not fit the new shape.", "Say the word, and it is done."]
+lines = Array[DialogueLine]([SubResource("line_u0"), SubResource("line_u1"), SubResource("line_u2")])
 choices = [SubResource("choice_unlock_confirm"), SubResource("choice_back_from_unlock")]
 
 [sub_resource type="Resource" id="conv_give_rune"]
 script = ExtResource("2")
 id = "give_rune"
-lines = ["A Spatial Rune, you say? I happen to have one. Take it — you will need it when you are ready to ascend."]
+lines = Array[DialogueLine]([SubResource("line_r0")])
 choices = [SubResource("choice_rune_confirm"), SubResource("choice_rune_decline")]
 
 [resource]

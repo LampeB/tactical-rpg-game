@@ -1,8 +1,19 @@
-[gd_resource type="Resource" script_class="NpcData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="NpcData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "hunter"
+text = "Hail, traveler. I am Kael — hunter and warden of these lands."
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "hunter"
+text = "The wilds grow quiet when too many beasts are slain. If you need a challenge, I can drive them out of hiding again."
 
 [sub_resource type="Resource" id="choice_respawn"]
 script = ExtResource("3")
@@ -17,7 +28,7 @@ action = "end"
 [sub_resource type="Resource" id="conv_greeting"]
 script = ExtResource("2")
 id = "greeting"
-lines = ["Hail, traveler. I am Kael — hunter and warden of these lands.", "The wilds grow quiet when too many beasts are slain. If you need a challenge, I can drive them out of hiding again."]
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1")])
 choices = [SubResource("choice_respawn"), SubResource("choice_bye")]
 
 [resource]

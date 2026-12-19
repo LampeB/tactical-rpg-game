@@ -31,6 +31,8 @@ signal gold_changed(new_amount: int)
 
 # === LOOT ===
 @warning_ignore("unused_signal")
+signal loot_screen_shown()
+@warning_ignore("unused_signal")
 signal loot_screen_closed()
 
 # === SAVE/LOAD ===
@@ -39,9 +41,6 @@ signal game_saved()
 @warning_ignore("unused_signal")
 signal game_loaded()
 
-# === OVERWORLD ===
-@warning_ignore("unused_signal")
-signal location_prompt_visible(visible: bool, location_name: String)
 @warning_ignore("unused_signal")
 signal show_message(message: String)
 
@@ -67,9 +66,11 @@ signal quest_progressed(quest_id: String, objective_index: int, current: int, ta
 @warning_ignore("unused_signal")
 signal quest_completed(quest_id: String)
 @warning_ignore("unused_signal")
-signal quest_failed(quest_id: String)
-@warning_ignore("unused_signal")
 signal quest_available(quest_id: String)
+@warning_ignore("unused_signal")
+signal quest_item_collected(item_id: String)
+@warning_ignore("unused_signal")
+signal quest_phase_advanced(quest_id: String, new_phase_idx: int)
 
 # === DUNGEON ===
 @warning_ignore("unused_signal")

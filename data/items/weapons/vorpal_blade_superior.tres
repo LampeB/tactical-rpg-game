@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_60ts6"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_e8an7"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_vl162"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_vzcof"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_ttpts"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/vorpal_blade.png" id="6_x0adz"]
+[ext_resource type="Resource" path="res://data/skills/power_strike_ii.tres" id="7_fvxtl"]
+
+[sub_resource type="Resource" id="Resource_wdbk0"]
+script = ExtResource("3_vl162")
+stat = 4
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_354o4"]
+script = ExtResource("3_vl162")
+stat = 8
+value = 26.0
+
+[sub_resource type="Resource" id="Resource_90f8l"]
+script = ExtResource("3_vl162")
+stat = 9
+value = 39.0
+
+[resource]
+script = ExtResource("1_60ts6")
+id = "vorpal_blade_superior"
+display_name = "Vorpal Blade"
+description = "A blade so sharp it finds vital points on its own. Devastating on a lucky strike."
+icon = ExtResource("6_x0adz")
+rarity = 4
+hand_slots_required = 1
+armor_slot = 0
+shape = ExtResource("5_ttpts")
+stat_modifiers = Array[ExtResource("3_vl162")]([SubResource("Resource_wdbk0"), SubResource("Resource_354o4"), SubResource("Resource_90f8l")])
+base_power = 8
+granted_skills = Array[ExtResource("4_vzcof")]([ExtResource("7_fvxtl")])
+base_price = 272

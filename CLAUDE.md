@@ -7,7 +7,12 @@ The project has a Notion workspace synced via the **Claude AI Notion connector**
 ### Notion IDs
 - **Root page**: `3147700f-d0fb-8147-85dc-e1bb6aba4513` (Tactical RPG)
 - **Tasks database data source**: `fe3e9c59-0d0b-4072-a5ee-96051dc534b9`
-- **Tasks database columns**: Name (title), Status (Todo/In Progress/Done), Category (UI, Items, Combat, World, Audio, Story, Gamepad, Localisation, QoL, Map Editor, Prerequisites)
+- **Tasks database columns** (verified against the live schema 2026-10-24):
+  - `Name` (title)
+  - `Status` — Todo, In Progress, Done, **Canceled**, **OnHold**
+  - `Category` — UI, Items, Combat, World, Audio, Story, Gamepad, Localisation, QoL, Map Editor, Prerequisites, **Terrain**, **Cleanup**
+  - `Priority` — High, Medium, Low
+  - `Date` (date)
 
 ### Documentation Pages (under root)
 - Architecture Overview
@@ -81,6 +86,42 @@ The Notion search API only returns ~10 results per semantic query — **it canno
 - To create DB rows (tasks): `mcp__claude_ai_Notion__notion-create-pages` with `parent.data_source_id`
 - To update pages: `mcp__claude_ai_Notion__notion-update-page`
 - To read pages: `mcp__claude_ai_Notion__notion-fetch`
+
+## Godot MCP — Visual Verification Bridge (since 2026-10-24)
+
+This project has the `godot-mcp` server wired up (hybridindie, v2026.10.20.1). It lets Claude **see** the editor and the running game, inject input, and read debug output — instead of writing code blind.
+
+### THE CRITICAL CONSTRAINT — read this before spawning parallel agents
+
+**The bridge has a single holder.** There is exactly ONE Godot editor. Two agents calling `godot_runtime_play_scene` at the same time will fight over the debugger session, the runtime probe will drop, and recovery requires a **manual editor restart** by the user.
+
+- Only **one agent at a time** may use `runtime` / `input` / `testing` toolsets.
+- Other agents must work on verifiable-by-other-means tasks: Python generation, GUT tests, static analysis, data/resource edits.
+- Every task page states whether it needs the bridge. Honour it.
+- If you are a parallel agent and the bridge is busy, do NOT "just try it" — you will break the other agent's session.
+
+### Protocol (mandatory order)
+
+1. `godot_health_check` — confirm `bridge_connected: true` (needs the editor OPEN)
+2. `godot_list_toolsets` — toolsets are **gated**; only `core` and `inspection` are on by default
+3. `godot_enable_toolset("<category>")` — accepts a comma-separated list or a bundle (`author` / `playtest` / `ship`)
+4. Only then call the tools. A gated tool fails with `Tool '<name>' is not enabled` — there is no fallback.
+
+Mutating tools accept `dry_run=True`; destructive ones require `confirm=True`.
+
+### Setup already done — do NOT redo
+
+- Addon tracked at `addons/godot_mcp/`, enabled in `project.godot`
+- `MCPRuntimeProbe` registered **last** in the `[autoload]` list (order matters in this project)
+- Server registered under **both** `e:/` and `E:/` project keys in `.claude.json` (Windows drive-letter case creates two separate entries — this bit us once)
+
+### Gotchas learned the hard way
+
+- A **play/stop/play cycle exhausts the debugger session cap** → `probe is not connected`. Retrying is useless; the user must restart the Godot editor.
+- Registering the probe autoload does not take effect in play sessions until the editor restarts.
+- `dungeon_world.tscn` builds its rooms at runtime, so the **editor 3D viewport is empty**. Only a running capture shows the dungeon.
+- The editor screenshot also reads the Sortie / Débogueur panels — a usable diagnostic channel on its own, with no play session needed.
+- The user's Godot editor is **in French**. Give editor menu paths in French (`Plugins` → **Extensions**, `Project Settings` → **Paramètres du projet**).
 
 ## GDScript Rules
 

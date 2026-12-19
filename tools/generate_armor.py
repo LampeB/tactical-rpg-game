@@ -42,8 +42,11 @@ RARITIES = [
     {"name": "uncommon",  "enum_val": 1, "power_mult": 1.4,  "price_mult": 1.56},
     {"name": "rare",      "enum_val": 2, "power_mult": 1.8,  "price_mult": 2.04},
     {"name": "elite",     "enum_val": 3, "power_mult": 2.2,  "price_mult": 2.64},
-    {"name": "legendary", "enum_val": 4, "power_mult": 3.0,  "price_mult": 3.60},
-    {"name": "unique",    "enum_val": 5, "power_mult": 4.0,  "price_mult": 4.80},
+    {"name": "superior",  "enum_val": 4, "power_mult": 2.6,  "price_mult": 3.40},
+    {"name": "epic",      "enum_val": 5, "power_mult": 3.0,  "price_mult": 4.40},
+    {"name": "legendary", "enum_val": 6, "power_mult": 3.6,  "price_mult": 5.70},
+    {"name": "ascended",  "enum_val": 7, "power_mult": 4.2,  "price_mult": 7.40},
+    {"name": "unique",    "enum_val": 8, "power_mult": 5.0,  "price_mult": 9.60},
 ]
 
 # --- Shape paths ---
@@ -56,13 +59,29 @@ SHAPES = {
     "l":   "res://data/shapes/shape_l.tres",
 }
 
-# --- Icon paths (placeholder per slot) ---
+# --- Icon paths per armor type ID ---
+# cloth_legs and chain_legs have no dedicated sprite; fall back to same-weight boots.
 ICONS = {
-    SLOT_HELMET:     "res://assets/sprites/items/helmet_common.png",
-    SLOT_CHESTPLATE: "res://assets/sprites/items/chestplate_common.png",
-    SLOT_GLOVES:     "res://assets/sprites/items/chestplate_common.png",  # placeholder
-    SLOT_LEGS:       "res://assets/sprites/items/boots_common.png",       # placeholder
-    SLOT_BOOTS:      "res://assets/sprites/items/boots_common.png",
+    "cloth_helmet":       "res://assets/sprites/items/cloth_helmet.png",
+    "leather_helmet":     "res://assets/sprites/items/leather_helmet.png",
+    "chain_helmet":       "res://assets/sprites/items/chain_helmet.png",
+    "plate_helmet":       "res://assets/sprites/items/plate_helmet.png",
+    "cloth_chestplate":   "res://assets/sprites/items/cloth_chestplate.png",
+    "leather_chestplate": "res://assets/sprites/items/leather_chestplate.png",
+    "chain_chestplate":   "res://assets/sprites/items/chain_chestplate.png",
+    "plate_chestplate":   "res://assets/sprites/items/plate_chestplate.png",
+    "cloth_gloves":       "res://assets/sprites/items/cloth_gloves.png",
+    "leather_gloves":     "res://assets/sprites/items/leather_gloves.png",
+    "chain_gloves":       "res://assets/sprites/items/chain_gloves.png",
+    "plate_gloves":       "res://assets/sprites/items/plate_gloves.png",
+    "cloth_legs":         "res://assets/sprites/items/cloth_boots.png",
+    "leather_legs":       "res://assets/sprites/items/leather_legs.png",
+    "chain_legs":         "res://assets/sprites/items/chain_boots.png",
+    "plate_legs":         "res://assets/sprites/items/plate_legs.png",
+    "cloth_boots":        "res://assets/sprites/items/cloth_boots.png",
+    "leather_boots":      "res://assets/sprites/items/leather_boots.png",
+    "chain_boots":        "res://assets/sprites/items/chain_boots.png",
+    "plate_boots":        "res://assets/sprites/items/plate_boots.png",
 }
 
 # --- Armor type definitions ---
@@ -267,7 +286,7 @@ def generate_tres(armor: dict, rarity: dict) -> str:
     eid_shape = add_ext("Resource", shape_path)
 
     # Icon
-    icon_path = ICONS[slot]
+    icon_path = ICONS[a["id"]]
     eid_icon = add_ext("Texture2D", icon_path)
 
     # Build ext_resource section

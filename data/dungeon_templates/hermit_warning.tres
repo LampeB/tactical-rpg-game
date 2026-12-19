@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="DungeonGenTemplate" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_gen_template.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_gen_room_entry.gd" id="2"]
+
+[sub_resource type="Resource" id="entry_hermit"]
+script = ExtResource("2")
+room_type = 15
+generation_mode = 0
+count = 1
+chance = 1.0
+npc_id = "hermit"
+
+[sub_resource type="Resource" id="entry_cache"]
+script = ExtResource("2")
+room_type = 13
+generation_mode = 2
+count = 1
+chance = 0.4
+
+[sub_resource type="Resource" id="entry_item_deal_never"]
+script = ExtResource("2")
+room_type = 11
+generation_mode = 1
+count = 1
+chance = 0.0
+
+[sub_resource type="Resource" id="entry_shop_never"]
+script = ExtResource("2")
+room_type = 6
+generation_mode = 1
+count = 1
+chance = 0.0
+
+[resource]
+script = ExtResource("1")
+display_name = "The Hermit's Warning"
+dungeon_type = 5
+description = "Something drove a hermit into the sewers beneath the old district. The guild wants to know what they saw."
+room_names = Array[String](["Overflow Channel", "Junction Grate", "Sump Chamber", "Cracked Conduit", "Silt Basin", "Access Tunnel", "Flooded Bend"])
+spine_min = 4
+spine_max = 6
+quest_combats = 1
+encounters = Array[String](["encounter_skeletons"])
+boss_encounter = ""
+collect_item = ""
+collect_total = 0
+collect_rooms = 0
+room_manifest = Array[DungeonGenRoomEntry]([SubResource("entry_hermit"), SubResource("entry_cache"), SubResource("entry_item_deal_never"), SubResource("entry_shop_never")])
+large_room_chance = 0.3
+vault_chance = 0.3

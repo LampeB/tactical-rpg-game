@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "moonberry"
+display_name = "Moonberry"
+description = "A pale, faintly luminescent berry found in damp cellars and alchemical waste sites. Sought by certain herbalists — and, apparently, by whoever cleared out the tenement."
+item_type = 4
+shape = ExtResource("2")
+base_price = 12
+is_quest_item = true

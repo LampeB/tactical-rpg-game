@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_rp6s3"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_ex9dw"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_9etjv"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_xi63f"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_31u81"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/cloth_boots.png" id="6_6fsr3"]
+
+[sub_resource type="Resource" id="Resource_vrdgi"]
+script = ExtResource("3_9etjv")
+stat = 2
+value = 5.0
+
+[sub_resource type="Resource" id="Resource_l131d"]
+script = ExtResource("3_9etjv")
+stat = 7
+value = 5.0
+
+[sub_resource type="Resource" id="Resource_bj568"]
+script = ExtResource("3_9etjv")
+stat = 1
+value = 13.0
+
+[resource]
+script = ExtResource("1_rp6s3")
+id = "cloth_boots_superior"
+display_name = "Cloth Sandals"
+description = "Simple enchanted sandals. The wearer's feet barely touch the ground."
+icon = ExtResource("6_6fsr3")
+item_type = 1
+category = 11
+rarity = 4
+armor_slot = 11
+shape = ExtResource("5_31u81")
+stat_modifiers = Array[ExtResource("3_9etjv")]([SubResource("Resource_vrdgi"), SubResource("Resource_l131d"), SubResource("Resource_bj568")])
+base_price = 68

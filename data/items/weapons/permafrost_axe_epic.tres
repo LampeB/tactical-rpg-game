@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_eyn6d"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_hc90q"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_56jfc"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_q8n2g"]
+[ext_resource type="Resource" path="res://data/shapes/shape_axe.tres" id="5_v7aqs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/permafrost_axe.png" id="6_uidup"]
+[ext_resource type="Resource" path="res://data/status_effects/chilled.tres" id="7_cs0om"]
+
+[sub_resource type="Resource" id="Resource_cr5dr"]
+script = ExtResource("3_56jfc")
+stat = 4
+value = 21.0
+
+[resource]
+script = ExtResource("1_eyn6d")
+id = "permafrost_axe_epic"
+display_name = "Permafrost Axe"
+description = "An axe of frozen steel that slows foes to a crawl. The cold bites deeper than the blade."
+icon = ExtResource("6_uidup")
+category = 6
+rarity = 5
+hand_slots_required = 2
+armor_slot = 6
+shape = ExtResource("5_v7aqs")
+stat_modifiers = Array[ExtResource("3_56jfc")]([SubResource("Resource_cr5dr")])
+base_power = 21
+innate_status_effect = ExtResource("7_cs0om")
+innate_status_effect_chance = 0.45
+innate_status_stacks = 2
+innate_crit_status_stacks = 4
+base_price = 330

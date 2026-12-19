@@ -642,7 +642,7 @@ func _create_all_variants(source: ItemData, family: String) -> void:
 
 static func _get_scaled_name(base_name: String, rarity: int) -> String:
 	# Strip existing rarity prefixes
-	var prefixes := ["Fine ", "Superior ", "Elite ", "Legendary ", "Mythic "]
+	var prefixes := ["Fine ", "Superior ", "Elite ", "Legendary ", "Unique "]
 	var clean_name: String = base_name
 	for p in prefixes:
 		if clean_name.begins_with(p):
@@ -652,12 +652,12 @@ static func _get_scaled_name(base_name: String, rarity: int) -> String:
 	match rarity:
 		Enums.Rarity.COMMON:
 			return clean_name
-		Enums.Rarity.MAGIC:
+		Enums.Rarity.UNCOMMON:
 			return "Fine " + clean_name
 		Enums.Rarity.RARE:
 			return "Superior " + clean_name
-		Enums.Rarity.MYTHIC:
-			return "Mythic " + clean_name
+		Enums.Rarity.ELITE:
+			return "Elite " + clean_name
 		Enums.Rarity.LEGENDARY:
 			return "Legendary " + clean_name
 		Enums.Rarity.UNIQUE:

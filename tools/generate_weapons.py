@@ -44,8 +44,11 @@ RARITIES = [
     {"name": "uncommon",  "enum_val": 1, "power_mult": 1.4,  "price_mult": 1.56},
     {"name": "rare",      "enum_val": 2, "power_mult": 1.8,  "price_mult": 2.04},
     {"name": "elite",     "enum_val": 3, "power_mult": 2.2,  "price_mult": 2.64},
-    {"name": "legendary", "enum_val": 4, "power_mult": 3.0,  "price_mult": 3.60},
-    {"name": "unique",    "enum_val": 5, "power_mult": 4.0,  "price_mult": 4.80},
+    {"name": "superior",  "enum_val": 4, "power_mult": 2.6,  "price_mult": 3.40},
+    {"name": "epic",      "enum_val": 5, "power_mult": 3.0,  "price_mult": 4.40},
+    {"name": "legendary", "enum_val": 6, "power_mult": 3.6,  "price_mult": 5.70},
+    {"name": "ascended",  "enum_val": 7, "power_mult": 4.2,  "price_mult": 7.40},
+    {"name": "unique",    "enum_val": 8, "power_mult": 5.0,  "price_mult": 9.60},
 ]
 
 # --- Shape paths ---
@@ -85,14 +88,17 @@ SKILLS = {
 }
 
 # Rarity → skill tier suffix mapping
-# Common/Uncommon = base, Rare/Elite = II, Legendary/Unique = III
+# Common/Uncommon = base, Rare/Elite/Superior = II, Epic/Legendary/Ascended/Unique = III
 SKILL_TIER_SUFFIX = {
     0: "",      # common
     1: "",      # uncommon
     2: "_ii",   # rare
     3: "_ii",   # elite
-    4: "_iii",  # legendary
-    5: "_iii",  # unique
+    4: "_ii",   # superior
+    5: "_iii",  # epic
+    6: "_iii",  # legendary
+    7: "_iii",  # ascended
+    8: "_iii",  # unique
 }
 
 
@@ -101,15 +107,15 @@ def get_tiered_skill(base_skill: str, rarity_enum: int) -> str:
     suffix = SKILL_TIER_SUFFIX[rarity_enum]
     return base_skill + suffix
 
-# --- Icon paths (reuse category icons as placeholders) ---
+# --- Icon paths (category-level fallbacks; weapon defs may override via "icon" key) ---
 ICONS = {
-    CAT_SWORD:  "res://assets/sprites/items/sword_common.png",
-    CAT_MACE:   "res://assets/sprites/items/mace_common.png",
-    CAT_BOW:    "res://assets/sprites/items/bow_common.png",
-    CAT_STAFF:  "res://assets/sprites/items/staff_common.png",
-    CAT_DAGGER: "res://assets/sprites/items/dagger_common.png",
-    CAT_SHIELD: "res://assets/sprites/items/shield_common.png",
-    CAT_AXE:    "res://assets/sprites/items/mace_common.png",
+    CAT_SWORD:  "res://assets/sprites/items/sword.png",
+    CAT_MACE:   "res://assets/sprites/items/mace.png",
+    CAT_BOW:    "res://assets/sprites/items/bow.png",
+    CAT_STAFF:  "res://assets/sprites/items/staff.png",
+    CAT_DAGGER: "res://assets/sprites/items/dagger.png",
+    CAT_SHIELD: "res://assets/sprites/items/shield.png",
+    CAT_AXE:    "res://assets/sprites/items/axe.png",
 }
 
 # --- Weapon definitions ---

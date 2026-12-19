@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_bo5v7"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_s652n"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_gy9bn"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_445iy"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_e9u1v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/chain_boots.png" id="6_cx9xb"]
+
+[sub_resource type="Resource" id="Resource_nyo7j"]
+script = ExtResource("3_gy9bn")
+stat = 5
+value = 13.0
+
+[sub_resource type="Resource" id="Resource_2pva8"]
+script = ExtResource("3_gy9bn")
+stat = 2
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_50pii"]
+script = ExtResource("3_gy9bn")
+stat = 7
+value = 4.0
+
+[resource]
+script = ExtResource("1_bo5v7")
+id = "chain_boots_ascended"
+display_name = "Chain Boots"
+description = "Mail-clad boots with reinforced soles. Steady footing on any battlefield."
+icon = ExtResource("6_cx9xb")
+item_type = 1
+category = 11
+rarity = 7
+armor_slot = 11
+shape = ExtResource("5_e9u1v")
+stat_modifiers = Array[ExtResource("3_gy9bn")]([SubResource("Resource_nyo7j"), SubResource("Resource_2pva8"), SubResource("Resource_50pii")])
+base_price = 296

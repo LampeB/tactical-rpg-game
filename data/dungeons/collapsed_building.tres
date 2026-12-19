@@ -1,0 +1,169 @@
+[gd_resource type="Resource" script_class="DungeonData" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/room_data.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_event_data.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_action.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_choice_option.gd" id="5"]
+
+[sub_resource type="Resource" id="act_records_flag"]
+script = ExtResource("4")
+action_type = 0
+story_flag_key = "found_payment_records"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="act_records_leave"]
+script = ExtResource("4")
+action_type = 7
+inspection_text = "You leave the ledger in place. The truth can wait."
+
+[sub_resource type="Resource" id="act_gold"]
+script = ExtResource("4")
+action_type = 6
+gold_amount = 80
+
+[sub_resource type="Resource" id="act_gold_leave"]
+script = ExtResource("4")
+action_type = 7
+inspection_text = "You close the box and leave it. It is not why you came."
+
+[sub_resource type="Resource" id="opt_take_records"]
+script = ExtResource("5")
+label = "Secure the documents"
+actions = Array[DungeonAction]([SubResource("act_records_flag")])
+
+[sub_resource type="Resource" id="opt_leave_records"]
+script = ExtResource("5")
+label = "Leave them"
+actions = Array[DungeonAction]([SubResource("act_records_leave")])
+
+[sub_resource type="Resource" id="opt_take_gold"]
+script = ExtResource("5")
+label = "Take the contents"
+actions = Array[DungeonAction]([SubResource("act_gold")])
+
+[sub_resource type="Resource" id="opt_leave_gold"]
+script = ExtResource("5")
+label = "Leave it"
+actions = Array[DungeonAction]([SubResource("act_gold_leave")])
+
+[sub_resource type="Resource" id="event_office"]
+script = ExtResource("3")
+id = "event_landlord_office"
+event_type = 12
+weight = 1.0
+one_shot = true
+conditions = []
+choice_prompt = "Behind a false panel in the office wall, the building's original commission ledger lies undisturbed. Lord Atalake's payments to the contractor are recorded in full — every installment, every sign-off. Beside each entry, a second hand has noted 'materials substituted — savings retained.' The contractor billed Atalake for quality stone and kept the difference. The collapse was not Atalake's doing."
+choice_options = Array[DungeonChoiceOption]([SubResource("opt_take_records"), SubResource("opt_leave_records")])
+
+[sub_resource type="Resource" id="event_chamber"]
+script = ExtResource("3")
+id = "event_secret_chamber"
+event_type = 12
+weight = 1.0
+one_shot = true
+conditions = []
+choice_prompt = "A locked strongbox rests beneath a loose flagstone. The lock has been forced — someone was here before you. Inside: coin wrapped in a cloth bearing the landlord's mark. Stolen rents, hidden below the building he let fall."
+choice_options = Array[DungeonChoiceOption]([SubResource("opt_take_gold"), SubResource("opt_leave_gold")])
+
+[sub_resource type="Resource" id="event_tenant"]
+script = ExtResource("3")
+id = "event_tenant_dialogue"
+event_type = 7
+weight = 1.0
+one_shot = false
+conditions = []
+dialogue_npc_id = "tenant_atalake"
+
+[sub_resource type="Resource" id="room_entrance"]
+script = ExtResource("2")
+id = "room_entrance"
+display_name = "Building Entrance"
+room_type = 1
+first_visit_description = "The shattered doorway opens onto rubble-strewn ground. This is the only way out."
+connections = {"E": "room_main_hallway"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="room_hallway"]
+script = ExtResource("2")
+id = "room_main_hallway"
+display_name = "Main Hallway"
+room_type = 5
+first_visit_description = "A broad corridor connecting the ground floor. Fallen plaster coats the flagstones. Three passages lead deeper into the ruin."
+connections = {"W": "room_entrance", "N": "room_landlord_office", "E": "room_corridor"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="room_office"]
+script = ExtResource("2")
+id = "room_landlord_office"
+display_name = "Landlord's Office"
+room_type = 4
+first_visit_description = "A small office at the rear of the ground floor. The desk is overturned but the wall panels are intact. Someone wanted this room forgotten."
+connections = {"S": "room_main_hallway", "E": "room_secret_chamber"}
+events = Array[DungeonEventData]([SubResource("event_office")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="room_chamber"]
+script = ExtResource("2")
+id = "room_secret_chamber"
+display_name = "Hidden Strongroom"
+room_type = 4
+first_visit_description = "A narrow room behind the office, accessed through a concealed door. The air smells of old coin and damp stone."
+connections = {"W": "room_landlord_office"}
+events = Array[DungeonEventData]([SubResource("event_chamber")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="room_corridor"]
+script = ExtResource("2")
+id = "room_corridor"
+display_name = "East Corridor"
+room_type = 5
+first_visit_description = "A narrower passage running east toward the residential wing. The ceiling bows dangerously but holds."
+connections = {"W": "room_main_hallway", "E": "room_tenant_apt"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="room_tenant_apt"]
+script = ExtResource("2")
+id = "room_tenant_apt"
+display_name = "Tenant's Apartment"
+room_type = 4
+first_visit_description = "A modest room at the end of the residential corridor. A man sits in the corner, back straight, hands on his knees — as if he has been waiting."
+connections = {"W": "room_corridor"}
+events = Array[DungeonEventData]([SubResource("event_tenant")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(3, 1)
+
+[resource]
+script = ExtResource("1")
+id = "collapsed_building"
+display_name = "The Collapsed Tenement"
+dungeon_type = 0
+description = "The building where Lord Atalake's tenants once lived. The contractor blamed the collapse on cheap materials — but payment records buried in the landlord's office tell a different story."
+entry_room_id = "room_entrance"
+grid_width = 4
+grid_height = 2
+rooms = Array[RoomData]([SubResource("room_entrance"), SubResource("room_hallway"), SubResource("room_office"), SubResource("room_chamber"), SubResource("room_corridor"), SubResource("room_tenant_apt")])
+completion_conditions = []
+unlock_conditions = []
+ambient_music_key = ""

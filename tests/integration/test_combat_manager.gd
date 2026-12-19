@@ -81,3 +81,47 @@ func test_player_entities_carry_grid_inventory() -> void:
 	for entity in _cm.player_entities:
 		assert_not_null(entity.grid_inventory,
 			"Player entity %s should have grid_inventory set" % entity.entity_name)
+
+
+# === Revive via healing ===
+
+func test_heal_skill_revives_dead_ally() -> void:
+	_cm.start_combat(_encounter, _player_entities, _enemy_entities)
+	var dead_ally: CombatEntity = _cm.player_entities[1]
+	dead_ally.current_hp = 0
+	dead_ally.is_dead = true
+	var healer: CombatEntity = _cm.player_entities[0]
+	var heal := SkillData.new()
+	heal.id = "test_heal"
+	heal.display_name = "Test Heal"
+	heal.heal_amount = 30
+	var result: Dictionary = _cm.execute_skill(healer, heal, [dead_ally])
+	assert_false(dead_ally.is_dead, "healing a KO'd ally must revive them")
+	assert_gt(dead_ally.current_hp, 0)
+	var revived_flagged: bool = false
+	for i in range(result.target_results.size()):
+		if result.target_results[i].get("revived", false):
+			revived_flagged = true
+	assert_true(revived_flagged, "result must flag the revive for UI feedback")
+
+
+func test_heal_skill_still_heals_living_ally_normally() -> void:
+	_cm.start_combat(_encounter, _player_entities, _enemy_entities)
+	var ally: CombatEntity = _cm.player_entities[1]
+	ally.current_hp = 1
+	var healer: CombatEntity = _cm.player_entities[0]
+	var heal := SkillData.new()
+	heal.id = "test_heal2"
+	heal.display_name = "Test Heal"
+	heal.heal_amount = 10
+	_cm.execute_skill(healer, heal, [ally])
+	assert_eq(ally.current_hp, 11)
+	assert_false(ally.is_dead)
+
+
+func test_entity_entering_combat_at_zero_hp_is_dead_but_present() -> void:
+	_player_entities[1].current_hp = 0
+	_player_entities[1].is_dead = true
+	_cm.start_combat(_encounter, _player_entities, _enemy_entities)
+	assert_eq(_cm.player_entities.size(), _player_entities.size(),
+		"KO'd members must still be part of the battle (visible, revivable)")

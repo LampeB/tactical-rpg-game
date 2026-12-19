@@ -90,7 +90,8 @@ func _show_next_line() -> void:
 	if _line_index >= _conversation.lines.size():
 		_on_all_lines_done()
 		return
-	_start_typewriter(_conversation.lines[_line_index])
+	var dl: DialogueLine = _conversation.lines[_line_index]
+	_start_typewriter(dl.text)
 	_line_index += 1
 
 
@@ -287,7 +288,10 @@ func _do_heal_party() -> void:
 	DebugLogger.log_info("Doctor healed %d characters" % healed, "Dialogue")
 	# Overwrite conversation state so the next advance ends the dialogue cleanly.
 	_conversation = DialogueConversation.new()
-	_conversation.lines = ["Your wounds have been tended. Go in peace."]
+	var heal_line := DialogueLine.new()
+	heal_line.speaker_npc_id = _npc.id if _npc else ""
+	heal_line.text = "Your wounds have been tended. Go in peace."
+	_conversation.lines.append(heal_line)
 	_line_index = 0
 	_clear_choices()
 	_show_next_line()
@@ -297,7 +301,10 @@ func _do_resurrect_party() -> void:
 	var dead_ids: Array[String] = _get_dead_character_ids()
 	if dead_ids.is_empty():
 		_conversation = DialogueConversation.new()
-		_conversation.lines = ["All of your companions are alive and well. No resurrection needed."]
+		var no_dead_line := DialogueLine.new()
+		no_dead_line.speaker_npc_id = _npc.id if _npc else ""
+		no_dead_line.text = "All of your companions are alive and well. No resurrection needed."
+		_conversation.lines.append(no_dead_line)
 		_line_index = 0
 		_clear_choices()
 		_show_next_line()
@@ -480,7 +487,10 @@ func _do_respawn_enemies() -> void:
 
 func _show_feedback_line(text: String) -> void:
 	_conversation = DialogueConversation.new()
-	_conversation.lines = [text]
+	var feedback_line := DialogueLine.new()
+	feedback_line.speaker_npc_id = _npc.id if _npc else ""
+	feedback_line.text = text
+	_conversation.lines.append(feedback_line)
 	_line_index = 0
 	_clear_choices()
 	_show_next_line()
