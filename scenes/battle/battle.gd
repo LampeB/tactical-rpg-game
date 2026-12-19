@@ -1033,7 +1033,26 @@ func _execute_player_action(targets: Array) -> void:
 
 	# Step 1: Play attacker animation and wait
 	var attacker_sprite: Node3D = _entity_sprites.get(source)
-	if attacker_sprite:
+	# Melee rush: the attacker runs to the target and the damage lands on the blow
+	var rush_target: Node3D = null
+	if attacker_sprite and _pending_action_type == Enums.CombatAction.ATTACK and not targets.is_empty() \
+			and attacker_sprite.has_method("can_rush_attack") and attacker_sprite.can_rush_attack():
+		rush_target = _entity_sprites.get(targets[0])
+	var cinematic: AttackCinematic = null
+	if rush_target:
+		DebugLogger.log_info("Anim: %s -> rush attack" % source.entity_name, "BattleAnim")
+		if _cam_tween and _cam_tween.is_valid():
+			_cam_tween.kill()
+		cinematic = AttackCinematic.new()
+		add_child(cinematic)
+		var others: Array = []
+		for sp in _entity_sprites.values():
+			if sp != attacker_sprite and sp != rush_target:
+				others.append(sp)
+		cinematic.start(_battle_camera, attacker_sprite, rush_target, others)
+		attacker_sprite.rush_attack(rush_target)
+		await attacker_sprite.attack_hit
+	elif attacker_sprite:
 		var use_cast: bool = _is_magical_action(_pending_action_type, _pending_skill)
 		if use_cast:
 			DebugLogger.log_info("Anim: %s -> play_cast (pos=%s)" % [source.entity_name, str(attacker_sprite.position)], "BattleAnim")
@@ -1117,6 +1136,11 @@ func _execute_player_action(targets: Array) -> void:
 							EventBus.inventory_changed.emit(char_id)
 							DebugLogger.log_info("Consumed item: %s from grid inventory" % _pending_item.display_name, "Battle")
 							break
+
+	if rush_target:
+		if attacker_sprite.is_rushing():
+			await attacker_sprite.animation_finished
+		cinematic.stop()
 
 	_clear_pending_action()
 	_advance_after_action()

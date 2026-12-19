@@ -1,8 +1,8 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 353 (Todo: 48, Done: 247, OnHold: 7, Canceled: 51) -->
-<\!-- Last updated: 2026-05-23 (Phases 4–11 replanned: 8 new task entries created covering cleanup through persistence) -->
+<\!-- Total tasks: 356 (Todo: 50, Done: 247, In Progress: 1, OnHold: 7, Canceled: 51) -->
+<\!-- Last updated: 2026-12-19 (pose animations, cinematic melee rush; 2 follow-up tasks) -->
 
 ## Prerequisites
 
@@ -59,31 +59,37 @@
 | Design contextual combat environment system — room type to battle background | 3687700f-d0fb-815c-b5af-faeba0398367 |
 | Dynamic enemy respawning system | 3477700f-d0fb-81a7-bc85-c28fa6540caa |
 | Dynamic spell lighting (temporary lights on fireballs, explosions, healing) | 31a7700f-d0fb-81d9-b5fd-dad335dd6b8e |
+| Enemy melee rush attacks (cinematic, per-enemy clips) | 43b7700f-d0fb-819d-942a-c81ddddca1c3 |
 | Investigate 3D combat scene — assess current state and identify what works | 3687700f-d0fb-8103-b62e-f117d09dfd3d |
+
+### In Progress
+| Name | Notion ID |
+|---|---|
+| Procedural attack animations (slash, thrust, bash per weapon type) | 3167700f-d0fb-81eb-ac24-c3a121c9bc8f |
 
 ### Done
 | Name | Notion ID |
 |---|---|
 | 3D damage popup positioning (Camera3D.unproject_position) | 3157700f-d0fb-81ce-a429-c4b709ed7255 |
+| Battle backgrounds from map areas (editor tool + runtime rendering) | 31d7700f-d0fb-8135-b97a-e4a8d1f2eb4c |
 | Battle → hub return flow (rewards + completion tracking) | 34f7700f-d0fb-81d2-8fe3-f605a60e8cb3 |
 | Buff/debuff status effects library (minor + major tiers, 14 effects) | 31e7700f-d0fb-814f-93c7-e11a5a71d06b |
 | Buff/debuff tier override system (major replaces minor, same-tier refreshes duration) | 31e7700f-d0fb-8187-ad93-d343525886c0 |
-| Battle backgrounds from map areas (editor tool + runtime rendering) | 31d7700f-d0fb-8135-b97a-e4a8d1f2eb4c |
-| Weapon model attachment in battle (3D props on character hands) | 3357700f-d0fb-81cb-98ac-c495f400e591 |
-| Refactor: Battle highlight logic duplication (_clear/_update target highlights) | 31e7700f-d0fb-8198-8198-df9480a240af |
 | Camera behind player characters during fights (orbital intro, per-character focus, walk-in) | 3217700f-d0fb-81a1-9a90-c42cbae821af |
+| Cinematic melee rush + keyframed pose animations (PoseAnimPlayer, preview tool) | 43b7700f-d0fb-81bf-8997-cce57661ddd5 |
 | Create enemy variety (10 types with unique skills, loot tables, encounters) | 3147700f-d0fb-81f8-add1-c877a64ed3ec |
 | Dead characters persist death across battles (no auto-revive) | 3147700f-d0fb-81f1-8f45-fc6389364961 |
 | EncounterZoneData for enemy spawn areas | 3147700f-d0fb-8166-8fcb-f55ede7b5342 |
 | Implement defend action (damage reduction via shield/defense) | 3147700f-d0fb-81a3-853e-dd34af44a4d4 |
 | KO'd characters still play animations / act during battle | 3147700f-d0fb-8101-b64d-e663c1304ba2 |
 | Persist HP/Mana after fights | 3147700f-d0fb-8119-8955-f25b43a7be3a |
-| Procedural attack animations (slash, thrust, bash per weapon type) | 3167700f-d0fb-81eb-ac24-c3a121c9bc8f |
-| Rework block system: physical armor + spirit shield (Slay the Spire style, item-granted per turn) | 3217700f-d0fb-818c-bfbd-e5e37dfe61a4 |
+| Refactor: Battle highlight logic duplication (_clear/_update target highlights) | 31e7700f-d0fb-8198-8198-df9480a240af |
 | Restrict roaming enemies from entering town/NPC areas | 3147700f-d0fb-81af-9c68-e10347a8d3e9 |
+| Rework block system: physical armor + spirit shield (Slay the Spire style, item-granted per turn) | 3217700f-d0fb-818c-bfbd-e5e37dfe61a4 |
 | Runtime errors: typed array assignment from Variant | 3147700f-d0fb-81de-886d-db067f32a2a2 |
 | Use skills/items outside of combat (healing) | 3147700f-d0fb-8171-8223-c3f36449a4f2 |
 | Visible roaming enemies (Chrono Trigger style) | 3147700f-d0fb-8128-86b2-d501c34afda8 |
+| Weapon model attachment in battle (3D props on character hands) | 3357700f-d0fb-81cb-98ac-c495f400e591 |
 
 ### OnHold
 | Name | Notion ID |
@@ -102,6 +108,7 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Weapon prop models missing from repo (assets/3D/props not committed) | 43b7700f-d0fb-8111-887d-f31490774b30 |
 
 ### Done
 | Name | Notion ID |

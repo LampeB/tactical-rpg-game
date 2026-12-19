@@ -22,10 +22,10 @@ class VoxelGenBattleDriver:
 	const HALL_HALF_X := 12.0
 	const HALL_HALF_Z := 8.0
 	const WALL_H := 3.0
-	const HEROES := {"warrior": "innkeeper", "mage": "body_female", "rogue": "body_male"}
+	const HEROES := {"warrior": "body_warrior", "mage": "body_female", "rogue": "body_male"}
 	const ENEMIES := {"wolf": "wolf"}
 	const PART_NAMES := {
-		"hips": "Hip", "torso": "Chest", "head": "Head",
+		"hips": "Hip", "torso": "Chest", "neck": "Neck", "head": "Head",
 		"upper_arm_l": "LeftArm", "lower_arm_l": "LeftForearm", "hand_l": "LeftHand",
 		"upper_arm_r": "RightArm", "lower_arm_r": "RightForearm", "hand_r": "RightHand",
 		"upper_leg_l": "LeftThigh", "lower_leg_l": "LeftLeg", "foot_l": "LeftFoot",
@@ -294,6 +294,7 @@ class VoxelGenBattleDriver:
 			if part:
 				part.name = PART_NAMES[src]
 		model.name = "VoxelGenModel"
+		model.set_meta("pose_rig", true)  # attacks use the keyframed clips in data/animations/
 		model.rotation.y = facing
 		sprite.add_child(model)
 		sprite.set("_model", model)
@@ -307,6 +308,11 @@ class VoxelGenBattleDriver:
 			sprite.set(pair[0], model.find_child(pair[1], true, false))
 		sprite.set("_belly", null)
 		sprite.set("_has_limbs", sprite.get("_left_arm") != null and sprite.get("_right_arm") != null)
+		if facing > 0.0:
+			# heroes: weapon props are not in the repo, so a placeholder sword in the hand
+			var marker: Node3D = PoseAnimPlayer.add_hand_attach(model)
+			if marker:
+				marker.add_child(PlaceholderSword.build())
 		var animator := ModelAnimator.new()
 		sprite.add_child(animator)
 		animator.setup(model)

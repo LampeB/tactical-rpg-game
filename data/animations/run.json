@@ -1,0 +1,398 @@
+{
+ "name": "run",
+ "comment": "Run cycle, loops. Sword in the right hand.",
+ "length": 0.68,
+ "loop": true,
+ "keys": [
+  {
+   "t": 0.0,
+   "root": [
+    0,
+    -0.03,
+    0
+   ],
+   "pose": {
+    "Hip": [
+     0,
+     -7,
+     0
+    ],
+    "Chest": [
+     14,
+     9,
+     0
+    ],
+    "Head": [
+     -8,
+     -4,
+     0
+    ],
+    "LeftThigh": [
+     -48,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     22,
+     0,
+     0
+    ],
+    "LeftFoot": [
+     8,
+     0,
+     0
+    ],
+    "RightThigh": [
+     28,
+     0,
+     0
+    ],
+    "RightLeg": [
+     75,
+     0,
+     0
+    ],
+    "RightFoot": [
+     20,
+     0,
+     0
+    ],
+    "RightArm": [
+     -45,
+     0,
+     -6
+    ],
+    "RightForearm": [
+     -75,
+     0,
+     0
+    ],
+    "RightHand": [
+     45,
+     0,
+     0
+    ],
+    "LeftArm": [
+     38,
+     0,
+     8
+    ],
+    "LeftForearm": [
+     -65,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.17,
+   "root": [
+    0,
+    0.05,
+    0
+   ],
+   "pose": {
+    "Hip": [
+     0,
+     0,
+     0
+    ],
+    "Chest": [
+     14,
+     0,
+     0
+    ],
+    "Head": [
+     -8,
+     0,
+     0
+    ],
+    "LeftThigh": [
+     -12,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     30,
+     0,
+     0
+    ],
+    "RightThigh": [
+     -8,
+     0,
+     0
+    ],
+    "RightLeg": [
+     95,
+     0,
+     0
+    ],
+    "RightFoot": [
+     15,
+     0,
+     0
+    ],
+    "RightArm": [
+     -5,
+     0,
+     -6
+    ],
+    "RightForearm": [
+     -70,
+     0,
+     0
+    ],
+    "RightHand": [
+     45,
+     0,
+     0
+    ],
+    "LeftArm": [
+     5,
+     0,
+     8
+    ],
+    "LeftForearm": [
+     -70,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.34,
+   "root": [
+    0,
+    -0.03,
+    0
+   ],
+   "pose": {
+    "Hip": [
+     0,
+     7,
+     0
+    ],
+    "Chest": [
+     14,
+     -9,
+     0
+    ],
+    "Head": [
+     -8,
+     4,
+     0
+    ],
+    "RightThigh": [
+     -48,
+     0,
+     0
+    ],
+    "RightLeg": [
+     22,
+     0,
+     0
+    ],
+    "RightFoot": [
+     8,
+     0,
+     0
+    ],
+    "LeftThigh": [
+     28,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     75,
+     0,
+     0
+    ],
+    "LeftFoot": [
+     20,
+     0,
+     0
+    ],
+    "LeftArm": [
+     -45,
+     0,
+     6
+    ],
+    "LeftForearm": [
+     -75,
+     0,
+     0
+    ],
+    "RightArm": [
+     38,
+     0,
+     -8
+    ],
+    "RightForearm": [
+     -65,
+     0,
+     0
+    ],
+    "RightHand": [
+     10,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.51,
+   "root": [
+    0,
+    0.05,
+    0
+   ],
+   "pose": {
+    "Hip": [
+     0,
+     0,
+     0
+    ],
+    "Chest": [
+     14,
+     0,
+     0
+    ],
+    "Head": [
+     -8,
+     0,
+     0
+    ],
+    "RightThigh": [
+     -12,
+     0,
+     0
+    ],
+    "RightLeg": [
+     30,
+     0,
+     0
+    ],
+    "LeftThigh": [
+     -8,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     95,
+     0,
+     0
+    ],
+    "LeftFoot": [
+     15,
+     0,
+     0
+    ],
+    "LeftArm": [
+     -5,
+     0,
+     6
+    ],
+    "LeftForearm": [
+     -70,
+     0,
+     0
+    ],
+    "RightArm": [
+     5,
+     0,
+     -8
+    ],
+    "RightForearm": [
+     -70,
+     0,
+     0
+    ],
+    "RightHand": [
+     30,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.68,
+   "root": [
+    0,
+    -0.03,
+    0
+   ],
+   "pose": {
+    "Hip": [
+     0,
+     -7,
+     0
+    ],
+    "Chest": [
+     14,
+     9,
+     0
+    ],
+    "Head": [
+     -8,
+     -4,
+     0
+    ],
+    "LeftThigh": [
+     -48,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     22,
+     0,
+     0
+    ],
+    "LeftFoot": [
+     8,
+     0,
+     0
+    ],
+    "RightThigh": [
+     28,
+     0,
+     0
+    ],
+    "RightLeg": [
+     75,
+     0,
+     0
+    ],
+    "RightFoot": [
+     20,
+     0,
+     0
+    ],
+    "RightArm": [
+     -45,
+     0,
+     -6
+    ],
+    "RightForearm": [
+     -75,
+     0,
+     0
+    ],
+    "RightHand": [
+     45,
+     0,
+     0
+    ],
+    "LeftArm": [
+     38,
+     0,
+     8
+    ],
+    "LeftForearm": [
+     -65,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}
