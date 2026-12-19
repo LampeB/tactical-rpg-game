@@ -35,7 +35,7 @@ both names). A PR needs the union over its files:
 | `tests/…` | GDScript code, Tests/build |
 | `tools/…`, `.github/…`, `.githooks/…` | GDScript code, Tests/build |
 | anything else (game code, scenes, data, assets, `project.godot`) | Gameplay/contract, GDScript code, Tests/build |
-| `AGENTS.md`, `CLAUDE.md`, `.claude/…`, `.codex/…`, `.mcp.json`, `docs/pr-validation.md`, `tools/check_review_report.py` and its test, `.github/workflows/*`, `.githooks/pre-commit`, `tools/check_docs_policy.py` | AI instructions, on top of the rows above |
+| `AGENTS.md`, `CLAUDE.md`, `.claude/…`, `.codex/…`, `.agents/…`, `.mcp.json`, `docs/pr-validation.md`, `tools/check_review_report.py` and its test, `.github/workflows/*`, `.githooks/pre-commit`, `tools/check_docs_policy.py` | AI instructions, on top of the rows above |
 
 `.claude/notion_tasks.md` is a task cache: it needs no reviewer of its own.
 If the list of changed files is unknown, all four profiles are required.

@@ -299,7 +299,8 @@ models with VoxelGen assets (decision of 2026-12-19).
 
 1. **Combat entry zoom does nothing.** `dungeon_combat_bridge.gd` tweens `dungeon_camera.size`, an orthographic property with no effect on the perspective camera.
 2. **No ceilings.** Rooms were built open-top for the overhead camera; the 4 m kit blocks are meant to provide ceilings once wired into `room_instance`.
-3. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is a defect in first person. Keep or drop it with the kit wiring.
+3. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is a defect in first person. Keep it: the third-person camera of Phase 3
+   needs it ([decision](decisions/2026-12-19-third-person-everywhere.md)).
 4. **ZQSD does not work on AZERTY.** The `move_*` actions are bound by `keycode`, not `physical_keycode`. Arrow keys work.
 5. **Minimap carries no heading.** It is a room graph, not a spatial map.
 

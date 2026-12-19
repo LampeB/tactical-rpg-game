@@ -74,7 +74,11 @@ jobs:
       - name: Import the project
         run: |
           set -o pipefail
-          ~/godot/godot --headless --path . --import > /tmp/import-first.log 2>&1 || true
+          ~/godot/godot --headless --path . --import > /tmp/import-first.log 2>&1 \
+            || echo "::warning title=Godot import::first import exited with $?"
+          echo "::group::First import (fresh cache, errors expected)"
+          cat /tmp/import-first.log
+          echo "::endgroup::"
           ~/godot/godot --headless --path . --import 2>&1 | tee /tmp/import.log
           if grep -E "^(SCRIPT ERROR|ERROR: Failed to load script|ERROR: .*(Cannot open file|Failed loading resource))" /tmp/import.log; then
             echo "::error title=Godot import::script errors during import"

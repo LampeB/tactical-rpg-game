@@ -100,11 +100,24 @@ repository.
   `Total tasks` and `Last updated` header lines).
 - Without being asked, the only Notion write allowed is setting a task to
   In Progress when you start it (or creating it In Progress if none exists).
-  Mark tasks Done when their PR is merged, or when Thomas asks.
+  The session that prepared a PR marks its tasks Done once Thomas has merged
+  it, or when Thomas asks.
 - A bug or follow-up found during work goes under "Known gaps" in
   `PROJECT_STATUS.md` (in the same PR), or becomes a Notion Todo task when
   Thomas asks.
 - Never write design documentation or changelogs to Notion any more.
+
+## Before implementing
+
+Carried over from the former `tools/workflow.yaml` (2026-12-19):
+
+1. Restate in 2–3 sentences what you understood the request to mean.
+2. List the files you plan to create or change, and why.
+3. Wait for Thomas's confirmation before writing code, unless he already
+   approved that plan or scope (a decision card, an approved phase or
+   checklist, or "go ahead").
+4. For a fix, keep to the minimum set of files; touch nothing else without
+   asking.
 
 ## Never without being asked
 

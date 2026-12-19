@@ -108,7 +108,8 @@ in one piece and every horizontal seam disappears.
 `room_instance.gd` sets `ROOM_SIZE := 24.0`, so a room is 24 m across,
 thirteen times the player's height — which is why characters look tiny in
 dungeon captures. The block side must divide 24: 4 m gives 6×6; 3.2 m does not
-tile and, in first person, puts the ceiling under 1.5 m above the view.
+tile and, in the first-person view of the time (dropped on 2026-12-19 for
+third person), put the ceiling under 1.5 m above the view.
 
 **Six topologies** cover all sixteen wall combinations (rotation is free at
 placement): 0 walls (interior), 1 (edge), 2 adjacent (corner), 2 opposite

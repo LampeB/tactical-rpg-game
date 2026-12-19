@@ -31,7 +31,10 @@ described a branch that was never pushed).
    → review table in the PR body, checked by CI → merge after two clean
    passes in a row on the head commit and green CI.
 6. `tools/workflow.yaml`, `tools/prompt_guard.py` and `tools/review_hook.py`
-   are removed, with their hook entries.
+   are removed, with their hook entries. The confirmation gates of
+   `workflow.yaml` (restate the request, list the files, wait for Thomas,
+   minimum set of files) move to `AGENTS.md` "Before implementing"; its
+   Notion steps are replaced by the repository docs.
 
 Simplifications compared with PonderIn: one engine (Claude) is required, a
 Codex row is optional; no size levels; four profiles instead of five.
@@ -42,6 +45,9 @@ Codex row is optional; no size levels; four profiles instead of five.
   [AGENTS.md](../../AGENTS.md) for the day-to-day process.
 - The Notion documentation pages stay as an archive and are no longer
   updated.
+- Bugs and follow-ups found during work go to "Known gaps" in
+  `PROJECT_STATUS.md` rather than straight into new Notion tasks; a task is
+  marked Done once its PR is merged.
 - `QUALITY_RULES.md` and `PROJECT_CONFIG.md` are folded into
   [gdscript-rules.md](../gdscript-rules.md); the May 2026 `ARCHITECTURE.md`
   audit becomes a historical document.
