@@ -55,6 +55,9 @@ class RequiredProfiles(unittest.TestCase):
     def test_agent_config_needs_all_plus_ai(self):
         self.assertEqual(crr.required_profiles([".claude/settings.json"]), set(crr.PROFILES))
         self.assertIn(crr.AI, crr.required_profiles([".github/workflows/review-report.yml"]))
+        self.assertIn(crr.AI, crr.required_profiles([".github/workflows/tests.yml"]))
+        self.assertIn(crr.AI, crr.required_profiles(["tools/check_docs_policy.py"]))
+        self.assertIn(crr.AI, crr.required_profiles([".githooks/pre-commit"]))
 
     def test_task_cache_needs_nothing(self):
         self.assertEqual(crr.required_profiles([".claude/notion_tasks.md"]), set())

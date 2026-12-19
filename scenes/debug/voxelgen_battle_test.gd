@@ -335,16 +335,16 @@ class VoxelGenBattleDriver:
 			return
 		var dt: float = _t - _turn_t
 		if _step == 0 and dt > 1.5:
-			_orch(battle).call("_on_action_category_fwd", Enums.CombatAction.ATTACK)
+			orch.call("_on_action_category_fwd", Enums.CombatAction.ATTACK)
 			_step = 1
 		elif _step == 1 and dt > 3.0:
-			_orch(battle).call("_on_action_chosen", Enums.CombatAction.ATTACK, null, Enums.TargetType.SINGLE_ENEMY, null)
+			orch.call("_on_action_chosen", Enums.CombatAction.ATTACK, null, Enums.TargetType.SINGLE_ENEMY, null)
 			_step = 2
 		elif _step == 2 and dt > 4.2:
 			var sprites: Dictionary = _get_sprites(battle)
 			for e in sprites.keys():
 				if not (e as CombatEntity).is_player:
-					_orch(battle).call("_on_sprite_clicked", e)
+					orch.call("_on_sprite_clicked", e)
 					break
 			_step = 3
 		elif _step == 3 and dt > 12.0:

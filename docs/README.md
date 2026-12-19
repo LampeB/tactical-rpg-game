@@ -24,7 +24,7 @@ archive.
 | [ui_layouts.md](ui_layouts.md) | Screen wireframes |
 | [hub-and-missions.md](hub-and-missions.md) | Hub, mission board, briefing |
 | [dungeon-world-system.md](dungeon-world-system.md) | 3D persistent dungeon (the current exploration) |
-| [dungeon-exploration-system.md](dungeon-exploration-system.md) | Older 2D grid dungeon |
+| [dungeon-exploration-system.md](dungeon-exploration-system.md) | Older 2D grid dungeon (`scenes/dungeon/`): no scene or script opens it any more; candidate for the Phase 1 dead-code cleanup |
 | [combat-system.md](combat-system.md) | Turn-based combat, orchestrator, cinematic melee rush |
 | [animation_format.md](animation_format.md) | Pose animation clips and the preview tool |
 | [characters-and-party.md](characters-and-party.md) | Characters, party, stats |

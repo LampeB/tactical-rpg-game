@@ -37,8 +37,7 @@ jobs:
       - name: Local links in the docs
         run: |
           set -eu
-          files=$(git ls-files '*.md' ':!:addons/**')
-          python3 tools/check_docs_policy.py --files $files
+          git ls-files -z '*.md' ':!:addons/**' | xargs -0 python3 tools/check_docs_policy.py --files
 
       # The same rule as the pre-commit hook, on the whole PR: code changes
       # need a doc change. A shallow fetch of the base is enough for a tree
@@ -73,7 +72,7 @@ jobs:
         run: |
           set -o pipefail
           ~/godot/godot --headless --path . --import 2>&1 | tee /tmp/import.log
-          if grep -E "^(SCRIPT ERROR|ERROR: Failed to load script)" /tmp/import.log; then
+          if grep -E "^(SCRIPT ERROR|ERROR: Failed to load script|ERROR: .*(Cannot open file|Failed loading resource))" /tmp/import.log; then
             echo "::error title=Godot import::script errors during import"
             exit 1
           fi

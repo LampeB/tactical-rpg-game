@@ -35,6 +35,9 @@ parallel with **Phase 2 — VoxelGen for the game**.
       status file.
 - [x] Pre-commit docs hook, CI (GUT, Godot import, review table), reviewer
       profiles ([docs/pr-validation.md](docs/pr-validation.md)).
+- [ ] Protect `main` on GitHub (ruleset requiring a PR and the two CI
+      checks, see [pr-validation.md](docs/pr-validation.md#merge-conditions)):
+      Thomas, in the repository settings.
 - [ ] Remove the Sukuna model (no rights) and replace Kael's model with a
       VoxelGen body.
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
@@ -56,7 +59,8 @@ parallel with **Phase 2 — VoxelGen for the game**.
   blacksmith, shop, crafting, passive tree, NPC dialogue.
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
   rooms, in-room combat, minimap, quest tracker. Explored in first person
-  today; reached from the guild board and the travel map, not from missions.
+  today; reached from the travel map after accepting a quest or task on the
+  guild board, not from missions.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for VoxelGen rigs.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
@@ -91,7 +95,8 @@ parallel with **Phase 2 — VoxelGen for the game**.
 - 2026-12-19: `.claude/settings.local.json` is no longer tracked. Before
   pulling, back up your local copy; after pulling, remove its
   `tools/prompt_guard.py` and `tools/review_hook.py` hook entries (those
-  scripts are gone and a failing UserPromptSubmit hook blocks every prompt).
+  scripts are gone and a failing UserPromptSubmit hook blocks every prompt),
+  and its `gdscript_check.py` entry (now in the shared `.claude/settings.json`).
   Then run `git config core.hooksPath .githooks` once.
 
 ## After the alpha

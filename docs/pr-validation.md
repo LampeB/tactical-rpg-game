@@ -35,7 +35,7 @@ both names). A PR needs the union over its files:
 | `tests/…` | GDScript code, Tests/build |
 | `tools/…`, `.github/…`, `.githooks/…` | GDScript code, Tests/build |
 | anything else (game code, scenes, data, assets, `project.godot`) | Gameplay/contract, GDScript code, Tests/build |
-| `AGENTS.md`, `CLAUDE.md`, `.claude/…`, `.codex/…`, `.mcp.json`, `docs/pr-validation.md`, `tools/check_review_report.py` and its test, `.github/workflows/review-report.yml` | AI instructions, on top of the rows above |
+| `AGENTS.md`, `CLAUDE.md`, `.claude/…`, `.codex/…`, `.mcp.json`, `docs/pr-validation.md`, `tools/check_review_report.py` and its test, `.github/workflows/*`, `.githooks/pre-commit`, `tools/check_docs_policy.py` | AI instructions, on top of the rows above |
 
 `.claude/notion_tasks.md` is a task cache: it needs no reviewer of its own.
 If the list of changed files is unknown, all four profiles are required.
@@ -141,6 +141,12 @@ On the final commit:
    policy on the whole PR) and
    `PR / Review report`;
 3. PR conversations resolved.
+
+These conditions only bind if `main` is protected on GitHub: a ruleset (or
+branch protection) on `main` that requires a pull request, requires the
+`PR / Tests` and `PR / Review report` checks, and blocks force pushes and
+deletion. Thomas sets it in the repository settings (Settings → Rules →
+Rulesets); until then the gate is an instruction only.
 
 The session that prepares the PR never merges on its own: Thomas (or the
 coordinator on his request) merges.

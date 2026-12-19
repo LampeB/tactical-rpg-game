@@ -58,20 +58,28 @@ remains testable in isolation.
 
 - **Quests** (`[M]` badge for main quests): non-repeatable story quests.
   Accepted here; the dungeon is entered via the Travel Map.
-- **Tasks** (`[T]` badge): repeatable dungeons. They launch their dungeon immediately on Accept.
+- **Tasks** (`[T]` badge): repeatable procedural dungeons. Accepted here too;
+  their dungeon is also entered via the Travel Map.
 
 Quest data comes from `QuestManager.get_available_quests()`, split by `is_repeatable`.
 
 ### Accept flow
 
-**Story quest**: `QuestManager.accept_quest(quest_id)` → the player opens the Travel Map to enter the dungeon.
+Story quests and tasks alike: `_on_accept_pressed()` in
+`scenes/hub/guild_board.gd` only calls `QuestManager.accept_quest(quest_id)`
+(a task shows "Task accepted — travel to the site via the Map"). Nothing is
+launched from the board.
 
-**Task**: `QuestManager.accept_quest(quest_id)` → `_launch_task_dungeon(quest)`:
+The dungeon starts from the Travel Map, `_enter_dungeon(loc)` in
+`scenes/hub/travel_map.gd`:
 
-- If `data/dungeons/<template>.tres` exists → authored dungeon, pass `dungeon_id` directly
-- Otherwise → `DungeonGenerator.generate(template, unique_id)`, register with
-  `DungeonManager.register_generated_dungeon(dungeon_data)`, push dungeon.tscn
-  with `{dungeon_id, quest_id}`
+- if `data/dungeons/<dungeon_id>.tres` exists → authored dungeon, use its id;
+- otherwise, if `DungeonGenerator.has_template(dungeon_id)` →
+  `DungeonGenerator.generate(template, run_id)` with
+  `run_id = "<quest_id>_<ticks>"`, then
+  `DungeonManager.register_generated_dungeon(dungeon_data)`;
+- then `push_scene("res://scenes/dungeon_world/dungeon_world.tscn",
+  {dungeon_id, quest_id})`.
 
 ### Current task templates
 
@@ -92,7 +100,7 @@ Quest data comes from `QuestManager.get_available_quests()`, split by `is_repeat
 | id | String | Unique identifier |
 | display_name | String | Pin label |
 | map_position | Vector2 | Normalized 0–1 position on the map canvas |
-| dungeon_id | String | If set, travel pushes dungeon.tscn |
+| dungeon_id | String | If set, travel pushes dungeon_world.tscn |
 | town_scene_path | String | If set, travel pushes this scene |
 | activating_quest_id | String | Quest that gates this pin |
 | activating_phase_indices | Array[int] | Phase indices during which the pin is active (empty = all phases) |
@@ -116,7 +124,8 @@ Quest data comes from `QuestManager.get_available_quests()`, split by `is_repeat
 Clicking an active pin opens a modal overlay (full-screen `MOUSE_FILTER_STOP`
 Control → `CenterContainer` → `PanelContainer`) with the location name and the
 current quest phase description. Travel / Cancel buttons; ESC closes it. On
-confirm: `push_scene("dungeon.tscn", {dungeon_id, quest_id})` or the `town_scene_path`.
+confirm: `_enter_dungeon(loc)` pushes `dungeon_world.tscn` with
+`{dungeon_id, quest_id}` (see Accept flow), or the `town_scene_path`.
 
 ## Journal (quest log)
 
@@ -145,7 +154,7 @@ No actions — quests are accepted via the Guild Board.
 | reward_xp | int | |
 | reward_items | Array[ItemData] | |
 | is_main_quest | bool | Shows the `[M]` badge |
-| is_repeatable | bool | Shows the `[T]` badge; launches its dungeon on accept |
+| is_repeatable | bool | Shows the `[T]` badge (repeatable task) |
 | dungeon_template | String | Template id for procedural task dungeons |
 
 ### QuestPhaseData (`scripts/resources/quest_phase_data.gd`)
@@ -313,4 +322,8 @@ but unreachable; they are removed in alpha Phase 1.
 - [NPC & Dialogue System](npc-and-dialogue-system.md) — hub interactions
 - [Scene Management & UI](scene-management-and-ui.md) — push/pop/replace patterns
 - [Loot & Economy](loot-and-economy.md) — post-battle rewards
-- [Dungeon Exploration System](dungeon-exploration-system.md) — dungeons launched from quests and tasks
+- [Dungeon World System](dungeon-world-system.md) — the 3D dungeon the Travel Map launches
+
+### Changelog
+
+- **2026-12-19** — Accept flow corrected: the guild board only accepts; the Travel Map generates the run and pushes `dungeon_world.tscn`.

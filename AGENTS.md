@@ -101,12 +101,16 @@ repository.
 - Without being asked, the only Notion write allowed is setting a task to
   In Progress when you start it (or creating it In Progress if none exists).
   Mark tasks Done only when Thomas asks for a commit or a merge.
+- A bug or follow-up found during work goes under "Known gaps" in
+  `PROJECT_STATUS.md` (in the same PR), or becomes a Notion Todo task when
+  Thomas asks.
 - Never write design documentation or changelogs to Notion any more.
 
 ## Never without being asked
 
 - Commit, push or open a PR unless Thomas explicitly asks for it (asking for
-  a whole phase or a series of PRs counts for the commits of that work).
+  a whole phase or a series of PRs counts for the commits, pushes and PRs of
+  that work).
 - Merge a PR, rewrite Git history, force-push, or delete a branch.
 - Spend money (paid APIs such as the VoxelGen API agent).
 - Commit a secret: `.mcp.json`, `.codex/config.toml`,
@@ -121,6 +125,8 @@ repository.
   -gconfig=res://tests/.gutconfig.json`. After adding a `class_name`, run
   `godot --headless --path . --import` once first.
 - GDScript rules: [`docs/gdscript-rules.md`](docs/gdscript-rules.md).
+- Do not touch `scenes/battle/`, `scripts/systems/combat*` or the cinematic
+  camera unless the task is about them: combat is the most fragile area.
 - Assets come from VoxelGen (`LampeB/voxelgen`) as `.glb`; see
   [`docs/architecture.md`](docs/architecture.md).
 

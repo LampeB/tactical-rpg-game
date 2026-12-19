@@ -26,7 +26,7 @@ MAX_PASSES = 10
 _AI_FILES = {
     "agents.md", "claude.md", ".mcp.json", "docs/pr-validation.md",
     "tools/check_review_report.py", "tools/test_check_review_report.py",
-    ".github/workflows/review-report.yml",
+    ".githooks/pre-commit", "tools/check_docs_policy.py",
 }
 _AI_FOLDERS = (".claude/", ".codex/", ".agents/")
 _NO_REVIEW = {".claude/notion_tasks.md"}
@@ -50,7 +50,7 @@ def required_profiles(paths: list[str] | None) -> set[str]:
         p = _norm(raw)
         if not p or p in _NO_REVIEW:
             continue
-        if p in _AI_FILES or p.startswith(_AI_FOLDERS) or p.rsplit("/", 1)[-1] in (
+        if p in _AI_FILES or p.startswith(_AI_FOLDERS + (".github/workflows/",)) or p.rsplit("/", 1)[-1] in (
             "agents.md", "claude.md"
         ):
             needed.add(AI)
