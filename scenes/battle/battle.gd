@@ -518,6 +518,10 @@ func _get_entity_anchor(entity: CombatEntity = null) -> Vector3:
 	## Returns the world position anchor for a combat entity (arena center + slot offset).
 	## Falls back to arena center if entity is null or not found.
 	if entity:
+		# Real model position first (formations and walk-ins can differ from slots)
+		var sprite: Node3D = _entity_sprites.get(entity)
+		if sprite and is_instance_valid(sprite) and _state != BattleState.INIT:
+			return sprite.position
 		var slot_index: int = _entity_slots.get(entity, -1)
 		if slot_index >= 0:
 			var positions: Array[Vector3] = PLAYER_POSITIONS if entity.is_player else ENEMY_POSITIONS
@@ -680,7 +684,9 @@ func _on_turn_ready(entity: CombatEntity) -> void:
 	else:
 		_state = BattleState.ENEMY_ACTION
 		DebugLogger.log_info("State -> ENEMY_ACTION: %s (HP:%d/%d)" % [entity.entity_name, entity.current_hp, entity.max_hp], "Battle")
-		_reset_camera(0.5)
+		# With the action sequence the windup shot takes over; skip the home shot in between
+		if not _enemy_sequence_enabled():
+			_reset_camera(0.5)
 		_action_menu.show_disabled()
 		await get_tree().create_timer(ACTION_DELAY).timeout
 		_execute_enemy_turn(entity)
@@ -1479,9 +1485,15 @@ func _skill_fires_projectile(skill: SkillData) -> bool:
 
 func _cam_action_windup(source: CombatEntity) -> void:
 	## Shot on the attacker; gives the camera a short lead before the animation.
-	if not _sequence_enabled() or not _cam_config.action_windup:
+	if not _sequence_enabled():
 		return
-	_apply_camera_preset(_cam_config.action_windup, source, not source.is_player)
+	# Enemies: over their shoulder so attacker and targets share the shot
+	var preset: Resource = _cam_config.action_windup
+	if not source.is_player and _cam_config.target_select:
+		preset = _cam_config.target_select
+	if not preset:
+		return
+	_apply_camera_preset(preset, source, not source.is_player)
 	if _cam_config.windup_lead > 0.0:
 		await get_tree().create_timer(_cam_config.windup_lead).timeout
 
@@ -1495,9 +1507,13 @@ func _cam_action_travel(source: CombatEntity) -> void:
 
 func _cam_action_impact(targets: Array) -> void:
 	## Cut to the target(s) when the hit lands.
-	if not _sequence_enabled() or targets.is_empty():
+	if not _sequence_enabled():
 		return
-	var first: CombatEntity = targets[0]
+	var alive: Array = targets.filter(func(t: CombatEntity) -> bool: return not t.is_dead)
+	if alive.is_empty():
+		return  # Nothing left to frame (target already fell)
+	var first: CombatEntity = alive[0]
+	targets = alive
 	if targets.size() > 1 and _cam_config.action_impact_area:
 		_apply_camera_preset(_cam_config.action_impact_area, null, first.is_player)
 	elif _cam_config.action_impact:
