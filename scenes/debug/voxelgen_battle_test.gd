@@ -43,6 +43,10 @@ class VoxelGenBattleDriver:
 	var _shot_index: int = 0
 	var _swapped: bool = false
 	var _enemy_override: String = ""
+	var _movie: bool = false
+	var _t: float = 0.0
+	var _turn_t: float = -1.0
+	var _step: int = 0
 
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
@@ -50,6 +54,8 @@ class VoxelGenBattleDriver:
 		if _assets_dir.is_empty():
 			_assets_dir = ProjectSettings.globalize_path("res://").path_join("../VoxelGen/godot/assets").simplify_path()
 		for arg in OS.get_cmdline_user_args():
+			if arg == "--movie":
+				_movie = true
 			if arg.begins_with("--enemy="):
 				_enemy_override = arg.trim_prefix("--enemy=")
 			if arg.begins_with("--shots="):
@@ -201,9 +207,9 @@ class VoxelGenBattleDriver:
 			box.mesh = bm
 			box.position = spot[0]
 			hall.add_child(box)
-		# two rows of pillars framing the fight (z = +-5.5), torches on their inner face
+		# two rows of pillars framing the fight (z = +-6.5), torches on their inner face
 		for px in [-9.0, -4.5, 0.0, 4.5, 9.0]:
-			for pz in [-5.5, 5.5]:
+			for pz in [-6.5, 6.5]:
 				_spawn(hall, "pillar", Vector3(px, 0, pz))
 				_spawn(hall, "pillar_top", Vector3(px, WALL_H, pz))
 				var face: float = 1.0 if pz < 0.0 else -1.0
@@ -306,6 +312,51 @@ class VoxelGenBattleDriver:
 		animator.setup(model)
 		sprite.set("_animator", animator)
 
+	# --- movie mode (run with --write-movie <file> --fixed-fps 30) ------------------
+	# Plays the first player turn by itself: attack menu, target, attack, then lets the
+	# enemies act, and ends on a slow orbit around the first enemy.
+
+	func _movie_script(battle: Node, delta: float) -> void:
+		_t += delta
+		if _t > 0.6 and TutorialManager.get("_is_showing"):
+			TutorialManager.call("_dismiss")
+		if _turn_t < 0.0:
+			if battle.get("_state") == 1 and _t > 1.0:
+				_turn_t = _t
+			return
+		var dt: float = _t - _turn_t
+		if _step == 0 and dt > 1.5:
+			battle.call("_on_category_selected", Enums.CombatAction.ATTACK)
+			_step = 1
+		elif _step == 1 and dt > 3.0:
+			battle.call("_on_action_chosen", Enums.CombatAction.ATTACK, null, Enums.TargetType.SINGLE_ENEMY, null)
+			_step = 2
+		elif _step == 2 and dt > 4.2:
+			var sprites: Dictionary = battle.get("_entity_sprites")
+			for e in sprites.keys():
+				if not (e as CombatEntity).is_player:
+					battle.call("_on_sprite_clicked", e)
+					break
+			_step = 3
+		elif _step == 3 and dt > 12.0:
+			_step = 4
+		elif _step == 4:
+			# orbit around the first enemy for 5 s, then quit
+			var sprites2: Dictionary = battle.get("_entity_sprites")
+			var target: Vector3 = MissionLauncher.BATTLE_ARENA_CENTER + Vector3(3, 0, -3)
+			for e in sprites2.keys():
+				if not (e as CombatEntity).is_player:
+					target = (sprites2[e] as Node3D).global_position
+					break
+			var cam: Camera3D = battle.get("_battle_camera")
+			var a: float = (dt - 12.0) / 5.0
+			var ang: float = PI * 0.7 + a * PI * 0.6
+			cam.fov = 50.0
+			cam.global_position = target + Vector3(cos(ang) * 2.7, 1.5, sin(ang) * 2.7)
+			cam.look_at(target + Vector3(0, 0.8, 0))
+			if a >= 1.0:
+				get_tree().quit()
+
 	# --- screenshot mode ---------------------------------------------------------
 
 	func _snap(tag: String) -> void:
@@ -314,7 +365,7 @@ class VoxelGenBattleDriver:
 		print("[VoxelGenTest] saved ", path)
 		_shot_index += 1
 
-	func _process(_delta: float) -> void:
+	func _process(delta: float) -> void:
 		var battle: Node = get_tree().current_scene
 		if battle == null or not battle.has_method("_on_category_selected"):
 			return
@@ -323,6 +374,9 @@ class VoxelGenBattleDriver:
 			_swapped = true
 			_dungeon_lighting(battle)
 			_swap_heroes(battle)
+		if _movie:
+			_movie_script(battle, delta)
+			return
 		if _shots_dir.is_empty():
 			return
 		match _phase:
