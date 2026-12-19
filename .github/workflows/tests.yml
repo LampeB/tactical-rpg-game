@@ -82,3 +82,7 @@ jobs:
           set -o pipefail
           ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd \
             -gconfig=res://tests/.gutconfig.json 2>&1 | tee /tmp/gut.log
+          if grep -E "^SCRIPT ERROR: (Parse|Compile) Error" /tmp/gut.log; then
+            echo "::error title=GUT::a script failed to parse or compile"
+            exit 1
+          fi

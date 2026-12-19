@@ -101,7 +101,8 @@ def check(paths: list[str], read_text, exempt: bool, repo: Path = REPO) -> list[
     paths = [_norm(p) for p in paths if p.strip()]
     code = [p for p in paths if needs_doc(p)]
     docs = [p for p in paths if is_doc(p)]
-    if code and not docs and not exempt:
+    texts = {doc: read_text(doc) for doc in docs}
+    if code and not any(t is not None for t in texts.values()) and not exempt:
         listed = "\n  ".join(code[:15]) + ("\n  ..." if len(code) > 15 else "")
         errors.append(
             "These changes need a documentation update in the same commit "
@@ -110,7 +111,7 @@ def check(paths: list[str], read_text, exempt: bool, repo: Path = REPO) -> list[
             "and say why in the commit body."
         )
     for doc in docs:
-        text = read_text(doc)
+        text = texts[doc]
         if text is None:
             continue
         for problem in broken_links(repo / doc, text, repo):

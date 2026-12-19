@@ -147,9 +147,9 @@ Centralized scene background colors: `BG_MAIN_MENU`, `BG_CHARACTER_HUB`,
 | --- | --- | --- |
 | Main Menu | Entry point | — |
 | Hub | replace from main menu (New Game / Continue / Load) | — |
-| Mission Board | push from hub | — |
+| Mission Board | no entry point since 2026-10-26 (hub button removed) | — |
 | Guild Board | push from hub (Guild button) | — |
-| Dungeon | push from guild board (task accept) or travel map (story quest) | `{dungeon_id, quest_id}` |
+| Dungeon world | push from the travel map (after accepting on the guild board) | `{dungeon_id, quest_id}` |
 | Travel Map | push from hub (Map button) | — |
 | Journal | push from hub (Quest Log button) | — |
 | Mission Briefing | push from mission board | `{mission}` |

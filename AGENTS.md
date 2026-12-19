@@ -100,7 +100,7 @@ repository.
   `Total tasks` and `Last updated` header lines).
 - Without being asked, the only Notion write allowed is setting a task to
   In Progress when you start it (or creating it In Progress if none exists).
-  Mark tasks Done only when Thomas asks for a commit or a merge.
+  Mark tasks Done when their PR is merged, or when Thomas asks.
 - A bug or follow-up found during work goes under "Known gaps" in
   `PROJECT_STATUS.md` (in the same PR), or becomes a Notion Todo task when
   Thomas asks.
@@ -126,7 +126,10 @@ repository.
   `godot --headless --path . --import` once first.
 - GDScript rules: [`docs/gdscript-rules.md`](docs/gdscript-rules.md).
 - Do not touch `scenes/battle/`, `scripts/systems/combat*` or the cinematic
-  camera unless the task is about them: combat is the most fragile area.
+  camera unless the task explicitly names them: combat is the most fragile
+  area.
+- The Godot MCP bridge (see `CLAUDE.md`) has a single holder: only one agent
+  at a time may run or drive the game through it, whatever the agent.
 - Assets come from VoxelGen (`LampeB/voxelgen`) as `.glb`; see
   [`docs/architecture.md`](docs/architecture.md).
 

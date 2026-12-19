@@ -55,8 +55,9 @@ parallel with **Phase 2 — VoxelGen for the game**.
 ## What works today
 
 - Main menu, new game, save and load.
-- Hub (menu scene): mission board with 3 missions, party, inventory,
-  blacksmith, shop, crafting, passive tree, NPC dialogue.
+- Hub (menu scene): guild board, party, inventory, blacksmith, shop,
+  crafting, passive tree, NPC dialogue, travel map, journal. The mission board
+  (3 missions) and briefing exist but have no hub button since 2026-10-26.
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
   rooms, in-room combat, minimap, quest tracker. Explored in first person
   today; reached from the travel map after accepting a quest or task on the
@@ -66,17 +67,22 @@ parallel with **Phase 2 — VoxelGen for the game**.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: 395 tests passing (2026-12-19).
+- GUT: the runner reports 395 tests, all passing (2026-12-19).
 
 ## Next (Phase 3, already known)
 
 - Third-person camera and movement in the 3D dungeon, replacing the first
   person view ([decision](docs/decisions/2026-12-19-third-person-everywhere.md)).
-- Missions launch their dungeon, boss rooms, XP and levels (see the plan).
+  Keep the wall proximity shader (`assets/shaders/dungeon_wall.gdshader`)
+  for it: do not delete it in the Phase 1 cleanup.
+- Put the mission board back in the hub; missions launch their dungeon,
+  boss rooms, XP and levels (see the plan).
 
 ## Known gaps
 
 - XP is shown but never given; no levels.
+- The mission board is not reachable from the hub (button removed on
+  2026-10-26).
 - Missions do not launch a dungeon; no boss room; no unlock conditions.
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - In-game models still come from the old pipeline; Kael uses a model with no

@@ -5,9 +5,9 @@
 ## Overview
 
 Turn-based combat using an **Active Time Battle (ATB)** system where turn
-order is driven by each entity's speed stat. Fights are launched from the
-**Mission Board** in the hub: the player picks a mission, reviews the
-briefing, then drops into a battle against the mission's encounter.
+order is driven by each entity's speed stat. Today fights start in dungeon
+rooms (Guild Board → Travel Map → dungeon world). The Mission Board → briefing
+→ battle path still works but has no hub button since 2026-10-26.
 
 **Key files:**
 

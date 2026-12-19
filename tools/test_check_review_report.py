@@ -59,6 +59,9 @@ class RequiredProfiles(unittest.TestCase):
         self.assertIn(crr.AI, crr.required_profiles(["tools/check_docs_policy.py"]))
         self.assertIn(crr.AI, crr.required_profiles([".githooks/pre-commit"]))
 
+    def test_markdown_under_tools_adds_gameplay(self):
+        self.assertEqual(crr.required_profiles(["tools/notes.md"]), {crr.GAMEPLAY, crr.CODE, crr.TESTS})
+
     def test_task_cache_needs_nothing(self):
         self.assertEqual(crr.required_profiles([".claude/notion_tasks.md"]), set())
 
@@ -134,6 +137,10 @@ class DocsPolicy(unittest.TestCase):
 
     def test_code_with_doc_ok(self):
         self.assertEqual(docs.check(["scripts/a.gd", "docs/x.md"], lambda p: "plain", exempt=False), [])
+
+    def test_deleted_doc_does_not_count(self):
+        reader = lambda p: None if p.endswith(".md") else ""
+        self.assertTrue(docs.check(["scripts/a.gd", "docs/old.md"], reader, exempt=False))
 
     def test_exempt(self):
         self.assertEqual(docs.check(["scripts/a.gd"], lambda p: "", exempt=True), [])

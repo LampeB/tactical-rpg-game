@@ -28,11 +28,15 @@ alpha; for the alpha it stays a menu.
 
 ## Hub scene
 
-Single root scene at `res://scenes/hub/hub.tscn`. Buttons in a vertical stack:
+Single root scene at `res://scenes/hub/hub.tscn`. Buttons in a vertical stack.
+
+**The Mission Board is not reachable**: the hub has had no Mission Board button since 2026-10-26 (commit 68c41c3).
+`scenes/hub/mission_board.tscn` and the briefing still exist and work when
+opened directly; reconnecting missions is alpha Phase 3 work. Today every
+fight comes from a dungeon room (Guild Board → Travel Map → dungeon world).
 
 | Button | Target | Notes |
 | --- | --- | --- |
-| Mission Board | `push` mission_board.tscn | Pick a random-encounter mission → briefing → battle |
 | Guild Board | `push` guild_board.tscn | Accept story quests and repeatable tasks |
 | Party | `push` character_hub.tscn | Stats, equipped gear, grid inventory, stash, passive tree access |
 | Merchant | `push` shop_ui.tscn with `{shop_id: "merchant_general"}` | Buy/sell items |
@@ -41,6 +45,7 @@ Single root scene at `res://scenes/hub/hub.tscn`. Buttons in a vertical stack:
 | Weaver | `push` dialogue_ui.tscn with `{npc_id: "weaver"}` | Weaver NPC (backpack upgrades) |
 | Quest Log | `push` journal.tscn | Read-only active/completed quest log |
 | Map | `push` travel_map.tscn | Travel to quest locations (dungeons / towns) |
+| Glossary | none yet | Shows "Glossary — coming soon." in the status label |
 | Settings | `push` settings_menu.tscn | Audio, display, accessibility settings |
 | Load / Save to Slot | `push` save_load_menu.tscn with `{mode: "load"/"save"}` | Manual save slots |
 | Quit | `auto_save()` + `replace` main_menu.tscn | Auto-save and exit to title |

@@ -9,9 +9,12 @@ The target is the alpha described in [PROJECT_STATUS.md](../PROJECT_STATUS.md)
 and decided in [decisions/2026-12-19-alpha-plan.md](decisions/2026-12-19-alpha-plan.md).
 Where this page and those two disagree, they win.
 
-- **Loop**: main menu → hub (menu scene) → mission board → briefing → grid
-  dungeon → turn-based combat, 4 heroes against N →
+- **Loop (alpha target)**: main menu → hub (menu scene) → mission board →
+  briefing → 3D dungeon world → turn-based combat, 4 heroes against N →
   loot, XP → back to the hub, save.
+- **Loop (today)**: main menu → hub → guild board (accept a quest or task) →
+  travel map → 3D dungeon world → combat in rooms → back to the hub. The
+  mission board is not linked from the hub (no button since 2026-10-26).
 - **Exploration**: `scenes/dungeon_world/` is a persistent 3D dungeon with
   procedural generation, room instancing, special rooms, in-room combat, a
   minimap and a quest tracker; navigation is first person since 2026-10-26
@@ -50,11 +53,15 @@ The game is a turn-based, hub-based RPG. Three architectural principles run thro
    not freed) so signals connected in their `_ready()` keep firing while a
    child scene is on top.
 
-## Game loop (menu hub, today)
+## Mission loop (not reachable from the hub since 2026-10-26)
+
+The steps below still work when the mission board scene is opened directly;
+the hub button was removed in commit 68c41c3. Phase 3 links missions to the
+dungeon world.
 
 1. **Main Menu** — New Game / Continue / Load Game / Settings.
-2. **Hub** — a `Control` menu scene (`scenes/hub/hub.tscn`) with Mission
-   Board, Party, Merchant, Blacksmith, Doctor, Save & Quit.
+2. **Hub** — a `Control` menu scene (`scenes/hub/hub.tscn`); see
+   [hub-and-missions.md](hub-and-missions.md) for its buttons.
 3. **Mission Board** — list of missions, click → briefing.
 4. **Mission Briefing** — preview enemies + rewards → Start.
 5. **Battle** — turn-based ATB combat against the mission's encounter, with
@@ -63,8 +70,9 @@ The game is a turn-based, hub-based RPG. Three architectural principles run thro
 7. **Pop back to hub** — mission marked complete, gold/xp recorded, next mission available.
 
 The hub also has a Guild Board (quests and repeatable tasks), a Travel Map
-and a Journal; quests and tasks launch the dungeon world. See [hub-and-missions.md](hub-and-missions.md) and
-[dungeon-exploration-system.md](dungeon-exploration-system.md).
+and a Journal; accepted quests and tasks are entered from the Travel Map,
+which launches the dungeon world. See [hub-and-missions.md](hub-and-missions.md) and
+[dungeon-world-system.md](dungeon-world-system.md).
 
 ## Autoloads (singletons)
 
@@ -173,7 +181,11 @@ res://
 graph TD
     MM["Main Menu"] --> HUB["Hub"]
     MM --> SL["Save/Load Menu"]
-    HUB --> MB["Mission Board"]
+    HUB --> GB["Guild Board"]
+    HUB --> MAP["Travel Map"]
+    MAP --> DW["Dungeon World"]
+    DW --> B
+    MB["Mission Board (no hub button)"]
     HUB --> CS["Party (Character Stats)"]
     HUB --> SHOP["Shop (Merchant)"]
     HUB --> CRAFT["Crafting (Blacksmith)"]
@@ -204,7 +216,7 @@ re-running `_ready()`.
 
 ### Launching a mission
 
-1. Hub → Mission Board → click mission → push briefing
+1. Mission Board (opened directly; no hub button today) → click mission → push briefing
 2. Briefing Start → `MissionLauncher.resolve_encounter(mission)` (loads `encounter_path` or random fallback)
 3. `MissionLauncher.build_battle_data(mission, encounter, party.grid_inventories)` returns the data dict
 4. Pre-load `scenes/maps/forest_clearing.tscn`, run `_generate_all()`, disable collider picking

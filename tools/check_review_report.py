@@ -54,10 +54,12 @@ def required_profiles(paths: list[str] | None) -> set[str]:
             "agents.md", "claude.md"
         ):
             needed.add(AI)
-        if p.startswith(("tests/", "tools/", ".github/", ".githooks/")):
-            needed.update((CODE, TESTS))
-        elif p.startswith("docs/") or p.endswith(".md"):
+        if p.startswith("docs/") or p.endswith(".md"):
             needed.add(GAMEPLAY)
+            if p.startswith(("tests/", "tools/", ".github/", ".githooks/")):
+                needed.update((CODE, TESTS))
+        elif p.startswith(("tests/", "tools/", ".github/", ".githooks/")):
+            needed.update((CODE, TESTS))
         else:
             needed.update((GAMEPLAY, CODE, TESTS))
     return needed
