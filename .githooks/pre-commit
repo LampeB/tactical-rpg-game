@@ -1,0 +1,15 @@
+#!/usr/bin/env sh
+# Docs policy guard (AGENTS.md). Enable once per clone:
+#   git config core.hooksPath .githooks
+set -eu
+if command -v python >/dev/null 2>&1 && python -c "import sys; sys.exit(sys.version_info < (3, 8))" 2>/dev/null; then
+  PY=python
+elif command -v python3 >/dev/null 2>&1; then
+  PY=python3
+elif command -v py >/dev/null 2>&1; then
+  PY="py -3"
+else
+  echo "pre-commit: Python 3 is needed for tools/check_docs_policy.py" >&2
+  exit 1
+fi
+exec $PY tools/check_docs_policy.py --staged

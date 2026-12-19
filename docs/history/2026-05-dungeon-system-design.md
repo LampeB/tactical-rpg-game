@@ -1,5 +1,8 @@
 # Dungeon Exploration System — Design Document
 
+> **Historical** (moved here on 2026-12-19). Context only, not authoritative:
+> see [docs/README.md](../README.md) for the current documentation.
+
 > **Status:** Design phase — not yet implemented
 > **Created:** 2026-05-16
 > **Author:** Design session with Claude

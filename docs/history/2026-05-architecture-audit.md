@@ -1,4 +1,8 @@
 # Architecture Overview
+
+> **Historical** (moved here on 2026-12-19). Context only, not authoritative:
+> see [docs/README.md](../README.md) for the current documentation.
+
 > Generated 2026-05-11 — Phase 1 codebase audit (read-only)
 
 Godot 4.6 · GDScript · GL Compatibility · 1920×1080 · Main scene: `scenes/main_menu/main_menu.tscn`

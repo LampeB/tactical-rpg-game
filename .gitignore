@@ -45,3 +45,7 @@ assets/voxels/kit_mesh/
 
 # Python bytecode from the tools/ scripts
 tools/__pycache__/
+
+# Local agent settings and secrets (never commit)
+.claude/settings.local.json
+.codex/config.toml

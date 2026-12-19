@@ -1,0 +1,15 @@
+# Decisions
+
+One file per decision taken by Thomas, named `YYYY-MM-DD-short-name.md`.
+A decision file is never rewritten to change its meaning: a later decision
+that overrides it is a new file, and the old one gets a line at the top
+pointing to it.
+
+Each file states: the context, the options considered, the decision, its
+consequences, and who decided (Thomas, with the date).
+
+| Date | Decision |
+| --- | --- |
+| 2026-12-19 | [Alpha plan: scope, asset pipeline, repo weight, release](2026-12-19-alpha-plan.md) |
+| 2026-12-19 | [Docs in the repo, PR workflow with AI reviewers](2026-12-19-repo-docs-and-pr-workflow.md) |
+| 2026-12-19 | [Third-person camera everywhere, dungeon included](2026-12-19-third-person-everywhere.md) |

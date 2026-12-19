@@ -8,22 +8,6 @@
             "type": "command",
             "command": "python tools/gdscript_check.py",
             "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "python tools/review_hook.py",
-            "timeout": 75
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python tools/prompt_guard.py",
-            "timeout": 10
           }
         ]
       }

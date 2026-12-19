@@ -1,0 +1,431 @@
+# Combat System
+
+> Migrated from Notion on 2026-12-19. Earlier history is in the Notion page and in Git.
+
+## Overview
+
+Turn-based combat using an **Active Time Battle (ATB)** system where turn
+order is driven by each entity's speed stat. Fights are launched from the
+**Mission Board** in the hub: the player picks a mission, reviews the
+briefing, then drops into a battle against the mission's encounter.
+
+**Key files:**
+
+- `scripts/systems/combat/combat_entity.gd` — runtime entity state
+- `scripts/systems/combat/combat_manager.gd` — turn logic & action resolution
+- `scripts/systems/combat/damage_calculator.gd` — damage formulas
+- `scripts/systems/combat/enemy_ai.gd` — enemy decision-making
+- `scenes/battle/battle.gd` — battle scene orchestrator
+
+## Turn order (ATB)
+
+Each entity has `time_until_turn: float`. Lower value = acts sooner.
+
+```text
+time_increment = TURN_TIME_BASE / speed
+  where TURN_TIME_BASE = 100.0
+```
+
+- **Initial offset**: random 0–50% of first turn time for variety
+- **First Strike** passive: grants +50 speed in round 1 for immediate action
+- **Chilled** status: reduces speed, increasing time between turns
+- **Shocked** status: random chance to skip the turn entirely
+
+The entity with the lowest `time_until_turn` acts next. After acting, its
+timer is reset by its speed-based increment.
+
+## CombatEntity
+
+Wraps either a `CharacterData` (player) or `EnemyData` (enemy) with runtime combat state.
+
+### Properties
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `current_hp` / `max_hp` | int | Health points |
+| `current_mp` / `max_mp` | int | Mana points |
+| `physical_armor` / `base_armor` | int | Absorbs physical damage. Resets to equipment base each turn (Slay the Spire style) |
+| `spirit_shield` / `base_spirit_shield` | int | Absorbs magical damage. Resets to equipment base each turn |
+| `shield_hp` | int | Absorbs all damage before HP (from START_SHIELD passive) |
+| `is_defending` | bool | 50% damage reduction + block bonus, lasts one turn |
+| `status_effects` | Array | `{data, remaining_turns, stacks}` |
+| `active_gem_status_effects` | Array | Burn, Poison, Chilled, Shocked (gem procs) |
+| `cooldowns` | Dictionary | skill_id → turns remaining |
+| `passive_stat_modifiers` | Array | Bonuses from passive skill tree |
+| `passive_special_effects` | Array | IDs like "lifesteal_10", "counter_attack" |
+| `tool_modifier_states` | Dictionary | Cached gem bonuses per equipped weapon |
+
+### Creation
+
+- `from_character(char_data, grid_inventory, passives)` — computes max HP/MP
+  from base + equipment + passive flat + passive percent. Equipment bonuses via
+  `grid_inventory.get_computed_stats()`. Also merges `granted_effects` from all
+  equipped items into `passive_special_effects`.
+- `from_enemy(enemy_data)` — loads from EnemyData including
+  `granted_armor`/`granted_spirit_shield` for innate block.
+
+### Legendary item helpers
+
+`CombatEntity` exposes helpers for legendary item fields (scan equipped ACTIVE_TOOLs):
+
+- `has_innate_force_aoe() -> bool`
+- `get_item_lifesteal_percent() -> float`
+- `get_extra_hit_count() -> int` / `get_extra_hit_damage_fraction() -> float`
+- `get_on_kill_heal_percent() -> float`
+
+### Effective stat calculation
+
+```text
+get_effective_stat(stat) =
+  base_stat
+  + equipment_bonuses (flat)
+  + passive_flat_mods
+  × (1 + passive_pct_mods / 100)
+  + status_effect_mods
+  × speed_multiplier (for SPEED only)
+  + gem_status_effect_mods
+```
+
+## CombatManager flow
+
+### Signals
+
+- `turn_ready(entity)` — entity's turn to act
+- `action_resolved(results)` — action completed
+- `combat_finished(victory)` — battle over
+- `entity_died(entity)` — death event
+- `status_ticked(entity, damage, status_name)` — DoT tick
+- `log_message(text, color)` — battle log entry
+
+### Combat loop
+
+```mermaid
+graph TD
+    A["start_combat(encounter)"] --> B["Build turn order"]
+    B --> C["advance_turn()"]
+    C --> D{"Find next entity<br>(min time_until_turn)"}
+    D --> E{"Entity dead?"}
+    E -->|Yes| D
+    E -->|No| F["Tick status effects"]
+    F --> G["Tick gem effects<br>(Burn/Poison damage)"]
+    G --> H{"Died from DoT?"}
+    H -->|Yes| I["Check combat end"]
+    H -->|No| J{"Can act?<br>(stunned check)"}
+    J -->|No| C
+    J -->|Yes| K{"Shocked skip?"}
+    K -->|Skip| C
+    K -->|No| L["Emit turn_ready"]
+    L --> M{"Player or Enemy?"}
+    M -->|Player| N["Wait for player input"]
+    M -->|Enemy| O["EnemyAI.choose_action()"]
+    N --> P["Execute action"]
+    O --> P
+    P --> I
+    I -->|Continue| C
+    I -->|Victory/Defeat| Q["Emit combat_finished"]
+```
+
+## Actions
+
+### Basic attack
+
+1. **First-hit evasion** — if the target has FIRST_HIT_EVASION passive (unused), guaranteed dodge (once per battle)
+2. **Evasion check** — 10% dodge if the target has EVASION passive
+3. **Execute threshold** — +50% damage if the source has EXECUTE_THRESHOLD and the target is below 25% HP
+4. **Damage** via `DamageCalculator.calculate_basic_attack()`
+5. **Auto-revive** — if the target would die and has AUTO_REVIVE (unused), survive at 30% HP once
+6. **AOE splash** — if the attacker has `force_aoe` (gem) or `innate_force_aoe` (legendary weapon), hits all other enemies
+7. **Status procs** — from gem modifiers or innate weapon effects
+8. **Multi-hit** — if the weapon has `extra_hit_count > 0`, deal N extra hits at `extra_hit_damage_fraction` damage
+9. **HP cost** — MeGummy gem costs HP per attack
+10. **Lifesteal** — from passive tree (5%/10%) or item `innate_lifesteal_percent` (highest wins)
+11. **Thorns** — 5 damage reflected if the target has the passive
+12. **On-kill effects** — if the target dies: `on_kill_heal_percent` (heal % max HP), DAMAGE_SHIELD_ON_KILL (+20 shield), MP_ON_KILL (+10 MP)
+13. **Counter-attack** — 15% chance if the target is alive and has the passive
+
+### Skill use
+
+1. **MP cost** deducted (or all MP if `use_all_mp`)
+2. **Cooldown** set if `cooldown_turns > 0`
+3. **Damage phase** — `physical_scaling + magical_scaling` applied
+4. **Special**: `use_all_mp` skills use `mp_damage_ratio` instead
+5. **Status effects** applied to each target
+6. **Healing phase** — `heal_amount + heal_percent × max_hp`
+
+### Defend
+
+- Sets `is_defending = true` (50% damage reduction via `Constants.DEFEND_DAMAGE_REDUCTION`)
+- Grants block: if base armor < 10% max HP → armor + 10% floor; else → armor × 2. Same for spirit shield vs 10% max MP
+- Lasts until the entity's next turn start (cleared in `_on_turn_ready`)
+- **Visual feedback**: guard animation (arms cross for humanoids, squash for non-humanoids) + persistent blue emission glow (`show_defend_indicator()`)
+- **"Blocked!" popup**: when a defending entity takes damage, a blue `PopupType.BLOCKED` popup shows the reduced amount (e.g. "42 Blocked")
+- `DamageCalculator.calculate_damage()` returns a `defended: bool` flag in the result dict for popup detection
+
+### Flee
+
+- Fails if `encounter.can_flee = false`
+- Sets `player_fled = true`, emits `combat_finished(false)`
+
+## Damage formula
+
+```text
+physical_raw = (weapon_physical_power + physical_attack) × (physical_scaling + passive_phys_scaling)
+magical_raw  = (weapon_magical_power + magical_attack) × (magical_scaling + passive_mag_scaling)
+
+physical_raw ×= (1 - physical_defense / 100)
+magical_raw  ×= (1 - magical_defense / 100)
+
+total = max(physical_raw + magical_raw, 1)    # Minimum 1
+
+Critical:
+  crit_rate = 5% + luck × 0.1% + crit_rate_stat / 100
+  if crit: total ×= (1.5 + crit_damage_stat / 100)
+
+if defending: total ×= 0.5
+total ×= damage_taken_multiplier                # Status effects
+
+# Dominant damage type (for block resolution)
+damage_type = MAGICAL if mag_raw > phys_raw else PHYSICAL
+```
+
+### Block (armor / spirit shield)
+
+Damage is absorbed by type-specific block before hitting HP:
+
+1. **Physical armor** absorbs physical-type damage
+2. **Spirit shield** absorbs magical-type damage
+3. **shield_hp** (passive) absorbs remaining damage of any type
+4. The remainder reduces HP
+
+Block resets to equipment base values at the start of each turn. Players get
+block from `granted_armor`/`granted_spirit_shield` on equipped items. Enemies
+can have innate block via `EnemyData.granted_armor`/`granted_spirit_shield`.
+
+## Status effects
+
+Two parallel systems.
+
+### Buff/debuff status effects (StatusEffectData)
+
+Applied by skills. Properties: `duration`, `tick_damage`, `tick_heal`,
+`stat_modifiers`, `speed_multiplier`, `damage_taken_multiplier`,
+`prevents_action`, `prevents_skills`, `stackable`, `max_stacks`.
+
+#### Tier override system
+
+Effects have `effect_group` (e.g. "phys_atk_up") and `tier` (0=minor, 1=major):
+
+- **Higher tier replaces lower** regardless of duration
+- **Same tier** keeps the one with the longer remaining duration
+- **Lower tier is ignored**
+- Buffs and debuffs coexist: "phys_atk_up" and "phys_atk_down" are different groups
+
+#### Effect library (22 effects: 11 groups × 2 tiers)
+
+| Group | Minor (tier 0) | Major (tier 1) |
+| --- | --- | --- |
+| phys_atk_up | +8 Phys ATK | +20 Phys ATK |
+| phys_atk_down | -8 Phys ATK | -20 Phys ATK |
+| mag_atk_up | +8 Mag ATK | +20 Mag ATK |
+| mag_atk_down | -8 Mag ATK | -20 Mag ATK |
+| phys_def_up | +8 Phys DEF | +20 Phys DEF |
+| phys_def_down | -8 Phys DEF | -20 Phys DEF |
+| mag_def_up | +8 Mag DEF | +20 Mag DEF |
+| mag_def_down | -8 Mag DEF | -20 Mag DEF |
+| speed_up | +15% Speed | +30% Speed |
+| speed_down | -15% Speed | -30% Speed |
+| regen | 5 HP/turn | 12 HP/turn |
+
+All effects default to 3 turns. Skills can override the duration via the
+`status_duration_overrides` parallel array on SkillData.
+
+#### Skills with status effects
+
+- **Warcry** → phys_atk_up_minor (all allies)
+- **Shield Bash** → phys_def_down_minor (single enemy)
+- **Ice Shard** → speed_down_minor (all enemies)
+- **Soul Rend** → mag_def_down_minor (single enemy)
+
+Each effect has a placeholder icon in `assets/sprites/ui/icons/status_effects/`.
+Icons display on entity status bars with a turn count overlay.
+
+### Gem status effects (StatusEffect)
+
+Applied by gem procs on weapon hits. Four types:
+
+| Type | Effect | Scaling |
+| --- | --- | --- |
+| Burn | DoT damage per stack | `stacks × tick_damage`, capped at `max_tick_damage` |
+| Poisoned | DoT damage per stack | Same as Burn |
+| Chilled | Speed reduction | Via `stat_modifier` on speed |
+| Shocked | Skip turn chance | `skip_turn_chance` (0.0–1.0) |
+
+Gem procs roll against chance on each hit. Critical hits apply `crit_stacks`
+instead of normal `stacks`.
+
+## Passive effects
+
+Unlocked via the [passive skill tree](passive-skill-tree.md). Stored as string
+IDs in `CombatEntity.passive_special_effects`.
+
+| Effect | Value |
+| --- | --- |
+| COUNTER_ATTACK | 15% chance to counter when hit |
+| LIFESTEAL_5 / LIFESTEAL_10 | Heal 5% or 10% of damage dealt |
+| START_SHIELD | 15 HP shield at battle start |
+| THORNS | Reflect 5 damage when hit |
+| MANA_REGEN | Restore 3 MP each turn |
+| EVASION | 10% dodge chance |
+| FIRST_STRIKE | +50 speed in round 1 |
+| DOUBLE_GOLD | 2× gold from battles |
+| AUTO_REVIVE | Survive a lethal blow at 30% HP (once per battle) |
+| FIRST_HIT_EVASION | Guaranteed dodge on the first hit received |
+| DAMAGE_SHIELD_ON_KILL | +20 HP shield on kill |
+| EXECUTE_THRESHOLD | +50% damage to targets below 25% HP |
+| MP_ON_KILL | Restore 10 MP on kill |
+
+## Enemy AI
+
+`scripts/systems/combat/enemy_ai.gd` — simple decision tree:
+
+1. Get alive targets
+2. **Defend at low HP** — if HP < 30%, 40% chance to defend instead of acting offensively
+3. Check available skills (MP + cooldown)
+4. **60% chance** to use a skill (random from available)
+5. Otherwise: basic attack on a random target
+
+Target selection adapts to the skill's `TargetType` (SINGLE_ENEMY → random
+player, ALL_ENEMIES → all players, SELF → self).
+
+## Victory & defeat
+
+**Victory** (all enemies dead):
+
+- Gold = `encounter.bonus_gold + sum(enemy.gold_reward)`
+- DOUBLE_GOLD passive applied once if any alive player has it
+- Dead players remain dead (no auto-revive)
+- Loot screen shows with the encounter's loot grid template
+
+**Defeat** (all players dead): `combat_finished(false)` emitted.
+
+## Battle animations
+
+`scenes/battle/ui/battle_sprite.gd` — procedural tween-based attack
+animations using articulated limb rotation on multi-part voxel models.
+
+### Attack animation types
+
+Determined by `_determine_attack_anim()` based on the equipped weapon category
+(players) or `damage_type` (enemies). Non-humanoid models (no limbs) always
+fall back to LUNGE.
+
+| Weapon category | Animation | Description |
+| --- | --- | --- |
+| SWORD, AXE, DAGGER | SLASH | Right arm winds back → swings forward + slight body lunge |
+| MACE, SHIELD | BASH | Both arms raise + hop → slam down + lunge |
+| BOW | SHOOT | Draw back → snap release forward |
+| STAFF | CAST | Arms raise → blue emission glow → release |
+| No weapon / enemy PHYSICAL | LUNGE | Quick forward-back on X axis (default) |
+| Enemy MAGICAL | CAST | Same as staff cast animation |
+
+### Animation flow
+
+1. `_pause_animator()` — stops idle breathing, resets pose via `ModelAnimator.reset_pose()`
+2. Tween sequence with parallel/sequential phases (~0.3–0.4 s total)
+3. `_resume_animator()` — re-enables idle breathing
+4. `animation_finished` signal emitted for combat sequencing
+
+### Keyframed pose clips (PoseAnimPlayer)
+
+Models flagged with the `pose_rig` meta (VoxelGen rigid-part bodies) play
+keyframed clips from `data/animations/*.json` instead of the tweens. Format
+and conventions: [animation_format.md](animation_format.md).
+
+- `scripts/utils/pose_anim_player.gd` — `PoseAnimPlayer`: key poses per body
+  part (Euler degrees from rest), ease per segment, `root` offset, named
+  `events` (e.g. `hit`), `loop`, blend between clips. Arm and leg angles are
+  measured from the limb hanging straight down, whatever the rest pose
+  (VoxelGen A-pose is corrected automatically).
+- Clips: `attack_slash` (overhead diagonal cut, hit at 0.56 s), `run` (loop),
+  `calibrate` (checks a new model).
+- `tools/anim_preview/` — renders a clip on any .glb as a pose sheet (side +
+  three-quarter view) or a video (Movie Maker).
+- Weapons attach on `RightHandAttach`, placed on the VoxelGen hand's `grip`
+  socket (glTF node extras). `PlaceholderSword` stands in for the weapon props
+  missing from the repo.
+
+### Cinematic melee rush
+
+Basic ATTACK by a sprite where `can_rush_attack()` is true (pose rig + `run`
+and `attack_slash` clips):
+
+1. `BattleSprite.rush_attack(target)` — turns and runs to the target
+   (6.5 m/s, stops 1.55 m away), plays `attack_slash`, emits `attack_hit` on
+   the clip's `hit` event, then turns, runs back and emits `animation_finished`.
+2. `battle.gd` applies damage, popups, VFX and the hurt reaction on
+   `attack_hit` (when the blade lands), not after the animation.
+3. `scenes/battle/attack_cinematic.gd` — `AttackCinematic` drives the camera:
+   over-the-shoulder chase, impact shot chosen among several angles so no
+   other combatant blocks it, hitstop (0.09 s at time scale 0.05) and shake
+   on the hit, then follows the attacker back.
+
+Other models and actions keep the tween animations.
+
+### Damage popups
+
+`_spawn_popup_at_entity()` projects the 3D model position into screen space
+using `Camera3D.unproject_position()`. Falls back to the status bar position
+if the sprite is unavailable.
+
+## Battle background
+
+Battles render the forest clearing scene as background scenery instead of a
+flat color. There is currently one shared background for all missions.
+
+**Key files:**
+
+- `scenes/maps/forest_clearing.tscn` — `@tool` generator scene (heightmap + trees + props)
+- `scripts/terrain/forest_clearing_generator.gd` — build pipeline (`_generate_all()`)
+- `scenes/battle/battle.gd` — reads `GameManager.preloaded_battle_bg`, parents it under the SubViewport
+
+### Pre-load flow
+
+1. Mission briefing instantiates `forest_clearing.tscn`
+2. Calls `_generate_all()` so the scene is fully populated before battle reads it
+3. Recursively zeros `collision_layer` and `input_ray_pickable` on every
+   CollisionObject3D so terrain/prop colliders don't intercept clicks meant
+   for enemy sprite Area3Ds
+4. Stashes the node on `GameManager.preloaded_battle_bg`
+5. `battle.gd` parents it under the SubViewport during `_sync_viewport_size`
+
+### Arena anchoring
+
+- Camera target = `MissionLauncher.BATTLE_ARENA_CENTER = Vector3(128, 3, 145)`
+- Player and enemy sprite positions are anchored around that center
+- Per-mission custom backgrounds are a planned task ("Encounter battle map variants")
+
+### Planned: contextual combat environments
+
+For dungeon encounters, the battle scene must visually reflect the dungeon
+environment rather than using the shared forest clearing for all fights. A
+fight in a house dungeon should look like a house interior; a cave dungeon
+should look like a cave.
+
+Planned approach:
+
+- `environment_type: Enums.DungeonType` passed in the SceneManager data dict
+  when launching battle from a dungeon room
+- The battle scene selects and loads the appropriate background based on `environment_type`
+- One background scene (or variant) per dungeon type: HOUSE, CAVE, FOREST, RUINS, MINE, SEWER
+- Non-dungeon encounters would pass their own environment tag
+
+Not designed or implemented yet. In the alpha plan this is "combat background
+by room type" (Phase 3).
+
+## Related pages
+
+- [Inventory & Grid System](inventory-and-grid-system.md) — equipment stats fed into CombatEntity
+- [Items & Equipment](items-and-equipment.md) — weapon power, granted skills, gem effects
+- [Passive Skill Tree](passive-skill-tree.md) — stat modifiers and special effects
+- [Loot & Economy](loot-and-economy.md) — post-battle rewards
+- [Constants & Enums Reference](constants-and-enums.md) — combat constants (crit rates, defend reduction, etc.)

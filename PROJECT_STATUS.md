@@ -1,0 +1,87 @@
+# Project status
+
+Last updated: 2026-12-19.
+
+This file says what is actually delivered, what is being worked on and what is
+open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
+the same commit as any work that changes the delivery state.
+
+## Goal
+
+A clean alpha: about one hour of play, hub, 5 missions, 2 dungeons, 4-hero
+combat with a dynamic camera, every visual from VoxelGen, third person
+everywhere, shared on a private itch.io page. Full plan and scope:
+[docs/decisions/2026-12-19-alpha-plan.md](docs/decisions/2026-12-19-alpha-plan.md).
+
+## Where we are
+
+**Phase 1 — clean up the repo** (in progress, started 2026-12-19), in
+parallel with **Phase 2 — VoxelGen for the game**.
+
+| Phase | State |
+| --- | --- |
+| 1. Clean up tactical-rpg | In progress |
+| 2. VoxelGen for the game | In progress (combat test scene, animation tool) |
+| 3. Playable loop end to end | Not started |
+| 4. Content and assets | Not started |
+| 5. Polish and build | Not started |
+
+### Phase 1 checklist
+
+- [x] Latest code (`feature/3d-isometric-dungeon`, up to 2026-10-26) pushed
+      and used as the base.
+- [x] Design docs migrated from Notion to [docs/](docs/README.md).
+- [x] Single process file ([AGENTS.md](AGENTS.md)), decisions folder, this
+      status file.
+- [x] Pre-commit docs hook, CI (GUT, Godot import, review table), reviewer
+      profiles ([docs/pr-validation.md](docs/pr-validation.md)).
+- [ ] Remove the Sukuna model (no rights) and replace Kael's model with a
+      VoxelGen body.
+- [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
+      open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
+- [ ] Dead code: 12 terrain scripts, `DayNightCycle` autoload, dead EventBus
+      signals, `_auto_equip_starter_weapons`, old test files.
+- [ ] Debug buttons behind a build flag.
+- [ ] Known bugs: empty `receive_data` after the Esc menu in the dungeon,
+      stop at the first uncleared combat room, combat log `[INIT]` /
+      `[TURN]` / `[STATUS]` lines, missing `data/chests/`.
+- [ ] Out-of-scope Notion tasks set to Canceled.
+- [ ] Music in OGG, Git LFS, one history rewrite (needs Thomas's go at that
+      moment).
+
+## What works today
+
+- Main menu, new game, save and load.
+- Hub (menu scene): mission board with 3 missions, party, inventory,
+  blacksmith, shop, crafting, passive tree, NPC dialogue.
+- 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
+  rooms, in-room combat, minimap, quest tracker. Explored in first person
+  today; reached from the guild board and the travel map, not from missions.
+- Turn-based combat, 4 heroes against N, with the cinematic melee rush
+  (attacker runs to the target, the camera follows) for VoxelGen rigs.
+- VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
+  VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
+  tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
+- GUT: 395 tests passing (2026-12-19).
+
+## Known gaps
+
+- XP is shown but never given; no levels.
+- Missions do not launch a dungeon; no boss room; no unlock conditions.
+- Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
+- In-game models still come from the old pipeline; Kael uses a model with no
+  rights.
+- Debug buttons are visible in the menus.
+
+## Open questions
+
+- Character density (1/128 or 1/64 m per voxel): to measure in combat
+  (decision 3).
+- Who the 3 to 5 new playable characters are.
+- The 5 missions and the short story that links them.
+
+## After the alpha
+
+Ideas kept out of scope until the alpha ships: investigation between
+dungeons, multi-hub, chapters, multiple endings, cutscenes, full gamepad and
+Steam Deck, the 1,000-node passive tree.

@@ -1,5 +1,8 @@
 # Terrain Layer System
 
+> **Historical** (moved here on 2026-12-19). Context only, not authoritative:
+> see [docs/README.md](../README.md) for the current documentation.
+
 ## Overview
 The overworld uses a multi-layer rendering system for proper depth sorting and terrain organization.
 

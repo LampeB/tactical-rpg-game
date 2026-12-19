@@ -1,0 +1,126 @@
+# Characters & Party
+
+> Migrated from Notion on 2026-12-19. Earlier history is in the Notion page and in Git.
+
+## Overview
+
+Characters are defined as `CharacterData` resources. The `Party` model holds
+all runtime state: roster, squad, inventories, stash, vitals, backpack states,
+unlocked passives and quest items.
+
+**Key files:**
+
+- `scripts/resources/character_data.gd` — character definition
+- `scripts/models/party.gd` — runtime party state
+- `data/characters/*.tres` — character data files
+
+Alpha target (decision of 2026-12-19): 4 characters in the combat squad and 6
+playable characters to recruit, maybe 8. Three exist today.
+
+## CharacterData
+
+```gdscript
+# Identity
+@export var id: String
+@export var display_name: String
+@export var character_class: String
+@export var description: String
+@export var portrait: Texture2D
+@export var sprite: Texture2D
+
+# Base stats
+@export var max_hp: int
+@export var max_mp: int
+@export var speed: int
+@export var luck: int
+@export var physical_attack: int
+@export var physical_defense: int
+@export var magical_attack: int
+@export var magical_defense: int
+
+# Inventory
+@export var grid_template: GridTemplate     # Fallback when no backpack data
+@export var backpack_data: BackpackData     # See backpack-tier-system.md
+
+# Skills & passives
+@export var innate_skills: Array[SkillData]
+@export var starting_passive_nodes: Array[String]
+```
+
+Character `.tres` files live in `data/characters/`. Each character has its own
+grid template file (not shared).
+
+## Party model
+
+`Party` is a `RefCounted` object (not a Resource, not a Node), held by `GameManager.party`.
+
+### Properties
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `roster` | Dictionary | char_id → CharacterData (all recruited characters) |
+| `squad` | Array[String] | Active squad member IDs (max 4) |
+| `stash` | Array | Shared item storage (max 100 slots) |
+| `grid_inventories` | Dictionary | char_id → GridInventory (persistent per character) |
+| `unlocked_passives` | Dictionary | char_id → Array[String] of node IDs |
+| `character_vitals` | Dictionary | char_id → `{current_hp, current_mp}` |
+| `backpack_states` | Dictionary | char_id → `{tier, purchased_cells}` |
+| `quest_items` | Dictionary | item_id → count. Quest items collected by the party; never stored in grid inventory or stash |
+
+### Signals
+
+- `squad_changed` — squad composition updated
+- `roster_changed` — character added/removed
+- `stash_changed` — stash contents modified
+- `passives_changed` — passive node unlocked
+- `vitals_changed` — HP/MP updated
+
+## Quest items
+
+`Party.quest_items` is a separate pocket for quest items
+(`ItemData.is_quest_item = true`). These items never enter the grid inventory
+or stash — they are tracked as a simple id-to-count dictionary.
+
+- `add_quest_item(item_id: String, qty: int = 1)` — increment the count (adds the key if absent)
+- `remove_quest_item(item_id: String, qty: int = 1)` — decrement; erases the key when the count reaches 0
+- `get_quest_item_count(item_id: String) -> int` — current held count (0 if absent)
+
+The preferred entry point is `GameManager.add_quest_item(item_id, qty)`, which
+calls `add_quest_item` and also emits `EventBus.quest_item_collected(item_id)`
+so QuestManager can update COLLECT objectives automatically.
+
+## Party limits
+
+| Constant | Value |
+| --- | --- |
+| MAX_SQUAD | 4 |
+| MAX_ROSTER | 12 |
+| MAX_STASH | 100 |
+
+## Vitals persistence
+
+HP and MP persist across battles:
+
+- After combat, vitals are written back to `character_vitals`
+- Dead characters (HP = 0) stay dead until explicitly resurrected
+- No auto-revive on victory
+- `GameManager.initialize_vitals(char_id, tree)` sets current = max (used on new game)
+
+## Starter party
+
+`GameManager.new_game()` creates the initial party:
+
+- **Warrior** (Kael) — high HP/defense, melee focus
+- **Mage** (Lyra) — high MP/magic, spell focus
+- **Rogue** (Vex) — high speed/luck, crit focus
+
+Starter items are added to the stash. Starting gold: 100.
+
+## Related pages
+
+- [Inventory & Grid System](inventory-and-grid-system.md) — `grid_inventories` per character
+- [Backpack Tier System](backpack-tier-system.md) — `backpack_states` per character
+- [Passive Skill Tree](passive-skill-tree.md) — `unlocked_passives` per character
+- [Combat System](combat-system.md) — CombatEntity built from CharacterData + inventory + passives
+- [Save System](save-system.md) — all party state serialized to JSON
+- [Items & Equipment](items-and-equipment.md) — the `is_quest_item` flag routes items here instead of the stash

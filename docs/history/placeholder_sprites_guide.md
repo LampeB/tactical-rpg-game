@@ -1,5 +1,8 @@
 # Placeholder Sprites Guide
 
+> **Historical** (moved here on 2026-12-19). Context only, not authoritative:
+> see [docs/README.md](../README.md) for the current documentation.
+
 ## Overview
 This project uses simple colored placeholder sprites for prototyping. Replace the PNG files with real art later - the .tscn files won't need to change!
 
