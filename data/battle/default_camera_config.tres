@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BattleCameraConfig" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="BattleCameraConfig" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/battle_camera_config.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/battle_camera_preset.gd" id="2"]
@@ -33,8 +33,8 @@ transition_type = 0
 [sub_resource type="Resource" id="preset_skill"]
 script = ExtResource("2")
 preset_name = "Skill"
-position_offset = Vector3(-1.0, 3.5, 0.0)
-look_offset = Vector3(1.0, 0.0, 0.0)
+position_offset = Vector3(-2.2, 2.3, -1.8)
+look_offset = Vector3(2.5, 0.9, 0.0)
 fov = 60.0
 transition_duration = 0.5
 transition_type = 0
@@ -111,6 +111,42 @@ fov = 40.0
 transition_duration = 0.35
 transition_type = 0
 
+[sub_resource type="Resource" id="preset_action_windup"]
+script = ExtResource("2")
+preset_name = "Action Windup"
+position_offset = Vector3(1.8, 1.4, 2.4)
+look_offset = Vector3(0.3, 1.0, 0.0)
+fov = 45.0
+transition_duration = 0.3
+transition_type = 0
+
+[sub_resource type="Resource" id="preset_action_travel"]
+script = ExtResource("2")
+preset_name = "Action Travel"
+position_offset = Vector3(3.5, 2.5, 6.5)
+look_offset = Vector3(3.5, 0.8, 0.0)
+fov = 50.0
+transition_duration = 0.35
+transition_type = 0
+
+[sub_resource type="Resource" id="preset_action_impact"]
+script = ExtResource("2")
+preset_name = "Action Impact"
+position_offset = Vector3(-3.2, 1.4, 1.8)
+look_offset = Vector3(0.0, 1.0, 0.0)
+fov = 40.0
+transition_duration = 0.12
+transition_type = 0
+
+[sub_resource type="Resource" id="preset_action_impact_area"]
+script = ExtResource("2")
+preset_name = "Action Impact Area"
+position_offset = Vector3(-2.0, 3.0, 5.5)
+look_offset = Vector3(3.0, 0.6, 0.0)
+fov = 50.0
+transition_duration = 0.2
+transition_type = 0
+
 [resource]
 script = ExtResource("1")
 home = SubResource("preset_home")
@@ -126,3 +162,11 @@ preview_on_hover = true
 target_select = SubResource("preset_target_select")
 target_focus = SubResource("preset_target_focus")
 ally_focus = SubResource("preset_ally_focus")
+action_sequence_enabled = true
+enemy_turns_use_sequence = true
+action_windup = SubResource("preset_action_windup")
+action_travel = SubResource("preset_action_travel")
+action_impact = SubResource("preset_action_impact")
+action_impact_area = SubResource("preset_action_impact_area")
+windup_lead = 0.2
+impact_hold = 0.4

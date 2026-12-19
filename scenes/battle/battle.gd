@@ -91,6 +91,7 @@ var _cam_tween: Tween = null  ## Active camera tween (for cancellation)
 var _cam_menu_preset: Resource = null  ## Preset the menu camera rests on (player_turn or the chosen category)
 var _cam_last_preset: Resource = null  ## Last preset applied (skip re-applying the same shot)
 var _cam_last_entity: CombatEntity = null  ## Anchor entity of the last preset
+var _cam_last_mirror: bool = false  ## Whether the last preset was mirrored
 var _cam_hover_action: int = -1  ## Top-level action currently hovered (-1 = none)
 var _cam_hover_target: CombatEntity = null  ## Entity currently hovered during target selection
 var _menu_stance: int = BattleSpriteScript.Stance.NEUTRAL  ## Ready pose the active character rests in
@@ -346,21 +347,20 @@ func _sync_viewport_size() -> void:
 # === Camera ===
 
 func _shake_camera(intensity: float = 0.15, duration: float = 0.3) -> void:
-	## Shake the battle camera for impact effects, snapping back to home position.
+	## Shake the battle camera for impact effects. Uses the camera's h/v offsets so it
+	## works on top of whatever shot is playing (position tweens are left alone).
 	if not _battle_camera:
 		return
-	_cam_last_preset = null
-	var base_pos: Vector3 = _cam_home_pos if _cam_home_pos != Vector3.ZERO else _battle_camera.position
 	var tween := create_tween()
 	var steps: int = int(duration / 0.04)
 	for i in range(steps):
-		var offset := Vector3(
-			randf_range(-intensity, intensity),
-			randf_range(-intensity, intensity),
-			randf_range(-intensity * 0.5, intensity * 0.5)
-		)
-		tween.tween_property(_battle_camera, "position", base_pos + offset, 0.04)
-	tween.tween_property(_battle_camera, "position", base_pos, 0.04)
+		tween.set_parallel(true)
+		tween.tween_property(_battle_camera, "h_offset", randf_range(-intensity, intensity), 0.04)
+		tween.tween_property(_battle_camera, "v_offset", randf_range(-intensity, intensity), 0.04)
+		tween.set_parallel(false)
+	tween.set_parallel(true)
+	tween.tween_property(_battle_camera, "h_offset", 0.0, 0.04)
+	tween.tween_property(_battle_camera, "v_offset", 0.0, 0.04)
 
 
 func _move_camera_to(target_pos: Vector3, look_at_pos: Vector3, duration: float = 0.5) -> void:
@@ -371,6 +371,9 @@ func _move_camera_to(target_pos: Vector3, look_at_pos: Vector3, duration: float 
 	# Kill any active camera tween to avoid conflicts
 	if _cam_tween and _cam_tween.is_valid():
 		_cam_tween.kill()
+	if duration <= 0.0:
+		_set_camera_pose(target_pos, look_at_pos)  # Hard cut
+		return
 
 	# We tween position directly. For look_at, we interpolate the look target
 	# by tweening a helper variable and calling look_at each step.
@@ -481,19 +484,25 @@ func _move_camera_behind_entity(entity: CombatEntity, duration: float = 0.6) -> 
 		_move_camera_to(cam_pos, look_pos, duration)
 
 
-func _apply_camera_preset(preset: Resource, entity: CombatEntity = null) -> void:
+func _apply_camera_preset(preset: Resource, entity: CombatEntity = null, mirror: bool = false) -> void:
 	## Tween camera to a preset relative to the active entity's position.
 	## Falls back to arena center if no entity is provided.
 	if not preset:
 		print("[Battle] _apply_camera_preset: preset is null!")
 		return
-	if preset == _cam_last_preset and entity == _cam_last_entity:
+	if preset == _cam_last_preset and entity == _cam_last_entity and mirror == _cam_last_mirror:
 		return
 	print("[Battle] Applying preset '%s' offset=%s entity=%s" % [
 		preset.preset_name, preset.position_offset, str(entity != null)])
 	var anchor: Vector3 = _get_entity_anchor(entity)
-	var cam_pos: Vector3 = anchor + preset.position_offset.rotated(Vector3.UP, _arena_rotation_y)
-	var look_pos: Vector3 = anchor + preset.look_offset.rotated(Vector3.UP, _arena_rotation_y)
+	var pos_offset: Vector3 = preset.position_offset
+	var look_offset: Vector3 = preset.look_offset
+	if mirror:
+		# Shot written for the player side: flip it to the enemy side
+		pos_offset.x = -pos_offset.x
+		look_offset.x = -look_offset.x
+	var cam_pos: Vector3 = anchor + pos_offset.rotated(Vector3.UP, _arena_rotation_y)
+	var look_pos: Vector3 = anchor + look_offset.rotated(Vector3.UP, _arena_rotation_y)
 	if preset.fov > 0:
 		_battle_camera.fov = preset.fov
 	if preset.transition_type == 1:
@@ -502,6 +511,7 @@ func _apply_camera_preset(preset: Resource, entity: CombatEntity = null) -> void
 		_move_camera_to(cam_pos, look_pos, preset.transition_duration)
 	_cam_last_preset = preset
 	_cam_last_entity = entity
+	_cam_last_mirror = mirror
 
 
 func _get_entity_anchor(entity: CombatEntity = null) -> Vector3:
@@ -1235,6 +1245,7 @@ func _execute_player_action(targets: Array) -> void:
 
 	# Step 1: Play attacker animation and wait
 	var attacker_sprite: Node3D = _entity_sprites.get(source)
+	await _cam_action_windup(source)
 	if attacker_sprite:
 		var use_cast: bool = _is_magical_action(_pending_action_type, _pending_skill)
 		if use_cast:
@@ -1250,7 +1261,10 @@ func _execute_player_action(targets: Array) -> void:
 
 	# Step 2: Fire projectiles (if applicable) then execute combat logic + VFX
 	if _pending_skill and (_pending_action_type == Enums.CombatAction.SKILL or _pending_action_type == Enums.CombatAction.ITEM):
+		if _skill_fires_projectile(_pending_skill):
+			_cam_action_travel(source)
 		await _fire_projectiles(source, targets, _pending_skill)
+	_cam_action_impact(targets)
 
 	var result: Dictionary
 	match _pending_action_type:
@@ -1320,6 +1334,7 @@ func _execute_player_action(targets: Array) -> void:
 							DebugLogger.log_info("Consumed item: %s from grid inventory" % _pending_item.display_name, "Battle")
 							break
 
+	await _cam_action_hold(true)
 	_clear_pending_action()
 	_advance_after_action()
 
@@ -1393,6 +1408,8 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 	# Step 1: Play enemy animation (cast for magical skills, attack otherwise; skip for defend)
 	if action_type != Enums.CombatAction.DEFEND:
 		var enemy_sprite: Node3D = _entity_sprites.get(entity)
+		if _enemy_sequence_enabled():
+			await _cam_action_windup(entity)
 		if enemy_sprite:
 			var use_cast: bool = _is_magical_action(action_type, skill)
 			if use_cast:
@@ -1408,7 +1425,11 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 
 	# Fire projectiles for skill actions
 	if skill and action_type == Enums.CombatAction.SKILL:
+		if _enemy_sequence_enabled() and _skill_fires_projectile(skill):
+			_cam_action_travel(entity)
 		await _fire_projectiles(entity, targets, skill)
+	if _enemy_sequence_enabled() and action_type != Enums.CombatAction.DEFEND:
+		_cam_action_impact(targets)
 
 	# Step 2: Execute combat logic + VFX
 	match action_type:
@@ -1434,7 +1455,59 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 				def_sprite.show_defend_indicator(true)
 			_combat_manager.execute_defend(entity)
 
+	if action_type != Enums.CombatAction.DEFEND:
+		await _cam_action_hold(_enemy_sequence_enabled())
 	_advance_after_action()
+
+
+# === Action camera sequence ===
+
+func _sequence_enabled() -> bool:
+	return _cam_config != null and _cam_config.action_sequence_enabled
+
+
+func _enemy_sequence_enabled() -> bool:
+	return _sequence_enabled() and _cam_config.enemy_turns_use_sequence
+
+
+func _skill_fires_projectile(skill: SkillData) -> bool:
+	## Skills with has_projectile, or magical damage skills (auto-detected as ranged).
+	if skill.has_projectile:
+		return true
+	return skill.magical_scaling > 0.0 and skill.has_damage()
+
+
+func _cam_action_windup(source: CombatEntity) -> void:
+	## Shot on the attacker; gives the camera a short lead before the animation.
+	if not _sequence_enabled() or not _cam_config.action_windup:
+		return
+	_apply_camera_preset(_cam_config.action_windup, source, not source.is_player)
+	if _cam_config.windup_lead > 0.0:
+		await get_tree().create_timer(_cam_config.windup_lead).timeout
+
+
+func _cam_action_travel(source: CombatEntity) -> void:
+	## Side view while the projectile flies.
+	if not _sequence_enabled() or not _cam_config.action_travel:
+		return
+	_apply_camera_preset(_cam_config.action_travel, source, not source.is_player)
+
+
+func _cam_action_impact(targets: Array) -> void:
+	## Cut to the target(s) when the hit lands.
+	if not _sequence_enabled() or targets.is_empty():
+		return
+	var first: CombatEntity = targets[0]
+	if targets.size() > 1 and _cam_config.action_impact_area:
+		_apply_camera_preset(_cam_config.action_impact_area, null, first.is_player)
+	elif _cam_config.action_impact:
+		_apply_camera_preset(_cam_config.action_impact, first, first.is_player)
+
+
+func _cam_action_hold(active: bool) -> void:
+	## Keep the impact shot on screen briefly before the next turn moves the camera.
+	if active and _sequence_enabled() and _cam_config.impact_hold > 0.0:
+		await get_tree().create_timer(_cam_config.impact_hold).timeout
 
 
 # === Flow Control ===
@@ -1614,13 +1687,7 @@ func _spawn_skill_vfx(targets: Array, skill: SkillData, result: Dictionary) -> v
 func _fire_projectiles(source: CombatEntity, targets: Array, skill: SkillData) -> void:
 	## Fire projectiles from source to all targets and await their arrival.
 	## Only fires if the skill has has_projectile=true or is auto-detected as ranged.
-	var should_fire: bool = skill.has_projectile
-	if not should_fire:
-		# Auto-detect: magical skills with single/all enemy targeting get projectiles
-		if skill.magical_scaling > 0.0 and skill.has_damage():
-			should_fire = true
-
-	if not should_fire:
+	if not _skill_fires_projectile(skill):
 		return
 
 	var source_sprite: Node3D = _entity_sprites.get(source)

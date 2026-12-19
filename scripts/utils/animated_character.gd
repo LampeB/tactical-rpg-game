@@ -303,6 +303,7 @@ func play(logical_name: String, blend: float = 0.2) -> void:
 
 	var full_name: String = _find_animation(anim_name)
 	if full_name.is_empty():
+		push_warning("AnimatedCharacter: animation '%s' (%s) not found" % [logical_name, anim_name])
 		return
 
 	_anim_player.play(full_name, blend)
