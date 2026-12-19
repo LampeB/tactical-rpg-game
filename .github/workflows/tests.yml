@@ -68,9 +68,13 @@ jobs:
           unzip -q /tmp/godot.zip -d ~/godot
           mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
 
+      # A fresh clone has no .godot/ cache: the first import loads the theme
+      # and the translations before they are imported and logs errors for
+      # them. Only the second import, on a complete cache, is checked.
       - name: Import the project
         run: |
           set -o pipefail
+          ~/godot/godot --headless --path . --import > /tmp/import-first.log 2>&1 || true
           ~/godot/godot --headless --path . --import 2>&1 | tee /tmp/import.log
           if grep -E "^(SCRIPT ERROR|ERROR: Failed to load script|ERROR: .*(Cannot open file|Failed loading resource))" /tmp/import.log; then
             echo "::error title=Godot import::script errors during import"
