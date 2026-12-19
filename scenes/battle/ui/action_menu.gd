@@ -8,6 +8,9 @@ signal weapon_attack_chosen(weapon: ItemData)  ## Single weapon attack
 signal category_hovered(action_type: int)  ## Mouse/focus entered an enabled top-level button
 signal category_unhovered(action_type: int)  ## Mouse/focus left a top-level button
 signal returned_to_root  ## Sub-menu closed, top-level buttons shown again
+signal skill_hovered(skill: SkillData)  ## Mouse entered a skill button
+signal weapon_hovered(weapon: ItemData)  ## Mouse entered a weapon button
+signal submenu_unhovered  ## Mouse left a skill or weapon button
 
 var _current_entity: CombatEntity
 var _skill_buttons: Array = []
@@ -413,6 +416,7 @@ func _build_skill_list() -> void:
 
 
 func _on_skill_hovered(skill: SkillData) -> void:
+	skill_hovered.emit(skill)
 	_skill_details_name.text = skill.display_name
 	var desc_parts: Array = []
 	if skill.has_damage():
@@ -433,6 +437,7 @@ func _on_skill_hovered(skill: SkillData) -> void:
 
 func _on_skill_unhovered() -> void:
 	_skill_details.visible = false
+	submenu_unhovered.emit()
 
 
 # === Item List ===
@@ -564,6 +569,8 @@ func _build_weapon_list(weapons: Array) -> void:
 		var btn := Button.new()
 		btn.text = weapon.display_name
 		btn.pressed.connect(_on_weapon_selected.bind(weapon))
+		btn.mouse_entered.connect(func() -> void: weapon_hovered.emit(weapon))
+		btn.mouse_exited.connect(func() -> void: submenu_unhovered.emit())
 		_skill_list.add_child(btn)
 		_weapon_buttons.append(btn)
 

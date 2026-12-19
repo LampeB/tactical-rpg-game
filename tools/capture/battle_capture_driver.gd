@@ -130,6 +130,7 @@ func _play_player_turn(battle: Node) -> void:
 		_set_caption("%s — Compétences" % entity.entity_name)
 		menu.call("_on_skills_open")
 		await _wait(MENU_STEP_PAUSE)
+		await _hover_buttons(menu.get("_skill_buttons"))
 		_set_caption("%s — %s" % [entity.entity_name, skill.display_name])
 		menu.call("_on_skill_selected", skill)
 	else:
@@ -138,6 +139,7 @@ func _play_player_turn(battle: Node) -> void:
 		menu.call("_on_attack")
 		if weapons.size() > 1:
 			await _wait(MENU_STEP_PAUSE)
+			await _hover_buttons(menu.get("_weapon_buttons"))
 			var weapon: ItemData = weapons[0]
 			_set_caption("%s — Attaque (%s)" % [entity.entity_name, weapon.display_name])
 			menu.call("_on_weapon_selected", weapon)
@@ -180,6 +182,17 @@ func _pick_target(battle: Node, cm: CombatManager, exclude: CombatEntity = null)
 		if not hits.is_empty():
 			return c
 	return null
+
+
+func _hover_buttons(buttons: Array) -> void:
+	## Hover up to three sub-menu buttons (skills or weapons), like a player browsing.
+	for i in range(mini(buttons.size(), 3)):
+		var btn: Button = buttons[i] as Button
+		if btn == null or not is_instance_valid(btn):
+			continue
+		btn.mouse_entered.emit()
+		await _wait(HOVER_PAUSE)
+		btn.mouse_exited.emit()
 
 
 func _finish(reason: String) -> void:

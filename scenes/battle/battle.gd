@@ -6,6 +6,7 @@ enum BattleState { INIT, PLAYER_ACTION, TARGET_SELECT, ENEMY_ACTION, ANIMATING, 
 
 const EntityStatusBarScene: PackedScene = preload("res://scenes/battle/ui/entity_status_bar.tscn")
 const BattleSpriteScene: PackedScene = preload("res://scenes/battle/ui/battle_sprite.tscn")
+const BattleSpriteScript = preload("res://scenes/battle/ui/battle_sprite.gd")
 const DamagePopupScene: PackedScene = preload("res://scenes/battle/ui/damage_popup.tscn")
 
 const LootGeneratorScript = preload("res://scripts/systems/loot/loot_generator.gd")
@@ -92,6 +93,8 @@ var _cam_last_preset: Resource = null  ## Last preset applied (skip re-applying 
 var _cam_last_entity: CombatEntity = null  ## Anchor entity of the last preset
 var _cam_hover_action: int = -1  ## Top-level action currently hovered (-1 = none)
 var _cam_hover_target: CombatEntity = null  ## Entity currently hovered during target selection
+var _menu_stance: int = BattleSpriteScript.Stance.NEUTRAL  ## Ready pose the active character rests in
+var _submenu_hovering: bool = false  ## A skill or weapon button is hovered
 
 
 func _clear_pending_action() -> void:
@@ -118,6 +121,9 @@ func _ready() -> void:
 	_action_menu.category_hovered.connect(_on_category_hovered)
 	_action_menu.category_unhovered.connect(_on_category_unhovered)
 	_action_menu.returned_to_root.connect(_on_menu_returned_to_root)
+	_action_menu.skill_hovered.connect(_on_skill_hovered)
+	_action_menu.weapon_hovered.connect(_on_weapon_hovered)
+	_action_menu.submenu_unhovered.connect(_on_submenu_unhovered)
 	_turn_order_bar.entity_hovered.connect(_on_entity_bar_mouse_entered)
 	_turn_order_bar.entity_unhovered.connect(_on_entity_bar_mouse_exited)
 	_target_prompt.visible = false
@@ -654,6 +660,8 @@ func _on_turn_ready(entity: CombatEntity) -> void:
 		_cam_hover_action = -1
 		_cam_hover_target = null
 		_cam_menu_preset = _cam_config.player_turn if _cam_config else null
+		_menu_stance = BattleSpriteScript.Stance.NEUTRAL
+		_set_active_stance(_menu_stance)
 		_move_camera_behind_entity(entity)
 		var skills: Array = entity.get_available_skills()
 		var skill_names: String = ", ".join(skills.map(func(s: SkillData) -> String: return s.display_name)) if not skills.is_empty() else "none"
@@ -796,6 +804,8 @@ func _on_category_selected(action_type: int) -> void:
 		return
 	_cam_hover_action = -1
 	_cam_menu_preset = preset
+	_menu_stance = _stance_for_category(action_type)
+	_set_active_stance(_menu_stance)
 	_apply_camera_preset(preset, _get_active_entity())
 
 
@@ -830,6 +840,7 @@ func _on_category_hovered(action_type: int) -> void:
 	if not preset or action_type == _cam_hover_action:
 		return
 	_cam_hover_action = action_type
+	_set_active_stance(_stance_for_category(action_type))
 	_apply_camera_preset(preset, _get_active_entity())
 
 
@@ -844,6 +855,7 @@ func _on_category_unhovered(action_type: int) -> void:
 func _return_to_menu_camera() -> void:
 	if _state != BattleState.PLAYER_ACTION or _cam_hover_action != -1:
 		return
+	_set_active_stance(_menu_stance)
 	if _cam_menu_preset:
 		_apply_camera_preset(_cam_menu_preset, _get_active_entity())
 
@@ -852,7 +864,77 @@ func _on_menu_returned_to_root() -> void:
 	if _state != BattleState.PLAYER_ACTION:
 		return
 	_cam_menu_preset = _cam_config.player_turn if _cam_config else null
+	_menu_stance = BattleSpriteScript.Stance.NEUTRAL
 	_return_to_menu_camera()
+
+
+# === Ready poses ===
+
+func _set_active_stance(stance: int) -> void:
+	var entity: CombatEntity = _get_active_entity()
+	if not entity or not entity.is_player:
+		return
+	var sprite: Node3D = _entity_sprites.get(entity)
+	if sprite and sprite.has_method("set_stance"):
+		sprite.set_stance(stance)
+
+
+func _stance_for_category(action_type: int) -> int:
+	match action_type:
+		Enums.CombatAction.ATTACK:
+			var entity: CombatEntity = _get_active_entity()
+			var weapons: Array = entity.get_equipped_weapons() if entity else []
+			return _stance_for_weapon(weapons[0] if weapons.size() > 0 else null)
+		Enums.CombatAction.SKILL:
+			return BattleSpriteScript.Stance.SPELL
+		Enums.CombatAction.DEFEND:
+			return BattleSpriteScript.Stance.GUARD
+	return BattleSpriteScript.Stance.NEUTRAL
+
+
+func _stance_for_weapon(weapon: ItemData) -> int:
+	if not weapon:
+		return BattleSpriteScript.Stance.MELEE
+	match weapon.category:
+		Enums.EquipmentCategory.BOW:
+			return BattleSpriteScript.Stance.BOW
+		Enums.EquipmentCategory.STAFF:
+			return BattleSpriteScript.Stance.SPELL
+		Enums.EquipmentCategory.SHIELD:
+			return BattleSpriteScript.Stance.GUARD
+	return BattleSpriteScript.Stance.MELEE
+
+
+func _stance_for_skill(skill: SkillData) -> int:
+	## Physical skills keep the weapon in hand, the rest use mage hands.
+	if skill and skill.physical_scaling > skill.magical_scaling:
+		var entity: CombatEntity = _get_active_entity()
+		var weapons: Array = entity.get_equipped_weapons() if entity else []
+		return _stance_for_weapon(weapons[0] if weapons.size() > 0 else null)
+	return BattleSpriteScript.Stance.SPELL
+
+
+func _on_skill_hovered(skill: SkillData) -> void:
+	if _state == BattleState.PLAYER_ACTION:
+		_submenu_hovering = true
+		_set_active_stance(_stance_for_skill(skill))
+
+
+func _on_weapon_hovered(weapon: ItemData) -> void:
+	if _state == BattleState.PLAYER_ACTION:
+		_submenu_hovering = true
+		_set_active_stance(_stance_for_weapon(weapon))
+
+
+func _on_submenu_unhovered() -> void:
+	_submenu_hovering = false
+	# Deferred: moving straight to the next button hovers it in the same frame
+	_restore_menu_stance.call_deferred()
+
+
+func _restore_menu_stance() -> void:
+	if _state == BattleState.PLAYER_ACTION and not _submenu_hovering:
+		_set_active_stance(_menu_stance)
 
 
 func _apply_target_base_camera() -> void:
@@ -958,6 +1040,11 @@ func _enter_target_selection() -> void:
 	_state = BattleState.TARGET_SELECT
 	_cam_hover_action = -1
 	_cam_hover_target = null
+	if _pending_skill and _pending_action_type == Enums.CombatAction.SKILL:
+		_menu_stance = _stance_for_skill(_pending_skill)
+	elif _pending_action_type == Enums.CombatAction.ATTACK:
+		_menu_stance = _stance_for_weapon(_pending_weapon) if _pending_weapon else _stance_for_category(Enums.CombatAction.ATTACK)
+	_set_active_stance(_menu_stance)
 	_apply_target_base_camera()
 
 	# Show what was selected (weapon or skill name)

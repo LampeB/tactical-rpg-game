@@ -8,11 +8,25 @@ signal mouse_entered_sprite(entity: CombatEntity)
 signal mouse_exited_sprite(entity: CombatEntity)
 
 enum AttackAnimType { LUNGE, SLASH, BASH, SHOOT, CAST }
+## Ready pose held while the player browses actions (hands on the sword, mage hands, ...)
+enum Stance { NEUTRAL, MELEE, SPELL, BOW, GUARD }
+
+## Looping animation for each stance on animated (rigged) models. Missing = idle.
+const STANCE_ANIMS: Dictionary = {
+	Stance.MELEE: "sword_idle",
+	Stance.SPELL: "spell_idle",
+	Stance.BOW: "bow_aim",
+	Stance.GUARD: "shield_idle",
+}
+const STANCE_BLEND := 0.25  ## Blend time into a stance animation (seconds)
+const STANCE_TWEEN_TIME := 0.2  ## Limb tween time for voxel models (seconds)
 
 var _entity: CombatEntity
 var _model: Node3D = null
 var _click_area: Area3D = null
 var _animator: ModelAnimator = null
+var _stance: Stance = Stance.NEUTRAL
+var _stance_tween: Tween = null
 
 # Cached limb references for attack animations (humanoid models only)
 var _left_arm: Node3D = null
@@ -294,6 +308,7 @@ static func _get_node_material(node: Node) -> StandardMaterial3D:
 
 func play_attack_animation() -> void:
 	## Weapon-type-specific attack animation.
+	_clear_stance()
 	## Animated 3D models use skeletal animations; CSG/voxel use tween-based limb animations.
 	if _model.has_method("play"):
 		var anim_type: AttackAnimType = _determine_attack_anim()
@@ -377,6 +392,7 @@ func play_death_animation() -> void:
 
 func play_cast_animation() -> void:
 	## Dedicated cast animation for skills that use magic.
+	_clear_stance()
 	if _model.has_method("play"):
 		_model.play("spell_cast", 0.1)
 		var tween := create_tween()
@@ -756,6 +772,7 @@ func _play_cast_no_limbs() -> void:
 
 func play_defend_animation() -> void:
 	## Guard pose animation.
+	_clear_stance()
 	if _model.has_method("play"):
 		_model.play("sword_block", 0.1)
 		_set_emission(Color(0.4, 0.6, 1.0), 0.4)
@@ -790,6 +807,66 @@ func play_defend_animation() -> void:
 		_resume_animator()
 		animation_finished.emit()
 	)
+
+
+func set_stance(stance: Stance) -> void:
+	## Hold a ready pose. Rigged models loop a stance animation, voxel models with
+	## limbs raise their arms, other models stay as they are.
+	if stance == _stance:
+		return
+	_stance = stance
+	DebugLogger.log_info("Stance: %s -> %s" % [_entity.entity_name, Stance.keys()[stance]], "BattleAnim")
+	if _model.has_method("play"):
+		_model.play(STANCE_ANIMS.get(stance, "idle"), STANCE_BLEND)
+		return
+	if not _has_limbs:
+		return
+	if _stance_tween and _stance_tween.is_valid():
+		_stance_tween.kill()
+	_stance_tween = create_tween()
+	_stance_tween.set_parallel(true)
+	if stance == Stance.NEUTRAL:
+		_tween_reset_all(_stance_tween, STANCE_TWEEN_TIME)
+		_stance_tween.set_parallel(false)
+		_stance_tween.tween_callback(_resume_animator)
+		return
+	_pause_animator()
+	# rotation.x: positive = arm forward (model-local space)
+	match stance:
+		Stance.MELEE:
+			_tween_limb(_right_arm, 0.7)
+			_tween_limb(_right_forearm, 1.1)
+			_tween_limb(_left_arm, 0.5)
+			_tween_limb(_left_forearm, 1.2)
+		Stance.SPELL:
+			_tween_limb(_right_arm, 1.3)
+			_tween_limb(_right_forearm, 0.4)
+			_tween_limb(_left_arm, 1.0)
+			_tween_limb(_left_forearm, 0.6)
+		Stance.BOW:
+			_tween_limb(_left_arm, 1.5)
+			_tween_limb(_right_arm, 1.2)
+			_tween_limb(_right_forearm, 1.6)
+		Stance.GUARD:
+			_tween_limb(_left_arm, 0.9)
+			_tween_limb(_left_forearm, 1.5)
+			_tween_limb(_right_arm, 0.3)
+
+
+func get_stance() -> Stance:
+	return _stance
+
+
+func _tween_limb(limb: Node3D, angle: float) -> void:
+	if limb:
+		_stance_tween.tween_property(limb, "rotation:x", angle, STANCE_TWEEN_TIME)
+
+
+func _clear_stance() -> void:
+	## Action animations take over from the ready pose.
+	_stance = Stance.NEUTRAL
+	if _stance_tween and _stance_tween.is_valid():
+		_stance_tween.kill()
 
 
 func show_defend_indicator(active: bool) -> void:
