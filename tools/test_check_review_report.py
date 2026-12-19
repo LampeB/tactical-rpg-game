@@ -52,6 +52,10 @@ class RequiredProfiles(unittest.TestCase):
         self.assertIn(crr.AI, crr.required_profiles(["tools/check_review_report.py"]))
         self.assertIn(crr.AI, crr.required_profiles(["sub/dir/CLAUDE.md"]))
 
+    def test_agent_config_needs_all_plus_ai(self):
+        self.assertEqual(crr.required_profiles([".claude/settings.json"]), set(crr.PROFILES))
+        self.assertIn(crr.AI, crr.required_profiles([".github/workflows/review-report.yml"]))
+
     def test_task_cache_needs_nothing(self):
         self.assertEqual(crr.required_profiles([".claude/notion_tasks.md"]), set())
 
@@ -111,6 +115,10 @@ class Check(unittest.TestCase):
     def test_second_table_refused(self):
         body = table([A, A], rows3("0,0,0", "0,0,0")) + "\n| Reviewer | x |\n"
         self.assertTrue(crr.check(body, A, ALL3))
+
+    def test_later_text_mentioning_reviewer_ok(self):
+        body = table([A, A], rows3("0,0,0", "0,0,0")) + "\nThe Reviewer said a | b\n"
+        self.assertEqual(crr.check(body, A, ALL3), [])
 
     def test_bad_cell(self):
         body = table([A, A], rows3("ok", "0,0,0"))

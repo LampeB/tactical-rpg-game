@@ -26,6 +26,7 @@ MAX_PASSES = 10
 _AI_FILES = {
     "agents.md", "claude.md", ".mcp.json", "docs/pr-validation.md",
     "tools/check_review_report.py", "tools/test_check_review_report.py",
+    ".github/workflows/review-report.yml",
 }
 _AI_FOLDERS = (".claude/", ".codex/", ".agents/")
 _NO_REVIEW = {".claude/notion_tasks.md"}
@@ -57,8 +58,6 @@ def required_profiles(paths: list[str] | None) -> set[str]:
             needed.update((CODE, TESTS))
         elif p.startswith("docs/") or p.endswith(".md"):
             needed.add(GAMEPLAY)
-        elif p.startswith(_AI_FOLDERS) or p == ".mcp.json":
-            needed.update((CODE, TESTS))
         else:
             needed.update((GAMEPLAY, CODE, TESTS))
     return needed
@@ -109,7 +108,7 @@ def parse_table(body: str) -> Table:
         table.rows[name] = values
         i += 1
     for rest in lines[i:]:
-        if "|" in rest and "Reviewer" in rest:
+        if re.match(r"^\s*(>\s*)*\|\s*Reviewer\s*\|", rest):
             raise ValueError("a second review table follows the first one")
     return table
 

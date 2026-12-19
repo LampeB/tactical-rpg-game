@@ -40,6 +40,18 @@ jobs:
           files=$(git ls-files '*.md' ':!:addons/**')
           python3 tools/check_docs_policy.py --files $files
 
+      # The same rule as the pre-commit hook, on the whole PR: code changes
+      # need a doc change. A shallow fetch of the base is enough for a tree
+      # diff. DOCS_EXEMPT is not available here: a PR always carries a doc.
+      - name: Docs policy on the PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin "$BASE"
+          python3 tools/check_docs_policy.py --diff FETCH_HEAD
+
       - name: Cache Godot
         id: godot-cache
         uses: actions/cache@v4

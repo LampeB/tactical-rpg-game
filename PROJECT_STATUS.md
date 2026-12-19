@@ -64,6 +64,12 @@ parallel with **Phase 2 — VoxelGen for the game**.
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
 - GUT: 395 tests passing (2026-12-19).
 
+## Next (Phase 3, already known)
+
+- Third-person camera and movement in the 3D dungeon, replacing the first
+  person view ([decision](docs/decisions/2026-12-19-third-person-everywhere.md)).
+- Missions launch their dungeon, boss rooms, XP and levels (see the plan).
+
 ## Known gaps
 
 - XP is shown but never given; no levels.
@@ -79,6 +85,14 @@ parallel with **Phase 2 — VoxelGen for the game**.
   (decision 3).
 - Who the 3 to 5 new playable characters are.
 - The 5 missions and the short story that links them.
+
+## One-time migration notes
+
+- 2026-12-19: `.claude/settings.local.json` is no longer tracked. Before
+  pulling, back up your local copy; after pulling, remove its
+  `tools/prompt_guard.py` and `tools/review_hook.py` hook entries (those
+  scripts are gone and a failing UserPromptSubmit hook blocks every prompt).
+  Then run `git config core.hooksPath .githooks` once.
 
 ## After the alpha
 

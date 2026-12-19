@@ -35,6 +35,7 @@ the runtime probe drops, and recovery needs a manual editor restart.
   toolsets.
 - Other agents work on things checkable another way: Python generation, GUT
   tests, static analysis, data or resource edits.
+- Every task page states whether it needs the bridge. Honour it.
 - If the bridge is busy, do not "just try it".
 
 ### Protocol (mandatory order)

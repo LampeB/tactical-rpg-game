@@ -35,7 +35,7 @@ both names). A PR needs the union over its files:
 | `tests/…` | GDScript code, Tests/build |
 | `tools/…`, `.github/…`, `.githooks/…` | GDScript code, Tests/build |
 | anything else (game code, scenes, data, assets, `project.godot`) | Gameplay/contract, GDScript code, Tests/build |
-| `AGENTS.md`, `CLAUDE.md`, `.claude/…`, `.codex/…`, `.mcp.json`, `docs/pr-validation.md`, `tools/check_review_report.py` | AI instructions, on top of the rows above |
+| `AGENTS.md`, `CLAUDE.md`, `.claude/…`, `.codex/…`, `.mcp.json`, `docs/pr-validation.md`, `tools/check_review_report.py` and its test, `.github/workflows/review-report.yml` | AI instructions, on top of the rows above |
 
 `.claude/notion_tasks.md` is a task cache: it needs no reviewer of its own.
 If the list of changed files is unknown, all four profiles are required.
@@ -105,8 +105,8 @@ PR commit → reports of all required reviewers → one fix of all Blocker/Impor
 
 ## Review table
 
-The PR description **opens** with the table (only blank lines or HTML
-comments before it):
+The PR description **opens** with the table (only blank lines or single-line
+HTML comments before it):
 
 ```text
 | Reviewer | P1 (37b8e504c1d0e2f3a4b5c6d7e8f9a0b1c2d3e4f5) | P2 (d9cc2271a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7) | P3 (d9cc2271a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7) |
@@ -137,7 +137,8 @@ Thomas.
 On the final commit:
 
 1. two clean passes in a row in the review table;
-2. CI green: `PR / Tests` (Godot import, GUT, tools tests, docs policy) and
+2. CI green: `PR / Tests` (Godot import, GUT, tools tests, doc links, docs
+   policy on the whole PR) and
    `PR / Review report`;
 3. PR conversations resolved.
 
@@ -149,12 +150,12 @@ coordinator on his request) merges.
 | Where | What |
 | --- | --- |
 | `.githooks/pre-commit` | `tools/check_docs_policy.py --staged`: doc update and local links. Enable with `git config core.hooksPath .githooks`. |
-| `.github/workflows/tests.yml` | Godot 4.6 headless import, GUT suite, Python tools tests, docs policy on the whole branch. |
+| `.github/workflows/tests.yml` | Godot 4.6 headless import, GUT suite, Python tools tests, local links of every doc, docs policy on the PR's tree diff with `main`. |
 | `.github/workflows/review-report.yml` | `tools/check_review_report.py` on the PR description and head SHA. |
 | `.claude/settings.json` | Claude hook `tools/gdscript_check.py` after each edit (column-0 statements). |
 
 The review-report check runs on `pull_request`, with the script taken from
-the tip of `main`, so a PR cannot lower its own requirements; the workflow
+the tip of `main` (the PR's own copy only while `main` has none, on a 404), so a PR cannot lower its own requirements; the workflow
 file itself comes from the PR, which is why `.github/` changes are reviewed.
 
 ### Changelog

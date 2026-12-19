@@ -4,7 +4,7 @@
 set -eu
 if command -v python >/dev/null 2>&1 && python -c "import sys; sys.exit(sys.version_info < (3, 8))" 2>/dev/null; then
   PY=python
-elif command -v python3 >/dev/null 2>&1; then
+elif command -v python3 >/dev/null 2>&1 && python3 -c "import sys; sys.exit(sys.version_info < (3, 8))" 2>/dev/null; then
   PY=python3
 elif command -v py >/dev/null 2>&1; then
   PY="py -3"

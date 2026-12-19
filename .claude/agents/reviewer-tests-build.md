@@ -21,7 +21,9 @@ Look in particular for:
   would let a bad PR through or block a good one;
 - a secret or a local-only file committed (`.mcp.json`, `.codex/config.toml`,
   `.claude/settings.local.json`, `.env`), absolute user paths;
-- large binaries outside the LFS plan, generated files, assets without rights.
+- large binaries outside the LFS plan, generated files, assets without rights;
+- a removed file or resource that is still referenced: search the file name
+  and any `preload` / `load` / `ext_resource` path to it.
 
 You may run read-only commands such as `python3 -m unittest`, or GUT if Godot
 is available, and say what you ran under "Areas examined".

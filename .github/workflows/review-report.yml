@@ -33,8 +33,12 @@ jobs:
           set -eu
           mkdir -p tools
           if gh api "repos/${GITHUB_REPOSITORY}/contents/tools/check_review_report.py?ref=${BASE}" \
-               -H "Accept: application/vnd.github.raw" > tools/check_review_report.py 2>/dev/null; then
+               -H "Accept: application/vnd.github.raw" > tools/check_review_report.py 2> "$RUNNER_TEMP/err.txt"; then
             echo "Checker taken from ${BASE}."
+          elif ! grep -q "HTTP 404" "$RUNNER_TEMP/err.txt"; then
+            cat "$RUNNER_TEMP/err.txt" >&2
+            echo "::error title=Review table::could not fetch the checker from ${BASE}"
+            exit 1
           else
             echo "::warning title=Review table::${BASE} has no checker yet: using the PR's copy"
             gh api "repos/${GITHUB_REPOSITORY}/contents/tools/check_review_report.py?ref=${HEAD_SHA}" \

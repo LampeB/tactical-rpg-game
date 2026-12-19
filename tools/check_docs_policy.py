@@ -8,6 +8,7 @@ checks that local links in the changed Markdown files point to existing files.
 Usage:
   python tools/check_docs_policy.py --staged          # pre-commit hook
   python tools/check_docs_policy.py --base origin/main  # a whole branch
+  python tools/check_docs_policy.py --diff origin/main  # tree diff (CI, shallow clones)
   python tools/check_docs_policy.py --files a.gd b.md   # explicit list
 """
 from __future__ import annotations
@@ -128,7 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--staged", action="store_true", help="check the git index")
-    group.add_argument("--base", help="check every change since this ref")
+    group.add_argument("--base", help="check every change since the merge base with this ref")
+    group.add_argument("--diff", help="check the tree difference between this ref and HEAD")
     group.add_argument("--files", nargs="+", help="check these working-tree files")
     args = parser.parse_args(argv)
 
@@ -143,6 +145,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if args.base:
             paths = _git("diff", "--name-only", f"{args.base}...HEAD").splitlines()
+        elif args.diff:
+            paths = _git("diff", "--name-only", args.diff, "HEAD").splitlines()
         else:
             paths = args.files
 

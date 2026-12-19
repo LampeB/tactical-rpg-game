@@ -105,7 +105,8 @@ repository.
 
 ## Never without being asked
 
-- Commit, push or open a PR when Thomas has not asked for the work.
+- Commit, push or open a PR unless Thomas explicitly asks for it (asking for
+  a whole phase or a series of PRs counts for the commits of that work).
 - Merge a PR, rewrite Git history, force-push, or delete a branch.
 - Spend money (paid APIs such as the VoxelGen API agent).
 - Commit a secret: `.mcp.json`, `.codex/config.toml`,
