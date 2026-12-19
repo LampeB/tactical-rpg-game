@@ -1487,10 +1487,10 @@ func _cam_action_windup(source: CombatEntity) -> void:
 	## Shot on the attacker; gives the camera a short lead before the animation.
 	if not _sequence_enabled():
 		return
-	# Enemies: over their shoulder so attacker and targets share the shot
+	# Enemies: side view so attacker and targets share the shot
 	var preset: Resource = _cam_config.action_windup
-	if not source.is_player and _cam_config.target_select:
-		preset = _cam_config.target_select
+	if not source.is_player and _cam_config.action_travel:
+		preset = _cam_config.action_travel
 	if not preset:
 		return
 	_apply_camera_preset(preset, source, not source.is_player)
