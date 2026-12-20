@@ -69,3 +69,45 @@ func test_active_quests_starts_empty() -> void:
 func test_completed_quests_starts_empty() -> void:
 	assert_eq(QuestManager.get_completed_quests().size(), 0,
 		"Fresh game should have zero completed quests")
+
+
+# === KILL_ALL objectives (via EventBus.dungeon_completed) ===
+
+func test_dungeon_completed_progresses_kill_all_objective() -> void:
+	# task_clean_basement has a single KILL_ALL objective (target_count=1) and
+	# no turn-in NPC, so it auto-completes AND immediately resets (repeatable
+	# quests cycle back to available — accepted/completed flags both clear,
+	# see complete_quest()) the instant the objective finishes. That reset is
+	# itself proof the fix worked: nothing reachable before this session ever
+	# emitted dungeon_completed or listened for KILL_ALL, so this quest could
+	# never complete at all. Watch EventBus.quest_completed for durable proof.
+	# dungeon_id mirrors travel_map.gd's real run-id scheme: "<quest_id>_<ticks>".
+	QuestManager.accept_quest("task_clean_basement")
+	assert_true(QuestManager.is_quest_active("task_clean_basement"))
+	watch_signals(EventBus)
+	EventBus.dungeon_completed.emit("task_clean_basement_123456")
+	assert_signal_emitted_with_parameters(EventBus, "quest_completed", ["task_clean_basement"])
+	assert_false(QuestManager.is_quest_active("task_clean_basement"),
+		"a repeatable quest resets to available immediately after completing")
+
+
+func test_dungeon_completed_ignores_quests_without_kill_all() -> void:
+	QuestManager.accept_quest("gather_moonberries")
+	watch_signals(EventBus)
+	EventBus.dungeon_completed.emit("gather_moonberries_999")
+	assert_signal_not_emitted(EventBus, "quest_completed")
+	assert_true(QuestManager.is_quest_active("gather_moonberries"),
+		"a COLLECT-only quest must not be affected by dungeon_completed")
+
+
+func test_dungeon_completed_does_not_leak_across_unrelated_quests() -> void:
+	# Regression: a naive implementation progressed KILL_ALL for EVERY active
+	# quest regardless of which dungeon actually cleared — beating an
+	# unrelated boss (e.g. Atalake's) would wrongly auto-complete "Clean the
+	# Basement" just because both quests were active at once.
+	QuestManager.accept_quest("task_clean_basement")
+	watch_signals(EventBus)
+	EventBus.dungeon_completed.emit("hermit_warning_555")
+	assert_signal_not_emitted(EventBus, "quest_completed")
+	assert_true(QuestManager.is_quest_active("task_clean_basement"),
+		"an unrelated dungeon's completion must not progress this quest's KILL_ALL")

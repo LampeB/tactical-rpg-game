@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_zb3c5"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_opgut"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_ih89n"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_crnsf"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x3.tres" id="5_pcn0s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/maul.png" id="6_xhjc7"]
+
+[sub_resource type="Resource" id="Resource_565ji"]
+script = ExtResource("3_ih89n")
+stat = 4
+value = 36.0
+
+[sub_resource type="Resource" id="Resource_3ywfc"]
+script = ExtResource("3_ih89n")
+stat = 9
+value = 21.0
+
+[resource]
+script = ExtResource("1_zb3c5")
+id = "maul_superior"
+display_name = "Maul"
+description = "An enormous two-handed hammer built to shatter."
+icon = ExtResource("6_xhjc7")
+category = 1
+rarity = 4
+hand_slots_required = 2
+armor_slot = 1
+shape = ExtResource("5_pcn0s")
+stat_modifiers = Array[ExtResource("3_ih89n")]([SubResource("Resource_565ji"), SubResource("Resource_3ywfc")])
+base_power = 36
+base_price = 306

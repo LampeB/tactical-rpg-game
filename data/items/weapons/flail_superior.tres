@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_kvdjv"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_y4uhf"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_rkf5g"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_zewnr"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_2azev"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/flail.png" id="6_7q6mp"]
+
+[sub_resource type="Resource" id="Resource_mmxpy"]
+script = ExtResource("3_rkf5g")
+stat = 4
+value = 16.0
+
+[sub_resource type="Resource" id="Resource_vhuxj"]
+script = ExtResource("3_rkf5g")
+stat = 8
+value = 10.0
+
+[resource]
+script = ExtResource("1_kvdjv")
+id = "flail_superior"
+display_name = "Flail"
+description = "A spiked ball on a chain, unpredictable and devastating."
+icon = ExtResource("6_7q6mp")
+category = 1
+rarity = 4
+hand_slots_required = 1
+armor_slot = 1
+shape = ExtResource("5_2azev")
+stat_modifiers = Array[ExtResource("3_rkf5g")]([SubResource("Resource_mmxpy"), SubResource("Resource_vhuxj")])
+base_power = 16
+base_price = 187

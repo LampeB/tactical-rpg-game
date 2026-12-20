@@ -1,0 +1,335 @@
+# Hub & Missions
+
+> Migrated from Notion on 2026-12-19. Earlier history is in the Notion page and in Git.
+
+## Overview
+
+Out of battle, the player navigates a set of menus from a single hub scene.
+Missions and quests launch battles or dungeons, then return to the hub. The
+hub fronts the existing systems (combat, grid inventory, shops, crafting,
+passive tree, save/load). It is planned to become a walkable 3D town after the
+alpha; for the alpha it stays a menu.
+
+**Key files:**
+
+- `scenes/hub/hub.gd` / `hub.tscn` — hub controller (button wiring, party auto-init, doctor heal) and layout
+- `scenes/hub/mission_board.gd` / `.tscn` — lists random-encounter missions, tracks completion via `EventBus.combat_ended`
+- `scenes/hub/guild_board.gd` / `.tscn` — Quests/Tasks board (story quests + repeatable task dungeons)
+- `scenes/hub/travel_map.gd` / `.tscn` — map pin UI driven by MapLocationData resources
+- `scenes/hub/journal.gd` / `.tscn` — quest log (active + completed quests, phase-aware detail view)
+- `scenes/hub/mission_briefing.gd` / `.tscn` — pre-battle preview screen, runs the forest battle background generator
+- `scripts/utils/mission_launcher.gd` — pure helpers for battle data + outcome resolution
+- `scripts/resources/mission_data.gd` — MissionData
+- `scripts/resources/quest_data.gd` — QuestData (multi-phase story/task quests)
+- `scripts/resources/quest_phase_data.gd` — QuestPhaseData (one phase of a multi-phase quest)
+- `scripts/resources/map_location_data.gd` — MapLocationData (travel map pin)
+- `scripts/autoload/quest_manager.gd` — phase-aware quest tracking and objective completion
+- `data/missions/*.tres`, `data/quests/*.tres`, `data/map_locations/*.tres`, `data/encounters/*.tres`
+
+## Hub scene
+
+Single root scene at `res://scenes/hub/hub.tscn`. Buttons in a vertical stack.
+
+**The Mission Board is not reachable**: the hub has had no Mission Board button since 2026-10-26 (commit 68c41c3).
+`scenes/hub/mission_board.tscn` and the briefing still exist and work when
+opened directly; reconnecting missions is alpha Phase 3 work. Today every
+fight comes from a dungeon room (Guild Board → Travel Map → dungeon world).
+
+| Button | Target | Notes |
+| --- | --- | --- |
+| Guild Board | `push` guild_board.tscn | Accept story quests and repeatable tasks |
+| Party | `push` character_hub.tscn | Stats, equipped gear, grid inventory, stash, passive tree access |
+| Merchant | `push` shop_ui.tscn with `{shop_id: "merchant_general"}` | Buy/sell items |
+| Blacksmith | `push` crafting_ui.tscn with `{station_id: "blacksmith"}` | Crafting station |
+| Doctor | In-place HP/MP restore | No UI — heals the active squad to full, shows a status label |
+| Weaver | `push` dialogue_ui.tscn with `{npc_id: "weaver"}` | Weaver NPC (backpack upgrades) |
+| Quest Log | `push` journal.tscn | Read-only active/completed quest log |
+| Map | `push` travel_map.tscn | Travel to quest locations (dungeons / towns) |
+| Glossary | none yet | Shows "Glossary — coming soon." in the status label |
+| Settings | `push` settings_menu.tscn | Audio, display, accessibility settings |
+| Load / Save to Slot | `push` save_load_menu.tscn with `{mode: "load"/"save"}` | Manual save slots |
+| Quit | `auto_save()` + `replace` main_menu.tscn | Auto-save and exit to title |
+
+On `_ready()` the hub calls `_ensure_party_initialized()` — if
+`GameManager.party` is null (scene launched directly with F6), it calls
+`GameManager.new_game()` so the hub remains testable in isolation.
+(`_auto_equip_starter_weapons()` in `hub.gd` has no caller: Phase 1 dead
+code.)
+
+## Guild board
+
+`scenes/hub/guild_board.gd` — dual-section board listing story quests and repeatable tasks.
+
+### Quests vs tasks
+
+- **Quests** (`[M]` badge for main quests): non-repeatable story quests.
+  Accepted here; the dungeon is entered via the Travel Map.
+- **Tasks** (`[T]` badge): repeatable procedural dungeons. Accepted here too;
+  their dungeon is also entered via the Travel Map.
+
+Quest data comes from `QuestManager.get_available_quests()`, split by `is_repeatable`.
+
+### Accept flow
+
+Story quests and tasks alike: `_on_accept_pressed()` in
+`scenes/hub/guild_board.gd` only calls `QuestManager.accept_quest(quest_id)`
+(a task shows "Task accepted — travel to the site via the Map"). Nothing is
+launched from the board.
+
+The dungeon starts from the Travel Map, `_enter_dungeon(loc)` in
+`scenes/hub/travel_map.gd`:
+
+- if `data/dungeons/<dungeon_id>.tres` exists → authored dungeon, use its id;
+- otherwise, if `DungeonGenerator.has_template(dungeon_id)` →
+  `DungeonGenerator.generate(template, run_id)` with
+  `run_id = "<quest_id>_<ticks>"`, then
+  `DungeonManager.register_generated_dungeon(dungeon_data)`;
+- then `push_scene("res://scenes/dungeon_world/dungeon_world.tscn",
+  {dungeon_id, quest_id})`.
+
+### Current task templates
+
+| Quest id | Template | Type |
+| --- | --- | --- |
+| task_clean_basement | basement | procedural |
+| gather_moonberries | forest | procedural |
+| task_kill_mr_cuddles | garden | procedural |
+
+## Travel map
+
+`scenes/hub/travel_map.gd` — map canvas with clickable location pins driven by `MapLocationData` resources.
+
+### MapLocationData resource
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | String | Unique identifier |
+| display_name | String | Pin label |
+| map_position | Vector2 | Normalized 0–1 position on the map canvas |
+| dungeon_id | String | If set, travel pushes dungeon_world.tscn |
+| town_scene_path | String | If set, travel pushes this scene |
+| activating_quest_id | String | Quest that gates this pin |
+| activating_phase_indices | Array[int] | Phase indices during which the pin is active (empty = all phases) |
+| always_active | bool | Pin always visible and enabled regardless of quest state |
+
+### Pin visibility rules
+
+- `always_active = true` → always visible and clickable
+- Otherwise: visible when `activating_quest_id` is active or completed;
+  clickable only when active AND the current phase is in `activating_phase_indices`
+
+### Current map locations (`data/map_locations/`)
+
+| id | Quest | Active phases | Destination |
+| --- | --- | --- | --- |
+| atalake_manor | atalake_investigation | 0, 2 | atalake_manor dungeon |
+| collapsed_tenement | atalake_investigation | 1 | collapsed_building dungeon |
+
+### Confirm dialog
+
+Clicking an active pin opens a modal overlay (full-screen `MOUSE_FILTER_STOP`
+Control → `CenterContainer` → `PanelContainer`) with the location name and the
+current quest phase description. Travel / Cancel buttons; ESC closes it. On
+confirm: `_enter_dungeon(loc)` pushes `dungeon_world.tscn` with
+`{dungeon_id, quest_id}` (see Accept flow), or the `town_scene_path`.
+
+## Journal (quest log)
+
+`scenes/hub/journal.gd` — read-only quest log.
+
+- **Left panel**: scrollable list of quests grouped by status (Active / Completed). `[M]` badge for main quests, `[T]` for tasks.
+- **Right panel**: detail view — quest name, description and objectives. For
+  multi-phase quests, only the current phase's objectives. Completed objectives
+  are marked `[DONE]`.
+
+No actions — quests are accepted via the Guild Board.
+
+## Quest system
+
+### QuestData (`scripts/resources/quest_data.gd`)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | String | Unique identifier |
+| display_name | String | |
+| description | String | Shown when there are no phases (or as fallback) |
+| phases | Array[QuestPhaseData] | Non-empty = multi-phase quest |
+| objectives | Array[QuestObjective] | Used only when phases is empty |
+| prerequisite_quest_ids | Array[String] | Must all be completed before the quest is available |
+| reward_gold | int | |
+| reward_xp | int | |
+| reward_items | Array[ItemData] | |
+| is_main_quest | bool | Shows the `[M]` badge |
+| is_repeatable | bool | Shows the `[T]` badge (repeatable task) |
+| dungeon_template | String | Template id for procedural task dungeons |
+
+### QuestPhaseData (`scripts/resources/quest_phase_data.gd`)
+
+| Field | Type | Description |
+| --- | --- | --- |
+| description | String | Shown as the quest description while in this phase |
+| completion_type | enum | DEFEAT_BOSS or SET_FLAG |
+| completion_target | String | Boss id or flag name |
+| completion_flag | String | Story flag set on phase completion |
+
+### QuestManager (autoload)
+
+Phase-aware quest tracking. The phase index is stored as story flag
+`quest_{id}_phase` (persisted via SaveManager).
+
+| Method | Description |
+| --- | --- |
+| `accept_quest(id)` | Marks accepted (`quest_{id}_accepted` story flag) |
+| `is_quest_active(id)` | Accepted AND NOT completed |
+| `is_quest_completed(id)` | Completion flag is set |
+| `is_quest_available(id)` | Not accepted + all prerequisites completed |
+| `get_available_quests()` | All quests eligible for guild board display |
+| `get_quest_phase_index(id)` | Current phase index (int) from the story flag |
+| `_on_story_flag_set(flag, value)` | Checks SET_FLAG phases/objectives across active quests |
+| `_on_combat_ended(victory, defeated_ids)` | Checks DEFEAT_BOSS phases/objectives |
+| `_advance_phase(quest_id)` | Increments the phase, emits `quest_phase_advanced`, or completes the quest on the last phase |
+
+EventBus signals: `quest_accepted(quest_id: String)`,
+`quest_phase_advanced(quest_id: String, new_phase_idx: int)`,
+`quest_completed(quest_id: String)`.
+
+### Current quests (`data/quests/`)
+
+| id | Type | Phases | Notes |
+| --- | --- | --- | --- |
+| atalake_investigation | Main quest | 3 | Part I: manor questioning → Part II: tenement → Part III: manor boss |
+| task_clean_basement | Task | 1 | KILL_ALL procedural basement |
+| gather_moonberries | Task | 1 | Collect 5 moonberries, procedural forest |
+| task_kill_mr_cuddles | Task | 1 | Defeat the minotaur, procedural garden |
+| doctors_supplies | Task | 1 | |
+| act1_investigation | Quest | 1 | |
+
+## Mission board
+
+Lists every `MissionData` in `data/missions/` via
+`MissionDatabase.get_available(GameManager.completed_missions)`. Completed
+missions are excluded. No chapter/unlock filtering yet (alpha Phase 3:
+mission unlock conditions).
+
+**Selection flow:**
+
+1. The player clicks a mission → `_on_mission_selected(mission)` stores it in
+   `_active_mission` and pushes mission_briefing.tscn with `{"mission": mission}`.
+2. Briefing → Start → battle (see below).
+3. The battle ends → `EventBus.combat_ended(victory, defeated_ids)`. The
+   mission board is stashed (alive but detached) so its `_on_combat_ended` handler still fires.
+4. The handler calls `MissionLauncher.compute_battle_outcome(...)` to decide
+   whether to mark the mission complete and award XP. Bookkeeping lands on
+   `GameManager.completed_missions` and `GameManager.story_flags["mission_<id>_xp_awarded"]`.
+5. SceneManager pops back to the briefing, then to the refreshed mission board.
+
+## Mission briefing
+
+Pre-battle preview pushed by the mission board. Receives `{"mission": MissionData}` via `receive_data`.
+Shows the mission name + recommended level, summary, enemy roster preview,
+rewards (gold + xp), Start / Back.
+
+Start:
+
+1. `MissionLauncher.resolve_encounter(mission)` — loads `encounter_path` if
+   set, otherwise `RandomEncounterGenerator.generate(...)` with the mission's
+   `enemy_count_min`/`max`.
+2. `MissionLauncher.build_battle_data(mission, encounter, party.grid_inventories)` — pure constructor for the battle data dict.
+3. Pre-loads `scenes/maps/forest_clearing.tscn`, runs `_generate_all()`, disables ray-pickability on its colliders.
+4. `SceneManager.push_scene("res://scenes/battle/battle.tscn", data)`.
+
+The data dict has four keys, all required:
+
+```text
+{
+  "encounter": EncounterData,              # combat setup
+  "map_id": "forest_clearing",             # battle bg lookup
+  "fight_position": Vector3(128, 3, 145),  # arena center / camera target
+  "grid_inventories": Dictionary,          # char_id -> GridInventory
+}
+```
+
+The `grid_inventories` key was the regression target for the 2026-04-30 bug
+where battle entities were built with empty inventories. The MissionLauncher
+unit test guards it.
+
+## MissionData resource
+
+```gdscript
+@export var id: String                 # e.g. "easy_01"
+@export var display_name: String       # "Wolves on the road"
+@export var summary: String            # 1-2 line briefing text
+@export var recommended_level: int
+@export_file("*.tres") var encounter_path: String  # explicit roster, else random
+@export var enemy_count_min: int = 1   # random fallback range
+@export var enemy_count_max: int = 5
+@export var gold_reward: int
+@export var xp_reward: int
+```
+
+**Current missions:**
+
+| id | display_name | recommended_level | encounter |
+| --- | --- | --- | --- |
+| easy_01 | Wolves on the road | 1 | encounter_wolves |
+| medium_01 | Bandit ambush | 3 | encounter_bandits |
+| hard_01 | The Minotaur | 6 | encounter_minotaur |
+
+## MissionLauncher (pure helpers)
+
+`scripts/utils/mission_launcher.gd` — `class_name MissionLauncher`
+(RefCounted, never instantiated). Static helpers, all pure (no autoload access):
+
+| Function | Purpose |
+| --- | --- |
+| `build_battle_data(mission, encounter, grid_inventories)` | Returns the dict passed to battle.tscn. Adding a key battle reads requires updating this AND the test |
+| `resolve_encounter(mission)` | Load `encounter_path` if set + valid, else random via `RandomEncounterGenerator.generate(...)` |
+| `compute_battle_outcome(mission, victory, already_completed)` | Returns `{complete: bool, xp_awarded: int}`. Idempotent |
+
+Constants: `BATTLE_MAP_ID = "forest_clearing"`, `BATTLE_ARENA_CENTER = Vector3(128, 3, 145)`.
+
+## Mission completion tracking
+
+`GameManager.completed_missions: Array[String]` — mutated by
+`mark_mission_complete(id)` (idempotent). Serialized in the save file under
+`completed_missions`; older saves load with an empty list. When a mission
+completes, `story_flags["mission_<id>_xp_awarded"]` records the XP awarded.
+XP is not actually granted yet (alpha Phase 3: progression).
+
+## Save & quit
+
+```gdscript
+SaveManager.auto_save()
+SceneManager.replace_scene("res://scenes/main_menu/main_menu.tscn")
+```
+
+`replace` (not `push`) because the main menu is the root of the navigation
+tree. Continue / Load Game always land back at the hub via
+`SceneManager.replace_scene("res://scenes/hub/hub.tscn")`.
+
+## What was removed
+
+Deleted between 2026-04-27 and 2026-05-01: the 3D voxel overworld (GridMap
+terrain, decorations, day/night sun arc), player movement / sprint / orbit
+camera / fast travel, roaming enemies, location and connection markers,
+MapData and its family of resources, MapDatabase / MapLoader / MapCache,
+LocationData, the map editor, and the heightmap painting workflow.
+
+The forest clearing's heightmap terrain remains as a battle background only.
+Its overworld-only generators (`overworld_heightmap_generator`,
+`biome_heightmap_generator`, `poi_generator`, `road_generator`,
+`terrain_erosion`, `town_layout_generator`, `structure_*`) are still on disk
+but unreachable; they are removed in alpha Phase 1.
+
+## Related pages
+
+- [Combat System](combat-system.md) — battles run from missions
+- [Save System](save-system.md) — `completed_missions` persistence
+- [NPC & Dialogue System](npc-and-dialogue-system.md) — hub interactions
+- [Scene Management & UI](scene-management-and-ui.md) — push/pop/replace patterns
+- [Loot & Economy](loot-and-economy.md) — post-battle rewards
+- [Dungeon World System](dungeon-world-system.md) — the 3D dungeon the Travel Map launches
+
+### Changelog
+
+- **2026-12-19** — Accept flow corrected: the guild board only accepts; the Travel Map generates the run and pushes `dungeon_world.tscn`.

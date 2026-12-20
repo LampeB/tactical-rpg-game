@@ -264,19 +264,12 @@ func _on_back() -> void:
 
 
 func show_selection_info(selected_name: String) -> void:
-	## Keeps the selected weapon/skill button in its pressed state.
-	## Resets all others to default.
-	_reset_all_button_pressed()
-	for btn in _weapon_buttons:
-		if btn is Button and btn.text == selected_name:
-			btn.toggle_mode = true
-			btn.set_pressed_no_signal(true)
-	for btn in _skill_buttons:
-		if btn is Button:
-			# Match exact name or name followed by " (" for MP cost suffix
-			if btn.text == selected_name or btn.text.begins_with(selected_name + " ("):
-				btn.toggle_mode = true
-				btn.set_pressed_no_signal(true)
+	## Hides skill/weapon list and shows "Select a target" prompt.
+	## Called after a skill or weapon is chosen so the player clicks the 3D world.
+	_hide_all_sub()
+	_target_prompt.text = "Select a target:\n%s" % selected_name
+	_target_prompt.visible = true
+	_back_btn.visible = true
 
 
 func _reset_all_button_pressed() -> void:

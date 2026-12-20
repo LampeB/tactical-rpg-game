@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_w88u1"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_7w7lb"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_vaiwy"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_wsjd4"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_ercli"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/plate_gloves.png" id="6_uj81h"]
+
+[sub_resource type="Resource" id="Resource_mcr20"]
+script = ExtResource("3_vaiwy")
+stat = 5
+value = 12.0
+
+[sub_resource type="Resource" id="Resource_f75hf"]
+script = ExtResource("3_vaiwy")
+stat = 4
+value = 6.0
+
+[sub_resource type="Resource" id="Resource_l7wib"]
+script = ExtResource("3_vaiwy")
+stat = 0
+value = 15.0
+
+[sub_resource type="Resource" id="Resource_gufhp"]
+script = ExtResource("3_vaiwy")
+stat = 2
+value = -3.0
+
+[resource]
+script = ExtResource("1_w88u1")
+id = "plate_gloves_epic"
+display_name = "Plate Gauntlets"
+description = "Articulated steel gauntlets. Every punch lands like a hammer blow."
+icon = ExtResource("6_uj81h")
+item_type = 1
+category = 9
+rarity = 5
+armor_slot = 9
+shape = ExtResource("5_ercli")
+stat_modifiers = Array[ExtResource("3_vaiwy")]([SubResource("Resource_mcr20"), SubResource("Resource_f75hf"), SubResource("Resource_l7wib"), SubResource("Resource_gufhp")])
+base_price = 220

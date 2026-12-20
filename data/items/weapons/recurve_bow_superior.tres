@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_umo3o"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_tgw3l"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_4qd0q"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_i5a1g"]
+[ext_resource type="Resource" path="res://data/shapes/shape_bow.tres" id="5_g50in"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/recurve_bow.png" id="6_365c7"]
+
+[sub_resource type="Resource" id="Resource_qcagp"]
+script = ExtResource("3_4qd0q")
+stat = 4
+value = 16.0
+
+[sub_resource type="Resource" id="Resource_758rn"]
+script = ExtResource("3_4qd0q")
+stat = 2
+value = 5.0
+
+[resource]
+script = ExtResource("1_umo3o")
+id = "recurve_bow_superior"
+display_name = "Recurve Bow"
+description = "Curved limbs store extra energy for a powerful shot."
+icon = ExtResource("6_365c7")
+category = 2
+rarity = 4
+hand_slots_required = 2
+armor_slot = 2
+shape = ExtResource("5_g50in")
+stat_modifiers = Array[ExtResource("3_4qd0q")]([SubResource("Resource_qcagp"), SubResource("Resource_758rn")])
+base_power = 16
+base_price = 187

@@ -108,7 +108,7 @@ func _refresh_quest_list() -> void:
 
 func _build_quest_row(quest: QuestData) -> PanelContainer:
 	var is_selected := _selected_quest != null and _selected_quest.id == quest.id
-	var is_completable := _current_tab == QuestTab.ACTIVE and QuestManager.is_quest_ready_to_complete(quest.id)
+	var is_completable: bool = _current_tab == QuestTab.ACTIVE and QuestManager.is_quest_ready_to_complete(quest.id)
 
 	var card := PanelContainer.new()
 	card.set_meta("quest_id", quest.id)

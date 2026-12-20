@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 		return
 	if get_tree().paused and TutorialManager.get("_is_showing"):
 		TutorialManager._dismiss()
-	var battle: Node = _get_battle()
+	var battle: Node = _get_combat()
 	if battle == null or _busy or _ending:
 		return
 	var state: int = battle.get("_state")
@@ -104,10 +104,11 @@ func _preload_background() -> void:
 	GameManager.preloaded_battle_arena_rotation = 0.0
 
 
-func _get_battle() -> Node:
+func _get_combat() -> Node:
+	## The combat state machine (CombatOrchestrator) of the running battle scene.
 	var scene: Node = get_tree().current_scene
 	if scene and scene.scene_file_path == BATTLE_SCENE:
-		return scene
+		return scene.get("_orchestrator")
 	return null
 
 
@@ -115,7 +116,7 @@ func _play_player_turn(battle: Node) -> void:
 	_busy = true
 	var cm: CombatManager = battle.get("_combat_manager")
 	var entity: CombatEntity = cm.current_entity
-	var menu: Node = battle.get("_action_menu")
+	var menu: Node = battle.get("action_menu")
 	_player_turns += 1
 	_set_caption("%s — tour %d" % [entity.entity_name, _player_turns])
 	await _wait(TURN_START_PAUSE)

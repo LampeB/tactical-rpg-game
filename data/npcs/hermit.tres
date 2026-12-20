@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="NpcData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="hermit_line_0"]
+script = ExtResource("4")
+speaker_npc_id = "hermit"
+text = "Down here? Keep your voice low. I've been living off rats and rainwater for a week and I'd rather not attract company."
+
+[sub_resource type="Resource" id="hermit_line_1"]
+script = ExtResource("4")
+speaker_npc_id = "hermit"
+text = "I saw things moving in the deep channels before I fled — wrong shapes, wrong number of legs. The guild should know the lower tunnels aren't safe anymore."
+
+[sub_resource type="Resource" id="hermit_line_2"]
+script = ExtResource("4")
+speaker_npc_id = "hermit"
+text = "Tell them what I told you. That's payment enough — I don't want gold, I want out of this sewer and back to a bed that isn't stone."
+
+[sub_resource type="Resource" id="hermit_choice_end"]
+script = ExtResource("3")
+text = "I'll pass it along."
+action = "end"
+
+[sub_resource type="Resource" id="hermit_conv_main"]
+script = ExtResource("2")
+id = "main"
+lines = Array[DialogueLine]([SubResource("hermit_line_0"), SubResource("hermit_line_1"), SubResource("hermit_line_2")])
+choices = [SubResource("hermit_choice_end")]
+
+[resource]
+script = ExtResource("1")
+id = "hermit"
+display_name = "Gaunt Hermit"
+model_color = Color(0.42, 0.38, 0.32, 1)
+conversations = [SubResource("hermit_conv_main")]

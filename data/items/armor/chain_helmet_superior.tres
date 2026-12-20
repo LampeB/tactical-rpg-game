@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_44b9g"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_mr3w2"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_5lkgi"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_9hvwd"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_p44oy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/chain_helmet.png" id="6_gpf4t"]
+
+[sub_resource type="Resource" id="Resource_33xtu"]
+script = ExtResource("3_5lkgi")
+stat = 5
+value = 10.0
+
+[sub_resource type="Resource" id="Resource_577h8"]
+script = ExtResource("3_5lkgi")
+stat = 7
+value = 5.0
+
+[resource]
+script = ExtResource("1_44b9g")
+id = "chain_helmet_superior"
+display_name = "Chain Coif"
+description = "Interlocking metal rings drape over the head and neck, offering sturdy protection."
+icon = ExtResource("6_gpf4t")
+item_type = 1
+category = 7
+rarity = 4
+armor_slot = 7
+shape = ExtResource("5_p44oy")
+stat_modifiers = Array[ExtResource("3_5lkgi")]([SubResource("Resource_33xtu"), SubResource("Resource_577h8")])
+base_price = 136

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_ln4j5"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2_u3b92"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="3_ht8yc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/ring_common.png" id="4_vitrt"]
+
+[sub_resource type="Resource" id="Resource_h61fo"]
+script = ExtResource("2_u3b92")
+stat = 1
+value = 39.0
+
+[resource]
+script = ExtResource("1_ln4j5")
+id = "amethyst_ring_superior"
+display_name = "Amethyst Ring"
+description = "A violet amethyst steeped in mana. Deepens the wearer's magical reserves."
+icon = ExtResource("4_vitrt")
+item_type = 1
+category = 13
+rarity = 4
+armor_slot = 13
+shape = ExtResource("3_ht8yc")
+stat_modifiers = Array[ExtResource("2_u3b92")]([SubResource("Resource_h61fo")])
+base_price = 272

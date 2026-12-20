@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_gy8p6"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_eu9pi"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_2r84x"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_9t994"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_g9l1t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/windblade.png" id="6_f8q1b"]
+[ext_resource type="Resource" path="res://data/skills/slash_ii.tres" id="7_isyxq"]
+
+[sub_resource type="Resource" id="Resource_e5488"]
+script = ExtResource("3_2r84x")
+stat = 4
+value = 10.0
+
+[sub_resource type="Resource" id="Resource_vbrlf"]
+script = ExtResource("3_2r84x")
+stat = 2
+value = 16.0
+
+[resource]
+script = ExtResource("1_gy8p6")
+id = "windblade_superior"
+display_name = "Windblade"
+description = "A feather-light blade that cuts faster than the eye can follow."
+icon = ExtResource("6_f8q1b")
+rarity = 4
+hand_slots_required = 1
+armor_slot = 0
+shape = ExtResource("5_g9l1t")
+stat_modifiers = Array[ExtResource("3_2r84x")]([SubResource("Resource_e5488"), SubResource("Resource_vbrlf")])
+base_power = 10
+granted_skills = Array[ExtResource("4_9t994")]([ExtResource("7_isyxq")])
+base_price = 221

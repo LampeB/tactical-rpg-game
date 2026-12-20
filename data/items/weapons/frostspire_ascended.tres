@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_7t60e"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_i06m4"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_qt9h7"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_xha22"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x4.tres" id="5_06eqy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/frostspire.png" id="6_ucstn"]
+[ext_resource type="Resource" path="res://data/status_effects/chilled.tres" id="7_l3xs4"]
+[ext_resource type="Resource" path="res://data/skills/ice_shard_iii.tres" id="8_hd9bc"]
+
+[sub_resource type="Resource" id="Resource_f4mdr"]
+script = ExtResource("3_qt9h7")
+stat = 6
+value = 38.0
+
+[resource]
+script = ExtResource("1_7t60e")
+id = "frostspire_ascended"
+display_name = "Frostspire"
+description = "An icicle staff that radiates bitter cold. Enemies slow to a crawl."
+icon = ExtResource("6_ucstn")
+category = 3
+rarity = 7
+hand_slots_required = 2
+armor_slot = 3
+shape = ExtResource("5_06eqy")
+stat_modifiers = Array[ExtResource("3_qt9h7")]([SubResource("Resource_f4mdr")])
+magical_power = 25
+innate_status_effect = ExtResource("7_l3xs4")
+innate_status_effect_chance = 0.55
+innate_status_stacks = 3
+innate_crit_status_stacks = 4
+granted_skills = Array[ExtResource("4_xha22")]([ExtResource("8_hd9bc")])
+base_price = 592

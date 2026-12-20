@@ -12,6 +12,6 @@ id = "recipe_vampiric_axe_unique"
 display_name = "Blueprint: Soulreaver"
 description = "Rare schematics for an axe that drains life from foes. Bring this to a blacksmith."
 item_type = 5
-rarity = 5
+rarity = 8
 shape = ExtResource("2_kk882")
 base_price = 720

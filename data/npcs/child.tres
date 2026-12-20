@@ -1,8 +1,24 @@
-[gd_resource type="Resource" script_class="NpcData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="NpcData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "child"
+text = "Wow, are you a real adventurer?! That's so cool!"
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "child"
+text = "I'm gonna be an adventurer too when I grow up! I'm gonna slay a dragon and find a magic sword!"
+
+[sub_resource type="Resource" id="line_g2"]
+script = ExtResource("4")
+speaker_npc_id = "child"
+text = "My mom says I have to finish my chores first though..."
 
 [sub_resource type="Resource" id="choice_bye"]
 script = ExtResource("3")
@@ -12,7 +28,7 @@ action = "end"
 [sub_resource type="Resource" id="conv_greeting"]
 script = ExtResource("2")
 id = "greeting"
-lines = ["Wow, are you a real adventurer?! That's so cool!", "I'm gonna be an adventurer too when I grow up! I'm gonna slay a dragon and find a magic sword!", "My mom says I have to finish my chores first though..."]
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1"), SubResource("line_g2")])
 choices = [SubResource("choice_bye")]
 
 [resource]

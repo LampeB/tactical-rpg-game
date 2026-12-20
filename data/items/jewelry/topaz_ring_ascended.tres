@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_y59yi"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2_xu9mb"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="3_1rprb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/ring_common.png" id="4_ubwzw"]
+
+[sub_resource type="Resource" id="Resource_pwubw"]
+script = ExtResource("2_xu9mb")
+stat = 3
+value = 21.0
+
+[resource]
+script = ExtResource("1_y59yi")
+id = "topaz_ring_ascended"
+display_name = "Topaz Ring"
+description = "A golden topaz that bends fortune. Lucky finds and narrow escapes follow its wearer."
+icon = ExtResource("4_ubwzw")
+item_type = 1
+category = 13
+rarity = 7
+armor_slot = 13
+shape = ExtResource("3_1rprb")
+stat_modifiers = Array[ExtResource("2_xu9mb")]([SubResource("Resource_pwubw")])
+base_price = 592

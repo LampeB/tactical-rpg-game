@@ -1,0 +1,113 @@
+{
+ "name": "stance_spell",
+ "comment": "Mage hands while browsing spells: right hand raised forward, left hand open.",
+ "length": 2.0,
+ "loop": true,
+ "keys": [
+  {
+   "t": 0.0,
+   "root": [
+    0,
+    0,
+    0
+   ],
+   "pose": {
+    "RightArm": [
+     -80,
+     0,
+     -15
+    ],
+    "RightForearm": [
+     -20,
+     0,
+     0
+    ],
+    "LeftArm": [
+     -55,
+     0,
+     20
+    ],
+    "LeftForearm": [
+     -35,
+     0,
+     0
+    ],
+    "Head": [
+     -5,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 1.0,
+   "root": [
+    0,
+    0.01,
+    0
+   ],
+   "pose": {
+    "RightArm": [
+     -86,
+     0,
+     -15
+    ],
+    "RightForearm": [
+     -25,
+     0,
+     0
+    ],
+    "LeftArm": [
+     -60,
+     0,
+     22
+    ],
+    "LeftForearm": [
+     -40,
+     0,
+     0
+    ],
+    "Head": [
+     -6,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 2.0,
+   "root": [
+    0,
+    0,
+    0
+   ],
+   "pose": {
+    "RightArm": [
+     -80,
+     0,
+     -15
+    ],
+    "RightForearm": [
+     -20,
+     0,
+     0
+    ],
+    "LeftArm": [
+     -55,
+     0,
+     20
+    ],
+    "LeftForearm": [
+     -35,
+     0,
+     0
+    ],
+    "Head": [
+     -5,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

@@ -45,6 +45,11 @@ var cooldowns: Dictionary = {}
 # Turn timing (ATB-style): lower = acts sooner. Decreases by (100 / speed) per tick
 var time_until_turn: float = 0.0
 
+## Dungeon-run modifiers applied by shrine rooms.
+## Keys: "atk_mult", "def_mult" (float multipliers, default 1.0).
+## Only applied to player entities.
+var dungeon_modifiers: Dictionary = {}
+
 
 static func from_character(
 	char_data: CharacterData,
@@ -192,6 +197,14 @@ func get_effective_stat(stat: Enums.Stat) -> float:
 				base += gem_effect.stat_modifier.value
 			elif gem_effect.stat_modifier.modifier_type == Enums.ModifierType.PERCENT:
 				base *= (1.0 + gem_effect.stat_modifier.value / 100.0)
+
+	# Dungeon shrine modifiers (player entities only).
+	if is_player and not dungeon_modifiers.is_empty():
+		match stat:
+			Enums.Stat.PHYSICAL_ATTACK, Enums.Stat.MAGICAL_ATTACK:
+				base *= dungeon_modifiers.get("atk_mult", 1.0)
+			Enums.Stat.PHYSICAL_DEFENSE, Enums.Stat.MAGICAL_DEFENSE:
+				base *= dungeon_modifiers.get("def_mult", 1.0)
 
 	return maxf(base, 0.0)
 

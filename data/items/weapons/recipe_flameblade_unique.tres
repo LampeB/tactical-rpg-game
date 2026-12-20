@@ -12,6 +12,6 @@ id = "recipe_flameblade_unique"
 display_name = "Blueprint: Hellbane"
 description = "Forging instructions for a fire-infused blade. Bring this to a blacksmith."
 item_type = 5
-rarity = 5
+rarity = 8
 shape = ExtResource("2_f8elw")
 base_price = 384

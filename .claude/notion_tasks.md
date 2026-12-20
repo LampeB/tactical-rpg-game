@@ -1,8 +1,18 @@
 # Notion Tasks Map
 <\!-- Auto-generated from Notion Tasks database (787232f1-3840-4c99-9f5b-a4e3da59293c) -->
 <\!-- Data source (Claude AI connector): fe3e9c59-0d0b-4072-a5ee-96051dc534b9 -->
-<\!-- Total tasks: 353 (Todo: 48, Done: 247, OnHold: 7, Canceled: 51) -->
-<\!-- Last updated: 2026-05-23 (Phases 4–11 replanned: 8 new task entries created covering cleanup through persistence) -->
+<\!-- Total tasks: 402 (Todo: 59, In Progress: 11, Done: 271, OnHold: 7, Canceled: 54) -->
+<\!-- Last updated: 2026-12-19 (merged: FPS dungeon navigation 2026-10-26; pose animations and cinematic melee rush, 2 follow-up tasks) -->
+
+<\!-- ============================================================
+NOTION SYNC RECONCILED 2026-10-24 — the pending block that sat here has been
+applied to the live Notion database. Both items were handled:
+  - "Review procedural dungeon generation algorithm" (36d7700f-d0fb-8134-9f25-f8d1193ac3f9)
+    closed as Done with a full resolution description.
+  - "Wire game_menu.tscn as ESC overlay" (35d7700f-d0fb-81ec-a5c1-d7f164d28229)
+    received an addendum; not reopened.
+Nothing is pending. The counts in the header above are refreshed below.
+============================================================ -->
 
 ## Prerequisites
 
@@ -10,14 +20,20 @@
 | Name | Notion ID |
 |---|---|
 | Design multi-floor dungeons (5-7 dungeons, 3-5 floors, bosses) | 3147700f-d0fb-81fa-83e2-f2424660f5ef |
-| Read BATTLE_ARENA_CENTER dynamically from BattleArea3D node | 35d7700f-d0fb-8120-8571-fd81553f6446 |
-| Replace GameManager.preloaded_battle_bg hack with SceneManager data dict | 35d7700f-d0fb-81fb-aadd-d2b7362b6145 |
 | In-game shop editor (create/manage shops, define inventory and pricing) | 3147700f-d0fb-81ba-88fa-d2f169fb6a3b |
 | Mission unlock conditions logic (chapter + prereqs + flags evaluator) | 34f7700f-d0fb-81d4-83c7-e20dd059b1e7 |
+
+### Canceled
+| Name | Notion ID |
+|---|---|
+| Read BATTLE_ARENA_CENTER dynamically from BattleArea3D node (arena missions shelved) | 35d7700f-d0fb-8120-8571-fd81553f6446 |
+| Replace GameManager.preloaded_battle_bg hack (arena missions shelved) | 35d7700f-d0fb-81fb-aadd-d2b7362b6145 |
 
 ### Done
 | Name | Notion ID |
 |---|---|
+| Scène d'aperçu voxel + boucle de vérification visuelle | 4037700f-d0fb-8198-a57c-c6249f5df511 |
+| Voxel Phase 1: greedy meshing offline (vox_to_mesh.py, 22x moins de triangles) | 3217700f-d0fb-81f0-aa48-f23f133f2509 |
 | MissionDatabase autoload (scans data/missions/) | 34f7700f-d0fb-8109-9fa6-c0ca12306837 |
 | Asset folder reorganization + centralized AssetPaths | 3357700f-d0fb-8103-a1f7-d0a4233f3280 |
 | Hub scene framework (HubScene with NPC menu navigation) | 34f7700f-d0fb-81ce-a05e-ff441531e0a6 |
@@ -52,38 +68,54 @@
 
 ## Combat
 
+### In Progress
+| Name | Notion ID |
+|---|---|
+| Design contextual combat environment system — room type to battle background | 3687700f-d0fb-815c-b5af-faeba0398367 |
+| Dungeon play-test round 2: KO'd allies visible + revivable, ESC menu, post-combat party positioning | 3927700f-d0fb-8170-8afd-e2dbcbfed170 |
+
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Caméra TPS en combat + post-process style Octopath sur la bascule | 4037700f-d0fb-8118-94c9-c9b1a1d51fea |
 | Camera movements during battle action selection (attack, defend, skill, item) | 31e7700f-d0fb-812e-8d98-c9959dd2fdef |
-| Design contextual combat environment system — room type to battle background | 3687700f-d0fb-815c-b5af-faeba0398367 |
+| Fold arena missions into Guild Board as Contracts tab (dormant) | 3927700f-d0fb-81a1-9bf9-eb7d96295e10 |
 | Dynamic enemy respawning system | 3477700f-d0fb-81a7-bc85-c28fa6540caa |
 | Dynamic spell lighting (temporary lights on fireballs, explosions, healing) | 31a7700f-d0fb-81d9-b5fd-dad335dd6b8e |
+| Enemy drop rates (per-enemy loot tables with rarity-based chances) | 36a7700f-d0fb-8139-8efc-e59e50705724 |
+| Enemy melee rush attacks (cinematic, per-enemy clips) | 43b7700f-d0fb-819d-942a-c81ddddca1c3 |
 | Investigate 3D combat scene — assess current state and identify what works | 3687700f-d0fb-8103-b62e-f117d09dfd3d |
+
+### In Progress
+| Name | Notion ID |
+|---|---|
+| Procedural attack animations (slash, thrust, bash per weapon type) | 3167700f-d0fb-81eb-ac24-c3a121c9bc8f |
 
 ### Done
 | Name | Notion ID |
 |---|---|
 | 3D damage popup positioning (Camera3D.unproject_position) | 3157700f-d0fb-81ce-a429-c4b709ed7255 |
+| Battle backgrounds from map areas (editor tool + runtime rendering) | 31d7700f-d0fb-8135-b97a-e4a8d1f2eb4c |
 | Battle → hub return flow (rewards + completion tracking) | 34f7700f-d0fb-81d2-8fe3-f605a60e8cb3 |
+| Fix dungeon combat HUD panels blocking 3D mouse picking | 37c7700f-d0fb-810d-9186-df788da328f5 |
+| Fix flaky test: test_state_is_victory_after_win (post-victory enemy turn race) | 3917700f-d0fb-81f4-a9df-e6c3bdae7705 |
 | Buff/debuff status effects library (minor + major tiers, 14 effects) | 31e7700f-d0fb-814f-93c7-e11a5a71d06b |
 | Buff/debuff tier override system (major replaces minor, same-tier refreshes duration) | 31e7700f-d0fb-8187-ad93-d343525886c0 |
-| Battle backgrounds from map areas (editor tool + runtime rendering) | 31d7700f-d0fb-8135-b97a-e4a8d1f2eb4c |
-| Weapon model attachment in battle (3D props on character hands) | 3357700f-d0fb-81cb-98ac-c495f400e591 |
-| Refactor: Battle highlight logic duplication (_clear/_update target highlights) | 31e7700f-d0fb-8198-8198-df9480a240af |
 | Camera behind player characters during fights (orbital intro, per-character focus, walk-in) | 3217700f-d0fb-81a1-9a90-c42cbae821af |
+| Cinematic melee rush + keyframed pose animations (PoseAnimPlayer, preview tool) | 43b7700f-d0fb-81bf-8997-cce57661ddd5 |
 | Create enemy variety (10 types with unique skills, loot tables, encounters) | 3147700f-d0fb-81f8-add1-c877a64ed3ec |
 | Dead characters persist death across battles (no auto-revive) | 3147700f-d0fb-81f1-8f45-fc6389364961 |
 | EncounterZoneData for enemy spawn areas | 3147700f-d0fb-8166-8fcb-f55ede7b5342 |
 | Implement defend action (damage reduction via shield/defense) | 3147700f-d0fb-81a3-853e-dd34af44a4d4 |
 | KO'd characters still play animations / act during battle | 3147700f-d0fb-8101-b64d-e663c1304ba2 |
 | Persist HP/Mana after fights | 3147700f-d0fb-8119-8955-f25b43a7be3a |
-| Procedural attack animations (slash, thrust, bash per weapon type) | 3167700f-d0fb-81eb-ac24-c3a121c9bc8f |
-| Rework block system: physical armor + spirit shield (Slay the Spire style, item-granted per turn) | 3217700f-d0fb-818c-bfbd-e5e37dfe61a4 |
+| Refactor: Battle highlight logic duplication (_clear/_update target highlights) | 31e7700f-d0fb-8198-8198-df9480a240af |
 | Restrict roaming enemies from entering town/NPC areas | 3147700f-d0fb-81af-9c68-e10347a8d3e9 |
+| Rework block system: physical armor + spirit shield (Slay the Spire style, item-granted per turn) | 3217700f-d0fb-818c-bfbd-e5e37dfe61a4 |
 | Runtime errors: typed array assignment from Variant | 3147700f-d0fb-81de-886d-db067f32a2a2 |
 | Use skills/items outside of combat (healing) | 3147700f-d0fb-8171-8223-c3f36449a4f2 |
 | Visible roaming enemies (Chrono Trigger style) | 3147700f-d0fb-8128-86b2-d501c34afda8 |
+| Weapon model attachment in battle (3D props on character hands) | 3357700f-d0fb-81cb-98ac-c495f400e591 |
 
 ### OnHold
 | Name | Notion ID |
@@ -102,10 +134,14 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Shop restock policy (potions restock; weapons/gems/armor do not) | 36a7700f-d0fb-81de-9ee5-db85461c633c |
+| Weapon prop models missing from repo (assets/3D/props not committed) | 43b7700f-d0fb-8111-887d-f31490774b30 |
 
 ### Done
 | Name | Notion ID |
 |---|---|
+| Merge catalysts: whetstone system (consumable required to merge above Uncommon) | 36a7700f-d0fb-81a1-ab63-f3bcda605588 |
+| Rarity expansion: 6 → 9 tiers (enum, constants, upgrade system, generator) | 36a7700f-d0fb-81a8-aa12-d4820bf46a1f |
 | Fix: InventoryUndo doesn't store to_rotation on move (undo restores wrong rotation) | 31e7700f-d0fb-81e1-adc8-d2f1d325ecbd |
 | Allow modifiers (gems) to affect armor items | 3147700f-d0fb-81d1-af2d-f10546c9ff49 |
 | Design unique legendary items with special effects | 3147700f-d0fb-816e-a5dc-f950c0edc8c2 |
@@ -145,10 +181,16 @@
 
 ## UI
 
+### In Progress
+| Name | Notion ID |
+|---|---|
+| Hub cleanup: single Guild Board + quest dungeons routed to dungeon_world | 3927700f-d0fb-8194-a2dd-e9d33deb274b |
+| Quest/objective tracker HUD during dungeon exploration | 36d7700f-d0fb-8165-a3e2-f74bc94a73c3 |
+
 ### Todo
 | Name | Notion ID |
 |---|---|
-| Fix dungeon HUD visible during battle (CanvasLayer bleeds through) | 3697700f-d0fb-81f0-9693-c255e9ae02bb |
+| Cap du joueur sur la minimap : décider si un graphe de salles peut en porter un | 4057700f-d0fb-81ff-8d20-c16a16936d0e |
 | INV-1: Extract InventoryDragState class | 3377700f-d0fb-81cf-8cb0-c3a93fd385c2 |
 | INV-2: Consolidate input handling | 3377700f-d0fb-816f-b4e5-fcef85480665 |
 | INV-3: Add glow effect to grid cells | 3377700f-d0fb-8179-8daa-e690d5330501 |
@@ -205,6 +247,8 @@
 | UI scale option in settings | 31a7700f-d0fb-8119-8d48-fe49d5aa3000 |
 | Unified screen/menu presentation (consistent pattern for all menus) | 3147700f-d0fb-81f2-bd15-d73a21e44b32 |
 | Display settings (fullscreen/borderless/windowed + resolution picker) | 31a7700f-d0fb-81fb-b2bb-f1070815de55 |
+| Fix: Guild board stale quest list on dungeon pop-back | 36d7700f-d0fb-81e7-80bc-e5df13807a0d |
+| Fix dungeon HUD visible during battle (already fixed in 572ec9d8, closed on audit) | 3697700f-d0fb-81f0-9693-c255e9ae02bb |
 | Fix: Dialogue typewriter timer not stopped on ESC close (no fix needed — child node freed with scene) | 31e7700f-d0fb-81af-a03a-e0fb18a9d030 |
 | Fix: Empty squad crash risk in character hub (no fix needed — all access paths guarded) | 31e7700f-d0fb-8126-910c-f31a784b563e |
 | Fix: Shop purchase tracking uses object references instead of item IDs (no fix needed — object refs correct for session-local buy-back) | 31e7700f-d0fb-81dc-9d04-e4b01724e57f |
@@ -221,18 +265,43 @@
 
 ## World
 
+### In Progress
+| Name | Notion ID |
+|---|---|
+| Dungeon interactable room type (generic quest/dialogue/item room) | 37b7700f-d0fb-81af-9f9a-edbf1df53fc8 |
+| Dungeon room library system (multi-size rooms + embedded combat cells) | 37b7700f-d0fb-8182-b306-d49198e7cce2 |
+| new_game roster uses shared CharacterData resources (stat changes leak across games) | 3917700f-d0fb-81fa-baaf-d1b7f9a336b8 |
+| Place vault keys in dungeon content (grant vault_key_flag via events/quests) | 3917700f-d0fb-816f-bc13-e23390eed218 |
+| Port dungeon event system into dungeon_world (EVENT rooms currently inert) | 3917700f-d0fb-81e4-aa85-ce0e4d7bd0e6 |
+| Tasks reached via Travel Map (no auto-teleport on accept) | 3927700f-d0fb-8195-93eb-ce0224aec563 |
+
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Passe éclairage donjon : LightmapGI, fog volumétrique, sources ponctuelles | 4037700f-d0fb-818d-8489-ce545049d9a2 |
 | 3D lighting system (DirectionalLight, ambient, per-zone lighting profiles) | 31a7700f-d0fb-8145-a7c2-ef8d8cde6072 |
-| Encounter battle map variants (5-8 small static backgrounds) | 34f7700f-d0fb-8177-a385-e380baffcae9 |
+| Delete old grid dungeon system once Atalake is verified in dungeon_world | 3927700f-d0fb-81d1-8d51-fcb467278315 |
 | Expand passive skill tree (PoE-style, 1000-1500 nodes) | 3147700f-d0fb-8186-a0b1-d7f151d23b39 |
+| Walkable town hub (dungeon-world tech): buildings as enter-able interactables | 3927700f-d0fb-81d8-9213-e3311b6a37ae |
+| Dungeon roaming enemies — patrol movement within large rooms | 37b7700f-d0fb-8115-a949-d27b0efbca46 |
+| DEVIL DEAL room: trade HP/gold/items for powerful rewards (Binding of Isaac style) | 36c7700f-d0fb-8106-aa50-f648a68a9daf |
 | Multi-hub system + travel UI (3-5 hubs across the game) | 34f7700f-d0fb-81c5-a0c2-ed34ca69f130 |
 
 ### Done
 | Name | Notion ID |
 |---|---|
+| Exploration donjon en vue FPS (caméra perspective + déplacement relatif caméra) | 4037700f-d0fb-815a-ab89-ef8f947963e1 |
+| Review procedural dungeon generation algorithm | 36d7700f-d0fb-8134-9f25-f8d1193ac3f9 |
 | Add mechanic to block parts of the map if conditions aren't met | 3147700f-d0fb-8175-a151-f28116c4da26 |
+| CURE room type: lift dungeon-run curses (shrine maluses) | 36c7700f-d0fb-817a-b840-e5575423926f |
+| Deviled Bargain (ITEM_DEAL) — themed UI, character picker, all 3 cost types | 38a7700f-d0fb-8183-8a44-f8da094e4233 |
+| Dungeon exit room: leave dungeon via exit, sealed until boss defeated | 3917700f-d0fb-8149-a007-d36d10c1a8c2 |
+| Fix REST room ignoring heal_percent (panel meta read after free) | 3917700f-d0fb-8132-8bef-ef40f7b935e9 |
+| Fix dungeon NPC panel scene paths (shop.tscn / blacksmith.tscn don't exist) | 3917700f-d0fb-8101-8931-cca1688c7ab7 |
+| SHRINE room type: dedicated blessing/curse room | 36c7700f-d0fb-81f6-aa8e-de6f55d2f57e |
+| VAULT room type: locked door requiring a key found elsewhere in the dungeon | 36c7700f-d0fb-8122-9420-c01ed7d3eb41 |
+| Mercenary Guild + procedural Task board (missions + procedural tasks, 5 slots) | 36a7700f-d0fb-8113-9e15-c7d409c4d212 |
+| Travel Map scene (MapLocationData-driven pin map) | 37a7700f-d0fb-814c-badf-f86464e21acc |
 | Animated 3D character system (skeletal models + UAL animations) | 3357700f-d0fb-814b-9267-d6a50eed6735 |
 | Base map refactor (base_map + overworld + local_map architecture) | 3357700f-d0fb-813a-a9e5-efb96a5e286c |
 | Character database | 3147700f-d0fb-8131-889b-f4923fdd4e7f |
@@ -251,6 +320,7 @@
 | Hide and confine mouse cursor during right-click camera orbit | 31d7700f-d0fb-8176-81e6-d3457debd704 |
 | Sprint option on overworld (hold Shift to run faster) | 3217700f-d0fb-81e4-b9df-fc2e8453d162 |
 | Make skill tree connections non-directional (symmetric adjacency) | 3147700f-d0fb-81f1-97ef-fdb331aa69c6 |
+| Passive tree: JSON source + O(1) Dictionary cache | 36b7700f-d0fb-8108-8f93-c5b51f06e1a7 |
 | Party management NPC/location (recruit, dismiss, swap roster) | 3147700f-d0fb-8187-8530-dd486e9eac4b |
 | Day/night cycle with sun/moon discs, stars, and moon phases | 31d7700f-d0fb-81ca-8369-d82f8404b36c |
 | NPC wandering patrol system (random movement within radius) | 3217700f-d0fb-8128-98dd-dd676430ec81 |
@@ -270,9 +340,9 @@
 | Save/load system | 3147700f-d0fb-81da-b76d-df2d3a042f5f |
 | Perf: MapCache O(n) eviction on every insertion (no fix needed — cache size is 3, O(1) in practice) | 31e7700f-d0fb-8133-8cbf-df15c2ba40a6 |
 | Perf: Overworld enemy group queries not cached (no fix needed — event-driven, not per-frame) | 31e7700f-d0fb-81ca-bfff-df054cac4183 |
-| Dungeon System Phase 11: Persistence finalization | 3687700f-d0fb-8141-ba80-dcd703e65ef2 |
-| Dungeon System Phase 10: Event rooms + secret rooms | 3687700f-d0fb-8134-b5dc-d5021fbc4b25 |
 | Dungeon System Phase 9: Combat integration with environment_type | 3687700f-d0fb-81d3-86f8-e35ba812a11b |
+| Dungeon System Phase 10: Event rooms + secret rooms | 3687700f-d0fb-8134-b5dc-d5021fbc4b25 |
+| Dungeon System Phase 11: Persistence finalization | 3687700f-d0fb-8141-ba80-dcd703e65ef2 |
 | Dungeon System Phase 8: Party navigation + room entry | 3687700f-d0fb-8103-8361-d57ef6d6797b |
 | Dungeon System Phase 6: DungeonManager grid refactor | 3687700f-d0fb-81b0-9b20-e78e19024afb |
 | Dungeon System Phase 7: Grid map UI | 3687700f-d0fb-812f-9a84-f1418c9cf9d3 |
@@ -302,7 +372,6 @@
 | Modular quest/event trigger system for maps | 3477700f-d0fb-8164-98fb-c6d84fa1396f |
 | Placeable fireflies (light at night, invisible during day) | 31e7700f-d0fb-8192-9f97-e4a5945f0c73 |
 | Torch and point light sources for caves/dungeons (OmniLight3D with flicker) | 31a7700f-d0fb-8124-97da-dfb58099b239 |
-| Voxel Phase 1: VoxelChunk with greedy meshing (16x16x16 chunks, face culling, quad merging) | 3217700f-d0fb-81f0-aa48-f23f133f2509 |
 | Voxel Phase 2: VoxelTerrain chunk manager (loading, culling, camera distance) | 3217700f-d0fb-8169-a991-fb61a97e4db2 |
 | Voxel Phase 3: VoxelMapData resource and MapLoader integration | 3217700f-d0fb-819e-ad44-c28b33c98060 |
 | Voxel Phase 5: Water shader system (animated waves, transparency, reflections) | 3217700f-d0fb-81cf-a027-c0c179306f22 |
@@ -339,6 +408,14 @@
 |---|---|
 | Story chapter system (chapter tracking + advancement) | 34f7700f-d0fb-81df-af43-e61e325281ea |
 
+### Done
+| Name | Notion ID |
+|---|---|
+| Atalake Part 2 — collapsed tenement + tenant NPC + quest chain | 36d7700f-d0fb-81ce-ab62-ffa22172acd1 |
+| Atalake Part 3 — The Youngest Son (east wing boss fight) | 36e7700f-d0fb-81a2-9758-f8c7f9409696 |
+| Quest item pocket (key items) | 36c7700f-d0fb-81c8-9fd2-edc2f01f9758 |
+| Quest phase system (QuestPhaseData, phase-aware QuestManager, multi-phase quests) | 37a7700f-d0fb-8127-9328-ded6a6a14506 |
+
 ### OnHold
 | Name | Notion ID |
 |---|---|
@@ -371,6 +448,8 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Lier les actions move_* à physical_keycode (ZQSD inopérant en AZERTY) | 4057700f-d0fb-81bf-9f5d-f0d2b2815bf8 |
+| SceneManager: recover gracefully when a pushed scene fails to load | 3917700f-d0fb-81c8-8ee0-eb8a68008b04 |
 
 ### OnHold
 | Name | Notion ID |
@@ -381,6 +460,7 @@
 | Name | Notion ID |
 |---|---|
 | Batch sell items | 3147700f-d0fb-8156-8cd8-e5ddc36aaa8a |
+| Test coverage: scene-path integrity scan + dungeon room flow integration tests | 3917700f-d0fb-8120-983e-f45bf867f372 |
 | Set up GUT test framework + starter test suite | 3527700f-d0fb-817d-9963-e83ebe0cfec4 |
 | Colorblind-friendly item rarity palette (alternate color scheme in settings) | 31a7700f-d0fb-81eb-b63a-eb24fa14c8ab |
 | Persist audio settings across sessions (save/load volumes to disk) | 3217700f-d0fb-811f-8fff-f9cff9730f9a |
@@ -411,6 +491,7 @@
 ### Done
 | Name | Notion ID |
 |---|---|
+| Fix npc_editor.gd parse error: DialogueLine/String type mismatch in dialogue lines | 3c27700f-d0fb-81da-be8f-cd5b99f3c1e1 |
 | Allow placing map elements at different heights (terrain elevation, ups and downs) | 3217700f-d0fb-8179-bd37-f9a05f13c380 |
 | Forest map generator: @tool script with Poisson disk tree placement | 33f7700f-d0fb-8173-bf20-d96a8ad5be1d |
 | Poisson disk sampling utility for prop placement | 33f7700f-d0fb-8104-9d49-f0548c2b0a43 |
@@ -445,6 +526,13 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
+| Brancher le kit de blocs sur room_instance (remplacer les murs BoxMesh) | 4057700f-d0fb-81f2-aeb4-e31875d00d58 |
+| Répétition visible des blocs : décliner chaque topologie en plusieurs graines | 4057700f-d0fb-81d4-86b3-dd8d0c78985c |
+| Restructurer le générateur de kit autour de blocs cubiques de 4 m (6 topologies) | 4047700f-d0fb-81b8-b3c4-cbf2424b4688 |
+| Raccordement des pièces du kit : appariement de bords par tuiles de Wang | 4047700f-d0fb-8104-b962-ef02d8fc0bde |
+| Cuire la couleur des voxels en texture plutôt qu'en matériaux (UV + lightmaps) | 4047700f-d0fb-81d9-86c5-ed2629a5af7a |
+| Protéger les petites pierres de la surérosion dans le générateur de kit | 4047700f-d0fb-8167-896a-f3e49ec40e0e |
+| Kit de décor voxel modulaire (murs, sols, plafonds, props) | 4037700f-d0fb-81a8-9558-f20cc9b76cfc |
 
 ### Done
 | Name | Notion ID |
@@ -492,14 +580,15 @@
 ### Todo
 | Name | Notion ID |
 |---|---|
-| Delete hidden MapEditorButton from main_menu.tscn | 35d7700f-d0fb-8107-bfa1-d72ddbbbff7d |
-| Remove 12 dead overworld terrain scripts | 35d7700f-d0fb-818d-aefc-f06cea650764 |
-| Remove dead EventBus signals: location_prompt_visible, quest_failed | 35d7700f-d0fb-8115-93a0-c18a40255ef9 |
-| Remove dead scenes: test_3d, ortho_test, pause_menu | 35d7700f-d0fb-8113-847e-e25493abfe0f |
+| Bug : VoxImporter met tous les modèles .vox en miroir (permutation d'axes) | 4037700f-d0fb-819f-bc7f-d724f092d479 |
 
 ### Done
 | Name | Notion ID |
 |---|---|
+| Delete hidden MapEditorButton from main_menu.tscn | 35d7700f-d0fb-8107-bfa1-d72ddbbbff7d |
+| Remove 12 dead overworld terrain scripts | 35d7700f-d0fb-818d-aefc-f06cea650764 |
+| Remove dead EventBus signals: location_prompt_visible, quest_failed | 35d7700f-d0fb-8115-93a0-c18a40255ef9 |
+| Remove dead scenes: test_3d, ortho_test, pause_menu | 35d7700f-d0fb-8113-847e-e25493abfe0f |
 
 ## 3D Migration
 

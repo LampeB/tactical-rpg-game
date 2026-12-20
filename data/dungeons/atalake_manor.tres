@@ -1,0 +1,352 @@
+[gd_resource type="Resource" script_class="DungeonData" load_steps=36 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/room_data.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_event_data.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/unlock_condition.gd" id="4"]
+
+[sub_resource type="Resource" id="ev_study"]
+script = ExtResource("3")
+id = "ev_study_inspection"
+event_type = 9
+weight = 1.0
+one_shot = true
+conditions = []
+inspection_text = "A mahogany desk buried under unpaid invoices and ledger books. One page is circled in ink: an outstanding debt of three hundred gold — creditor listed as 'Corvin Ash, independent merchant.' Beside it, a letter of demand dated a fortnight ago. The last entry in the ledger is five days before the murder."
+
+[sub_resource type="Resource" id="ev_bedroom"]
+script = ExtResource("3")
+id = "ev_bedroom_inspection"
+event_type = 9
+weight = 1.0
+one_shot = true
+conditions = []
+inspection_text = "The room is undisturbed except for one thing: a shattered vase near the fireplace and dark stains on the hearthrug. This is where it happened. A struggle, brief and brutal. Whoever did this knew the manor well enough to reach this room undetected."
+
+[sub_resource type="Resource" id="ev_dialogue_butler"]
+script = ExtResource("3")
+id = "ev_butler_talk"
+event_type = 7
+weight = 1.0
+one_shot = false
+conditions = []
+dialogue_npc_id = "butler_atalake"
+
+[sub_resource type="Resource" id="ev_dialogue_lady"]
+script = ExtResource("3")
+id = "ev_lady_talk"
+event_type = 7
+weight = 1.0
+one_shot = false
+conditions = []
+dialogue_npc_id = "lady_atalake"
+
+[sub_resource type="Resource" id="ev_dialogue_maid"]
+script = ExtResource("3")
+id = "ev_maid_talk"
+event_type = 7
+weight = 1.0
+one_shot = false
+conditions = []
+dialogue_npc_id = "maid_atalake"
+
+[sub_resource type="Resource" id="cond_nursery_true"]
+script = ExtResource("4")
+condition_type = 0
+negated = false
+story_flag_key = "p3_nursery_visited"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="cond_nursery_not"]
+script = ExtResource("4")
+condition_type = 0
+negated = true
+story_flag_key = "p3_nursery_visited"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="cond_gallery_true"]
+script = ExtResource("4")
+condition_type = 0
+negated = false
+story_flag_key = "p3_gallery_visited"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="cond_gallery_not"]
+script = ExtResource("4")
+condition_type = 0
+negated = true
+story_flag_key = "p3_gallery_visited"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="cond_room_unlock"]
+script = ExtResource("4")
+condition_type = 0
+negated = false
+story_flag_key = "atalake_p2_complete"
+story_flag_value = "true"
+
+[sub_resource type="Resource" id="ev_nursery"]
+script = ExtResource("3")
+id = "ev_nursery_blessing"
+event_type = 13
+weight = 1.0
+one_shot = true
+conditions = []
+blessing_text = "The floor is cold beneath the scatter of soil. A child's shoe lies in the corner, half-buried in loam. Whatever took root here found something to feed on."
+blessing_flag = "p3_nursery_visited"
+
+[sub_resource type="Resource" id="ev_gallery"]
+script = ExtResource("3")
+id = "ev_gallery_blessing"
+event_type = 13
+weight = 1.0
+one_shot = true
+conditions = []
+blessing_text = "The claw marks cut through the plaster and into the stone beneath. The portrait that fell showed the family as it was — Lord Atalake, his wife, and a boy with a carved doll in his arms."
+blessing_flag = "p3_gallery_visited"
+
+[sub_resource type="Resource" id="ev_reveal_all"]
+script = ExtResource("3")
+id = "ev_antechamber_all"
+event_type = 9
+weight = 1.0
+one_shot = true
+conditions = Array[UnlockCondition]([SubResource("cond_nursery_true"), SubResource("cond_gallery_true")])
+inspection_text = "From behind the closed door comes a sound that does not belong to this manor — a deep, slow breathing like wind moving through hollow wood. The boy is not in the nursery. The boy is not in the gallery. The boy is in there."
+
+[sub_resource type="Resource" id="ev_reveal_some_n"]
+script = ExtResource("3")
+id = "ev_antechamber_nursery"
+event_type = 9
+weight = 1.0
+one_shot = true
+conditions = Array[UnlockCondition]([SubResource("cond_nursery_true"), SubResource("cond_gallery_not")])
+inspection_text = "The door ahead is still. Whatever disturbed the nursery floor has not come this way yet. Something is waiting on the other side, patient as a tree."
+
+[sub_resource type="Resource" id="ev_reveal_some_g"]
+script = ExtResource("3")
+id = "ev_antechamber_gallery"
+event_type = 9
+weight = 1.0
+one_shot = true
+conditions = Array[UnlockCondition]([SubResource("cond_gallery_true"), SubResource("cond_nursery_not")])
+inspection_text = "The marks you found in the gallery lead here — deep gouges in the floorboards pointing toward the door ahead. The doll was meant to call something. It answered."
+
+[sub_resource type="Resource" id="ev_reveal_none"]
+script = ExtResource("3")
+id = "ev_antechamber_none"
+event_type = 9
+weight = 1.0
+one_shot = true
+conditions = Array[UnlockCondition]([SubResource("cond_nursery_not"), SubResource("cond_gallery_not")])
+inspection_text = "The antechamber is quiet. The door ahead is closed. Something about the air — earthy, cold, too still — tells you the room beyond is not as it should be."
+
+[sub_resource type="Resource" id="room_gate"]
+script = ExtResource("2")
+id = "room_gate"
+display_name = "Manor Gate"
+room_type = 1
+first_visit_description = "Iron gates set into a high stone wall. The Atalake crest — a rearing horse — hangs above the arch. Beyond, a swept gravel path leads to the manor entrance."
+connections = {"E": "room_great_hall"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="room_great_hall"]
+script = ExtResource("2")
+id = "room_great_hall"
+display_name = "Great Hall"
+room_type = 5
+first_visit_description = "A high-ceilinged entrance hall hung with portraits of the Atalake family. The house has been sealed since the murder; dust has begun to settle on the silver candlesticks."
+connections = {"W": "room_gate", "N": "room_study", "E": "room_dining", "S": "room_kitchen"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="room_study"]
+script = ExtResource("2")
+id = "room_study"
+display_name = "Lord's Study"
+room_type = 4
+first_visit_description = "A private study lined with legal correspondence and accounting ledgers."
+connections = {"S": "room_great_hall"}
+events = Array[DungeonEventData]([SubResource("ev_study")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="room_dining"]
+script = ExtResource("2")
+id = "room_dining"
+display_name = "Dining Room"
+room_type = 4
+first_visit_description = "A long table set for a meal that was never served. The butler stands near the sideboard, straightening cutlery with practised habit."
+connections = {"W": "room_great_hall", "N": "room_bedroom", "E": "room_parlour"}
+events = Array[DungeonEventData]([SubResource("ev_dialogue_butler")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(2, 1)
+
+[sub_resource type="Resource" id="room_bedroom"]
+script = ExtResource("2")
+id = "room_bedroom"
+display_name = "Master Bedroom"
+room_type = 4
+first_visit_description = "The master bedroom. The shattered vase near the fireplace catches your eye."
+connections = {"S": "room_dining"}
+events = Array[DungeonEventData]([SubResource("ev_bedroom")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(2, 0)
+
+[sub_resource type="Resource" id="room_parlour"]
+script = ExtResource("2")
+id = "room_parlour"
+display_name = "Lady's Parlour"
+room_type = 4
+first_visit_description = "A sitting room draped in mourning cloth. Lady Isolde sits upright in the wingback chair, composed despite everything."
+connections = {"W": "room_dining", "N": "room_servants", "E": "room_east_wing", "S": "room_wine_cellar"}
+events = Array[DungeonEventData]([SubResource("ev_dialogue_lady")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(3, 1)
+
+[sub_resource type="Resource" id="room_servants"]
+script = ExtResource("2")
+id = "room_servants"
+display_name = "Servants' Quarters"
+room_type = 4
+first_visit_description = "A narrow room with cot beds pushed against the wall. The kitchen maid is here, red-eyed from weeping."
+connections = {"S": "room_parlour"}
+events = Array[DungeonEventData]([SubResource("ev_dialogue_maid")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(3, 0)
+
+[sub_resource type="Resource" id="room_east_wing"]
+script = ExtResource("2")
+id = "room_east_wing"
+display_name = "East Wing Corridor"
+room_type = 5
+first_visit_description = "A corridor sealed since the murder. The air carries the faint smell of wet earth and old wood. Passages branch north toward the nursery and east toward the family gallery."
+connections = {"W": "room_parlour", "N": "room_nursery", "E": "room_east_antechamber"}
+events = []
+is_secret = true
+unlock_condition = SubResource("cond_room_unlock")
+ambient_audio_key = ""
+grid_position = Vector2i(4, 1)
+
+[sub_resource type="Resource" id="room_nursery"]
+script = ExtResource("2")
+id = "room_nursery"
+display_name = "Nursery"
+room_type = 4
+first_visit_description = "A child's room, long disused. The shelves are bare. A scatter of soil and dried leaves on the floor suggests something has been here recently — something that came from outside."
+connections = {"S": "room_east_wing"}
+events = Array[DungeonEventData]([SubResource("ev_nursery")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(4, 0)
+
+[sub_resource type="Resource" id="room_gallery"]
+script = ExtResource("2")
+id = "room_gallery"
+display_name = "Portrait Gallery"
+room_type = 4
+first_visit_description = "A narrow gallery of family portraits. The ancestors stare out from their frames with uniform composure. One painting near the far end has been pulled from the wall — claw marks cut deep into the plaster behind it."
+connections = {"S": "room_east_antechamber"}
+events = Array[DungeonEventData]([SubResource("ev_gallery")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(5, 0)
+
+[sub_resource type="Resource" id="room_east_antechamber"]
+script = ExtResource("2")
+id = "room_east_antechamber"
+display_name = "East Antechamber"
+room_type = 4
+first_visit_description = "An antechamber at the end of the east wing. The door ahead is closed. A smell of turned earth fills the room."
+connections = {"W": "room_east_wing", "N": "room_gallery", "E": "room_boys_room", "S": "room_garden_passage"}
+events = Array[DungeonEventData]([SubResource("ev_reveal_all"), SubResource("ev_reveal_some_n"), SubResource("ev_reveal_some_g"), SubResource("ev_reveal_none")])
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(5, 1)
+
+[sub_resource type="Resource" id="room_boys_room"]
+script = ExtResource("2")
+id = "room_boys_room"
+display_name = "Boy's Room"
+room_type = 3
+first_visit_description = "The room of Atalake's youngest child. A carved wooden doll — dark wood, unfamiliar grain — sits upright on the floor. Where the child should be, a shape made of root and bark and old soil rises to meet you."
+connections = {"W": "room_east_antechamber"}
+encounter_id = "encounter_forest_elemental"
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(6, 1)
+
+[sub_resource type="Resource" id="room_kitchen"]
+script = ExtResource("2")
+id = "room_kitchen"
+display_name = "Kitchen"
+room_type = 4
+first_visit_description = "A large stone kitchen, cold and still. The hearth has not been lit since the manor was sealed. Pots and pans hang motionless above the central table."
+connections = {"N": "room_great_hall"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(1, 2)
+
+[sub_resource type="Resource" id="room_wine_cellar"]
+script = ExtResource("2")
+id = "room_wine_cellar"
+display_name = "Wine Cellar"
+room_type = 4
+first_visit_description = "A vaulted cellar lined with dusty bottles and empty racks. The air is damp and cool. Footprints in the dust suggest someone was here recently."
+connections = {"N": "room_parlour"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(3, 2)
+
+[sub_resource type="Resource" id="room_garden_passage"]
+script = ExtResource("2")
+id = "room_garden_passage"
+display_name = "Garden Passage"
+room_type = 5
+first_visit_description = "A covered passage connecting the east wing to the walled garden. The garden door is bolted from the inside. Muddy tracks lead back toward the manor."
+connections = {"N": "room_east_antechamber"}
+events = []
+is_secret = false
+unlock_condition = null
+ambient_audio_key = ""
+grid_position = Vector2i(5, 2)
+
+[resource]
+script = ExtResource("1")
+id = "atalake_manor"
+display_name = "Atalake Manor"
+dungeon_type = 0
+description = "A once-prosperous manor house, now sealed following the murder of Lord Atalake. Lady Isolde has requested a discreet investigation."
+entry_room_id = "room_gate"
+grid_width = 7
+grid_height = 3
+rooms = Array[RoomData]([SubResource("room_gate"), SubResource("room_great_hall"), SubResource("room_study"), SubResource("room_dining"), SubResource("room_bedroom"), SubResource("room_parlour"), SubResource("room_servants"), SubResource("room_east_wing"), SubResource("room_nursery"), SubResource("room_gallery"), SubResource("room_east_antechamber"), SubResource("room_boys_room"), SubResource("room_kitchen"), SubResource("room_wine_cellar"), SubResource("room_garden_passage")])
+completion_conditions = []
+unlock_conditions = []
+ambient_music_key = ""

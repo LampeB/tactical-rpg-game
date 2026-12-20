@@ -114,6 +114,7 @@ Reference wireframes for every screen. Edit this file to communicate layout chan
 ├────────────────────────────┴─────────────────────┴─────────────────────────────┤
 │                               2 item(s) remaining               [Continue]     │
 └────────────────────────────────────────────────────────────────────────────────┘
+```
 
 **Scene**: `scenes/shop/shop_ui.tscn`
 **Components**: character_tabs, grid_panel (x2), stash_panel, item_tooltip (floating), drag_preview

@@ -1,93 +1,150 @@
-# Active Agents — Tactics-Hub RPG
+# Tactical RPG — operating instructions for agents
 
-> Project-specific agent configuration. Read by the Orchestrator at session start.
-> Agent role definitions and prompts live in ai_dev_studio.md (the system spec).
+This is the single source of process for every AI agent working in this
+repository (Claude Code, Codex or any other). `CLAUDE.md` only points here and
+adds tool notes. If another file gives process rules that contradict this one,
+this file wins; report the contradiction.
 
----
+## Documentation is the contract
 
-## Agents Enabled
+Before proposing, designing, implementing or reviewing a change:
 
-| Agent | Status | Notes |
-|---|---|---|
-| Orchestrator | ✓ | Pipeline conductor — spawns all others as subagents via Agent tool |
-| Task Writer | ✓ | |
-| Dependency Checker | ✓ | |
-| Task Splitter | ✓ | |
-| Scene Reader | ✓ | Auto-triggered for any task listing a .tscn file |
-| Coder | ✓ | |
-| Reviewer | ✓ | |
-| Quality Gate | ✓ | |
-| Quality Scanner | ✓ | On-demand only — never runs inside the task pipeline |
-| Notion Updater | ✓ | |
+1. read [`PROJECT_STATUS.md`](PROJECT_STATUS.md): the alpha goal, the current
+   phase, what is delivered and the open questions;
+2. read the portal [`docs/README.md`](docs/README.md), then the documents it
+   links that match the change;
+3. read the decisions in [`docs/decisions/`](docs/decisions/) that apply.
 
----
+The repository documentation is the source of truth for game design,
+architecture, data rules, tests and alpha scope. Do not silently replace a
+documented decision with an assumption, an old Notion page, a mockup or a
+previous conversation.
 
-## Notion Configuration
-- Tasks database data source ID: `fe3e9c59-0d0b-4072-a5ee-96051dc534b9`
-- Root page ID: `3147700f-d0fb-8147-85dc-e1bb6aba4513`
-- Use `mcp__claude_ai_Notion__*` tools — NOT `mcp__notion__API-*` (local token is invalid)
-- Task categories: UI, Items, Combat, World, Audio, Story, Gamepad, Localisation, QoL, Map Editor, Prerequisites, Cleanup
-- Local task cache: `.claude/notion_tasks.md` — read this first for quick lookup, then fetch Notion page by ID for full details
+If a change needs a decision that is missing, ambiguous or contradicts the
+docs:
 
----
+1. say so and ask Thomas for the decision;
+2. do not invent the answer to unblock yourself;
+3. once answered, write it down (a new file in `docs/decisions/`, the matching
+   spec, and `PROJECT_STATUS.md` if the delivery state changes) in the same
+   commit as the work.
 
-## Project-Specific Agent Rules
+### Source hierarchy
 
-### All agents
-- Read `PROJECT_CONFIG.md` at the start of every session before touching any code.
-- Read `QUALITY_RULES.md` before reviewing or quality-checking any code.
-- The local Notion cache at `.claude/notion_tasks.md` must be updated in sync with every Notion status change.
+1. `PROJECT_STATUS.md`: what is delivered, what is next, what is open.
+2. `docs/decisions/`: dated decisions by Thomas. A later decision overrides an
+   earlier one.
+3. `docs/README.md` and the specification it points to for the area.
+4. Code and tests: evidence of the current behaviour. When a spec is stale,
+   fix the spec in the same PR.
+5. Historical files (marked "Historical" at the top), Notion pages, old
+   audits: context only, never authoritative alone.
 
-### Coder
-- Never touch `scenes/battle/`, `scripts/systems/combat*`, or the cinematic camera system unless those files are explicitly listed in the current subtask.
-- For new UI scenes: reference the closest existing scene (e.g. shop for a new shop-style screen, crafting for a new crafting-style screen). Document which scene you referenced in the commit message.
+## Alpha scope freeze
 
-### Reviewer
-- Before approving any subtask that removes a file: confirm the file has zero references in the codebase. Run a search for the filename and for any `preload`/`load` calls referencing it.
+Until the alpha ships, no new system: only finish, connect and fill what
+exists. A new idea goes into the "After the alpha" list of
+`PROJECT_STATUS.md`, not into code. The scope table is in
+[`docs/decisions/2026-12-19-alpha-plan.md`](docs/decisions/2026-12-19-alpha-plan.md).
 
-### Notion Updater
-- Always update `.claude/notion_tasks.md` in sync with Notion status changes.
-- When setting a task to Done, move it to the Done section in the local cache.
+## Documentation in every commit
 
----
+- The versioned pre-commit hook (`.githooks/pre-commit`, which runs
+  `tools/check_docs_policy.py --staged`) rejects a commit that changes code,
+  scenes, data, tools, CI or configuration without also changing a document
+  (`docs/`, `PROJECT_STATUS.md`, `AGENTS.md`, `README.md` or another `.md`).
+  It also checks that local Markdown links in staged docs point to real files.
+- Install it once per clone: `git config core.hooksPath .githooks`.
+- `DOCS_EXEMPT=1 git commit ...` is only for a genuinely mechanical change
+  (formatting, a test repair, a typo, an asset re-export with no behaviour
+  change). Say why in the commit body.
+- Update the canonical spec of the area, not just a changelog line. When a
+  doc page changes meaning, add a line to its `Changelog` section at the
+  bottom (`- **YYYY-MM-DD** — what changed`).
 
-## Phase Status
-- **Phase 1 — Audit**: COMPLETE. `ARCHITECTURE.md` written 2026-05-11.
-- **Phase 2 — Notion cleanup**: In progress. See below.
-- **Phase 3 — Pipeline execution**: Blocked on Phase 2.
+## Branches, pull requests and review
 
----
+No direct commit on `main`. Every change goes:
 
-## Phase 1 Audit Instructions (run once, manually)
-
-Start a new Claude Code session and use this prompt:
-
-```
-You are running a one-time Phase 1 codebase audit.
-Do NOT create any Notion tasks. Do NOT make any code changes.
-
-Read the entire codebase. Produce ARCHITECTURE.md at the repo root with:
-1. Every autoload/singleton: name, file path, what it does, what it connects to
-2. Every major scene: path, purpose, current status (working / in-progress / likely dead)
-3. Every system: what it does, what it depends on, what depends on it
-4. A list of files that appear to be dead code (not referenced anywhere)
-5. A list of hardcoded or bypassed connections (POC glue from the old direction)
-6. A list of all EventBus signals and which systems emit/connect to each one
-
-Output "AUDIT COMPLETE" when ARCHITECTURE.md is written.
+```text
+branch → commits (hook) → PR to main → AI reviewers → review table → CI green → merge
 ```
 
-## Orchestrator Invocation (Phase 3, after audit + Notion cleanup)
+The full rules are in [`docs/pr-validation.md`](docs/pr-validation.md). In
+short:
 
-Start a new Claude Code session and use this prompt:
+- reviewers are read-only sub-agents with a fresh context, defined in
+  `.claude/agents/`: Gameplay/contract, GDScript code, Tests/build, and AI
+  instructions when the PR touches agent instructions or configuration;
+- each report ends with `Final verdict: CLEAN` or `Final verdict: BLOCKED`,
+  with findings typed `Blocker`, `Important` or `Suggestion`;
+- the PR body opens with the review table; the `PR / Review report` CI check
+  reads it;
+- merge needs two clean passes in a row on the head commit, CI green and the
+  PR conversations resolved. Any new commit restarts the count.
 
-```
-You are the Orchestrator. Read PROJECT_CONFIG.md, ARCHITECTURE.md, and AGENTS.md.
+## Tasks (Notion)
 
-Select the highest priority Todo task from the Notion task database
-(data source: fe3e9c59-0d0b-4072-a5ee-96051dc534b9) and run the full pipeline
-as defined in AGENTS.md — spawning each downstream agent as a subagent
-using the Agent tool.
+Notion only keeps the task list. Design docs, decisions and status live in the
+repository.
 
-Stop and flag me only if you hit a HUMAN INPUT REQUIRED case.
-```
+- Tasks database data source: `fe3e9c59-0d0b-4072-a5ee-96051dc534b9`
+  (root page `3147700f-d0fb-8147-85dc-e1bb6aba4513`).
+- Columns: `Name`, `Status` (Todo, In Progress, Done, Canceled, OnHold),
+  `Category` (UI, Items, Combat, World, Audio, Story, Gamepad, Localisation,
+  QoL, Map Editor, Prerequisites, Terrain, Cleanup), `Priority`, `Date`.
+- Notion search only returns about ten results per query, so the local cache
+  [`.claude/notion_tasks.md`](.claude/notion_tasks.md) is the quick reference:
+  read it first, fetch a task by its id for details. Keep it in sync with
+  every status change (move the row, keep tables sorted by name, update the
+  `Total tasks` and `Last updated` header lines).
+- Without being asked, the only Notion write allowed is setting a task to
+  In Progress when you start it (or creating it In Progress if none exists).
+  The session that prepared a PR marks its tasks Done once Thomas has merged
+  it, or when Thomas asks.
+- A bug or follow-up found during work goes under "Known gaps" in
+  `PROJECT_STATUS.md` (in the same PR), or becomes a Notion Todo task when
+  Thomas asks.
+- Never write design documentation or changelogs to Notion any more.
+
+## Before implementing
+
+Carried over from the former `tools/workflow.yaml` (2026-12-19):
+
+1. Restate in 2–3 sentences what you understood the request to mean, and
+   wait for Thomas's explicit confirmation before going on.
+2. List exactly which files you plan to create or change, and why, and wait
+   for his explicit confirmation before writing any plan or code.
+3. For a fix, state the minimum set of files needed; touch nothing else
+   without asking.
+
+## Never without being asked
+
+- Commit, push or open a PR unless Thomas explicitly asks for it.
+- Merge a PR, rewrite Git history, force-push, or delete a branch.
+- Spend money (paid APIs such as the VoxelGen API agent).
+- Commit a secret: `.mcp.json`, `.codex/config.toml`,
+  `.claude/settings.local.json`, `.env` are local only and ignored.
+- Commit third-party assets you do not have the rights to.
+
+## Godot
+
+- Engine: Godot 4.6, GDScript, Forward+ renderer. 23 autoloads; the
+  `MCPRuntimeProbe` autoload must stay last.
+- Tests: GUT, `godot --headless --path . -s addons/gut/gut_cmdln.gd
+  -gconfig=res://tests/.gutconfig.json`. After adding a `class_name`, run
+  `godot --headless --path . --import` once first.
+- GDScript rules: [`docs/gdscript-rules.md`](docs/gdscript-rules.md).
+- Do not touch `scenes/battle/`, `scripts/systems/combat*` or the cinematic
+  camera unless the task explicitly names them: combat is the most fragile
+  area.
+- The Godot MCP bridge (see `CLAUDE.md`) has a single holder: only one agent
+  at a time may run or drive the game through it, whatever the agent.
+- Assets come from VoxelGen (`LampeB/voxelgen`) as `.glb`; see
+  [`docs/architecture.md`](docs/architecture.md).
+
+## Language
+
+Thomas writes in French: answer him in French. Code, comments, commit
+messages, docs and PR descriptions are in English. His Godot editor is in
+French: give editor menu paths in French (`Projet` → **Paramètres du projet**).

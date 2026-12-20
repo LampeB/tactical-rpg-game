@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_39snc"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_z2ile"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_6cxm6"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_69ie1"]
+[ext_resource type="Resource" path="res://data/shapes/shape_axe.tres" id="5_lxpi5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/war_hammer.png" id="6_z3x4l"]
+[ext_resource type="Resource" path="res://data/skills/shield_bash_iii.tres" id="7_ryfcv"]
+
+[sub_resource type="Resource" id="Resource_tm5bp"]
+script = ExtResource("3_6cxm6")
+stat = 4
+value = 42.0
+
+[resource]
+script = ExtResource("1_39snc")
+id = "war_hammer_ascended"
+display_name = "War Hammer"
+description = "A massive hammer that crushes armor and bone alike."
+icon = ExtResource("6_z3x4l")
+category = 1
+rarity = 7
+hand_slots_required = 2
+armor_slot = 1
+shape = ExtResource("5_lxpi5")
+stat_modifiers = Array[ExtResource("3_6cxm6")]([SubResource("Resource_tm5bp")])
+base_power = 42
+base_price = 592

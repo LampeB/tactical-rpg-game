@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_in7oq"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_z8us1"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_i5uo6"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_cnfm4"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x3.tres" id="5_gxthg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/chain_boots.png" id="6_rmsq4"]
+
+[sub_resource type="Resource" id="Resource_ajsf5"]
+script = ExtResource("3_i5uo6")
+stat = 5
+value = 21.0
+
+[sub_resource type="Resource" id="Resource_vg0aq"]
+script = ExtResource("3_i5uo6")
+stat = 7
+value = 13.0
+
+[resource]
+script = ExtResource("1_in7oq")
+id = "chain_legs_ascended"
+display_name = "Chain Chausses"
+description = "Chain leggings laced over padded cloth. Standard issue for men-at-arms."
+icon = ExtResource("6_rmsq4")
+item_type = 1
+category = 10
+rarity = 7
+armor_slot = 10
+shape = ExtResource("5_gxthg")
+stat_modifiers = Array[ExtResource("3_i5uo6")]([SubResource("Resource_ajsf5"), SubResource("Resource_vg0aq")])
+base_price = 407

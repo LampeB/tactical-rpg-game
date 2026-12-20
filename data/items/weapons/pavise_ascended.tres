@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_oyejs"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_ufj5o"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_8dhfn"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_pgh6v"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_qxzas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/pavise.png" id="6_nuhvn"]
+
+[sub_resource type="Resource" id="Resource_2l1kq"]
+script = ExtResource("3_8dhfn")
+stat = 5
+value = 42.0
+
+[sub_resource type="Resource" id="Resource_rq5c6"]
+script = ExtResource("3_8dhfn")
+stat = 7
+value = 17.0
+
+[resource]
+script = ExtResource("1_oyejs")
+id = "pavise_ascended"
+display_name = "Pavise"
+description = "A tall standing shield that deflects arrows and spells alike."
+icon = ExtResource("6_nuhvn")
+category = 5
+rarity = 7
+hand_slots_required = 1
+armor_slot = 5
+shape = ExtResource("5_qxzas")
+stat_modifiers = Array[ExtResource("3_8dhfn")]([SubResource("Resource_2l1kq"), SubResource("Resource_rq5c6")])
+base_price = 407

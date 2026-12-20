@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_66t7t"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_cbvzi"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_gnrgb"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_l67sr"]
+[ext_resource type="Resource" path="res://data/shapes/shape_2x3.tres" id="5_h7g1p"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/plate_chestplate.png" id="6_b7nfy"]
+
+[sub_resource type="Resource" id="Resource_9e4d1"]
+script = ExtResource("3_gnrgb")
+stat = 5
+value = 42.0
+
+[sub_resource type="Resource" id="Resource_9s0n3"]
+script = ExtResource("3_gnrgb")
+stat = 7
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_hk4xr"]
+script = ExtResource("3_gnrgb")
+stat = 0
+value = 105.0
+
+[sub_resource type="Resource" id="Resource_5dh0p"]
+script = ExtResource("3_gnrgb")
+stat = 2
+value = -13.0
+
+[resource]
+script = ExtResource("1_66t7t")
+id = "plate_chestplate_ascended"
+display_name = "Plate Cuirass"
+description = "Thick steel plates shaped to the torso. Nearly impenetrable, but cumbersome."
+icon = ExtResource("6_b7nfy")
+item_type = 1
+category = 8
+rarity = 7
+armor_slot = 8
+shape = ExtResource("5_h7g1p")
+stat_modifiers = Array[ExtResource("3_gnrgb")]([SubResource("Resource_9e4d1"), SubResource("Resource_9s0n3"), SubResource("Resource_hk4xr"), SubResource("Resource_5dh0p")])
+base_price = 888

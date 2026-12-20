@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_20ixp"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_lmwdj"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_dupot"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_utzh8"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_2i8m9"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/heartseeker.png" id="6_mkmv3"]
+[ext_resource type="Resource" path="res://data/skills/backstab_ii.tres" id="7_d6xga"]
+
+[sub_resource type="Resource" id="Resource_veesw"]
+script = ExtResource("3_dupot")
+stat = 4
+value = 5.0
+
+[sub_resource type="Resource" id="Resource_1f1ps"]
+script = ExtResource("3_dupot")
+stat = 8
+value = 31.0
+
+[sub_resource type="Resource" id="Resource_t1mkz"]
+script = ExtResource("3_dupot")
+stat = 9
+value = 26.0
+
+[resource]
+script = ExtResource("1_20ixp")
+id = "heartseeker_superior"
+display_name = "Heartseeker"
+description = "A dagger that unerringly finds the heart. Low base damage, devastating crits."
+icon = ExtResource("6_mkmv3")
+category = 4
+rarity = 4
+hand_slots_required = 1
+armor_slot = 4
+shape = ExtResource("5_2i8m9")
+stat_modifiers = Array[ExtResource("3_dupot")]([SubResource("Resource_veesw"), SubResource("Resource_1f1ps"), SubResource("Resource_t1mkz")])
+base_power = 5
+granted_skills = Array[ExtResource("4_utzh8")]([ExtResource("7_d6xga")])
+base_price = 255

@@ -1,0 +1,173 @@
+{
+ "name": "stance_melee",
+ "comment": "Ready stance while browsing melee attacks: both hands forward on the weapon, slight crouch.",
+ "length": 2.0,
+ "loop": true,
+ "keys": [
+  {
+   "t": 0.0,
+   "root": [
+    0,
+    -0.04,
+    0
+   ],
+   "pose": {
+    "Chest": [
+     0,
+     -10,
+     0
+    ],
+    "RightArm": [
+     -35,
+     0,
+     -10
+    ],
+    "RightForearm": [
+     -60,
+     0,
+     0
+    ],
+    "LeftArm": [
+     -30,
+     0,
+     15
+    ],
+    "LeftForearm": [
+     -70,
+     0,
+     0
+    ],
+    "LeftThigh": [
+     -10,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     15,
+     0,
+     0
+    ],
+    "RightThigh": [
+     -5,
+     0,
+     0
+    ],
+    "RightLeg": [
+     10,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 1.0,
+   "root": [
+    0,
+    -0.05,
+    0
+   ],
+   "pose": {
+    "Chest": [
+     0,
+     -12,
+     0
+    ],
+    "RightArm": [
+     -38,
+     0,
+     -10
+    ],
+    "RightForearm": [
+     -64,
+     0,
+     0
+    ],
+    "LeftArm": [
+     -33,
+     0,
+     15
+    ],
+    "LeftForearm": [
+     -74,
+     0,
+     0
+    ],
+    "LeftThigh": [
+     -12,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     18,
+     0,
+     0
+    ],
+    "RightThigh": [
+     -6,
+     0,
+     0
+    ],
+    "RightLeg": [
+     12,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 2.0,
+   "root": [
+    0,
+    -0.04,
+    0
+   ],
+   "pose": {
+    "Chest": [
+     0,
+     -10,
+     0
+    ],
+    "RightArm": [
+     -35,
+     0,
+     -10
+    ],
+    "RightForearm": [
+     -60,
+     0,
+     0
+    ],
+    "LeftArm": [
+     -30,
+     0,
+     15
+    ],
+    "LeftForearm": [
+     -70,
+     0,
+     0
+    ],
+    "LeftThigh": [
+     -10,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     15,
+     0,
+     0
+    ],
+    "RightThigh": [
+     -5,
+     0,
+     0
+    ],
+    "RightLeg": [
+     10,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_fdius"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_9dymg"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_j37i9"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_fsgiq"]
+[ext_resource type="Resource" path="res://data/shapes/shape_bow.tres" id="5_f1qfw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/longbow.png" id="6_jba8c"]
+[ext_resource type="Resource" path="res://data/skills/power_strike_ii.tres" id="7_3gkb3"]
+
+[sub_resource type="Resource" id="Resource_8hsi2"]
+script = ExtResource("3_j37i9")
+stat = 4
+value = 18.0
+
+[resource]
+script = ExtResource("1_fdius")
+id = "longbow_superior"
+display_name = "Longbow"
+description = "A tall bow with exceptional range and stopping power."
+icon = ExtResource("6_jba8c")
+category = 2
+rarity = 4
+hand_slots_required = 2
+armor_slot = 2
+shape = ExtResource("5_f1qfw")
+stat_modifiers = Array[ExtResource("3_j37i9")]([SubResource("Resource_8hsi2")])
+base_power = 18
+base_price = 204

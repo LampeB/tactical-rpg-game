@@ -1,8 +1,29 @@
-[gd_resource type="Resource" script_class="NpcData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="NpcData" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "merchant"
+text = "Ah, a customer! I have the finest goods from across the realm."
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "merchant"
+text = "Potions, trinkets, and the occasional rare find — all at reasonable prices!"
+
+[sub_resource type="Resource" id="line_h0"]
+script = ExtResource("4")
+speaker_npc_id = "merchant"
+text = "High? My friend, quality has a cost."
+
+[sub_resource type="Resource" id="line_h1"]
+script = ExtResource("4")
+speaker_npc_id = "merchant"
+text = "You won't find these items cheaper anywhere in town, I assure you."
 
 [sub_resource type="Resource" id="choice_browse"]
 script = ExtResource("3")
@@ -27,13 +48,13 @@ action = "end"
 [sub_resource type="Resource" id="conv_greeting"]
 script = ExtResource("2")
 id = "greeting"
-lines = ["Ah, a customer! I have the finest goods from across the realm.", "Potions, trinkets, and the occasional rare find — all at reasonable prices!"]
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1")])
 choices = [SubResource("choice_browse"), SubResource("choice_prices"), SubResource("choice_bye")]
 
 [sub_resource type="Resource" id="conv_haggle"]
 script = ExtResource("2")
 id = "haggle"
-lines = ["High? My friend, quality has a cost.", "You won't find these items cheaper anywhere in town, I assure you."]
+lines = Array[DialogueLine]([SubResource("line_h0"), SubResource("line_h1")])
 choices = [SubResource("choice_haggle_bye")]
 
 [resource]

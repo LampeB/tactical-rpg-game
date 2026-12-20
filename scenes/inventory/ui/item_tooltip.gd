@@ -2,6 +2,10 @@ extends PanelContainer
 ## Tooltip popup showing item details on hover.
 
 const FONT_SIZE := 12  ## Font size used for all dynamically-created labels in the tooltip
+const _DEFAULT_BG := Color(0.84, 0.796, 0.72, 1.0)
+const _DEFAULT_BORDER := Color(0.682, 0.624, 0.557, 1.0)
+
+var _panel_style: StyleBoxFlat = null
 
 ## When true, the tooltip stays in its layout position instead of floating.
 var embedded: bool = false
@@ -12,6 +16,8 @@ var locked: bool = false
 ## Track currently shown item to avoid redundant rebuilds (prevents flicker).
 var _current_item = null
 var _current_placed = null
+## Track which item the merge preview was built for (prevents per-frame rebuild).
+var _merge_shown_for: ItemData = null
 
 @onready var _name_label: Label = $Scroll/Margin/VBox/NameLabel
 @onready var _rarity_label: Label = $Scroll/Margin/VBox/RarityLabel
@@ -22,12 +28,17 @@ var _current_placed = null
 @onready var _modifier_section: VBoxContainer = $Scroll/Margin/VBox/ModifierSection
 @onready var _modifier_list: VBoxContainer = $Scroll/Margin/VBox/ModifierSection/ModifierList
 @onready var _description_label: Label = $Scroll/Margin/VBox/DescriptionLabel
+@onready var _merge_separator: HSeparator = $Scroll/Margin/VBox/MergeSeparator
+@onready var _merge_section: VBoxContainer = $Scroll/Margin/VBox/MergeSection
+@onready var _merge_header: Label = $Scroll/Margin/VBox/MergeSection/MergeHeader
+@onready var _merge_stats: VBoxContainer = $Scroll/Margin/VBox/MergeSection/MergeStats
+@onready var _catalyst_label: Label = $Scroll/Margin/VBox/MergeSection/CatalystLabel
 
 
 func _ready() -> void:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.84, 0.796, 0.72, 1.0)
-	style.border_color = Color(0.682, 0.624, 0.557, 1.0)
+	style.bg_color = _DEFAULT_BG
+	style.border_color = _DEFAULT_BORDER
 	style.border_width_left = 1
 	style.border_width_top = 1
 	style.border_width_right = 1
@@ -37,17 +48,24 @@ func _ready() -> void:
 	style.content_margin_right = 8.0
 	style.content_margin_bottom = 8.0
 	add_theme_stylebox_override("panel", style)
+	_panel_style = style
 
 
 func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid_inv: GridInventory = null, screen_pos: Vector2 = Vector2.ZERO, price: int = -1, price_label: String = "Value") -> void:
 	# When locked, don't replace the displayed item
 	if locked:
 		return
+	_reset_style()
 	# Skip rebuild if already showing the same item (prevents flicker)
 	if _current_item == item and _current_placed == placed and visible:
 		return
 	_current_item = item
 	_current_placed = placed
+
+	# Hide merge section — will be shown by show_merge_preview() if needed
+	_merge_separator.visible = false
+	_merge_section.visible = false
+	_merge_shown_for = null
 
 	# Name with rarity color
 	_name_label.text = item.display_name
@@ -220,10 +238,84 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 	visible = true
 
 
+## Shows current item stats alongside a preview of the merged (next-rarity) result.
+## Called during drag when the cursor is over a matching item (same id + rarity).
+func show_merge_preview(current_item: ItemData, stash: Array, screen_pos: Vector2 = Vector2.ZERO) -> void:
+	# Dedup — avoid rebuilding every frame while hovering the same match
+	if _merge_shown_for == current_item and _merge_section.visible:
+		return
+	_merge_shown_for = current_item
+
+	# Populate the main item section (resets merge section via show_for_item rebuild)
+	show_for_item(current_item, null, null, screen_pos)
+
+	# Build upgraded item data
+	var upgraded: ItemData = ItemUpgradeSystem.create_upgraded_item(current_item)
+	if not upgraded:
+		return
+
+	# Tint the tooltip frame with the upgraded rarity colour
+	_apply_rarity_style(upgraded.rarity)
+
+	# Header — upgraded item name in its rarity colour
+	var next_rarity_name: String = Constants.RARITY_NAMES.get(upgraded.rarity, "")
+	_merge_header.text = "Merges into: %s (%s)" % [upgraded.display_name, next_rarity_name]
+	_merge_header.add_theme_color_override("font_color",
+		_for_light_bg(Constants.get_rarity_color(upgraded.rarity)))
+
+	# Stat deltas — format: "Stat Name: 15 (+5)"
+	_clear_container(_merge_stats)
+	var cur_stats := _collect_stat_values(current_item)
+	var upg_stats := _collect_stat_values(upgraded)
+
+	if upgraded.base_power != current_item.base_power:
+		_add_merge_delta("Physical Power", float(current_item.base_power), float(upgraded.base_power))
+	if upgraded.magical_power != current_item.magical_power:
+		_add_merge_delta("Magical Power", float(current_item.magical_power), float(upgraded.magical_power))
+
+	var all_stats: Dictionary = {}
+	for k in cur_stats:
+		all_stats[k] = true
+	for k in upg_stats:
+		all_stats[k] = true
+	for stat_key in all_stats:
+		var stat: Enums.Stat = stat_key as Enums.Stat
+		var cur_flat: float = cur_stats.get(stat, {}).get("flat", 0.0)
+		var upg_flat: float = upg_stats.get(stat, {}).get("flat", 0.0)
+		_add_merge_delta(Enums.get_stat_name(stat), cur_flat, upg_flat)
+
+	# Catalyst requirement
+	var count: int = ItemUpgradeSystem.count_catalyst(stash, current_item.rarity, current_item.item_type)
+	if count < 0:
+		_catalyst_label.text = "No upgrade resource needed"
+		_catalyst_label.add_theme_color_override("font_color", _for_light_bg(Color(0.3, 0.75, 0.3)))
+	else:
+		var cat_name: String = ItemUpgradeSystem.get_catalyst_name(current_item.rarity, current_item.item_type)
+		_catalyst_label.text = "Requires: %s  (have: %d)" % [cat_name, count]
+		var cat_color: Color = Color(0.3, 0.75, 0.3) if count > 0 else Color(0.85, 0.2, 0.2)
+		_catalyst_label.add_theme_color_override("font_color", _for_light_bg(cat_color))
+
+	_merge_separator.visible = true
+	_merge_section.visible = true
+
+
+func _add_merge_delta(stat_name: String, current_value: float, upgraded_value: float) -> void:
+	var delta: float = upgraded_value - current_value
+	if absf(delta) < 0.01:
+		return
+	var lbl := Label.new()
+	var color: Color = COLOR_UPGRADE if delta > 0.0 else COLOR_DOWNGRADE
+	lbl.text = "%s: %.0f (%+.0f)" % [stat_name, upgraded_value, delta]
+	UIThemes.set_font_size(lbl, FONT_SIZE)
+	lbl.add_theme_color_override("font_color", color)
+	_merge_stats.add_child(lbl)
+
+
 ## Show a tooltip for a purchasable backpack cell.
 func show_for_cell_purchase(cost: int, can_afford: bool, screen_pos: Vector2) -> void:
 	if locked:
 		return
+	_reset_style()
 	_name_label.text = "Unlock Cell"
 	_name_label.add_theme_color_override("font_color", Color(0.9, 0.75, 0.1))
 	_rarity_label.text = ""
@@ -239,6 +331,9 @@ func show_for_cell_purchase(cost: int, can_afford: bool, screen_pos: Vector2) ->
 	_clear_container(_modifier_list)
 	_description_label.text = "Left-click to purchase." if can_afford else "Not enough gold."
 	_description_label.visible = true
+	_merge_separator.visible = false
+	_merge_section.visible = false
+	_merge_shown_for = null
 	_position_at(screen_pos)
 	visible = true
 
@@ -246,8 +341,12 @@ func show_for_cell_purchase(cost: int, can_afford: bool, screen_pos: Vector2) ->
 func hide_tooltip() -> void:
 	if locked:
 		return
+	_reset_style()
 	_current_item = null
 	_current_placed = null
+	_merge_shown_for = null
+	_merge_separator.visible = false
+	_merge_section.visible = false
 	if embedded:
 		show_empty_state()
 		return
@@ -256,6 +355,7 @@ func hide_tooltip() -> void:
 
 ## Clear all content and show a placeholder. Used in embedded mode.
 func show_empty_state() -> void:
+	_reset_style()
 	_name_label.text = ""
 	_rarity_label.text = ""
 	_type_label.text = ""
@@ -267,7 +367,33 @@ func show_empty_state() -> void:
 	_description_label.text = "Hover an item to see details"
 	_description_label.add_theme_color_override("font_color", Color(0.42, 0.37, 0.32, 1.0))
 	_description_label.visible = true
+	_merge_separator.visible = false
+	_merge_section.visible = false
+	_merge_shown_for = null
 	visible = true
+
+
+func _apply_rarity_style(rarity: Enums.Rarity) -> void:
+	if not _panel_style:
+		return
+	var rarity_color: Color = Constants.get_rarity_color(rarity)
+	_panel_style.border_color = rarity_color
+	_panel_style.border_width_left = 2
+	_panel_style.border_width_top = 2
+	_panel_style.border_width_right = 2
+	_panel_style.border_width_bottom = 2
+	_panel_style.bg_color = _DEFAULT_BG.lerp(rarity_color, 0.12)
+
+
+func _reset_style() -> void:
+	if not _panel_style:
+		return
+	_panel_style.bg_color = _DEFAULT_BG
+	_panel_style.border_color = _DEFAULT_BORDER
+	_panel_style.border_width_left = 1
+	_panel_style.border_width_top = 1
+	_panel_style.border_width_right = 1
+	_panel_style.border_width_bottom = 1
 
 
 func _position_at(_screen_pos: Vector2) -> void:

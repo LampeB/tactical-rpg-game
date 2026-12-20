@@ -1,8 +1,54 @@
-[gd_resource type="Resource" script_class="NpcData" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="NpcData" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_tc0"]
+script = ExtResource("4")
+speaker_npc_id = "doctor"
+text = "You have the supplies from Aldric? Wonderful!"
+
+[sub_resource type="Resource" id="line_tc1"]
+script = ExtResource("4")
+speaker_npc_id = "doctor"
+text = "These will keep my patients in good health. Thank you, traveler — here is your payment."
+
+[sub_resource type="Resource" id="line_qa0"]
+script = ExtResource("4")
+speaker_npc_id = "doctor"
+text = "Have you spoken to Aldric yet? I really need those supplies."
+
+[sub_resource type="Resource" id="line_qa1"]
+script = ExtResource("4")
+speaker_npc_id = "doctor"
+text = "His forge is nearby — you can't miss it."
+
+[sub_resource type="Resource" id="line_qd0"]
+script = ExtResource("4")
+speaker_npc_id = "doctor"
+text = "Thanks to you, my patients are well cared for. You have my gratitude, traveler."
+
+[sub_resource type="Resource" id="line_qd1"]
+script = ExtResource("4")
+speaker_npc_id = "doctor"
+text = "Is there anything else I can do for you?"
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "doctor"
+text = "Welcome, traveler. I am Doctor Maris — healer of wounds and mender of broken spirits."
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "doctor"
+text = "I could use a favor, actually. I'm running low on medical supplies. Aldric the Blacksmith prepared a package for me, but I can't leave my patients."
+
+[sub_resource type="Resource" id="line_g2"]
+script = ExtResource("4")
+speaker_npc_id = "doctor"
+text = "Could you pick it up from him?"
 
 [sub_resource type="Resource" id="choice_heal"]
 script = ExtResource("3")
@@ -44,7 +90,7 @@ script = ExtResource("2")
 id = "quest_turn_in"
 condition_flag = "quest_doctors_supplies_obj_0"
 condition_value = 1
-lines = ["You have the supplies from Aldric? Wonderful!", "These will keep my patients in good health. Thank you, traveler — here is your payment."]
+lines = Array[DialogueLine]([SubResource("line_tc0"), SubResource("line_tc1")])
 choices = [SubResource("choice_complete_quest")]
 
 [sub_resource type="Resource" id="conv_quest_active"]
@@ -52,7 +98,7 @@ script = ExtResource("2")
 id = "quest_active"
 condition_flag = "quest_doctors_supplies_accepted"
 condition_value = true
-lines = ["Have you spoken to Aldric yet? I really need those supplies.", "His forge is nearby — you can't miss it."]
+lines = Array[DialogueLine]([SubResource("line_qa0"), SubResource("line_qa1")])
 choices = [SubResource("choice_heal"), SubResource("choice_not_yet")]
 
 [sub_resource type="Resource" id="conv_quest_done"]
@@ -60,13 +106,13 @@ script = ExtResource("2")
 id = "quest_done"
 condition_flag = "quest_doctors_supplies_completed"
 condition_value = true
-lines = ["Thanks to you, my patients are well cared for. You have my gratitude, traveler.", "Is there anything else I can do for you?"]
+lines = Array[DialogueLine]([SubResource("line_qd0"), SubResource("line_qd1")])
 choices = [SubResource("choice_heal"), SubResource("choice_resurrect"), SubResource("choice_bye")]
 
 [sub_resource type="Resource" id="conv_greeting"]
 script = ExtResource("2")
 id = "greeting"
-lines = ["Welcome, traveler. I am Doctor Maris — healer of wounds and mender of broken spirits.", "I could use a favor, actually. I'm running low on medical supplies. Aldric the Blacksmith prepared a package for me, but I can't leave my patients.", "Could you pick it up from him?"]
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1"), SubResource("line_g2")])
 choices = [SubResource("choice_accept_quest"), SubResource("choice_decline_quest"), SubResource("choice_heal"), SubResource("choice_bye")]
 
 [resource]

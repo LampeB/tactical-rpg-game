@@ -437,6 +437,9 @@ func _on_stash_item_clicked(item: ItemData, index: int) -> void:
 	_stash_panel.clear_displaced_highlights()
 	if _drag.is_dragging():
 		if ItemUpgradeSystem.can_upgrade(_drag.item, item):
+			if not ItemUpgradeSystem.has_catalyst(GameManager.party.stash, _drag.item.rarity, _drag.item.item_type):
+				EventBus.show_message.emit("Requires " + ItemUpgradeSystem.get_catalyst_name(_drag.item.rarity, _drag.item.item_type))
+				return
 			_perform_stash_upgrade(item, index)
 			return
 		_return_to_stash()
@@ -536,6 +539,9 @@ func _try_place_item(grid_pos: Vector2i) -> void:
 
 	var target_item: GridInventory.PlacedItem = inv.get_item_at(grid_pos)
 	if target_item and ItemUpgradeSystem.can_upgrade(_drag.item, target_item.item_data):
+		if not ItemUpgradeSystem.has_catalyst(GameManager.party.stash, _drag.item.rarity, _drag.item.item_type):
+			EventBus.show_message.emit("Requires " + ItemUpgradeSystem.get_catalyst_name(_drag.item.rarity, _drag.item.item_type))
+			return
 		_perform_item_upgrade(inv, target_item)
 		return
 
@@ -594,9 +600,13 @@ func _try_place_item(grid_pos: Vector2i) -> void:
 
 
 func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.PlacedItem) -> void:
+	var from_rarity: Enums.Rarity = target_placed.item_data.rarity
+	var from_type: Enums.ItemType = target_placed.item_data.item_type
+	var needs_cat: bool = not ItemUpgradeSystem.requires_catalyst(from_rarity, from_type).is_empty()
 	var upgraded_item: ItemData = ItemUpgradeSystem.create_upgraded_item(target_placed.item_data)
 	var target_pos: Vector2i = target_placed.grid_position
 	var target_rot: int = target_placed.rotation
+	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, from_rarity, from_type)
 	inv.remove_item(target_placed)
 	var new_placed: GridInventory.PlacedItem = inv.place_item(upgraded_item, target_pos, target_rot)
 	if not new_placed:
@@ -604,6 +614,8 @@ func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.Plac
 	_end_drag()
 	_grid_panel.refresh()
 	EventBus.inventory_changed.emit(_current_character_id)
+	if needs_cat:
+		EventBus.stash_changed.emit()
 
 
 func _perform_stash_upgrade(target_item: ItemData, target_index: int) -> void:
@@ -611,6 +623,7 @@ func _perform_stash_upgrade(target_item: ItemData, target_index: int) -> void:
 	GameManager.party.stash.remove_at(target_index)
 	if not GameManager.party.add_to_stash(upgraded_item):
 		GameManager.party.force_add_to_stash(upgraded_item)
+	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, target_item.rarity, target_item.item_type)
 	_end_drag()
 	_stash_panel.refresh(GameManager.party.stash)
 	EventBus.stash_changed.emit()
@@ -684,6 +697,22 @@ func _update_drag_preview() -> void:
 
 	_grid_panel.highlight_upgradeable_items(_drag.item)
 	_stash_panel.highlight_upgradeable_items(_drag.item)
+
+	var merge_candidate: ItemData = null
+	if _grid_panel.get_global_rect().has_point(mouse_pos):
+		var gp: Vector2i = _grid_panel.world_to_grid(mouse_pos)
+		var placed: GridInventory.PlacedItem = inv.get_item_at(gp)
+		if placed and ItemUpgradeSystem.can_upgrade(_drag.item, placed.item_data):
+			merge_candidate = placed.item_data
+	if not merge_candidate and _stash_panel.is_mouse_over():
+		var slot_info: Dictionary = _stash_panel.get_item_at_global_pos(mouse_pos)
+		var stash_item: ItemData = slot_info.get("item") as ItemData
+		if stash_item and ItemUpgradeSystem.can_upgrade(_drag.item, stash_item):
+			merge_candidate = stash_item
+	if merge_candidate:
+		_item_tooltip.show_merge_preview(_drag.item, GameManager.party.stash, get_global_mouse_position())
+	else:
+		_item_tooltip.hide_tooltip()
 
 
 func _end_drag() -> void:

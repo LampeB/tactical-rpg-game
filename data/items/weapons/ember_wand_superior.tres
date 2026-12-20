@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_4ipx9"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_n3753"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_w971m"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_3offe"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_wypwq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/ember_wand.png" id="6_kzyic"]
+[ext_resource type="Resource" path="res://data/status_effects/burn.tres" id="7_7m99w"]
+[ext_resource type="Resource" path="res://data/skills/fire_bolt_ii.tres" id="8_nubia"]
+
+[sub_resource type="Resource" id="Resource_436m4"]
+script = ExtResource("3_w971m")
+stat = 6
+value = 16.0
+
+[resource]
+script = ExtResource("1_4ipx9")
+id = "ember_wand_superior"
+display_name = "Ember Wand"
+description = "A wand that smolders with inner flame. Its spells scorch and ignite."
+icon = ExtResource("6_kzyic")
+category = 3
+rarity = 4
+hand_slots_required = 1
+armor_slot = 3
+shape = ExtResource("5_wypwq")
+stat_modifiers = Array[ExtResource("3_w971m")]([SubResource("Resource_436m4")])
+magical_power = 10
+innate_status_effect = ExtResource("7_7m99w")
+innate_status_effect_chance = 0.4
+innate_status_stacks = 2
+innate_crit_status_stacks = 3
+granted_skills = Array[ExtResource("4_3offe")]([ExtResource("8_nubia")])
+base_price = 187

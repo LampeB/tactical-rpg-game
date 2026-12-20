@@ -73,3 +73,25 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
 autowrap_mode = 2
+
+[node name="MergeSeparator" type="HSeparator" parent="Scroll/Margin/VBox"]
+layout_mode = 2
+visible = false
+
+[node name="MergeSection" type="VBoxContainer" parent="Scroll/Margin/VBox"]
+layout_mode = 2
+visible = false
+theme_override_constants/separation = 2
+
+[node name="MergeHeader" type="Label" parent="Scroll/Margin/VBox/MergeSection"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="MergeStats" type="VBoxContainer" parent="Scroll/Margin/VBox/MergeSection"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="CatalystLabel" type="Label" parent="Scroll/Margin/VBox/MergeSection"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2

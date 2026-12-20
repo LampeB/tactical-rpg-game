@@ -36,6 +36,7 @@ class RoomState:
 var active_states: Dictionary = {}       # dungeon_id (String) -> DungeonState
 var collected_clue_ids: Array[String] = []
 var _current_dungeon_id: String = ""
+var _generated_dungeons: Dictionary = {}  # dungeon_id (String) -> DungeonData (in-memory procedural)
 
 
 func _ready() -> void:
@@ -337,6 +338,39 @@ func deserialize(data: Dictionary) -> void:
 	], "DungeonManager")
 
 
+# === Procedural Dungeon Cache ===
+
+## Returns DungeonData for dungeon_id, checking the in-memory cache before the filesystem.
+func get_dungeon_data(dungeon_id: String) -> Resource:
+	return _load_dungeon_data(dungeon_id)
+
+
+## Register an in-memory DungeonData created by DungeonGenerator. Must be called before enter_dungeon().
+func register_generated_dungeon(dungeon_data: Resource) -> void:
+	var dd: _DungeonData = dungeon_data as _DungeonData
+	if not dd or dd.id.is_empty():
+		DebugLogger.log_error("register_generated_dungeon: invalid or missing id", "DungeonManager")
+		return
+	_generated_dungeons[dd.id] = dungeon_data
+	DebugLogger.log_info("Registered generated dungeon: %s" % dd.id, "DungeonManager")
+
+
+## Returns true when every COMBAT room in the dungeon has been cleared this session.
+func are_all_combat_rooms_cleared(dungeon_id: String) -> bool:
+	var dd: _DungeonData = _load_dungeon_data(dungeon_id) as _DungeonData
+	if not dd:
+		return false
+	var state: DungeonState = get_or_create_state(dungeon_id)
+	for i in range(dd.rooms.size()):
+		var room: _RoomData = dd.rooms[i] as _RoomData
+		if not room or room.room_type != Enums.RoomType.COMBAT:
+			continue
+		var rs: RoomState = state.room_states.get(room.id, null) as RoomState
+		if not rs or not rs.combat_cleared:
+			return false
+	return true
+
+
 # === Private Helpers ===
 
 func _find_room(dd: _DungeonData, room_id: String) -> _RoomData:
@@ -369,6 +403,8 @@ func _reconstruct_path(came_from: Dictionary, current: String) -> Array[String]:
 
 
 func _load_dungeon_data(dungeon_id: String) -> Resource:
+	if _generated_dungeons.has(dungeon_id):
+		return _generated_dungeons[dungeon_id]
 	var path: String = "res://data/dungeons/" + dungeon_id + ".tres"
 	if not ResourceLoader.exists(path):
 		DebugLogger.log_error("DungeonData not found: %s" % path, "DungeonManager")

@@ -44,8 +44,11 @@ RARITIES = [
     {"name": "uncommon",  "enum_val": 1, "power_mult": 1.4,  "price_mult": 1.56, "chance": 0.15, "stacks": 1, "crit_stacks": 2},
     {"name": "rare",      "enum_val": 2, "power_mult": 1.8,  "price_mult": 2.04, "chance": 0.25, "stacks": 1, "crit_stacks": 3},
     {"name": "elite",     "enum_val": 3, "power_mult": 2.2,  "price_mult": 2.64, "chance": 0.35, "stacks": 2, "crit_stacks": 3},
-    {"name": "legendary", "enum_val": 4, "power_mult": 3.0,  "price_mult": 3.60, "chance": 0.45, "stacks": 2, "crit_stacks": 4},
-    {"name": "unique",    "enum_val": 5, "power_mult": 4.0,  "price_mult": 4.80, "chance": 0.60, "stacks": 3, "crit_stacks": 5},
+    {"name": "superior",  "enum_val": 4, "power_mult": 2.6,  "price_mult": 3.40, "chance": 0.40, "stacks": 2, "crit_stacks": 3},
+    {"name": "epic",      "enum_val": 5, "power_mult": 3.0,  "price_mult": 4.40, "chance": 0.45, "stacks": 2, "crit_stacks": 4},
+    {"name": "legendary", "enum_val": 6, "power_mult": 3.6,  "price_mult": 5.70, "chance": 0.50, "stacks": 2, "crit_stacks": 4},
+    {"name": "ascended",  "enum_val": 7, "power_mult": 4.2,  "price_mult": 7.40, "chance": 0.55, "stacks": 3, "crit_stacks": 4},
+    {"name": "unique",    "enum_val": 8, "power_mult": 5.0,  "price_mult": 9.60, "chance": 0.60, "stacks": 3, "crit_stacks": 5},
 ]
 
 # --- Shape paths ---
@@ -88,13 +91,17 @@ SKILLS = {
 }
 
 # Rarity → skill tier suffix mapping
+# Common/Uncommon = base, Rare/Elite/Superior = II, Epic/Legendary/Ascended/Unique = III
 SKILL_TIER_SUFFIX = {
     0: "",      # common
     1: "",      # uncommon
     2: "_ii",   # rare
     3: "_ii",   # elite
-    4: "_iii",  # legendary
-    5: "_iii",  # unique
+    4: "_ii",   # superior
+    5: "_iii",  # epic
+    6: "_iii",  # legendary
+    7: "_iii",  # ascended
+    8: "_iii",  # unique
 }
 
 
@@ -111,15 +118,15 @@ STATUS_EFFECTS = {
     "shocked":  "res://data/status_effects/shocked.tres",
 }
 
-# --- Icon paths ---
+# --- Icon paths (category-level fallbacks; weapon defs may override via "icon" key) ---
 ICONS = {
-    CAT_SWORD:  "res://assets/sprites/items/sword_common.png",
-    CAT_MACE:   "res://assets/sprites/items/mace_common.png",
-    CAT_BOW:    "res://assets/sprites/items/bow_common.png",
-    CAT_STAFF:  "res://assets/sprites/items/staff_common.png",
-    CAT_DAGGER: "res://assets/sprites/items/dagger_common.png",
-    CAT_SHIELD: "res://assets/sprites/items/shield_common.png",
-    CAT_AXE:    "res://assets/sprites/items/mace_common.png",
+    CAT_SWORD:  "res://assets/sprites/items/sword.png",
+    CAT_MACE:   "res://assets/sprites/items/mace.png",
+    CAT_BOW:    "res://assets/sprites/items/bow.png",
+    CAT_STAFF:  "res://assets/sprites/items/staff.png",
+    CAT_DAGGER: "res://assets/sprites/items/dagger.png",
+    CAT_SHIELD: "res://assets/sprites/items/shield.png",
+    CAT_AXE:    "res://assets/sprites/items/axe.png",
 }
 
 # --- Innate weapon definitions ---

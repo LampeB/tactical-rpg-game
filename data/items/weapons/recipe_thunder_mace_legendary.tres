@@ -12,6 +12,6 @@ id = "recipe_thunder_mace_legendary"
 display_name = "Blueprint: Stormbringer"
 description = "Plans for a mace that channels lightning. Bring this to a blacksmith."
 item_type = 5
-rarity = 4
+rarity = 6
 shape = ExtResource("2_1okfc")
 base_price = 288

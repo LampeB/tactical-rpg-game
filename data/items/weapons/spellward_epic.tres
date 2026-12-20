@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_iblbr"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_5811j"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_u2bdf"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_m429m"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_esdc8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/spellward.png" id="6_8i6vg"]
+[ext_resource type="Resource" path="res://data/skills/shield_bash_iii.tres" id="7_lpn2r"]
+
+[sub_resource type="Resource" id="Resource_au4z7"]
+script = ExtResource("3_u2bdf")
+stat = 5
+value = 12.0
+
+[sub_resource type="Resource" id="Resource_7748r"]
+script = ExtResource("3_u2bdf")
+stat = 7
+value = 24.0
+
+[resource]
+script = ExtResource("1_iblbr")
+id = "spellward_epic"
+display_name = "Spellward"
+description = "A rune-etched shield that deflects spells. Mages dread its glimmering surface."
+icon = ExtResource("6_8i6vg")
+category = 5
+rarity = 5
+hand_slots_required = 1
+armor_slot = 5
+shape = ExtResource("5_esdc8")
+stat_modifiers = Array[ExtResource("3_u2bdf")]([SubResource("Resource_au4z7"), SubResource("Resource_7748r")])
+granted_skills = Array[ExtResource("4_m429m")]([ExtResource("7_lpn2r")])
+base_price = 308

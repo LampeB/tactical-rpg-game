@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_yrr7a"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_8k7ox"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_m1c5g"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_8lg9h"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_3h4xp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/katana.png" id="6_79r7g"]
+[ext_resource type="Resource" path="res://data/skills/slash_iii.tres" id="7_xc1ow"]
+[ext_resource type="Resource" path="res://data/skills/power_strike_iii.tres" id="8_lxig9"]
+
+[sub_resource type="Resource" id="Resource_f0ntw"]
+script = ExtResource("3_m1c5g")
+stat = 4
+value = 25.0
+
+[resource]
+script = ExtResource("1_yrr7a")
+id = "katana_ascended"
+display_name = "Katana"
+description = "A curved single-edged blade forged for swift, precise cuts."
+icon = ExtResource("6_79r7g")
+rarity = 7
+hand_slots_required = 1
+armor_slot = 0
+shape = ExtResource("5_3h4xp")
+stat_modifiers = Array[ExtResource("3_m1c5g")]([SubResource("Resource_f0ntw")])
+base_power = 25
+base_price = 407

@@ -1,0 +1,112 @@
+# Project status
+
+Last updated: 2026-12-19.
+
+This file says what is actually delivered, what is being worked on and what is
+open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
+the same commit as any work that changes the delivery state.
+
+## Goal
+
+A clean alpha: about one hour of play, hub, 5 missions, 2 dungeons, 4-hero
+combat with a dynamic camera, every visual from VoxelGen, a third-person
+camera in the dungeon and in combat (the hub stays a menu), shared on a private itch.io page. Full plan and scope:
+[docs/decisions/2026-12-19-alpha-plan.md](docs/decisions/2026-12-19-alpha-plan.md).
+
+## Where we are
+
+**Phase 1 — clean up the repo** (in progress, started 2026-12-19), in
+parallel with **Phase 2 — VoxelGen for the game**.
+
+| Phase | State |
+| --- | --- |
+| 1. Clean up tactical-rpg | In progress |
+| 2. VoxelGen for the game | In progress (combat test scene, animation tool) |
+| 3. Playable loop end to end | Not started |
+| 4. Content and assets | Not started |
+| 5. Polish and build | Not started |
+
+### Phase 1 checklist
+
+- [x] Latest code (`feature/3d-isometric-dungeon`, up to 2026-10-26) pushed
+      and used as the base.
+- [x] Design docs migrated from Notion to [docs/](docs/README.md).
+- [x] Single process file ([AGENTS.md](AGENTS.md)), decisions folder, this
+      status file.
+- [x] Pre-commit docs hook, CI (GUT, Godot import, review table), reviewer
+      profiles ([docs/pr-validation.md](docs/pr-validation.md)).
+- [ ] Protect `main` on GitHub (ruleset requiring a PR and the two CI
+      checks, see [pr-validation.md](docs/pr-validation.md#merge-conditions)):
+      Thomas, in the repository settings.
+- [ ] Remove the Sukuna model (no rights) and replace Kael's model with a
+      VoxelGen body.
+- [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
+      open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
+- [ ] Dead code: 12 terrain scripts, `DayNightCycle` autoload, dead EventBus
+      signals, `_auto_equip_starter_weapons`, old test files.
+- [ ] Debug buttons behind a build flag.
+- [ ] Known bugs: empty `receive_data` after the Esc menu in the dungeon,
+      stop at the first uncleared combat room, combat log `[INIT]` /
+      `[TURN]` / `[STATUS]` lines, missing `data/chests/`.
+- [ ] Out-of-scope Notion tasks set to Canceled.
+- [ ] Music in OGG, Git LFS, one history rewrite (needs Thomas's go at that
+      moment).
+
+## What works today
+
+- Main menu, new game, save and load.
+- Hub (menu scene): guild board, party, inventory, blacksmith, shop,
+  crafting, passive tree, NPC dialogue, travel map, journal. The mission board
+  (3 missions) and briefing exist but have no hub button since 2026-10-26.
+- 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
+  rooms, in-room combat, minimap, quest tracker. Explored in first person
+  today; reached from the travel map after accepting a quest or task on the
+  guild board, not from missions.
+- Turn-based combat, 4 heroes against N, with the cinematic melee rush
+  (attacker runs to the target, the camera follows) for VoxelGen rigs.
+- VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
+  VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
+  tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
+- GUT: the runner reports 395 tests, all passing (2026-12-19).
+
+## Next (Phase 3, already known)
+
+- Third-person camera and movement in the 3D dungeon, replacing the first
+  person view ([decision](docs/decisions/2026-12-19-third-person-everywhere.md)).
+  Keep the wall proximity shader (`assets/shaders/dungeon_wall.gdshader`)
+  for it: do not delete it in the Phase 1 cleanup.
+- Put the mission board back in the hub; missions launch their dungeon,
+  boss rooms, XP and levels (see the plan).
+
+## Known gaps
+
+- XP is shown but never given; no levels.
+- The mission board is not reachable from the hub (button removed on
+  2026-10-26).
+- Missions do not launch a dungeon; no boss room; no unlock conditions.
+- Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
+- In-game models still come from the old pipeline; Kael uses a model with no
+  rights.
+- Debug buttons are visible in the menus.
+
+## Open questions
+
+- Character density (1/128 or 1/64 m per voxel): to measure in combat
+  (decision 3).
+- Who the 3 to 5 new playable characters are.
+- The 5 missions and the short story that links them.
+
+## One-time migration notes
+
+- 2026-12-19: `.claude/settings.local.json` is no longer tracked. Before
+  pulling, back up your local copy; after pulling, remove its
+  `tools/prompt_guard.py` and `tools/review_hook.py` hook entries (those
+  scripts are gone and a failing UserPromptSubmit hook blocks every prompt),
+  and its `gdscript_check.py` entry (now in the shared `.claude/settings.json`).
+  Then run `git config core.hooksPath .githooks` once.
+
+## After the alpha
+
+Ideas kept out of scope until the alpha ships: investigation between
+dungeons, multi-hub, chapters, multiple endings, cutscenes, full gamepad and
+Steam Deck, the 1,000-node passive tree.

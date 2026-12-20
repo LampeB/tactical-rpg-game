@@ -1,0 +1,98 @@
+{
+ "name": "stance_bow",
+ "comment": "Bow drawn while browsing bow attacks: left arm straight ahead, right hand drawing.",
+ "length": 2.0,
+ "loop": true,
+ "keys": [
+  {
+   "t": 0.0,
+   "root": [
+    0,
+    0,
+    0
+   ],
+   "pose": {
+    "Chest": [
+     0,
+     -20,
+     0
+    ],
+    "LeftArm": [
+     -90,
+     0,
+     0
+    ],
+    "RightArm": [
+     -85,
+     0,
+     -10
+    ],
+    "RightForearm": [
+     -110,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 1.0,
+   "root": [
+    0,
+    -0.01,
+    0
+   ],
+   "pose": {
+    "Chest": [
+     0,
+     -21,
+     0
+    ],
+    "LeftArm": [
+     -91,
+     0,
+     0
+    ],
+    "RightArm": [
+     -86,
+     0,
+     -10
+    ],
+    "RightForearm": [
+     -114,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 2.0,
+   "root": [
+    0,
+    0,
+    0
+   ],
+   "pose": {
+    "Chest": [
+     0,
+     -20,
+     0
+    ],
+    "LeftArm": [
+     -90,
+     0,
+     0
+    ],
+    "RightArm": [
+     -85,
+     0,
+     -10
+    ],
+    "RightForearm": [
+     -110,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

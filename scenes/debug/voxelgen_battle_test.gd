@@ -24,10 +24,10 @@ class VoxelGenBattleDriver:
 	const HALL_HALF_X := 12.0
 	const HALL_HALF_Z := 8.0
 	const WALL_H := 3.0
-	const HEROES := {"warrior": "innkeeper", "mage": "body_female", "rogue": "body_male"}
+	const HEROES := {"warrior": "body_warrior", "mage": "body_female", "rogue": "body_male"}
 	const ENEMIES := {"wolf": "wolf"}
 	const PART_NAMES := {
-		"hips": "Hip", "torso": "Chest", "head": "Head",
+		"hips": "Hip", "torso": "Chest", "neck": "Neck", "head": "Head",
 		"upper_arm_l": "LeftArm", "lower_arm_l": "LeftForearm", "hand_l": "LeftHand",
 		"upper_arm_r": "RightArm", "lower_arm_r": "RightForearm", "hand_r": "RightHand",
 		"upper_leg_l": "LeftThigh", "lower_leg_l": "LeftLeg", "foot_l": "LeftFoot",
@@ -46,10 +46,10 @@ class VoxelGenBattleDriver:
 	var _swapped: bool = false
 	var _enemy_override: String = ""
 	var _movie: bool = false
+	var _autoplay: bool = false
 	var _t: float = 0.0
 	var _turn_t: float = -1.0
 	var _step: int = 0
-	var _autoplay: bool = false
 
 	func _ready() -> void:
 		process_mode = Node.PROCESS_MODE_ALWAYS
@@ -78,6 +78,7 @@ class VoxelGenBattleDriver:
 		var data: Dictionary = MissionLauncher.build_battle_data(mission, encounter, party_inv)
 		SceneManager.push_scene("res://scenes/battle/battle.tscn", data)
 		if _autoplay:
+			# The capture driver plays the whole fight (menu browsing, poses, action shots)
 			var capture: Node = preload("res://tools/capture/battle_capture_driver.gd").new()
 			capture.name = "BattleCaptureDriver"
 			get_tree().root.add_child.call_deferred(capture)
@@ -280,7 +281,7 @@ class VoxelGenBattleDriver:
 		world.add_child(we)
 
 	func _swap_heroes(battle: Node) -> void:
-		var sprites: Dictionary = battle.get("_entity_sprites")
+		var sprites: Dictionary = _get_sprites(battle)
 		for entity in sprites.keys():
 			var ce: CombatEntity = entity
 			if ce.is_player and ce.character_data != null:
@@ -303,6 +304,7 @@ class VoxelGenBattleDriver:
 			if part:
 				part.name = PART_NAMES[src]
 		model.name = "VoxelGenModel"
+		model.set_meta("pose_rig", true)  # attacks use the keyframed clips in data/animations/
 		model.rotation.y = facing
 		sprite.add_child(model)
 		sprite.set("_model", model)
@@ -316,8 +318,11 @@ class VoxelGenBattleDriver:
 			sprite.set(pair[0], model.find_child(pair[1], true, false))
 		sprite.set("_belly", null)
 		sprite.set("_has_limbs", sprite.get("_left_arm") != null and sprite.get("_right_arm") != null)
-		# VoxelGen parts face +Z: a positive rotation.x swings an arm backwards
-		sprite.set("_limb_forward_sign", -1.0)
+		if facing > 0.0:
+			# heroes: weapon props are not in the repo, so a placeholder sword in the hand
+			var marker: Node3D = PoseAnimPlayer.add_hand_attach(model)
+			if marker:
+				marker.add_child(PlaceholderSword.build())
 		var animator := ModelAnimator.new()
 		sprite.add_child(animator)
 		animator.setup(model)
@@ -331,29 +336,32 @@ class VoxelGenBattleDriver:
 		_t += delta
 		if _t > 0.6 and TutorialManager.get("_is_showing"):
 			TutorialManager.call("_dismiss")
+		var orch: Node = _orch(battle)
+		if orch == null:
+			return
 		if _turn_t < 0.0:
-			if battle.get("_state") == 1 and _t > 1.0:
+			if _t > 1.0 and orch.get("_state") == 1:
 				_turn_t = _t
 			return
 		var dt: float = _t - _turn_t
 		if _step == 0 and dt > 1.5:
-			battle.call("_on_category_selected", Enums.CombatAction.ATTACK)
+			orch.call("_on_action_category_fwd", Enums.CombatAction.ATTACK)
 			_step = 1
 		elif _step == 1 and dt > 3.0:
-			battle.call("_on_action_chosen", Enums.CombatAction.ATTACK, null, Enums.TargetType.SINGLE_ENEMY, null)
+			orch.call("_on_action_chosen", Enums.CombatAction.ATTACK, null, Enums.TargetType.SINGLE_ENEMY, null)
 			_step = 2
 		elif _step == 2 and dt > 4.2:
-			var sprites: Dictionary = battle.get("_entity_sprites")
+			var sprites: Dictionary = _get_sprites(battle)
 			for e in sprites.keys():
 				if not (e as CombatEntity).is_player:
-					battle.call("_on_sprite_clicked", e)
+					orch.call("_on_sprite_clicked", e)
 					break
 			_step = 3
 		elif _step == 3 and dt > 12.0:
 			_step = 4
 		elif _step == 4:
 			# orbit around the first enemy for 5 s, then quit
-			var sprites2: Dictionary = battle.get("_entity_sprites")
+			var sprites2: Dictionary = _get_sprites(battle)
 			var target: Vector3 = MissionLauncher.BATTLE_ARENA_CENTER + Vector3(3, 0, -3)
 			for e in sprites2.keys():
 				if not (e as CombatEntity).is_player:
@@ -378,10 +386,10 @@ class VoxelGenBattleDriver:
 
 	func _process(delta: float) -> void:
 		var battle: Node = get_tree().current_scene
-		if battle == null or not battle.has_method("_on_category_selected"):
+		if battle == null or not battle.has_method("_start_battle"):
 			return
 		_frames += 1
-		if not _swapped and battle.get("_entity_sprites") != null and not (battle.get("_entity_sprites") as Dictionary).is_empty():
+		if not _swapped and _get_sprites(battle) != null and not (_get_sprites(battle) as Dictionary).is_empty():
 			_swapped = true
 			_dungeon_lighting(battle)
 			_swap_heroes(battle)
@@ -396,7 +404,7 @@ class VoxelGenBattleDriver:
 					_snap("intro")
 				if _frames == 8 and TutorialManager.get("_is_showing"):
 					TutorialManager.call("_dismiss")
-				if _frames > 10 and battle.get("_state") == 1:
+				if _frames > 10 and _orch(battle) != null and _orch(battle).get("_state") == 1:
 					_phase = 1
 					_frames = 0
 				if _frames > 120:
@@ -406,18 +414,18 @@ class VoxelGenBattleDriver:
 				if _frames == 4:
 					_snap("tour_joueur")
 				if _frames == 5:
-					battle.call("_on_category_selected", Enums.CombatAction.ATTACK)
+					_orch(battle).call("_on_action_category_fwd", Enums.CombatAction.ATTACK)
 				if _frames == 9:
 					_snap("camera_attaque")
 				if _frames == 10:
-					battle.call("_on_action_chosen", Enums.CombatAction.ATTACK, null, Enums.TargetType.SINGLE_ENEMY, null)
+					_orch(battle).call("_on_action_chosen", Enums.CombatAction.ATTACK, null, Enums.TargetType.SINGLE_ENEMY, null)
 				if _frames == 13:
 					_snap("choix_cible")
 				if _frames == 14:
-					var sprites: Dictionary = battle.get("_entity_sprites")
+					var sprites: Dictionary = _get_sprites(battle)
 					for e in sprites.keys():
 						if not (e as CombatEntity).is_player:
-							battle.call("_on_sprite_clicked", e)
+							_orch(battle).call("_on_sprite_clicked", e)
 							break
 				if _frames in [16, 18, 21, 25, 30, 36]:
 					_snap("attaque")
@@ -447,3 +455,17 @@ class VoxelGenBattleDriver:
 					_snap("vue_ensemble")
 				if _frames > 13:
 					get_tree().quit()
+
+
+	## Sprites live in the battle's CombatOrchestrator since the orchestrator refactor.
+	func _get_sprites(battle: Node) -> Variant:
+		var orch: Node = _orch(battle)
+		if orch == null:
+			return null
+		return orch.get("_entity_sprites")
+
+
+	## The battle's CombatOrchestrator, or null until battle._start_battle() ran.
+	func _orch(battle: Node) -> Node:
+		var orch: Variant = battle.get("_orchestrator")
+		return orch as Node if orch is Node else null

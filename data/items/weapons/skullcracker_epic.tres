@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_hksmg"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_i6wgq"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_h0mvr"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_l55kg"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x3.tres" id="5_uuqcq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/skullcracker.png" id="6_c3twl"]
+[ext_resource type="Resource" path="res://data/skills/power_strike_iii.tres" id="7_9xfse"]
+
+[sub_resource type="Resource" id="Resource_5v0g2"]
+script = ExtResource("3_h0mvr")
+stat = 4
+value = 24.0
+
+[sub_resource type="Resource" id="Resource_nd3j6"]
+script = ExtResource("3_h0mvr")
+stat = 8
+value = 24.0
+
+[resource]
+script = ExtResource("1_hksmg")
+id = "skullcracker_epic"
+display_name = "Skullcracker"
+description = "A brutal weapon designed to find weak points in armor. Crits shatter bone."
+icon = ExtResource("6_c3twl")
+category = 1
+rarity = 5
+hand_slots_required = 2
+armor_slot = 1
+shape = ExtResource("5_uuqcq")
+stat_modifiers = Array[ExtResource("3_h0mvr")]([SubResource("Resource_5v0g2"), SubResource("Resource_nd3j6")])
+base_power = 24
+granted_skills = Array[ExtResource("4_l55kg")]([ExtResource("7_9xfse")])
+base_price = 418

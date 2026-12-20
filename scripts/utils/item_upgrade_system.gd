@@ -27,14 +27,20 @@ static func can_upgrade(item1: ItemData, item2: ItemData) -> bool:
 static func get_next_rarity(current_rarity: Enums.Rarity) -> Enums.Rarity:
 	match current_rarity:
 		Enums.Rarity.COMMON:
-			return Enums.Rarity.MAGIC
-		Enums.Rarity.MAGIC:
+			return Enums.Rarity.UNCOMMON
+		Enums.Rarity.UNCOMMON:
 			return Enums.Rarity.RARE
 		Enums.Rarity.RARE:
-			return Enums.Rarity.MYTHIC
-		Enums.Rarity.MYTHIC:
+			return Enums.Rarity.ELITE
+		Enums.Rarity.ELITE:
+			return Enums.Rarity.SUPERIOR
+		Enums.Rarity.SUPERIOR:
+			return Enums.Rarity.EPIC
+		Enums.Rarity.EPIC:
 			return Enums.Rarity.LEGENDARY
 		Enums.Rarity.LEGENDARY:
+			return Enums.Rarity.ASCENDED
+		Enums.Rarity.ASCENDED:
 			return Enums.Rarity.UNIQUE
 		_:
 			return current_rarity
@@ -45,16 +51,22 @@ static func get_rarity_stat_multiplier(rarity: Enums.Rarity) -> float:
 	match rarity:
 		Enums.Rarity.COMMON:
 			return 1.0
-		Enums.Rarity.MAGIC:
-			return 1.3
+		Enums.Rarity.UNCOMMON:
+			return 1.4
 		Enums.Rarity.RARE:
-			return 1.7
-		Enums.Rarity.MYTHIC:
+			return 1.8
+		Enums.Rarity.ELITE:
 			return 2.2
-		Enums.Rarity.LEGENDARY:
+		Enums.Rarity.SUPERIOR:
+			return 2.6
+		Enums.Rarity.EPIC:
 			return 3.0
+		Enums.Rarity.LEGENDARY:
+			return 3.6
+		Enums.Rarity.ASCENDED:
+			return 4.2
 		Enums.Rarity.UNIQUE:
-			return 4.0
+			return 5.0
 		_:
 			return 1.0
 
@@ -146,20 +158,26 @@ static func _get_upgraded_name(item: ItemData) -> String:
 	var prefix := ""
 
 	match next_rarity:
-		Enums.Rarity.MAGIC:
+		Enums.Rarity.UNCOMMON:
 			prefix = "Fine "
 		Enums.Rarity.RARE:
-			prefix = "Superior "
-		Enums.Rarity.MYTHIC:
+			prefix = "Sharp "
+		Enums.Rarity.ELITE:
 			prefix = "Elite "
+		Enums.Rarity.SUPERIOR:
+			prefix = "Superior "
+		Enums.Rarity.EPIC:
+			prefix = "Epic "
 		Enums.Rarity.LEGENDARY:
 			prefix = "Legendary "
+		Enums.Rarity.ASCENDED:
+			prefix = "Ascended "
 		Enums.Rarity.UNIQUE:
-			prefix = "Mythic "
+			prefix = "Unique "
 
 	# Remove existing prefix if present
 	var base_name := item.display_name
-	var prefixes := ["Fine ", "Superior ", "Elite ", "Legendary ", "Mythic "]
+	var prefixes := ["Fine ", "Sharp ", "Elite ", "Superior ", "Epic ", "Legendary ", "Ascended ", "Unique "]
 	for p in prefixes:
 		if base_name.begins_with(p):
 			base_name = base_name.substr(p.length())
@@ -168,17 +186,95 @@ static func _get_upgraded_name(item: ItemData) -> String:
 	return prefix + base_name
 
 
+## Returns the item ID of the catalyst required to merge FROM from_rarity for the given item_type,
+## or "" if no catalyst is needed (free merge).
+## Consumables, materials, and blueprints always merge free.
+static func requires_catalyst(from_rarity: Enums.Rarity, item_type: Enums.ItemType) -> String:
+	match item_type:
+		Enums.ItemType.CONSUMABLE, Enums.ItemType.MATERIAL, Enums.ItemType.BLUEPRINT:
+			return ""
+
+	var tier: String
+	match from_rarity:
+		Enums.Rarity.UNCOMMON: tier = "t1"
+		Enums.Rarity.ELITE:    tier = "t2"
+		Enums.Rarity.EPIC:     tier = "t3"
+		Enums.Rarity.ASCENDED: tier = "t4"
+		_: return ""
+
+	match item_type:
+		Enums.ItemType.ACTIVE_TOOL:  return "whetstone_" + tier
+		Enums.ItemType.PASSIVE_GEAR: return "tailors_needle_" + tier
+		Enums.ItemType.MODIFIER:     return "jewelers_orb_" + tier
+		_: return ""
+
+
+## Returns the display name of the required catalyst, or "" if none needed.
+static func get_catalyst_name(from_rarity: Enums.Rarity, item_type: Enums.ItemType) -> String:
+	var id: String = requires_catalyst(from_rarity, item_type)
+	if id.is_empty():
+		return ""
+	if ItemDatabase.has_item(id):
+		return ItemDatabase.get_item(id).display_name
+	return id
+
+
+## Returns true if the required catalyst is present in items (or no catalyst is needed).
+static func has_catalyst(items: Array, from_rarity: Enums.Rarity, item_type: Enums.ItemType) -> bool:
+	var needed: String = requires_catalyst(from_rarity, item_type)
+	if needed.is_empty():
+		return true
+	for i in range(items.size()):
+		var it: ItemData = items[i] as ItemData
+		if it and it.id == needed:
+			return true
+	return false
+
+
+## Removes one catalyst from items. Returns true on success (or when no catalyst needed).
+static func consume_catalyst(items: Array, from_rarity: Enums.Rarity, item_type: Enums.ItemType) -> bool:
+	var needed: String = requires_catalyst(from_rarity, item_type)
+	if needed.is_empty():
+		return true
+	for i in range(items.size()):
+		var it: ItemData = items[i] as ItemData
+		if it and it.id == needed:
+			items.remove_at(i)
+			return true
+	return false
+
+
+## Returns how many of the required catalyst are in items.
+## Returns -1 if no catalyst is needed for this merge (free).
+static func count_catalyst(items: Array, from_rarity: Enums.Rarity, item_type: Enums.ItemType) -> int:
+	var needed: String = requires_catalyst(from_rarity, item_type)
+	if needed.is_empty():
+		return -1
+	var count: int = 0
+	for i in range(items.size()):
+		var it: ItemData = items[i] as ItemData
+		if it and it.id == needed:
+			count += 1
+	return count
+
+
 ## Looks up a pre-made next-tier variant in the ItemDatabase by rarity suffix convention.
-## e.g. "fire_gem_common" → "fire_gem_uncommon", "sword_uncommon" → "sword_rare"
+## e.g. "fire_gem_common" → "fire_gem_uncommon", "sword_elite" → "sword_superior"
 ## Also handles dynamically upgraded items whose id still has the original suffix.
 static func _find_next_tier_variant(base_item: ItemData) -> ItemData:
-	var all_suffixes := ["_common", "_uncommon", "_rare", "_elite", "_legendary", "_unique"]
+	var all_suffixes := [
+		"_common", "_uncommon", "_rare", "_elite",
+		"_superior", "_epic", "_legendary", "_ascended", "_unique",
+	]
 	var next_suffix_map := {
-		Enums.Rarity.COMMON: "_uncommon",
-		Enums.Rarity.MAGIC: "_rare",
-		Enums.Rarity.RARE: "_elite",
-		Enums.Rarity.MYTHIC: "_legendary",
-		Enums.Rarity.LEGENDARY: "_unique",
+		Enums.Rarity.COMMON:    "_uncommon",
+		Enums.Rarity.UNCOMMON:  "_rare",
+		Enums.Rarity.RARE:      "_elite",
+		Enums.Rarity.ELITE:     "_superior",
+		Enums.Rarity.SUPERIOR:  "_epic",
+		Enums.Rarity.EPIC:      "_legendary",
+		Enums.Rarity.LEGENDARY: "_ascended",
+		Enums.Rarity.ASCENDED:  "_unique",
 	}
 
 	var next_suffix: String = next_suffix_map.get(base_item.rarity, "")

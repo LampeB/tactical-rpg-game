@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="ItemData" format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://di2q6canrpuiw"]
 
-[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="1_v44yv"]
-[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2_kb3vg"]
-[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_o5qw5"]
+[ext_resource type="Script" uid="uid://df51f0yyvy3sr" path="res://scripts/resources/conditional_modifier_rule.gd" id="1_v44yv"]
+[ext_resource type="Script" uid="uid://bf66eywdmluoj" path="res://scripts/resources/stat_modifier.gd" id="2_kb3vg"]
+[ext_resource type="Script" uid="uid://dvrm7t22l15xq" path="res://scripts/resources/skill_data.gd" id="2_o5qw5"]
 [ext_resource type="Resource" path="res://data/status_effects/shocked.tres" id="3_o5qw5"]
-[ext_resource type="Resource" path="res://data/skills/thunder_bolt.tres" id="4_3ylcu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/thunder_gem.png" id="5_fsmw2"]
-[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="6_rx0ur"]
+[ext_resource type="Texture2D" uid="uid://bdq12dxph785v" path="res://assets/sprites/items/thunder_gem.png" id="5_fsmw2"]
+[ext_resource type="Script" uid="uid://mvw2aaq2wd2k" path="res://scripts/resources/item_data.gd" id="6_rx0ur"]
 [ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="7_q2p52"]
 
 [sub_resource type="Resource" id="Resource_3ylcu"]
@@ -54,5 +53,7 @@ item_type = 2
 rarity = 1
 shape = ExtResource("7_q2p52")
 conditional_modifier_rules = Array[ExtResource("1_v44yv")]([SubResource("Resource_fsmw2"), SubResource("Resource_q2p52"), SubResource("Resource_si7rl")])
-element_points = { 2: 3 }
+element_points = {
+2: 3
+}
 base_price = 47
