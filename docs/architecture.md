@@ -31,7 +31,10 @@ Where this page and those two disagree, they win.
   authoring format only: the engine never parses a voxel grid at runtime.
   The old pipeline (`tools/generate_vox_python.py`, `.vox` files under
   `assets/voxels/`, `scripts/utils/vox_importer.gd`) is legacy and will be
-  replaced asset by asset. See [voxel-kit-and-mesh-pipeline.md](voxel-kit-and-mesh-pipeline.md).
+  replaced asset by asset. VoxelGen models live in `assets/voxelgen/` and are
+  loaded by `scripts/utils/voxelgen_model.gd` (`VoxelGenModel`), which renames
+  the parts to the battle names and flags the model as a pose rig; the first
+  one in the game is Kael (`assets/voxelgen/characters/body_warrior.glb`). See [voxel-kit-and-mesh-pipeline.md](voxel-kit-and-mesh-pipeline.md).
 - **Renderer**: Forward+ (`config/features=PackedStringArray("4.6", "Forward Plus")`),
   so `LightmapGI`, `VoxelGI`, `SDFGI`, volumetric fog, SSIL and SSR are available.
 - **Lighting language**: Octopath / Bravely Default 2 (warm high contrast,
@@ -110,7 +113,7 @@ Registered in `project.godot`, always available globally. 23 in total (order mat
 res://
 ├── assets/                        # Visual + audio assets
 │   ├── voxels/                    # Legacy MagicaVoxel .vox models (being replaced by VoxelGen)
-│   ├── voxelgen/                  # .glb exported by VoxelGen (target pipeline, not created yet)
+│   ├── voxelgen/                  # .glb exported by VoxelGen (target pipeline; Kael so far)
 │   ├── sprites/                   # Item icons, UI icons, status effect icons
 │   ├── terrain_textures/          # PBR splatmap textures for the forest battle BG
 │   └── audio/                     # Music + SFX

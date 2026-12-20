@@ -38,8 +38,8 @@ parallel with **Phase 2 — VoxelGen for the game**.
 - [ ] Protect `main` on GitHub (ruleset requiring a PR and the two CI
       checks, see [pr-validation.md](docs/pr-validation.md#merge-conditions)):
       Thomas, in the repository settings.
-- [ ] Remove the Sukuna model (no rights) and replace Kael's model with a
-      VoxelGen body.
+- [x] Remove the Sukuna model (no rights) and replace Kael's model with the
+      VoxelGen `body_warrior` (2026-12-20).
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
 - [ ] Dead code: 12 terrain scripts, `DayNightCycle` autoload, dead EventBus

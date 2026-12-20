@@ -100,8 +100,8 @@ repository.
   `Total tasks` and `Last updated` header lines).
 - Without being asked, the only Notion write allowed is setting a task to
   In Progress when you start it (or creating it In Progress if none exists).
-  The session that prepared a PR marks its tasks Done once Thomas has merged
-  it, or when Thomas asks.
+  The session that prepared a PR marks its tasks Done once the PR is merged,
+  or when Thomas asks.
 - A bug or follow-up found during work goes under "Known gaps" in
   `PROJECT_STATUS.md` (in the same PR), or becomes a Notion Todo task when
   Thomas asks.
@@ -121,7 +121,9 @@ Carried over from the former `tools/workflow.yaml` (2026-12-19):
 ## Never without being asked
 
 - Commit, push or open a PR unless Thomas explicitly asks for it.
-- Merge a PR, rewrite Git history, force-push, or delete a branch.
+- Merge a PR that has not met the merge conditions of
+  `docs/pr-validation.md`, or merge without Thomas's go for that PR.
+- Rewrite Git history, force-push `main`, or delete a branch.
 - Spend money (paid APIs such as the VoxelGen API agent).
 - Commit a secret: `.mcp.json`, `.codex/config.toml`,
   `.claude/settings.local.json`, `.env` are local only and ignored.

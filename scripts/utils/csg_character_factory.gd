@@ -18,6 +18,12 @@ const CHARACTER_MODEL_MAP: Dictionary = {
 	"rogue": {"model": _OUTFIT_BASE + "Female_Ranger.gltf", "head": _HEAD_FEMALE},
 }
 
+## Character ID → VoxelGen model (decision 2026-12-19: VoxelGen is the single
+## model pipeline). Checked before every other source.
+const VOXELGEN_CHARACTER_MAP: Dictionary = {
+	"warrior": "res://assets/voxelgen/characters/body_warrior.glb",
+}
+
 ## NPC ID → {model, head} paths.
 const NPC_MODEL_MAP: Dictionary = {
 	"guard": {"model": _OUTFIT_BASE + "Male_Knight.gltf", "head": _HEAD_MALE},
@@ -50,6 +56,13 @@ static func create_from_character(char_data: CharacterData) -> Node3D:
 		var scene_model: Node3D = char_data.model_scene.instantiate()
 		scene_model.scale = Vector3.ONE * char_data.model_scale
 		return scene_model
+	# VoxelGen model (the target pipeline for every character)
+	var voxelgen_path: String = VOXELGEN_CHARACTER_MAP.get(char_data.id, "")
+	if not voxelgen_path.is_empty():
+		var voxelgen_model: Node3D = VoxelGenModel.instantiate(voxelgen_path)
+		if voxelgen_model:
+			_add_name_label(voxelgen_model, char_data.display_name, 2.0)
+			return voxelgen_model
 	# Try animated 3D model from outfit map
 	var char_entry: Variant = CHARACTER_MODEL_MAP.get(char_data.id)
 	if not char_entry:

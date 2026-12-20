@@ -1,0 +1,45 @@
+class_name VoxelGenModel
+extends RefCounted
+## Loads a model exported by VoxelGen (LampeB/voxelgen) as a game character.
+##
+## VoxelGen bodies are rigid-part glTF scenes (metres, Y up, front +Z, origin
+## bottom-centre) whose parts use VoxelGen names (hips, torso, upper_arm_l...).
+## This renames the parts to the battle names BattleSprite and ModelAnimator look
+## for (Hip, Chest, LeftArm...), flags the model as a pose rig so attacks play the
+## keyframed clips in data/animations/, and adds the RightHandAttach marker on the
+## hand's grip socket for weapons.
+
+## VoxelGen part name -> battle part name.
+const PART_NAMES: Dictionary = {
+	"hips": "Hip", "torso": "Chest", "neck": "Neck", "head": "Head",
+	"upper_arm_l": "LeftArm", "lower_arm_l": "LeftForearm", "hand_l": "LeftHand",
+	"upper_arm_r": "RightArm", "lower_arm_r": "RightForearm", "hand_r": "RightHand",
+	"upper_leg_l": "LeftThigh", "lower_leg_l": "LeftLeg", "foot_l": "LeftFoot",
+	"upper_leg_r": "RightThigh", "lower_leg_r": "RightLeg", "foot_r": "RightFoot",
+}
+
+
+## Instantiates the VoxelGen scene at `path` as a battle-ready rig, or returns
+## null when the file is missing or is not a scene.
+static func instantiate(path: String) -> Node3D:
+	if not ResourceLoader.exists(path):
+		return null
+	var scene: PackedScene = load(path) as PackedScene
+	if scene == null:
+		return null
+	var model: Node3D = scene.instantiate() as Node3D
+	if model == null:
+		return null
+	prepare(model)
+	return model
+
+
+## Renames the parts, sets the pose_rig flag and adds the hand attach marker.
+static func prepare(model: Node3D) -> void:
+	for src in PART_NAMES:
+		var part: Node = model.find_child(src, true, false)
+		if part:
+			part.name = PART_NAMES[src]
+	model.name = "VoxelGenModel"
+	model.set_meta("pose_rig", true)
+	PoseAnimPlayer.add_hand_attach(model)

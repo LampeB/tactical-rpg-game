@@ -13,11 +13,10 @@ extends Node3D
 
 const TARGET_CONFIG := "res://tools/vox_preview_target.json"
 
-## Scale reference. Sukuna is the project's only hand-authored character and
-## therefore its de-facto art standard: 3cm voxels, 62 voxels tall, 1.86m
-## assembled. A real figure beside the model makes proportions obvious in a way
+## Scale reference: the mage multi-part figure (3cm voxels, about 1.8m
+## assembled). A real figure beside the model makes proportions obvious in a way
 ## no voxel count does.
-const REF_MODEL_DIR := "res://assets/voxels/characters/sukuna"
+const REF_MODEL_DIR := "res://assets/voxels/characters/mage"
 
 ## Fallback box dimensions, used only if the figure fails to load.
 const REF_HEIGHT := 1.86
@@ -272,7 +271,7 @@ func _measure(vox_path: String, mesh: Mesh, _voxel_size: float) -> void:
 
 	var kind: String = "grille voxel" if vox_path.get_extension().to_lower() == "vox" else "maillage"
 
-	_stats_text = "%s   [%s]\n%.2f x %.2f x %.2f m  |  %d TRIANGLES\nReference : Sukuna, %.2f m" % [
+	_stats_text = "%s   [%s]\n%.2f x %.2f x %.2f m  |  %d TRIANGLES\nReference : mage, %.2f m" % [
 		vox_path.get_file(),
 		kind,
 		size.x, size.y, size.z,
