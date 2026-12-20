@@ -1,9 +1,10 @@
 extends Node3D
-## One room in the 3D dungeon world. Procedurally builds floor, walls (with door gaps
-## where connections exist), a ceiling light, and a room-type prop for interactable rooms.
-## Starts invisible (fog of war). All collision geometry lives under a single StaticBody3D.
-## Walls use dungeon_wall.gdshader which reads the global "dungeon_player_pos" param
-## to fade their alpha when the player is nearby.
+## One room in the 3D dungeon world. Builds the floor, walls (with door gaps
+## where connections exist), wall torches, a ceiling light, and a room-type prop
+## for interactable rooms. Starts invisible (fog of war).
+## Visuals are VoxelGen kit pieces (assets/voxelgen/kit/, 2 m modules), drawn
+## with one MultiMesh per piece type; collision stays as plain boxes under a
+## single StaticBody3D (decision 2026-12-20: only VoxelGen art in the game).
 ## When the room library is implemented, setup() will instance an authored .tscn instead.
 
 const ROOM_SIZE   := 24.0
@@ -13,28 +14,14 @@ const DOOR_WIDTH  := 4.0
 ## Distance from room centre to the interactable prop — player must be within this to interact.
 const INTERACT_RADIUS := 5.0
 
-const _WallShader := preload("res://assets/shaders/dungeon_wall.gdshader")
+const KIT_DIR := "res://assets/voxelgen/kit/"
+## Kit module width (floor tiles and wall segments are 2 m).
+const KIT_STEP := 2.0
+## Kit floor tiles are 0.25 m thick; this puts their top at the collision floor top.
+const FLOOR_TILE_Y := -0.2
 
-## Dark floor tints per RoomType — subtle hue shifts for in-editor/testing clarity.
-## Index matches Enums.RoomType order (0 = ENTRANCE … 15 = NPC).
-const FLOOR_COLORS := [
-	Color(0.18, 0.23, 0.16), # 0  ENTRANCE  — muted green
-	Color(0.24, 0.19, 0.13), # 1  EXIT      — warm amber
-	Color(0.26, 0.14, 0.13), # 2  COMBAT    — dark red
-	Color(0.20, 0.10, 0.10), # 3  BOSS      — deep crimson
-	Color(0.14, 0.17, 0.26), # 4  EVENT     — steel blue
-	Color(0.18, 0.18, 0.18), # 5  JUNCTION  — neutral grey
-	Color(0.20, 0.15, 0.24), # 6  SHOP      — muted purple
-	Color(0.14, 0.19, 0.25), # 7  REST      — slate blue
-	Color(0.13, 0.22, 0.20), # 8  CURE      — dark teal
-	Color(0.24, 0.21, 0.11), # 9  SHRINE    — dull gold
-	Color(0.26, 0.23, 0.09), # 10 VAULT     — bright gold
-	Color(0.20, 0.13, 0.23), # 11 ITEM_DEAL — dark violet
-	Color(0.26, 0.17, 0.10), # 12 CHALLENGE — burnt orange
-	Color(0.23, 0.19, 0.11), # 13 CACHE     — bronze
-	Color(0.13, 0.18, 0.28), # 14 PASSAGE   — deep sky blue
-	Color(0.24, 0.15, 0.18), # 15 NPC       — dusty rose
-	]
+## Mesh of each kit piece, loaded once and shared by every room.
+static var _kit_meshes: Dictionary = {}
 
 ## Exposed so dungeon_world can read it for minimap / interaction.
 var room_id: String = ""
@@ -48,8 +35,9 @@ var _footprint:          Vector2i     = Vector2i.ONE
 var _prop_origin:        Vector3      = Vector3.ZERO
 ## Combat-cell markers by local cell — removed when the cell is cleared.
 var _cell_markers:       Dictionary   = {}
-## Wall albedo from the dungeon's type theme.
-var _wall_color:         Color        = Color(0.32, 0.27, 0.23)
+## Kit piece name -> Array[Transform3D] collected while building, turned
+## into one MultiMeshInstance3D per piece by _flush_kit().
+var _kit_batches:        Dictionary   = {}
 ## Invisible barrier + ward visual per locked doorway, keyed "side_offset".
 var _door_barriers:      Dictionary   = {}
 ## door_specs this room was built with (see setup()).
@@ -59,20 +47,17 @@ var _door_specs:         Array        = []
 ## door_specs: Array of {side: String ("N"/"S"/"E"/"W"), offset: int} — which
 ## cell along that side carries the door. Empty falls back to offset 0 per
 ## connection side (correct for 1x1 rooms; dungeon_world always passes specs).
-## wall_color: DungeonType theme albedo for the wall shader.
+## wall_color: DungeonType theme colour. Unused since the VoxelGen kit walls
+## carry their own palette; kept so callers need no change.
 func setup(data: RoomData, door_specs: Array = [],
-		wall_color: Color = Color(0.32, 0.27, 0.23)) -> void:
-	_wall_color = wall_color
+		_wall_color: Color = Color(0.32, 0.27, 0.23)) -> void:
 	room_id = data.id
 	_footprint = Vector2i(maxi(1, data.footprint.x), maxi(1, data.footprint.y))
 	_prop_origin = Vector3(
 		(_footprint.x - 1) * ROOM_SIZE * 0.5, 0.0, (_footprint.y - 1) * ROOM_SIZE * 0.5)
 	_body = StaticBody3D.new()
 	add_child(_body)
-	var idx: int = data.room_type
-	var floor_color: Color = FLOOR_COLORS[idx] if idx >= 0 and idx < FLOOR_COLORS.size() \
-		else Color(0.20, 0.18, 0.15)
-	_build_floor(floor_color)
+	_build_floor()
 	var specs: Array = door_specs
 	if specs.is_empty():
 		var sides: Array = data.connections.keys()
@@ -83,6 +68,7 @@ func setup(data: RoomData, door_specs: Array = [],
 	_build_lights()
 	_build_prop(data.room_type)
 	_build_combat_cell_markers(data.combat_cells)
+	_flush_kit()
 	visible = false
 
 
@@ -309,13 +295,8 @@ func _prop_altar() -> void:
 
 
 func _prop_chest(offset: Vector3) -> void:
-	# Wooden chest — VAULT / individual cache chest.
-	var mat_body := _prop_mat(Color(0.55, 0.40, 0.18))
-	var mat_lid  := _prop_mat(Color(0.65, 0.50, 0.22))
-	var mat_lock := _prop_mat(Color(0.75, 0.68, 0.25))
-	_add_prop(offset + Vector3(0.0, 0.32, 0.0), Vector3(1.0, 0.64, 0.7), mat_body)
-	_add_prop(offset + Vector3(0.0, 0.68, 0.0), Vector3(1.0, 0.14, 0.72), mat_lid)
-	_add_prop(offset + Vector3(0.0, 0.56, 0.0), Vector3(0.18, 0.18, 0.75), mat_lock)
+	# VoxelGen chest — VAULT room.
+	_add_kit_prop("chest_v2", offset, 0.0)
 	_register_interactable(offset)
 
 
@@ -346,10 +327,11 @@ func _prop_banner() -> void:
 
 
 func _prop_chest_pile() -> void:
-	# Three chests at slight offsets — CACHE room.
-	_prop_chest(Vector3(-1.1, 0.0, -0.3))
-	_prop_chest(Vector3( 0.5, 0.0,  0.4))
-	_prop_chest(Vector3( 1.0, 0.0, -0.5))
+	# Chests and barrels — CACHE room.
+	_add_kit_prop("chest_open", Vector3(-1.1, 0.0, -0.3), 0.3)
+	_add_kit_prop("chest_v2", Vector3(0.5, 0.0, 0.4), -0.2)
+	_add_kit_prop("barrel", Vector3(1.4, 0.0, -0.6), 0.0)
+	_add_kit_prop("barrel", Vector3(1.9, 0.0, 0.1), 1.2)
 	# Overwrite to set a single centre interactable point.
 	_register_interactable(Vector3(0.0, 0.0, 0.0))
 
@@ -397,37 +379,45 @@ func _prop_campfire() -> void:
 # Geometry helpers
 # =============================================================
 
-func _build_floor(color: Color) -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	_add_piece(_prop_origin,
-		Vector3(_footprint.x * ROOM_SIZE, 0.1, _footprint.y * ROOM_SIZE), mat)
+func _build_floor() -> void:
+	# collision: one thin box under the whole footprint
+	_add_collision(_prop_origin,
+		Vector3(_footprint.x * ROOM_SIZE, 0.1, _footprint.y * ROOM_SIZE))
+	# visual: 2 m VoxelGen floor tiles
+	var half := ROOM_SIZE / 2.0
+	var tiles: int = int(ROOM_SIZE / KIT_STEP)
+	for cx in range(_footprint.x):
+		for cz in range(_footprint.y):
+			for i in range(tiles):
+				for j in range(tiles):
+					var pos := Vector3(cx * ROOM_SIZE - half + (i + 0.5) * KIT_STEP, FLOOR_TILE_Y,
+						cz * ROOM_SIZE - half + (j + 0.5) * KIT_STEP)
+					_kit_at("floor_tile", pos, (i * 7 + j * 3) % 4 * PI / 2.0)
 
 
 ## Builds perimeter walls cell-edge by cell-edge. A cell edge gets a door gap
 ## when door_specs contains {side, offset} for it.
 func _build_walls(door_specs: Array) -> void:
-	var z_mat := ShaderMaterial.new()
-	z_mat.shader = _WallShader
-	z_mat.set_shader_parameter("albedo", Color(_wall_color, 1.0))
-	z_mat.set_shader_parameter("wall_is_z_axis", 1.0)
-	var x_mat := ShaderMaterial.new()
-	x_mat.shader = _WallShader
-	x_mat.set_shader_parameter("albedo", Color(_wall_color, 1.0))
-	x_mat.set_shader_parameter("wall_is_z_axis", 0.0)
 	var half := ROOM_SIZE / 2.0
 	for cx in range(_footprint.x):
 		var x: float = cx * ROOM_SIZE
 		_add_wall_edge(Vector3(x, 0, -half), true,
-			_has_door(door_specs, "N", cx), z_mat)
+			_has_door(door_specs, "N", cx), 0.0)
 		_add_wall_edge(Vector3(x, 0, (_footprint.y - 1) * ROOM_SIZE + half), true,
-			_has_door(door_specs, "S", cx), z_mat)
+			_has_door(door_specs, "S", cx), PI)
 	for cz in range(_footprint.y):
 		var z: float = cz * ROOM_SIZE
 		_add_wall_edge(Vector3(-half, 0, z), false,
-			_has_door(door_specs, "W", cz), x_mat)
+			_has_door(door_specs, "W", cz), PI / 2.0)
 		_add_wall_edge(Vector3((_footprint.x - 1) * ROOM_SIZE + half, 0, z), false,
-			_has_door(door_specs, "E", cz), x_mat)
+			_has_door(door_specs, "E", cz), -PI / 2.0)
+	# pillars hide the seams at the four outer corners
+	var x0: float = -half
+	var x1: float = (_footprint.x - 1) * ROOM_SIZE + half
+	var z0: float = -half
+	var z1: float = (_footprint.y - 1) * ROOM_SIZE + half
+	for corner in [Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3(x0, 0, z1), Vector3(x1, 0, z1)]:
+		_kit_at("pillar", corner, 0.0)
 
 
 static func _has_door(door_specs: Array, side: String, offset: int) -> bool:
@@ -439,24 +429,46 @@ static func _has_door(door_specs: Array, side: String, offset: int) -> bool:
 
 
 ## One cell-edge wall (length ROOM_SIZE) centred at `center`, running along X
-## when along_x, else along Z. A door cuts a centred DOOR_WIDTH gap.
-func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, mat: Material) -> void:
+## when along_x, else along Z. A door cuts a centred DOOR_WIDTH gap, framed by
+## two pillars. `facing` turns the kit pieces' front (+Z) into the room.
+## Each edge also gets two torches on its inner face.
+func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: float) -> void:
 	var seg := (ROOM_SIZE - DOOR_WIDTH) / 2.0
 	var off := seg / 2.0 + DOOR_WIDTH / 2.0
 	var cy  := WALL_HEIGHT / 2.0
 	var pos := Vector3(center.x, cy, center.z)
-	if along_x:
-		if has_door:
-			_add_piece(pos + Vector3(-off, 0, 0), Vector3(seg, WALL_HEIGHT, WALL_THICK), mat)
-			_add_piece(pos + Vector3(off, 0, 0), Vector3(seg, WALL_HEIGHT, WALL_THICK), mat)
-		else:
-			_add_piece(pos, Vector3(ROOM_SIZE, WALL_HEIGHT, WALL_THICK), mat)
+	var axis := Vector3(1, 0, 0) if along_x else Vector3(0, 0, 1)
+	var thick := Vector3(ROOM_SIZE, WALL_HEIGHT, WALL_THICK) if along_x \
+		else Vector3(WALL_THICK, WALL_HEIGHT, ROOM_SIZE)
+	var seg_size := Vector3(seg, WALL_HEIGHT, WALL_THICK) if along_x \
+		else Vector3(WALL_THICK, WALL_HEIGHT, seg)
+	if has_door:
+		_add_collision(pos - axis * off, seg_size)
+		_add_collision(pos + axis * off, seg_size)
 	else:
-		if has_door:
-			_add_piece(pos + Vector3(0, 0, -off), Vector3(WALL_THICK, WALL_HEIGHT, seg), mat)
-			_add_piece(pos + Vector3(0, 0, off), Vector3(WALL_THICK, WALL_HEIGHT, seg), mat)
-		else:
-			_add_piece(pos, Vector3(WALL_THICK, WALL_HEIGHT, ROOM_SIZE), mat)
+		_add_collision(pos, thick)
+	# visual: 2 m wall segments, skipping the door slots
+	var half := ROOM_SIZE / 2.0
+	var slots: int = int(ROOM_SIZE / KIT_STEP)
+	for i in range(slots):
+		var t: float = -half + (i + 0.5) * KIT_STEP
+		if has_door and absf(t) < DOOR_WIDTH / 2.0:
+			continue
+		_kit_at("wall_segment", Vector3(center.x, 0.0, center.z) + axis * t, facing)
+	if has_door:
+		for sgn in [-1.0, 1.0]:
+			_kit_at("pillar", Vector3(center.x, 0.0, center.z) + axis * (sgn * DOOR_WIDTH / 2.0), 0.0)
+	# torches on the inner face, a third of the way from each end
+	var inward := Vector3(sin(facing), 0, cos(facing))
+	for sgn in [-1.0, 1.0]:
+		var wall_point: Vector3 = Vector3(center.x, 1.5, center.z) + axis * (sgn * ROOM_SIZE / 4.0)
+		_kit_at("torch", wall_point + inward * 0.36, facing)
+		var light := OmniLight3D.new()
+		light.position = wall_point + inward * 0.6 + Vector3(0, 0.5, 0)
+		light.light_color = Color(1.0, 0.62, 0.32)
+		light.light_energy = 1.2
+		light.omni_range = 8.0
+		add_child(light)
 
 
 ## One ceiling light per footprint cell so large rooms stay evenly lit.
@@ -466,25 +478,82 @@ func _build_lights() -> void:
 			var light := OmniLight3D.new()
 			light.position = Vector3(cx * ROOM_SIZE, WALL_HEIGHT - 0.3, cz * ROOM_SIZE)
 			light.omni_range = 30.0
-			light.light_energy = 12.0
+			light.light_energy = 4.0
+			light.light_color = Color(1.0, 0.85, 0.7)
 			add_child(light)
 
 
-## Box piece with collision — used for floors and walls.
-func _add_piece(pos: Vector3, size: Vector3, mat: Material) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var inst := MeshInstance3D.new()
-	inst.mesh = mesh
-	inst.material_override = mat
-	inst.position = pos
-	_body.add_child(inst)
+## Collision box under the room's StaticBody3D (floors and walls); the
+## visuals are kit pieces.
+func _add_collision(pos: Vector3, size: Vector3) -> void:
 	var shape := BoxShape3D.new()
 	shape.size = size
 	var col := CollisionShape3D.new()
 	col.shape = shape
 	col.position = pos
 	_body.add_child(col)
+
+
+## Queues one instance of a kit piece (drawn later by _flush_kit()).
+func _kit_at(piece: String, pos: Vector3, rot_y: float) -> void:
+	if not _kit_batches.has(piece):
+		_kit_batches[piece] = []
+	(_kit_batches[piece] as Array).append(Transform3D(Basis(Vector3.UP, rot_y), pos))
+
+
+## A kit piece placed as a room prop, relative to the room centre.
+func _add_kit_prop(piece: String, pos: Vector3, rot_y: float) -> void:
+	var packed: PackedScene = _kit_scene(piece)
+	if packed == null:
+		return
+	var node: Node3D = packed.instantiate() as Node3D
+	node.position = pos + _prop_origin
+	node.rotation.y = rot_y
+	add_child(node)
+
+
+## One MultiMeshInstance3D per queued kit piece.
+func _flush_kit() -> void:
+	for piece in _kit_batches:
+		var mesh: Mesh = kit_mesh(piece)
+		if mesh == null:
+			continue
+		var xforms: Array = _kit_batches[piece]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = xforms.size()
+		for i in range(xforms.size()):
+			mm.set_instance_transform(i, xforms[i])
+		var inst := MultiMeshInstance3D.new()
+		inst.name = "Kit_" + str(piece)
+		inst.multimesh = mm
+		add_child(inst)
+	_kit_batches.clear()
+
+
+## The single mesh of a kit piece (floor, wall, pillar, torch), cached.
+static func kit_mesh(piece: String) -> Mesh:
+	if _kit_meshes.has(piece):
+		return _kit_meshes[piece]
+	var mesh: Mesh = null
+	var packed: PackedScene = _kit_scene(piece)
+	if packed:
+		var node: Node = packed.instantiate()
+		var found: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
+		if not found.is_empty():
+			mesh = (found[0] as MeshInstance3D).mesh
+		node.free()
+	_kit_meshes[piece] = mesh
+	return mesh
+
+
+static func _kit_scene(piece: String) -> PackedScene:
+	var path: String = KIT_DIR + piece + ".glb"
+	if not ResourceLoader.exists(path):
+		push_warning("[RoomInstance] missing kit piece: %s" % path)
+		return null
+	return load(path) as PackedScene
 
 
 ## Box visual only — no collision. Used for room props.

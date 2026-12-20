@@ -39,4 +39,5 @@ UI, 2D sprites (icons, portraits) and audio are not concerned.
   `scenes/world/`, `scenes/maps/`, `scripts/terrain/`, `AssetPaths`,
   `AnimatedCharacter`, the `.vox` importer and generators.
 - The dungeon decor (code-built boxes and cylinders) moves to VoxelGen kit
-  pieces in a follow-up PR.
+  pieces in a follow-up PR (done the same day for floors, walls, pillars,
+  torches, chests and barrels).

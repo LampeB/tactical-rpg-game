@@ -44,7 +44,10 @@ parallel with **Phase 2 — VoxelGen for the game**.
       for the other enemies, VoxelGen hall as battle background; old models,
       voxels, terrain and open-world prefabs removed (2026-12-20,
       [decision](docs/decisions/2026-12-20-voxelgen-only.md)).
-- [ ] Dungeon decor built from VoxelGen kit pieces instead of code boxes.
+- [x] Dungeon rooms drawn with VoxelGen kit pieces (floor, walls, pillars,
+      torches, chests, barrels) (2026-12-20).
+- [ ] VoxelGen room props for the other special rooms (lectern, counter,
+      bedroll, basin, altar, table, banner, rune disc, campfire).
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
 - [ ] Dead code: `DayNightCycle` autoload, dead EventBus
@@ -77,7 +80,7 @@ parallel with **Phase 2 — VoxelGen for the game**.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 414 tests, all passing (2026-12-20).
+- GUT: the runner reports 423 tests, all passing (2026-12-20).
 
 ## Next (Phase 3, already known)
 
@@ -99,7 +102,7 @@ parallel with **Phase 2 — VoxelGen for the game**.
   VoxelGen silhouettes until generated. Melee weapons are a placeholder
   sword; bows and staves show nothing. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
-- The dungeon decor is still built from code boxes and cylinders.
+- Special-room props other than chests and barrels are still code-built.
 - Debug buttons are visible in the menus.
 
 ## Open questions

@@ -73,8 +73,21 @@ DungeonWorld (Node3D)
 
 All rooms exist in the scene at once; visibility is per room (fog of war).
 Dimensions: **24×24** units for standard rooms, **8×24** for long/corridor
-rooms (24 divides cleanly by 2, 3, 4, 6, 8). The voxel kit is built from 4 m
-cubic blocks (see the [old kit pipeline](history/voxel-kit-and-mesh-pipeline.md)).
+rooms (24 divides cleanly by 2, 3, 4, 6, 8).
+
+### Room visuals (VoxelGen kit)
+
+Since 2026-12-20 `RoomInstance` draws its rooms with VoxelGen kit pieces from
+`assets/voxelgen/kit/` (2 m modules): `floor_tile` over the whole footprint,
+`wall_segment` along each edge (the 4 m doorway left open and framed by two
+`pillar`s), a `pillar` at each outer corner, and two `torch`es with a warm
+light on the inner face of each edge. Each piece type is one
+`MultiMeshInstance3D` per room, so a room costs a handful of draw calls.
+Collision stays as plain boxes under the room's `StaticBody3D`. Vault and
+cache rooms use the VoxelGen chests and barrels. The other room props
+(lectern, counter, bedroll, basin, altar, table, banner, rune disc, campfire)
+are still code-built until VoxelGen generates them. The old `.vox` kit is in
+[history](history/voxel-kit-and-mesh-pipeline.md).
 
 ### Room shapes
 
@@ -302,8 +315,9 @@ yet shows a grey VoxelGen silhouette.
 ## Known gaps (2026-10-26)
 
 1. **No ceilings.** Rooms were built open-top for the overhead camera; the 4 m kit blocks are meant to provide ceilings once wired into `room_instance`.
-2. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is a defect in first person. Keep it: the third-person camera of Phase 3
-   needs it ([decision](decisions/2026-12-19-third-person-everywhere.md)).
+2. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is no longer applied since the walls became VoxelGen kit pieces (2026-12-20). Keep the file: the third-person camera of Phase 3
+   may need a fade again ([decision](decisions/2026-12-19-third-person-everywhere.md)).
+5. **Room props still code-built** except chests and barrels (see Room visuals). The per-dungeon wall colour (`wall_color`) and per-room floor tints are not shown on the kit pieces.
 3. **ZQSD does not work on AZERTY.** The `move_*` actions are bound by `keycode`, not `physical_keycode`. Arrow keys work.
 4. **Minimap carries no heading.** It is a room graph, not a spatial map.
 
@@ -318,3 +332,4 @@ yet shows a grey VoxelGen silhouette.
 
 - **2026-12-20** — Dungeon combat uses the dynamic combat camera (`BattleCameraDirector`).
 - **2026-12-20** — Quaternius placeholders gone: models come from VoxelGen, grey silhouette for enemies not generated yet.
+- **2026-12-20** — Rooms drawn with VoxelGen kit pieces (floor, walls, pillars, torches, chests, barrels) in MultiMeshes; softer ceiling light.
