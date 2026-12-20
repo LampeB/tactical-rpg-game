@@ -114,12 +114,11 @@ HP and MP persist across battles:
 - **Mage** (Lyra) — high MP/magic, spell focus
 - **Rogue** (Vex) — high speed/luck, crit focus
 
-Kael's 3D model is the VoxelGen export
-`assets/voxelgen/characters/body_warrior.glb`, loaded by
-`CSGCharacterFactory` through `VOXELGEN_CHARACTER_MAP` and prepared by
-`VoxelGenModel` (part renaming, `pose_rig` meta, hand attach). Lyra and Vex
-use the outfit glTF when the local vendor pack is present, otherwise their
-multipart `.vox` models, until VoxelGen replaces them.
+The three heroes use VoxelGen models from `assets/voxelgen/characters/`:
+Kael `body_warrior.glb`, Lyra `body_female.glb`, Vex `body_male.glb`. They are
+loaded by `CSGCharacterFactory` through `VOXELGEN_CHARACTER_MAP` and prepared
+by `VoxelGenModel` (part renaming, `pose_rig` meta, hand attach). A character
+with no entry gets the grey VoxelGen silhouette.
 
 Starter items are added to the stash. Starting gold: 100.
 

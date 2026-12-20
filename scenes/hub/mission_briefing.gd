@@ -5,7 +5,6 @@ extends Control
 ##
 ## The mission resource is passed in via SceneManager push data, key "mission".
 
-const BATTLE_SCENE_PATH := "res://scenes/maps/forest_clearing.tscn"
 
 @onready var _title: Label = $Panel/VBox/Title
 @onready var _level_label: Label = $Panel/VBox/Header/LevelLabel
@@ -87,16 +86,7 @@ func _on_start_pressed() -> void:
 		push_error("[MissionBriefing] Failed to resolve encounter for mission %s" % _mission.id)
 		return
 
-	# Load the rich forest_clearing.tscn and run its @tool generator at runtime
-	# so trees/water/props are built fresh each battle.
-	if ResourceLoader.exists(BATTLE_SCENE_PATH):
-		var scene: PackedScene = load(BATTLE_SCENE_PATH) as PackedScene
-		if scene:
-			var bg: Node3D = scene.instantiate() as Node3D
-			bg.tree_entered.connect(_run_forest_generator.bind(bg), CONNECT_ONE_SHOT)
-			GameManager.preloaded_battle_bg = bg
-			GameManager.preloaded_battle_arena_center = MissionLauncher.BATTLE_ARENA_CENTER
-			GameManager.preloaded_battle_arena_rotation = 0.0
+	VoxelGenHall.preload_as_battle_background()
 
 	var party_inv: Dictionary = GameManager.party.grid_inventories if GameManager.party else {}
 	var data: Dictionary = MissionLauncher.build_battle_data(_mission, encounter, party_inv)
@@ -105,18 +95,3 @@ func _on_start_pressed() -> void:
 
 func _on_back_pressed() -> void:
 	SceneManager.pop_scene()
-
-
-func _run_forest_generator(bg: Node3D) -> void:
-	if bg and bg.has_method("_generate_all"):
-		bg._generate_all()
-	_disable_picking_recursive(bg)
-
-
-func _disable_picking_recursive(node: Node) -> void:
-	if node is CollisionObject3D:
-		var co: CollisionObject3D = node
-		co.input_ray_pickable = false
-		co.collision_layer = 0
-	for child in node.get_children():
-		_disable_picking_recursive(child)

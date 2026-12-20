@@ -38,7 +38,6 @@ archive.
 | [passive-skill-tree.md](passive-skill-tree.md) | Passive tree |
 | [npc-and-dialogue-system.md](npc-and-dialogue-system.md) | NPCs and dialogue |
 | [save-system.md](save-system.md) | Save and load |
-| [voxel-kit-and-mesh-pipeline.md](voxel-kit-and-mesh-pipeline.md) | Old voxel kit pipeline (superseded by VoxelGen) |
 
 ## Historical
 
@@ -49,6 +48,7 @@ Context only, never authoritative alone: [history/](history/).
 - [2026-05 dungeon system design](history/2026-05-dungeon-system-design.md)
 - [Terrain layer guide](history/terrain_layer_guide.md) (old overworld)
 - [Placeholder sprites guide](history/placeholder_sprites_guide.md)
+- [Voxel kit and mesh pipeline](history/voxel-kit-and-mesh-pipeline.md) (old `.vox` kit, removed on 2026-12-20; its measurements still guide VoxelGen)
 
 ## Writing a page
 

@@ -235,7 +235,7 @@ Start:
    set, otherwise `RandomEncounterGenerator.generate(...)` with the mission's
    `enemy_count_min`/`max`.
 2. `MissionLauncher.build_battle_data(mission, encounter, party.grid_inventories)` — pure constructor for the battle data dict.
-3. Pre-loads `scenes/maps/forest_clearing.tscn`, runs `_generate_all()`, disables ray-pickability on its colliders.
+3. `VoxelGenHall.preload_as_battle_background()` builds the VoxelGen hall as the battle background.
 4. `SceneManager.push_scene("res://scenes/battle/battle.tscn", data)`.
 
 The data dict has four keys, all required:
@@ -243,7 +243,7 @@ The data dict has four keys, all required:
 ```text
 {
   "encounter": EncounterData,              # combat setup
-  "map_id": "forest_clearing",             # battle bg lookup
+  "map_id": "forest_clearing",             # legacy id kept for saves; the background is the VoxelGen hall
   "fight_position": Vector3(128, 3, 145),  # arena center / camera target
   "grid_inventories": Dictionary,          # char_id -> GridInventory
 }
@@ -315,11 +315,10 @@ camera / fast travel, roaming enemies, location and connection markers,
 MapData and its family of resources, MapDatabase / MapLoader / MapCache,
 LocationData, the map editor, and the heightmap painting workflow.
 
-The forest clearing's heightmap terrain remains as a battle background only.
-Its overworld-only generators (`overworld_heightmap_generator`,
-`biome_heightmap_generator`, `poi_generator`, `road_generator`,
-`terrain_erosion`, `town_layout_generator`, `structure_*`) are still on disk
-but unreachable; they are removed in alpha Phase 1.
+The forest clearing battle background and the whole terrain pipeline
+(`scripts/terrain/`, `assets/terrain_textures/`) were removed on 2026-12-20
+([decision](decisions/2026-12-20-voxelgen-only.md)); battles use the VoxelGen
+hall.
 
 ## Related pages
 
@@ -333,3 +332,4 @@ but unreachable; they are removed in alpha Phase 1.
 ### Changelog
 
 - **2026-12-19** — Accept flow corrected: the guild board only accepts; the Travel Map generates the run and pushes `dungeon_world.tscn`.
+- **2026-12-20** — Battle background: VoxelGen hall instead of the forest clearing.
