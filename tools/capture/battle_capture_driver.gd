@@ -108,6 +108,10 @@ func _start_dungeon_combat() -> void:
 		get_tree().quit(1)
 		return
 	var data: DungeonData = world.get("_dungeon_data")
+	if data == null:
+		push_error("[Capture] Dungeon not found: %s" % _dungeon_id)
+		get_tree().quit(1)
+		return
 	var room: RoomData = null
 	for i in range(data.rooms.size()):
 		var rd: RoomData = data.rooms[i]
@@ -122,6 +126,7 @@ func _start_dungeon_combat() -> void:
 	var player: Node3D = world.get("_player")
 	player.global_position = world.call("_room_world_pos", room.id) + Vector3(-6.0, 0.0, 0.0)
 	world.set("_prev_room_id", room.id)
+	world.call("_sync_fps_camera")  # camera at the eyes, as when walking in
 	world.call("_reveal_room", room.id)
 	world.call("_start_dungeon_combat", room)
 

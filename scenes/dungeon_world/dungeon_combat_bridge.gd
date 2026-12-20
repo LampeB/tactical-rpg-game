@@ -156,7 +156,7 @@ func start(encounter_id: String) -> void:
 
 	# Camera orbit from the player's eyes and walk-in run together.
 	# Camera settles at WALK_IN_DURATION; characters keep walking until CHAR_WALK_DURATION.
-	_cam_director.intro_orbit(WALK_IN_DURATION)
+	_cam_director.intro_orbit(WALK_IN_DURATION, true)
 	_orchestrator.start(encounter_data, grid_invs, CHAR_WALK_DURATION, dungeon_modifiers)
 
 	# BattleSprites are now spawned at the party's dungeon positions.

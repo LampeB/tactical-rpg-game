@@ -60,7 +60,8 @@ func _bridge_result() -> Dictionary:
 
 ## Waits for start()'s async zoom timer to expire so orchestrator/HUD are ready.
 func _wait_for_bridge_start() -> void:
-	await get_tree().create_timer(0.8).timeout
+	# Walk-in camera orbit is under way and the HUD/orchestrator are built.
+	await get_tree().create_timer(_BridgeScript.WALK_IN_DURATION * 0.5).timeout
 	await get_tree().process_frame
 
 

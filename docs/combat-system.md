@@ -383,8 +383,8 @@ hosts use it:
 - the classic battle scene (`scenes/battle/battle.gd`) on its own
   `BattleCamera`;
 - the dungeon combat (`scenes/dungeon_world/dungeon_combat_bridge.gd`) on the
-  dungeon camera: it orbits from the player's eyes to the home shot during
-  the walk-in, follows the same shots during the fight, and gives the camera
+  dungeon camera: it orbits the short way from the player's eyes to the home
+  shot during the walk-in, follows the same shots during the fight, and gives the camera
   back (fov, offsets) when the fight ends. Exploration is unchanged.
 
 Presets are offsets in arena space, rotated by the arena rotation, so they
@@ -394,7 +394,7 @@ follow the room's entry side in the dungeon.
   `category_unhovered`, `skill_hovered`, `weapon_hovered`,
   `submenu_unhovered` and `returned_to_root`. The orchestrator relays them as
   `action_category_hovered`, `action_category_unhovered` and
-  `action_menu_returned`; with `preview_on_hover` the host previews the
+  `action_menu_returned`; with `preview_on_hover` the director previews the
   category preset (Attack, Skill, Defend, Item, Flee) before the click.
 - **Target choice.** `target_selection_started(entity, target_type)` cuts to an
   over-the-shoulder shot from the acting hero towards the targets
@@ -416,7 +416,7 @@ follow the room's entry side in the dungeon.
   the previous impact.
 - The Back button during target choice cancels the selection like Escape.
 - Camera shake (crits, `screen_shake` skills) moves `h_offset`/`v_offset`, on top of the current shot.
-- A duration of 0 is a hard cut; the host caches the last preset so the same
+- A duration of 0 is a hard cut; the director caches the last preset so the same
   shot is not applied twice.
 
 

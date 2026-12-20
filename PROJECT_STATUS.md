@@ -71,7 +71,7 @@ parallel with **Phase 2 — VoxelGen for the game**.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 403 tests, all passing (2026-12-20).
+- GUT: the runner reports 408 tests, all passing (2026-12-20).
 
 ## Next (Phase 3, already known)
 

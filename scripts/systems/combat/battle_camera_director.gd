@@ -67,10 +67,11 @@ func compute_home() -> void:
 			camera.fov = 40.0
 
 
-func intro_orbit(duration: float) -> void:
-	## Sweep from wherever the camera is to the home shot.
+func intro_orbit(duration: float, shortest: bool = false) -> void:
+	## Sweep from wherever the camera is to the home shot. shortest = take the
+	## short way round (dungeon: start from the player's eyes inside a room).
 	compute_home()
-	orbit_to(_home_pos, duration)
+	orbit_to(_home_pos, duration, shortest)
 
 
 func stop() -> void:
@@ -126,8 +127,9 @@ func move_to(target_pos: Vector3, look_at_pos: Vector3, duration: float = 0.5) -
 			_tween.tween_interval(step_time)
 
 
-func orbit_to(target_pos: Vector3, duration: float = 1.5) -> void:
-	## Arc around the arena centre, always looking at it.
+func orbit_to(target_pos: Vector3, duration: float = 1.5, shortest: bool = false) -> void:
+	## Arc around the arena centre, always looking at it. By default the sweep
+	## turns at least a quarter circle (battle intro); shortest takes the short arc.
 	if not camera:
 		return
 	_last_preset = null
@@ -141,11 +143,7 @@ func orbit_to(target_pos: Vector3, duration: float = 1.5) -> void:
 	var end_angle:    float   = atan2(end_offset.x, end_offset.z)
 	var end_radius:   float   = Vector2(end_offset.x, end_offset.z).length()
 	var end_height:   float   = end_offset.y
-	var angle_diff:   float   = end_angle - start_angle
-	while angle_diff < 0.0:
-		angle_diff += TAU
-	if angle_diff < PI * 0.5:
-		angle_diff += TAU
+	var angle_diff:   float   = orbit_angle(start_angle, end_angle, shortest)
 	_tween = create_tween()
 	var steps:     int   = maxi(int(duration / 0.025), 2)
 	var step_time: float = duration / steps
@@ -154,12 +152,26 @@ func orbit_to(target_pos: Vector3, duration: float = 1.5) -> void:
 		var st:     float = t * t * (3.0 - 2.0 * t)
 		var angle:  float  = start_angle + angle_diff * st
 		var radius: float  = lerpf(start_radius, end_radius, st)
-		var height: float  = lerpf(start_height, end_height, st)
+		# Short arcs start among the party (dungeon: at the player's eyes): rise first.
+		var ht:     float  = 1.0 - pow(1.0 - t, 3.0) if shortest else st
+		var height: float  = lerpf(start_height, end_height, ht)
 		var pos:    Vector3 = Vector3(sin(angle) * radius, height, cos(angle) * radius) + arena_center
 		var look:   Vector3 = arena_center + Vector3(0, 0.5, 0)
 		_tween.tween_callback(_set_pose.bind(pos, look))
 		if i < steps:
 			_tween.tween_interval(step_time)
+
+
+static func orbit_angle(start_angle: float, end_angle: float, shortest: bool) -> float:
+	## Signed sweep from start_angle to end_angle (radians).
+	if shortest:
+		return wrapf(end_angle - start_angle, -PI, PI)
+	var diff: float = end_angle - start_angle
+	while diff < 0.0:
+		diff += TAU
+	if diff < PI * 0.5:
+		diff += TAU
+	return diff
 
 
 func reset_camera(duration: float = 0.3) -> void:
