@@ -11,11 +11,30 @@ signal mouse_entered_sprite(entity: CombatEntity)
 signal mouse_exited_sprite(entity: CombatEntity)
 
 enum AttackAnimType { LUNGE, SLASH, BASH, SHOOT, CAST }
+## Ready pose held while the player browses actions (hands on the weapon, mage hands, ...)
+enum Stance { NEUTRAL, MELEE, SPELL, BOW, GUARD }
+
+## Looping animation for each stance on rigged models (AnimatedCharacter). Missing = idle.
+const STANCE_ANIMS: Dictionary = {
+	Stance.MELEE: "sword_idle",
+	Stance.SPELL: "spell_idle",
+	Stance.BOW: "bow_aim",
+	Stance.GUARD: "shield_idle",
+}
+## Looping pose clip (res://data/animations/) for each stance on pose-rig models.
+const STANCE_CLIPS: Dictionary = {
+	Stance.MELEE: "stance_melee",
+	Stance.SPELL: "stance_spell",
+	Stance.BOW: "stance_bow",
+	Stance.GUARD: "stance_guard",
+}
+const STANCE_BLEND := 0.25  ## Blend time into a stance (seconds)
 
 var _entity: CombatEntity
 var _model: Node3D = null
 var _click_area: Area3D = null
 var _animator: ModelAnimator = null
+var _stance: Stance = Stance.NEUTRAL
 var _pose_player: PoseAnimPlayer = null
 var _rushing: bool = false
 
@@ -303,6 +322,7 @@ static func _get_node_material(node: Node) -> StandardMaterial3D:
 
 func play_attack_animation() -> void:
 	## Weapon-type-specific attack animation.
+	_clear_stance()
 	## Animated 3D models use skeletal animations; CSG/voxel use tween-based limb animations.
 	if _model.has_method("play"):
 		var anim_type: AttackAnimType = _determine_attack_anim()
@@ -388,6 +408,7 @@ func is_rushing() -> bool:
 func rush_attack(target: Node3D) -> void:
 	## Runs to the target, slashes (emits attack_hit on the blow), runs back, then emits
 	## animation_finished. Not awaitable: connect to the signals.
+	_clear_stance()
 	_rushing = true
 	_pause_animator()
 	if _pose_player == null:
@@ -517,6 +538,7 @@ func play_death_animation() -> void:
 
 func play_cast_animation() -> void:
 	## Dedicated cast animation for skills that use magic.
+	_clear_stance()
 	if _model.has_method("play"):
 		_model.play("spell_cast", 0.1)
 		var tween := create_tween()
@@ -896,6 +918,7 @@ func _play_cast_no_limbs() -> void:
 
 func play_defend_animation() -> void:
 	## Guard pose animation.
+	_clear_stance()
 	if _model.has_method("play"):
 		_model.play("sword_block", 0.1)
 		_set_emission(Color(0.4, 0.6, 1.0), 0.4)
@@ -930,6 +953,54 @@ func play_defend_animation() -> void:
 		_resume_animator()
 		animation_finished.emit()
 	)
+
+
+func set_stance(stance: Stance) -> void:
+	## Hold a ready pose. Rigged models loop a stance animation, pose-rig models loop a
+	## stance clip, other models stay as they are.
+	if stance == _stance:
+		return
+	_stance = stance
+	DebugLogger.log_info("Stance: %s -> %s" % [_entity.entity_name, Stance.keys()[stance]], "BattleAnim")
+	if _model.has_method("play"):
+		_model.play(STANCE_ANIMS.get(stance, "idle"), STANCE_BLEND)
+		return
+	if not _model.has_meta("pose_rig"):
+		return
+	if stance == Stance.NEUTRAL:
+		_stop_stance_clip()
+		return
+	var clip: String = STANCE_CLIPS.get(stance, "")
+	if not PoseAnimPlayer.has_clip(clip):
+		return
+	if _pose_player == null:
+		_pose_player = PoseAnimPlayer.new()
+		_pose_player.name = "PoseAnimPlayer"
+		add_child(_pose_player)
+	if not _pose_player.is_playing():
+		_pause_animator()
+		_pose_player.bind(_model)  # Bind at rest, before the first stance
+	_pose_player.play(clip, STANCE_BLEND)
+
+
+func get_stance() -> Stance:
+	return _stance
+
+
+func _stop_stance_clip() -> void:
+	if _pose_player and _pose_player.is_playing():
+		_pose_player.stop(true)
+		_resume_animator()
+
+
+func _clear_stance() -> void:
+	## Action animations take over from the ready pose (back to rest first, so the
+	## next clip binds on the rest pose).
+	if _stance == Stance.NEUTRAL:
+		return
+	_stance = Stance.NEUTRAL
+	if not _model.has_method("play"):
+		_stop_stance_clip()
 
 
 func show_defend_indicator(active: bool) -> void:

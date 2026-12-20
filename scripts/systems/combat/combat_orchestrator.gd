@@ -15,6 +15,7 @@ const EntityStatusBarScene: PackedScene = preload("res://scenes/battle/ui/entity
 const BattleSpriteScene: PackedScene    = preload("res://scenes/battle/ui/battle_sprite.tscn")
 const DamagePopupScene: PackedScene     = preload("res://scenes/battle/ui/damage_popup.tscn")
 const LootGeneratorScript               = preload("res://scripts/systems/loot/loot_generator.gd")
+const BattleSpriteScript                = preload("res://scenes/battle/ui/battle_sprite.gd")
 
 const ACTION_DELAY:      float = 0.6
 const VICTORY_DELAY:     float = 1.5
@@ -46,6 +47,23 @@ signal action_category_selected(action_type: int, entity: CombatEntity)
 ## stops any camera tween of its own.
 signal cinematic_camera_started
 
+## Menu browsing: a top-level action is hovered / left, or the menu is back at its root.
+## The host previews the action's camera angle and returns to the resting shot.
+signal action_category_hovered(action_type: int, entity: CombatEntity)
+signal action_category_unhovered(action_type: int)
+signal action_menu_returned(entity: CombatEntity)
+
+## Target selection started, a single target is hovered (null when the hover leaves
+## or covers several targets), so the host can frame the choice.
+signal target_selection_started(entity: CombatEntity, target_type: int)
+signal target_hovered(target: CombatEntity)
+
+## Shot of the action sequence while an action resolves (needs camera_config with
+## action_sequence_enabled). kind: "windup", "travel", "impact", "impact_area".
+## anchor may be null (arena center). mirror: flip a player-side shot to the enemy side.
+## cut: switch instantly instead of blending.
+signal action_shot_requested(kind: String, anchor: CombatEntity, mirror: bool, cut: bool)
+
 # ---------- Injected UI refs (set before start()) ----------
 
 var title_label:    Label         = null
@@ -67,6 +85,9 @@ var popup_camera:          Camera3D = null
 ## Added to popup_camera.unproject_position() to convert SubViewport→screen coords.
 ## Use Vector2.ZERO when the camera renders to the main viewport (dungeon mode).
 var popup_viewport_offset: Vector2  = Vector2.ZERO
+## BattleCameraConfig. When set and action_sequence_enabled, actions pause for the
+## camera shots (windup lead, enemy windup hold, impact hold). Null = no camera pauses.
+var camera_config:         Resource = null
 
 # ---------- Injected arena parameters ----------
 
@@ -114,6 +135,10 @@ var _pending_weapon:       ItemData  = null
 
 var _log_lines: Array[String] = []
 
+var _menu_stance: int = BattleSpriteScript.Stance.NEUTRAL  ## Ready pose the active character rests in
+var _submenu_hovering: bool = false  ## A skill or weapon button is hovered
+var _category_hover: int = -1  ## Top-level action currently hovered (-1 = none)
+
 
 # =============================================================
 # Public API
@@ -142,6 +167,12 @@ func start(encounter_data: EncounterData, grid_inventories: Dictionary,
 		action_menu.action_chosen.connect(_on_action_chosen)
 		action_menu.category_selected.connect(_on_action_category_fwd)
 		action_menu.weapon_attack_chosen.connect(_on_weapon_attack_chosen)
+		action_menu.category_hovered.connect(_on_category_hovered)
+		action_menu.category_unhovered.connect(_on_category_unhovered)
+		action_menu.returned_to_root.connect(_on_menu_returned_to_root)
+		action_menu.skill_hovered.connect(_on_skill_hovered)
+		action_menu.weapon_hovered.connect(_on_weapon_hovered)
+		action_menu.submenu_unhovered.connect(_on_submenu_unhovered)
 	if turn_order_bar:
 		turn_order_bar.entity_hovered.connect(_on_entity_bar_mouse_entered)
 		turn_order_bar.entity_unhovered.connect(_on_entity_bar_mouse_exited)
@@ -395,6 +426,10 @@ func _on_turn_ready(entity: CombatEntity) -> void:
 			return
 		_state = BattleState.PLAYER_ACTION
 		DebugLogger.log_info("State -> PLAYER_ACTION: %s" % entity.entity_name, "CombatOrch")
+		_category_hover = -1
+		_submenu_hovering = false
+		_menu_stance = BattleSpriteScript.Stance.NEUTRAL
+		_set_active_stance(_menu_stance)
 		player_turn_ready.emit(entity)
 		if action_menu:
 			action_menu.show_for_entity(entity, _encounter_data.can_flee)
@@ -514,7 +549,112 @@ func _on_status_ticked(entity: CombatEntity, damage: int, status_name: String) -
 
 func _on_action_category_fwd(action_type: int) -> void:
 	var active_entity: CombatEntity = _combat_manager.current_entity if _combat_manager else null
+	_category_hover = -1
+	_menu_stance = _stance_for_category(action_type)
+	_set_active_stance(_menu_stance)
 	action_category_selected.emit(action_type, active_entity)
+
+
+# =============================================================
+# Menu browsing: camera preview signals and ready poses
+# =============================================================
+
+func get_active_entity() -> CombatEntity:
+	## The entity whose turn it is (null before the first turn).
+	return _combat_manager.current_entity if _combat_manager else null
+
+
+func _on_category_hovered(action_type: int) -> void:
+	if _state != BattleState.PLAYER_ACTION or action_type == _category_hover:
+		return
+	_category_hover = action_type
+	_set_active_stance(_stance_for_category(action_type))
+	action_category_hovered.emit(action_type, get_active_entity())
+
+
+func _on_category_unhovered(action_type: int) -> void:
+	if action_type != _category_hover:
+		return
+	_category_hover = -1
+	action_category_unhovered.emit(action_type)
+	# Deferred: moving straight to the next button hovers it in the same frame
+	_restore_menu_stance.call_deferred()
+
+
+func _on_menu_returned_to_root() -> void:
+	# The Back button stays visible during target selection: leave it cleanly
+	if _state == BattleState.TARGET_SELECT:
+		_exit_target_selection()
+	if _state != BattleState.PLAYER_ACTION:
+		return
+	_submenu_hovering = false
+	_menu_stance = BattleSpriteScript.Stance.NEUTRAL
+	_set_active_stance(_menu_stance)
+	action_menu_returned.emit(get_active_entity())
+
+
+func _on_skill_hovered(skill: SkillData) -> void:
+	if _state == BattleState.PLAYER_ACTION:
+		_submenu_hovering = true
+		_set_active_stance(_stance_for_skill(skill))
+
+
+func _on_weapon_hovered(weapon: ItemData) -> void:
+	if _state == BattleState.PLAYER_ACTION:
+		_submenu_hovering = true
+		_set_active_stance(_stance_for_weapon(weapon))
+
+
+func _on_submenu_unhovered() -> void:
+	_submenu_hovering = false
+	_restore_menu_stance.call_deferred()
+
+
+func _restore_menu_stance() -> void:
+	if _state == BattleState.PLAYER_ACTION and not _submenu_hovering and _category_hover == -1:
+		_set_active_stance(_menu_stance)
+
+
+func _set_active_stance(stance: int) -> void:
+	var entity: CombatEntity = get_active_entity()
+	if not entity or not entity.is_player:
+		return
+	var sprite: Node3D = _entity_sprites.get(entity)
+	if sprite and sprite.has_method("set_stance"):
+		sprite.set_stance(stance)
+
+
+func _stance_for_category(action_type: int) -> int:
+	match action_type:
+		Enums.CombatAction.ATTACK:
+			var entity: CombatEntity = get_active_entity()
+			var weapons: Array = entity.get_equipped_weapons() if entity else []
+			return _stance_for_weapon(weapons[0] if weapons.size() > 0 else null)
+		Enums.CombatAction.SKILL:
+			return BattleSpriteScript.Stance.SPELL
+		Enums.CombatAction.DEFEND:
+			return BattleSpriteScript.Stance.GUARD
+	return BattleSpriteScript.Stance.NEUTRAL
+
+
+func _stance_for_weapon(weapon: ItemData) -> int:
+	if not weapon:
+		return BattleSpriteScript.Stance.MELEE
+	match weapon.category:
+		Enums.EquipmentCategory.BOW:
+			return BattleSpriteScript.Stance.BOW
+		Enums.EquipmentCategory.STAFF:
+			return BattleSpriteScript.Stance.SPELL
+		Enums.EquipmentCategory.SHIELD:
+			return BattleSpriteScript.Stance.GUARD
+	return BattleSpriteScript.Stance.MELEE
+
+
+func _stance_for_skill(skill: SkillData) -> int:
+	## Physical skills keep the weapon in hand, the rest use mage hands.
+	if skill and skill.physical_scaling > skill.magical_scaling:
+		return _stance_for_category(Enums.CombatAction.ATTACK)
+	return BattleSpriteScript.Stance.SPELL
 
 
 func _on_weapon_attack_chosen(weapon: ItemData) -> void:
@@ -573,6 +713,13 @@ func _on_action_chosen(action_type: int, skill: SkillData, target_type: int,
 
 func _enter_target_selection() -> void:
 	_state = BattleState.TARGET_SELECT
+	_category_hover = -1
+	if _pending_skill and _pending_action_type == Enums.CombatAction.SKILL:
+		_menu_stance = _stance_for_skill(_pending_skill)
+	elif _pending_action_type == Enums.CombatAction.ATTACK:
+		_menu_stance = _stance_for_weapon(_pending_weapon) if _pending_weapon else _stance_for_category(Enums.CombatAction.ATTACK)
+	_set_active_stance(_menu_stance)
+	target_selection_started.emit(get_active_entity(), _pending_target_type)
 	if target_prompt:
 		target_prompt.visible = true
 	if action_menu:
@@ -594,6 +741,7 @@ func _cancel_target_selection() -> void:
 	_exit_target_selection()
 	if action_menu and _combat_manager:
 		action_menu.show_for_entity(_combat_manager.current_entity, _encounter_data.can_flee)
+	_on_menu_returned_to_root()
 
 
 func _clear_pending_action() -> void:
@@ -627,12 +775,16 @@ func _on_entity_bar_mouse_entered(entity: CombatEntity) -> void:
 	_highlight_entity_all(entity, true)
 	if _state == BattleState.TARGET_SELECT:
 		_update_target_highlights(entity)
+		var hovered: Array = _get_targets_for_hover(entity)
+		if hovered.size() == 1:
+			target_hovered.emit(hovered[0])
 
 
 func _on_entity_bar_mouse_exited(_entity: CombatEntity) -> void:
 	_highlight_entity_all(_entity, false)
 	if _state == BattleState.TARGET_SELECT:
 		_clear_target_highlights()
+		target_hovered.emit(null)
 
 
 func _highlight_entity_all(entity: CombatEntity, active: bool) -> void:
@@ -747,6 +899,7 @@ func _execute_player_action(targets: Array) -> void:
 		attacker_sprite.rush_attack(rush_target)
 		await attacker_sprite.attack_hit
 	elif attacker_sprite:
+		await _shot_windup(source)
 		if _is_magical_action(_pending_action_type, _pending_skill):
 			attacker_sprite.play_cast_animation()
 		else:
@@ -754,7 +907,11 @@ func _execute_player_action(targets: Array) -> void:
 		await attacker_sprite.animation_finished
 
 	if _pending_skill and (_pending_action_type == Enums.CombatAction.SKILL or _pending_action_type == Enums.CombatAction.ITEM):
+		if _skill_fires_projectile(_pending_skill):
+			_shot_travel(source)
 		await _fire_projectiles(source, targets, _pending_skill)
+	if not rush_target:
+		_shot_impact(targets)
 
 	var result: Dictionary
 	match _pending_action_type:
@@ -824,6 +981,8 @@ func _execute_player_action(targets: Array) -> void:
 		if attacker_sprite.is_rushing():
 			await attacker_sprite.animation_finished
 		cinematic.stop()
+	else:
+		await _shot_hold()
 
 	_clear_pending_action()
 	_advance_after_action()
@@ -842,8 +1001,12 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 	var skill: SkillData  = decision.skill
 	var targets: Array    = decision.targets
 
-	if action_type != Enums.CombatAction.DEFEND:
+	if action_type == Enums.CombatAction.DEFEND:
+		# Defend has no attack shots: still frame the enemy instead of the last impact
+		await _shot_windup(entity)
+	else:
 		var enemy_sprite: Node3D = _entity_sprites.get(entity)
+		await _shot_windup(entity)
 		if enemy_sprite:
 			if _is_magical_action(action_type, skill):
 				enemy_sprite.play_cast_animation()
@@ -852,7 +1015,11 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 			await enemy_sprite.animation_finished
 
 	if skill and action_type == Enums.CombatAction.SKILL:
+		if _skill_fires_projectile(skill):
+			_shot_travel(entity)
 		await _fire_projectiles(entity, targets, skill)
+	if action_type != Enums.CombatAction.DEFEND:
+		_shot_impact(targets)
 
 	var result: Dictionary
 	match action_type:
@@ -878,7 +1045,68 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 				def_sprite.show_defend_indicator(true)
 			_combat_manager.execute_defend(entity)
 
+	if action_type != Enums.CombatAction.DEFEND:
+		await _shot_hold()
 	_advance_after_action()
+
+
+# =============================================================
+# Action camera sequence
+# =============================================================
+
+func _sequence_enabled(source: CombatEntity = null) -> bool:
+	if camera_config == null or not camera_config.action_sequence_enabled:
+		return false
+	if source and not source.is_player and not camera_config.enemy_turns_use_sequence:
+		return false
+	return true
+
+
+func _skill_fires_projectile(skill: SkillData) -> bool:
+	## Skills with has_projectile, or magical damage skills (auto-detected as ranged).
+	if skill.has_projectile:
+		return true
+	return skill.magical_scaling > 0.0 and skill.has_damage()
+
+
+func _shot_windup(source: CombatEntity) -> void:
+	## Player: shot on the attacker, short lead before the animation.
+	## Enemy: hard cut to a side view showing attacker and targets, held briefly.
+	if not _sequence_enabled(source):
+		return
+	if source.is_player:
+		action_shot_requested.emit("windup", source, false, false)
+		if camera_config.windup_lead > 0.0:
+			await get_tree().create_timer(camera_config.windup_lead).timeout
+	else:
+		action_shot_requested.emit("travel", source, true, true)
+		if camera_config.enemy_windup_hold > 0.0:
+			await get_tree().create_timer(camera_config.enemy_windup_hold).timeout
+
+
+func _shot_travel(source: CombatEntity) -> void:
+	if _sequence_enabled(source):
+		action_shot_requested.emit("travel", source, not source.is_player, false)
+
+
+func _shot_impact(targets: Array) -> void:
+	## Cut to the target(s) when the hit lands; nothing if they are all down already.
+	if not _sequence_enabled(get_active_entity()):
+		return
+	var alive: Array = targets.filter(func(t: CombatEntity) -> bool: return not t.is_dead)
+	if alive.is_empty():
+		return
+	var first: CombatEntity = alive[0]
+	if alive.size() > 1:
+		action_shot_requested.emit("impact_area", null, first.is_player, false)
+	else:
+		action_shot_requested.emit("impact", first, first.is_player, false)
+
+
+func _shot_hold() -> void:
+	## Keep the impact shot on screen before the next turn moves the camera.
+	if _sequence_enabled(get_active_entity()) and camera_config.impact_hold > 0.0:
+		await get_tree().create_timer(camera_config.impact_hold).timeout
 
 
 # =============================================================

@@ -29,7 +29,7 @@ One Node3D scene stays alive for the whole dungeon run. No push/pop for
 combat. Two subsystems toggle:
 
 - **Navigation mode**: PlayerController active
-- **Combat mode**: PlayerController disabled, camera moves to combat framing, BattleOverlay fades in
+- **Combat mode**: PlayerController disabled, the combat camera director takes the camera, BattleOverlay fades in
 
 The hub launches it with
 `SceneManager.push_scene("res://scenes/dungeon_world/dungeon_world.tscn", {dungeon_id, quest_id})`,
@@ -179,10 +179,15 @@ controller re-enabled, room → `CLEARED`, minimap border turns white.
 
 ### Combat camera
 
-Per-action camera transitions are kept (positions as constants / exported
-`Array[CameraPosition]`). The cinematic melee rush
-([combat-system.md](combat-system.md#cinematic-melee-rush)) was built on the
-`battle.tscn` path and still has to be wired here.
+The bridge hands the dungeon camera to a `BattleCameraDirector`, the same
+one as the classic battle scene
+([combat-system.md](combat-system.md#dynamic-combat-camera)): orbit from the
+player's eyes to the home shot during the walk-in, then the menu, target and
+action shots, all rotated with the room's entry side. When the fight ends the
+bridge gives back the exploration fov and clears the shake offsets;
+`dungeon_world` puts the camera back at the player's eyes. The cinematic
+melee rush ([combat-system.md](combat-system.md#cinematic-melee-rush)) uses
+the same camera when the model supports it.
 
 ## Enemy behavior
 
@@ -297,16 +302,19 @@ models with VoxelGen assets (decision of 2026-12-19).
 
 ## Known gaps (2026-10-26)
 
-1. **Combat entry zoom does nothing.** `dungeon_combat_bridge.gd` tweens `dungeon_camera.size`, an orthographic property with no effect on the perspective camera.
-2. **No ceilings.** Rooms were built open-top for the overhead camera; the 4 m kit blocks are meant to provide ceilings once wired into `room_instance`.
-3. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is a defect in first person. Keep it: the third-person camera of Phase 3
+1. **No ceilings.** Rooms were built open-top for the overhead camera; the 4 m kit blocks are meant to provide ceilings once wired into `room_instance`.
+2. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is a defect in first person. Keep it: the third-person camera of Phase 3
    needs it ([decision](decisions/2026-12-19-third-person-everywhere.md)).
-4. **ZQSD does not work on AZERTY.** The `move_*` actions are bound by `keycode`, not `physical_keycode`. Arrow keys work.
-5. **Minimap carries no heading.** It is a room graph, not a spatial map.
+3. **ZQSD does not work on AZERTY.** The `move_*` actions are bound by `keycode`, not `physical_keycode`. Arrow keys work.
+4. **Minimap carries no heading.** It is a room graph, not a spatial map.
 
 ## Milestones
 
 1. **Navigation shell** — shipped 2026-06-10 (dungeon_world, room_instance, dungeon_player, dungeon_minimap, wall shader)
 2. **Combat integration** — shipped (state machine, overlay, orchestrator decoupled from battle.tscn, followers, enemy walk-in, combat HUD in `dungeon_combat_hud.tscn`)
 3. **Quest & event integration** — shipped (special rooms, interaction, quest marker, exit flow)
-4. **Polish** — open: per-action camera angles, room entry reveal, final lighting, final art
+4. **Polish** — open: room entry reveal, final lighting, final art
+
+## Changelog
+
+- **2026-12-20** — Dungeon combat uses the dynamic combat camera (`BattleCameraDirector`).

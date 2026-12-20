@@ -296,3 +296,54 @@ func test_cleanup_sprites_tolerates_already_freed_sprite() -> void:
 
 	assert_eq(_orch._entity_sprites.size(), 0)
 	world.queue_free()
+
+
+# --- Ready stances and menu return (dynamic camera) ---
+
+const _Stance = preload("res://scenes/battle/ui/battle_sprite.gd").Stance
+
+
+func test_stance_for_category_skill_is_spell() -> void:
+	assert_eq(_orch._stance_for_category(Enums.CombatAction.SKILL), _Stance.SPELL)
+
+
+func test_stance_for_category_defend_is_guard() -> void:
+	assert_eq(_orch._stance_for_category(Enums.CombatAction.DEFEND), _Stance.GUARD)
+
+
+func test_stance_for_category_flee_is_neutral() -> void:
+	assert_eq(_orch._stance_for_category(Enums.CombatAction.FLEE), _Stance.NEUTRAL)
+
+
+func test_stance_for_weapon_by_category() -> void:
+	var bow := ItemData.new()
+	bow.category = Enums.EquipmentCategory.BOW
+	var staff := ItemData.new()
+	staff.category = Enums.EquipmentCategory.STAFF
+	assert_eq(_orch._stance_for_weapon(bow), _Stance.BOW)
+	assert_eq(_orch._stance_for_weapon(staff), _Stance.SPELL)
+	assert_eq(_orch._stance_for_weapon(null), _Stance.MELEE, "No weapon: fists, melee stance")
+
+
+func test_stance_for_skill_physical_keeps_weapon_stance() -> void:
+	var skill := SkillData.new()
+	skill.physical_scaling = 1.5
+	skill.magical_scaling = 0.0
+	assert_eq(_orch._stance_for_skill(skill), _Stance.MELEE)
+
+
+func test_stance_for_skill_magical_is_spell() -> void:
+	var skill := SkillData.new()
+	skill.physical_scaling = 0.0
+	skill.magical_scaling = 1.5
+	assert_eq(_orch._stance_for_skill(skill), _Stance.SPELL)
+
+
+func test_back_during_target_select_returns_to_menu() -> void:
+	_orch._state = _orch.BattleState.TARGET_SELECT
+	_orch._pending_action_type = Enums.CombatAction.ATTACK
+	watch_signals(_orch)
+	_orch._on_menu_returned_to_root()
+	assert_eq(_orch._state, _orch.BattleState.PLAYER_ACTION, "Back leaves target selection")
+	assert_eq(_orch._pending_action_type, -1, "Pending action cleared")
+	assert_signal_emitted(_orch, "action_menu_returned")
