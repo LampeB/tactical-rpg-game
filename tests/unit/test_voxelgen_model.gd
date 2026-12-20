@@ -127,3 +127,58 @@ func test_hall_builds_every_kit_piece() -> void:
 		assert_not_null(scene, "kit piece %s should load" % piece)
 		if scene:
 			scene.free()
+
+
+const WOLF_GLB := "res://assets/voxelgen/enemies/wolf.glb"
+
+
+func test_instantiate_wolf_is_quadruped_rig() -> void:
+	var model: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
+	assert_not_null(model, "the wolf glb should instantiate")
+	if model == null:
+		return
+	assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_QUADRUPED)
+	for battle_name in VoxelGenModel.QUADRUPED_PART_NAMES.values():
+		assert_not_null(model.find_child(battle_name, true, false), "missing part %s" % battle_name)
+	assert_not_null(model.find_child("Head", true, false), "head -> Head")
+	assert_null(model.find_child("RightHandAttach", true, false), "no weapon marker on a creature")
+
+
+func test_kael_is_humanoid_rig() -> void:
+	var model: Node3D = _keep(VoxelGenModel.instantiate(KAEL_GLB)) as Node3D
+	assert_not_null(model)
+	if model:
+		assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_HUMANOID)
+
+
+func test_rig_clip_picks_quadruped_clips() -> void:
+	var wolf: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
+	var kael: Node3D = _keep(VoxelGenModel.instantiate(KAEL_GLB)) as Node3D
+	assert_eq(PoseAnimPlayer.rig_clip(kael, "run"), "run")
+	assert_eq(PoseAnimPlayer.rig_clip(wolf, "run"), "quadruped_run")
+	assert_eq(PoseAnimPlayer.rig_clip(wolf, "attack_slash"), "quadruped_bite")
+	assert_eq(PoseAnimPlayer.rig_clip(wolf, "stance_spell"), "", "no quadruped spell stance")
+	for clip in PoseAnimPlayer.QUADRUPED_CLIPS.values():
+		assert_true(PoseAnimPlayer.has_clip(clip), "clip file %s should exist" % clip)
+	assert_true(PoseAnimPlayer.load_clip("quadruped_bite").get("events", {}).has("hit"),
+			"the bite needs a hit event for the rush attack")
+
+
+func test_wolf_run_moves_the_legs() -> void:
+	var wolf: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
+	var player := PoseAnimPlayer.new()
+	_keep(player)
+	player.bind(wolf)
+	var leg: Node3D = wolf.find_child("FrontLeftLeg", true, false) as Node3D
+	var rest: Basis = leg.transform.basis
+	player.set_clip_data(PoseAnimPlayer.load_clip("quadruped_run"))
+	player.apply_at(0.0)
+	assert_false(leg.transform.basis.is_equal_approx(rest), "the run clip swings the legs")
+
+
+func test_model_animator_detects_quadruped() -> void:
+	var wolf: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
+	var animator := ModelAnimator.new()
+	_keep(animator)
+	animator.setup(wolf)
+	assert_eq(animator._model_type, ModelAnimator.ModelType.QUADRUPED)

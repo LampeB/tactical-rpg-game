@@ -1,0 +1,157 @@
+{
+ "name": "quadruped_bite",
+ "comment": "Four-legged lunge and bite (wolf): crouch, leap, snap the head down on 'hit', back to rest.",
+ "length": 1.0,
+ "events": {
+  "hit": 0.5
+ },
+ "keys": [
+  {
+   "t": 0.0,
+   "pose": {}
+  },
+  {
+   "t": 0.3,
+   "ease": "out",
+   "root": [
+    0,
+    -0.04,
+    -0.12
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     -12,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     -8,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     14,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     10,
+     0,
+     0
+    ],
+    "Body": [
+     6,
+     0,
+     0
+    ],
+    "Head": [
+     -22,
+     0,
+     0
+    ],
+    "Tail": [
+     25,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.5,
+   "ease": "in",
+   "root": [
+    0,
+    0.06,
+    0.45
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     -60,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     -55,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     35,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     40,
+     0,
+     0
+    ],
+    "Body": [
+     -8,
+     0,
+     0
+    ],
+    "Head": [
+     28,
+     0,
+     0
+    ],
+    "Tail": [
+     10,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.62,
+   "ease": "out",
+   "root": [
+    0,
+    0.0,
+    0.42
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     -25,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     -20,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     15,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     20,
+     0,
+     0
+    ],
+    "Body": [
+     3,
+     0,
+     0
+    ],
+    "Head": [
+     32,
+     0,
+     0
+    ],
+    "Tail": [
+     12,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 1.0,
+   "ease": "inout",
+   "pose": {}
+  }
+ ]
+}

@@ -378,7 +378,7 @@ func _pose_clip_for(anim_type: AttackAnimType) -> String:
 	## Keyframed clip (data/animations/) for an attack type, or "" to keep the tweens.
 	match anim_type:
 		AttackAnimType.SLASH, AttackAnimType.BASH, AttackAnimType.LUNGE:
-			return "attack_slash"
+			return PoseAnimPlayer.rig_clip(_model, "attack_slash")
 	return ""
 
 
@@ -405,7 +405,8 @@ func _play_pose_clip(clip_name: String) -> bool:
 func can_rush_attack() -> bool:
 	## True when this sprite can run to its target and strike (keyframed rig + clips).
 	return _model != null and _model.has_meta("pose_rig") \
-		and PoseAnimPlayer.has_clip("run") and PoseAnimPlayer.has_clip("attack_slash")
+		and PoseAnimPlayer.has_clip(PoseAnimPlayer.rig_clip(_model, "run")) \
+		and PoseAnimPlayer.has_clip(PoseAnimPlayer.rig_clip(_model, "attack_slash"))
 
 
 func is_rushing() -> bool:
@@ -434,7 +435,7 @@ func rush_attack(target: Node3D) -> void:
 	var run_time: float = maxf(home.distance_to(strike_pos) / RUSH_SPEED, 0.25)
 
 	# 1. turn toward the target and run
-	_pose_player.play("run", 0.15)
+	_pose_player.play(PoseAnimPlayer.rig_clip(_model, "run"), 0.15)
 	var tw := create_tween()
 	tw.tween_property(_model, "rotation:y", _closest_angle(home_yaw, yaw_to), RUSH_TURN_TIME)
 	tw.parallel().tween_property(self, "global_position", strike_pos, run_time) \
@@ -447,13 +448,13 @@ func rush_attack(target: Node3D) -> void:
 		if ev == "hit":
 			attack_hit.emit()
 	_pose_player.event_fired.connect(on_event)
-	_pose_player.play("attack_slash", 0.08)
+	_pose_player.play(PoseAnimPlayer.rig_clip(_model, "attack_slash"), 0.08)
 	await _pose_player.finished
 	_pose_player.event_fired.disconnect(on_event)
 
 	# 3. turn around, run home, face the enemies again
 	rush_returning.emit()
-	_pose_player.play("run", 0.12)
+	_pose_player.play(PoseAnimPlayer.rig_clip(_model, "run"), 0.12)
 	var back_yaw: float = _closest_angle(_model.rotation.y, yaw_to + PI)
 	var tw2 := create_tween()
 	tw2.tween_property(_model, "rotation:y", back_yaw, RUSH_TURN_TIME)
@@ -953,8 +954,8 @@ func set_stance(stance: Stance) -> void:
 	if stance == Stance.NEUTRAL:
 		_stop_stance_clip()
 		return
-	var clip: String = STANCE_CLIPS.get(stance, "")
-	if not PoseAnimPlayer.has_clip(clip):
+	var clip: String = PoseAnimPlayer.rig_clip(_model, STANCE_CLIPS.get(stance, ""))
+	if clip.is_empty() or not PoseAnimPlayer.has_clip(clip):
 		return
 	if _pose_player == null:
 		_pose_player = PoseAnimPlayer.new()

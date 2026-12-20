@@ -1,0 +1,143 @@
+{
+ "name": "quadruped_stance",
+ "comment": "Four-legged ready stance (wolf): head low, tail down, slight crouch. Loops.",
+ "length": 2.0,
+ "loop": true,
+ "keys": [
+  {
+   "t": 0.0,
+   "root": [
+    0,
+    -0.03,
+    0
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     -8,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     -6,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     8,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     6,
+     0,
+     0
+    ],
+    "Body": [
+     5,
+     0,
+     0
+    ],
+    "Head": [
+     12,
+     0,
+     0
+    ],
+    "Tail": [
+     -12,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 1.0,
+   "root": [
+    0,
+    -0.04,
+    0
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     -8,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     -6,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     8,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     6,
+     0,
+     0
+    ],
+    "Body": [
+     5,
+     0,
+     0
+    ],
+    "Head": [
+     15,
+     0,
+     0
+    ],
+    "Tail": [
+     -12,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 2.0,
+   "root": [
+    0,
+    -0.03,
+    0
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     -8,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     -6,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     8,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     6,
+     0,
+     0
+    ],
+    "Body": [
+     5,
+     0,
+     0
+    ],
+    "Head": [
+     12,
+     0,
+     0
+    ],
+    "Tail": [
+     -12,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

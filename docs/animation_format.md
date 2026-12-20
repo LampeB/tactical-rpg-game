@@ -33,6 +33,27 @@ checked with the preview tool (`tools/anim_preview/`).
 `Hip, Chest, Neck, Head, LeftArm, LeftForearm, LeftHand, RightArm, RightForearm,
 RightHand, LeftThigh, LeftLeg, LeftFoot, RightThigh, RightLeg, RightFoot`.
 
+### Four-legged creatures
+
+`VoxelGenModel.prepare` renames a creature's VoxelGen parts (`body`, `tail`, `leg_fl`,
+`leg_fr`, `leg_bl`, `leg_br`, plus `head`) to `Body, Tail, FrontLeftLeg, FrontRightLeg,
+BackLeftLeg, BackRightLeg, Head` and sets the model meta `rig` to `quadruped` (`humanoid`
+for bodies). Legs are one piece: x < 0 swings a leg forward, x > 0 back. `Body` and
+`Head`: x > 0 dips the nose. `Tail`: x > 0 lifts it, y wags it.
+
+The battle asks for clips by their humanoid name; `PoseAnimPlayer.rig_clip(model, name)`
+gives the clip to play on that rig (`PoseAnimPlayer.QUADRUPED_CLIPS`):
+
+| Humanoid clip | Quadruped clip |
+|---|---|
+| `run` | `quadruped_run` (gallop, loops) |
+| `attack_slash` | `quadruped_bite` (crouch, leap, bite on `hit`) |
+| `stance_melee`, `stance_guard` | `quadruped_stance` (head low, loops) |
+
+A name with no quadruped version (spell and bow stances) plays nothing. Outside clips,
+`ModelAnimator` gives a quadruped a trot (diagonal legs together), breathing and a tail
+wag.
+
 ## Conventions (model faces +Z, Y up)
 
 Arm and leg angles are measured from the limb hanging **straight down**, whatever the
@@ -58,6 +79,8 @@ godot --path . res://tools/anim_preview/anim_preview.tscn -- --anim=attack_slash
     --model=../VoxelGen/godot/assets/innkeeper.glb --sword --out=build/anim
 ```
 
+A creature: `--anim=quadruped_bite --model=res://assets/voxelgen/enemies/wolf.glb`.
+
 Writes `<anim>_sheet.png`: side view (top) and three-quarter view (bottom), one column per
 sampled time plus one per event. Video: add `--write-movie out.avi --fixed-fps 30` before
 `--` and `--play [--view=0|1]` after it.
@@ -79,3 +102,7 @@ back. The damage, popups and hurt reaction are applied on the `hit` event of the
 (`scenes/battle/attack_cinematic.gd`) drives the camera meanwhile: over-the-shoulder
 chase, a shot of the blow picked so that no other combatant blocks it, a short hitstop
 and shake on the hit, then it follows the attacker back.
+
+## Changelog
+
+- **2026-12-20** — four-legged rigs: quadruped part names, `rig` meta, `rig_clip` and the wolf clips (`quadruped_run`, `quadruped_bite`, `quadruped_stance`).

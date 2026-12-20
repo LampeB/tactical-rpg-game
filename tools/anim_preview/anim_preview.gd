@@ -9,15 +9,9 @@ extends Node3D
 ##   Writes <out>/<anim>_sheet.png and quits.
 ## Video: add --write-movie <file.avi> --fixed-fps 30 before "--" and pass --play:
 ##   the clip is played twice in real time, then the tool quits.
-## A .glb model is loaded at runtime (VoxelGen parts are renamed to the battle names).
+## A .glb model is loaded at runtime (VoxelGen parts are renamed to the battle names,
+## humanoid or four-legged, by VoxelGenModel.prepare).
 
-const VOXELGEN_PARTS := {
-	"hips": "Hip", "torso": "Chest", "neck": "Neck", "head": "Head",
-	"upper_arm_l": "LeftArm", "lower_arm_l": "LeftForearm", "hand_l": "LeftHand",
-	"upper_arm_r": "RightArm", "lower_arm_r": "RightForearm", "hand_r": "RightHand",
-	"upper_leg_l": "LeftThigh", "lower_leg_l": "LeftLeg", "foot_l": "LeftFoot",
-	"upper_leg_r": "RightThigh", "lower_leg_r": "RightLeg", "foot_r": "RightFoot",
-}
 const CELL := Vector2i(360, 440)
 
 var _args: Dictionary = {}
@@ -120,10 +114,7 @@ func _load_model(path: String) -> Node3D:
 		push_error("[AnimPreview] cannot load " + path)
 		return CSGCharacterFactory.create_humanoid(Color(0.6, 0.55, 0.5))
 	var root: Node3D = doc.generate_scene(state) as Node3D
-	for src in VOXELGEN_PARTS:
-		var part: Node = root.find_child(src, true, false)
-		if part:
-			part.name = VOXELGEN_PARTS[src]
+	VoxelGenModel.prepare(root)  # battle part names (humanoid or four-legged)
 	return root
 
 

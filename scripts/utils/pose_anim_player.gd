@@ -47,7 +47,18 @@ const PARTS: Array[String] = [
 	"Hip", "Chest", "Neck", "Head",
 	"LeftArm", "LeftForearm", "LeftHand", "RightArm", "RightForearm", "RightHand",
 	"LeftThigh", "LeftLeg", "LeftFoot", "RightThigh", "RightLeg", "RightFoot",
+	# four-legged creatures (VoxelGenModel.QUADRUPED_PART_NAMES); Head is shared
+	"Body", "Tail", "FrontLeftLeg", "FrontRightLeg", "BackLeftLeg", "BackRightLeg",
 ]
+
+## Clip used on a four-legged rig for each humanoid clip name. A name missing here
+## has no quadruped version (rig_clip returns "").
+const QUADRUPED_CLIPS: Dictionary = {
+	"run": "quadruped_run",
+	"attack_slash": "quadruped_bite",
+	"stance_melee": "quadruped_stance",
+	"stance_guard": "quadruped_stance",
+}
 
 ## Grip point in the hand (hand pivot is at the wrist) and weapon orientation.
 const HAND_GRIP_OFFSET := Vector3(0, -0.07, 0)
@@ -140,6 +151,14 @@ static func _socket(node: Node, socket_name: String) -> Variant:
 		if sockets is Dictionary and (sockets as Dictionary).has(socket_name):
 			return (sockets as Dictionary)[socket_name]
 	return null
+
+
+static func rig_clip(model: Node, clip_name: String) -> String:
+	## The clip to play on `model` for a humanoid clip name: the quadruped version on a
+	## four-legged rig (meta "rig" == "quadruped"), else the name itself.
+	if model != null and String(model.get_meta("rig", "")) == "quadruped":
+		return String(QUADRUPED_CLIPS.get(clip_name, ""))
+	return clip_name
 
 
 static func has_clip(clip_name: String) -> bool:
