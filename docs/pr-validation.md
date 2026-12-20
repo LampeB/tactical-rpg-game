@@ -148,8 +148,12 @@ branch protection) on `main` that requires a pull request, requires the
 deletion. Thomas sets it in the repository settings (Settings → Rules →
 Rulesets); until then the gate is an instruction only.
 
-The session that prepares the PR never merges on its own: Thomas (or the
-coordinator on his request) merges.
+Claude merges, not Thomas ([decision](decisions/2026-12-20-claude-merges.md)):
+once the conditions above hold on the head commit, the session that prepared
+the PR asks Thomas for the go on that PR and then merges it with a merge
+commit. A go given before the conditions hold, or before a newer commit, does
+not count: Claude asks again. Claude never merges a PR whose conditions are
+not met.
 
 ## Executable safeguards
 
@@ -167,3 +171,4 @@ file itself comes from the PR, which is why `.github/` changes are reviewed.
 ### Changelog
 
 - **2026-12-19** — Created.
+- **2026-12-20** — Claude merges after Thomas's go for each PR ([decision](decisions/2026-12-20-claude-merges.md)).

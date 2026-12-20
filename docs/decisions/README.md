@@ -13,3 +13,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-19 | [Alpha plan: scope, asset pipeline, repo weight, release](2026-12-19-alpha-plan.md) |
 | 2026-12-19 | [Docs in the repo, PR workflow with AI reviewers](2026-12-19-repo-docs-and-pr-workflow.md) |
 | 2026-12-19 | [Third-person camera everywhere, dungeon included (hub stays a menu)](2026-12-19-third-person-everywhere.md) |
+| 2026-12-20 | [Claude merges the pull requests](2026-12-20-claude-merges.md) |

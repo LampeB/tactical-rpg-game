@@ -81,7 +81,12 @@ short:
 - the PR body opens with the review table; the `PR / Review report` CI check
   reads it;
 - merge needs two clean passes in a row on the head commit, CI green and the
-  PR conversations resolved. Any new commit restarts the count.
+  PR conversations resolved. Any new commit restarts the count;
+- Claude merges, with a merge commit, only once those conditions hold on the
+  head commit and Thomas has then given the go for that PR: the go is asked
+  for after the conditions hold, and any new commit voids an earlier go
+  ([decision](docs/decisions/2026-12-20-claude-merges.md)). Claude never
+  merges a PR whose conditions are not met.
 
 ## Tasks (Notion)
 
@@ -100,8 +105,8 @@ repository.
   `Total tasks` and `Last updated` header lines).
 - Without being asked, the only Notion write allowed is setting a task to
   In Progress when you start it (or creating it In Progress if none exists).
-  The session that prepared a PR marks its tasks Done once Thomas has merged
-  it, or when Thomas asks.
+  The session that prepared a PR marks its tasks Done once the PR is merged,
+  or when Thomas asks.
 - A bug or follow-up found during work goes under "Known gaps" in
   `PROJECT_STATUS.md` (in the same PR), or becomes a Notion Todo task when
   Thomas asks.
@@ -121,7 +126,9 @@ Carried over from the former `tools/workflow.yaml` (2026-12-19):
 ## Never without being asked
 
 - Commit, push or open a PR unless Thomas explicitly asks for it.
-- Merge a PR, rewrite Git history, force-push, or delete a branch.
+- Merge a PR without Thomas's go, given for that PR after its merge
+  conditions hold on the head commit.
+- Rewrite Git history, force-push, or delete a branch.
 - Spend money (paid APIs such as the VoxelGen API agent).
 - Commit a secret: `.mcp.json`, `.codex/config.toml`,
   `.claude/settings.local.json`, `.env` are local only and ignored.

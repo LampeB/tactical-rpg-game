@@ -38,8 +38,8 @@ parallel with **Phase 2 — VoxelGen for the game**.
 - [ ] Protect `main` on GitHub (ruleset requiring a PR and the two CI
       checks, see [pr-validation.md](docs/pr-validation.md#merge-conditions)):
       Thomas, in the repository settings.
-- [ ] Remove the Sukuna model (no rights) and replace Kael's model with a
-      VoxelGen body.
+- [x] Remove the Sukuna model (no rights) and replace Kael's model with the
+      VoxelGen `body_warrior` (2026-12-20).
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
 - [ ] Dead code: 12 terrain scripts, `DayNightCycle` autoload, dead EventBus
@@ -50,7 +50,7 @@ parallel with **Phase 2 — VoxelGen for the game**.
       `[TURN]` / `[STATUS]` lines, missing `data/chests/`.
 - [ ] Out-of-scope Notion tasks set to Canceled.
 - [ ] Music in OGG, Git LFS, one history rewrite (needs Thomas's go at that
-      moment).
+      moment). LFS also takes `assets/voxelgen/**/*.glb`.
 
 ## What works today
 
@@ -63,7 +63,8 @@ parallel with **Phase 2 — VoxelGen for the game**.
   today; reached from the travel map after accepting a quest or task on the
   guild board, not from missions.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
-  (attacker runs to the target, the camera follows) for VoxelGen rigs.
+  (attacker runs to the target, the camera follows) for VoxelGen rigs;
+  in real battles this now includes Kael.
 - Dynamic combat camera in both the classic battle scene and the dungeon
   combat: the shot changes while browsing the menu, choosing a target and
   during attacks; heroes take a ready stance for the hovered action
@@ -71,7 +72,7 @@ parallel with **Phase 2 — VoxelGen for the game**.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 409 tests, all passing (2026-12-20).
+- GUT: the runner reports 414 tests, all passing (2026-12-20).
 
 ## Next (Phase 3, already known)
 
@@ -89,14 +90,15 @@ parallel with **Phase 2 — VoxelGen for the game**.
   2026-10-26).
 - Missions do not launch a dungeon; no boss room; no unlock conditions.
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
-- In-game models still come from the old pipeline; Kael uses a model with no
-  rights.
+- In-game models still come from the old pipeline except Kael (VoxelGen
+  `body_warrior`); Lyra, Vex, enemies and NPCs are legacy. The VoxelGen
+  surface shader is not applied to in-game VoxelGen models yet.
 - Debug buttons are visible in the menus.
 
 ## Open questions
 
 - Character density (1/128 or 1/64 m per voxel): to measure in combat
-  (decision 3).
+  (decision 3). Kael ships at 1/128 until then.
 - Who the 3 to 5 new playable characters are.
 - The 5 missions and the short story that links them.
 
