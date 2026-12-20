@@ -84,7 +84,11 @@ sharing an edge put their walls back to back (the 4 m doorway is left open
 and framed by two `pillar`s), a `pillar` at each outer corner, and two
 `torch`es with one warm light on the inner face of each edge. Each piece type is one
 `MultiMeshInstance3D` per room, so a room costs a handful of draw calls.
-Collision stays as plain boxes under the room's `StaticBody3D`. Vault and
+Collision stays as plain boxes under the room's `StaticBody3D`; each wall box
+runs from the edge to `WALL_COLLISION_DEPTH` (0.7 m) inside, deeper than the
+deepest kit piece (torch tip, about 0.64 m), so the first-person camera never
+enters a wall mesh. Door and corner pillars get small per-side offsets so the
+pillars of two neighbouring rooms never share a face (no z-fighting). Vault and
 cache rooms use the VoxelGen chests and barrels. The other room props
 (lectern, counter, bedroll, basin, altar, table, banner, rune disc, campfire)
 are still code-built until VoxelGen generates them. The old `.vox` kit is in

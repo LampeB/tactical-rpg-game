@@ -25,6 +25,10 @@ const FLOOR_TILE_Y := -0.2
 const KIT_WALL_HALF := 0.25
 ## Half the kit pillar width (0.625 m).
 const KIT_PILLAR_HALF := 0.3125
+## Wall collision depth, measured inward from the room edge. It covers the kit
+## row (0.5 m), the pillars (0.5625 m) and the torches (about 0.64 m), so the
+## first-person camera on the capsule axis never ends up inside a wall mesh.
+const WALL_COLLISION_DEPTH := 0.7
 
 ## Mesh of each kit piece, loaded once and shared by every room.
 static var _kit_meshes: Dictionary = {}
@@ -423,10 +427,13 @@ func _build_walls(door_specs: Array) -> void:
 	var x1: float = (_footprint.x - 1) * ROOM_SIZE + half
 	var z0: float = -half
 	var z1: float = (_footprint.y - 1) * ROOM_SIZE + half
+	# each corner gets its own small extra inset, so the pillars of two rooms
+	# meeting at a corner never share a face plane (no z-fighting)
 	var k: float = KIT_WALL_HALF
-	for corner in [Vector3(x0 + k, 0, z0 + k), Vector3(x1 - k, 0, z0 + k),
-			Vector3(x0 + k, 0, z1 - k), Vector3(x1 - k, 0, z1 - k)]:
-		_kit_at("pillar", corner, 0.0)
+	_kit_at("pillar", Vector3(x0 + k, 0, z0 + k), 0.0)
+	_kit_at("pillar", Vector3(x1 - k - 0.01, 0, z0 + k + 0.01), 0.0)
+	_kit_at("pillar", Vector3(x0 + k + 0.02, 0, z1 - k - 0.02), 0.0)
+	_kit_at("pillar", Vector3(x1 - k - 0.03, 0, z1 - k - 0.03), 0.0)
 
 
 static func _has_door(door_specs: Array, side: String, offset: int) -> bool:
@@ -447,18 +454,21 @@ func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: floa
 	var cy  := WALL_HEIGHT / 2.0
 	var pos := Vector3(center.x, cy, center.z)
 	var axis := Vector3(1, 0, 0) if along_x else Vector3(0, 0, 1)
-	var thick := Vector3(ROOM_SIZE, WALL_HEIGHT, WALL_THICK) if along_x \
-		else Vector3(WALL_THICK, WALL_HEIGHT, ROOM_SIZE)
-	var seg_size := Vector3(seg, WALL_HEIGHT, WALL_THICK) if along_x \
-		else Vector3(WALL_THICK, WALL_HEIGHT, seg)
+	var inward := Vector3(sin(facing), 0, cos(facing))
+	# collision: from the edge to WALL_COLLISION_DEPTH inside, matching the kit
+	var d := WALL_COLLISION_DEPTH
+	var thick := Vector3(ROOM_SIZE, WALL_HEIGHT, d) if along_x \
+		else Vector3(d, WALL_HEIGHT, ROOM_SIZE)
+	var seg_size := Vector3(seg, WALL_HEIGHT, d) if along_x \
+		else Vector3(d, WALL_HEIGHT, seg)
+	var col_pos := pos + inward * (d / 2.0)
 	if has_door:
-		_add_collision(pos - axis * off, seg_size)
-		_add_collision(pos + axis * off, seg_size)
+		_add_collision(col_pos - axis * off, seg_size)
+		_add_collision(col_pos + axis * off, seg_size)
 	else:
-		_add_collision(pos, thick)
+		_add_collision(col_pos, thick)
 	# visual: 2 m wall segments just inside the edge, skipping the door slots
 	var half := ROOM_SIZE / 2.0
-	var inward := Vector3(sin(facing), 0, cos(facing))
 	var row := Vector3(center.x, 0.0, center.z) + inward * KIT_WALL_HALF
 	var slots: int = int(ROOM_SIZE / KIT_STEP)
 	for i in range(slots):
@@ -467,8 +477,11 @@ func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: floa
 			continue
 		_kit_at("wall_segment", row + axis * t, facing)
 	if has_door:
-		# door frame pillars stand just outside the 4 m opening
-		var frame: float = DOOR_WIDTH / 2.0 + KIT_PILLAR_HALF
+		# door frame pillars stand at the 4 m opening, nudged a few cm into it so
+		# their jamb face is not coplanar with the wall end. The two rooms of a
+		# shared doorway use different nudges so their pillars never share a face.
+		var nudge: float = 0.02 if (facing > -0.1 and facing < PI / 2.0 + 0.1) else 0.04
+		var frame: float = DOOR_WIDTH / 2.0 + KIT_PILLAR_HALF - nudge
 		_kit_at("pillar", row - axis * frame, 0.0)
 		_kit_at("pillar", row + axis * frame, 0.0)
 	# two torches on the inner face, a quarter of the way from each end,
@@ -480,7 +493,8 @@ func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: floa
 	light.position = face + inward * 0.5 + Vector3(0, 0.5, 0)
 	light.light_color = Color(1.0, 0.62, 0.32)
 	light.light_energy = 1.6
-	light.omni_range = 11.0
+	# short range: the light must not reach the next room through the wall
+	light.omni_range = 7.0
 	add_child(light)
 
 
@@ -563,7 +577,7 @@ static func kit_mesh(piece: String) -> Mesh:
 static func _kit_scene(piece: String) -> PackedScene:
 	var path: String = KIT_DIR + piece + ".glb"
 	if not ResourceLoader.exists(path):
-		push_warning("[RoomInstance] missing kit piece: %s" % path)
+		DebugLogger.log_warn("missing kit piece: %s" % path, "RoomInstance")
 		return null
 	return load(path) as PackedScene
 

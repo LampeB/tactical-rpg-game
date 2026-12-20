@@ -3,6 +3,12 @@ extends GutTest
 ## piece type) and keeps box collision for floors and walls.
 
 const RoomInstanceScene = preload("res://scenes/dungeon_world/room_instance.tscn")
+const DungeonPlayer = preload("res://scenes/dungeon_world/dungeon_player.gd")
+## Deepest kit piece from the room edge: the torch tip (row inset 0.5 m +
+## torch offset 0.11 m + half its depth, measured from torch.glb).
+const VISUAL_DEPTH := 0.64
+## First-person camera near plane (dungeon_world.gd).
+const CAMERA_NEAR := 0.05
 
 
 func _room(room_type: int, footprint: Vector2i, doors: Array) -> Node3D:
@@ -81,6 +87,51 @@ func test_neighbour_rooms_do_not_overlap_their_walls() -> void:
 			var key: String = "%.2f,%.2f" % [origin.x, origin.z]
 			assert_false(seen.has(key), "two wall segments drawn at %s" % key)
 			seen[key] = true
+
+
+func test_wall_collision_keeps_the_camera_out_of_the_kit() -> void:
+	# The camera sits on the capsule axis, so it stops CAP_R in front of the
+	# collision face. That must stay in front of every kit mesh.
+	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "E", "offset": 0}])
+	var half: float = inst.ROOM_SIZE / 2.0
+	var walls: int = 0
+	for col in inst._body.get_children():
+		var box: BoxShape3D = (col as CollisionShape3D).shape as BoxShape3D
+		var p: Vector3 = (col as CollisionShape3D).position
+		var inner: float
+		if box.size.z < box.size.x and box.size.z < 1.0:
+			inner = half - absf(p.z) + box.size.z / 2.0
+		elif box.size.x < 1.0:
+			inner = half - absf(p.x) + box.size.x / 2.0
+		else:
+			continue  # floor
+		walls += 1
+		assert_true(inner + DungeonPlayer.CAP_R >= VISUAL_DEPTH + CAMERA_NEAR,
+			"wall collision face %.2f m from the edge lets the camera into the wall" % inner)
+	assert_eq(walls, 5)
+
+
+func test_shared_doorway_pillars_do_not_share_faces() -> void:
+	# Room B sits east of room A with a shared doorway; their door pillars
+	# must sit at different positions along the edge.
+	var a: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "E", "offset": 0}])
+	var b: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "W", "offset": 0}])
+	b.position = Vector3(a.ROOM_SIZE, 0, 0)
+	# only the pillars along the shared edge (A's east side, B's west side)
+	var half: float = a.ROOM_SIZE / 2.0
+	var along_a: Array = []
+	for x in a._kit_batches["pillar"]:
+		var o: Vector3 = (x as Transform3D).origin
+		if o.x > half - 1.0:
+			along_a.append(snappedf(o.z, 0.001))
+	var checked: int = 0
+	for x in b._kit_batches["pillar"]:
+		var o: Vector3 = (x as Transform3D).origin
+		if o.x < -half + 1.0:
+			checked += 1
+			var z: float = snappedf(o.z, 0.001)
+			assert_false(along_a.has(z), "pillars of both rooms share the plane z=%.3f" % z)
+	assert_eq(checked, 4, "2 corner + 2 door pillars on B's west edge")
 
 
 func test_cache_uses_voxelgen_chests_and_barrels() -> void:

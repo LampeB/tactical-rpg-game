@@ -203,6 +203,8 @@ func _process(delta: float) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_check_room_entry()
 	_check_interact_prompt()
+	# No material reads this since the kit walls (PR 7); it stays for the
+	# planned Phase 3 wall fade (dungeon_wall.gdshader).
 	RenderingServer.global_shader_parameter_set("dungeon_player_pos", _player.global_position)
 
 
