@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="DungeonGenTemplate" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_gen_template.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dungeon/dungeon_gen_room_entry.gd" id="2"]
+
+[sub_resource type="Resource" id="entry_rest"]
+script = ExtResource("2")
+room_type = 7
+generation_mode = 2
+count = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="entry_shrine"]
+script = ExtResource("2")
+room_type = 9
+generation_mode = 2
+count = 1
+chance = 0.5
+
+[sub_resource type="Resource" id="entry_cure"]
+script = ExtResource("2")
+room_type = 8
+generation_mode = 2
+count = 1
+chance = 0.5
+
+[resource]
+script = ExtResource("1")
+display_name = "Moonberry Forest"
+dungeon_type = 2
+description = "A dense forest where moonberries grow deep in the undergrowth."
+room_names = Array[String](["Mossy Hollow", "Berry Thicket", "Deep Grove", "Sunlit Glade", "Fern Gully", "Tangled Path", "Silent Stand", "Bramble Knot", "Shaded Dip"])
+spine_min = 5
+spine_max = 7
+quest_combats = 2
+encounters = Array[String](["encounter_forest_elemental"])
+boss_encounter = ""
+collect_item = "moonberry"
+collect_total = 5
+collect_rooms = 3
+room_manifest = Array[DungeonGenRoomEntry]([SubResource("entry_rest"), SubResource("entry_shrine"), SubResource("entry_cure")])
+large_room_chance = 0.5
+vault_chance = 0.25

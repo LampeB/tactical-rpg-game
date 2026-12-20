@@ -1,8 +1,49 @@
-[gd_resource type="Resource" script_class="NpcData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="NpcData" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "bard"
+text = "Well met, traveler! I am Finnick, wandering bard and collector of tales."
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "bard"
+text = "I've traveled from the frozen peaks to the sun-scorched deserts, and every land has a story worth telling."
+
+[sub_resource type="Resource" id="line_g2"]
+script = ExtResource("4")
+speaker_npc_id = "bard"
+text = "Care to hear one?"
+
+[sub_resource type="Resource" id="line_s0"]
+script = ExtResource("4")
+speaker_npc_id = "bard"
+text = "*clears throat*"
+
+[sub_resource type="Resource" id="line_s1"]
+script = ExtResource("4")
+speaker_npc_id = "bard"
+text = "In shadows deep where wraiths do creep, and trolls guard ancient stone..."
+
+[sub_resource type="Resource" id="line_s2"]
+script = ExtResource("4")
+speaker_npc_id = "bard"
+text = "A hero walked with blade in hand, to claim a land unknown!"
+
+[sub_resource type="Resource" id="line_s3"]
+script = ExtResource("4")
+speaker_npc_id = "bard"
+text = "Through goblin's den and spider's web, past forests dark and cold..."
+
+[sub_resource type="Resource" id="line_s4"]
+script = ExtResource("4")
+speaker_npc_id = "bard"
+text = "They fought with fire and heart's desire, for glory and for gold!"
 
 [sub_resource type="Resource" id="choice_song"]
 script = ExtResource("3")
@@ -22,13 +63,13 @@ action = "end"
 [sub_resource type="Resource" id="conv_greeting"]
 script = ExtResource("2")
 id = "greeting"
-lines = ["Well met, traveler! I am Finnick, wandering bard and collector of tales.", "I've traveled from the frozen peaks to the sun-scorched deserts, and every land has a story worth telling.", "Care to hear one?"]
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1"), SubResource("line_g2")])
 choices = [SubResource("choice_song"), SubResource("choice_bye")]
 
 [sub_resource type="Resource" id="conv_song"]
 script = ExtResource("2")
 id = "song"
-lines = ["*clears throat*", "In shadows deep where wraiths do creep, and trolls guard ancient stone...", "A hero walked with blade in hand, to claim a land unknown!", "Through goblin's den and spider's web, past forests dark and cold...", "They fought with fire and heart's desire, for glory and for gold!"]
+lines = Array[DialogueLine]([SubResource("line_s0"), SubResource("line_s1"), SubResource("line_s2"), SubResource("line_s3"), SubResource("line_s4")])
 choices = [SubResource("choice_song_bye")]
 
 [resource]

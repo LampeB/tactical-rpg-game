@@ -87,6 +87,10 @@ extends Resource
 @export_group("Economy")
 @export var base_price: int = 10
 
+@export_group("Quest")
+## If true, this item goes to the party's quest_items pocket instead of the grid inventory.
+@export var is_quest_item: bool = false
+
 func get_sell_price() -> int:
 	return int(base_price * 0.5)
 

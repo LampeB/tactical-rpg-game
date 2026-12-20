@@ -31,24 +31,34 @@ var character_vitals: Dictionary = {}
 ## purchased_cells holds every Vector2i cell the player individually unlocked.
 var backpack_states: Dictionary = {}
 
+## Quest items collected by the party. Not stored in the grid inventory.
+## Key: item_id (String) -> count (int).
+var quest_items: Dictionary = {}
+
 func add_to_roster(character: CharacterData) -> bool:
 	if roster.size() >= Constants.MAX_ROSTER_SIZE:
 		return false
 	if roster.has(character.id):
 		return false
-	roster[character.id] = character
+	# Store a duplicate — roster stats are save-local and may be permanently
+	# mutated (Deviled Bargain stat costs, future level-ups). Storing the
+	# shared CharacterDatabase resource would leak mutations into other
+	# games/saves. Shallow duplicate is intentional: nested resources
+	# (skills, models, grid templates) are never mutated per character.
+	var copy: CharacterData = character.duplicate() as CharacterData
+	roster[copy.id] = copy
 	# Create persistent grid inventory with tier-aware template.
-	if not grid_inventories.has(character.id):
-		var bp_state := get_or_init_backpack_state(character)
-		if not character.backpack_tiers.is_empty():
-			var tpl := BackpackUpgradeSystem.build_grid_template(character, bp_state)
-			grid_inventories[character.id] = GridInventory.new(tpl)
-		elif character.grid_template:
-			grid_inventories[character.id] = GridInventory.new(character.grid_template)
+	if not grid_inventories.has(copy.id):
+		var bp_state := get_or_init_backpack_state(copy)
+		if not copy.backpack_tiers.is_empty():
+			var tpl := BackpackUpgradeSystem.build_grid_template(copy, bp_state)
+			grid_inventories[copy.id] = GridInventory.new(tpl)
+		elif copy.grid_template:
+			grid_inventories[copy.id] = GridInventory.new(copy.grid_template)
 	roster_changed.emit()
 	# Auto-add to squad if there's room
 	if squad.size() < Constants.MAX_SQUAD_SIZE:
-		squad.append(character.id)
+		squad.append(copy.id)
 		squad_changed.emit()
 	return true
 
@@ -115,6 +125,23 @@ func remove_from_stash(item: ItemData) -> void:
 
 func get_stash_size() -> int:
 	return stash.size()
+
+
+# === Quest Items ===
+
+func add_quest_item(item_id: String, qty: int = 1) -> void:
+	quest_items[item_id] = quest_items.get(item_id, 0) + qty
+
+func remove_quest_item(item_id: String, qty: int = 1) -> void:
+	var current: int = quest_items.get(item_id, 0)
+	var remaining: int = current - qty
+	if remaining <= 0:
+		quest_items.erase(item_id)
+	else:
+		quest_items[item_id] = remaining
+
+func get_quest_item_count(item_id: String) -> int:
+	return quest_items.get(item_id, 0)
 
 
 # === Passive Skill Tree ===

@@ -639,7 +639,9 @@ func _build_conversation_card(npc: NpcData, conv: DialogueConversation, conv_idx
 	var add_line_btn := Button.new()
 	add_line_btn.text = "+ Add Line"
 	add_line_btn.pressed.connect(func() -> void:
-		conv.lines.append("New dialogue line...")
+		var new_line := DialogueLine.new()
+		new_line.text = "New dialogue line..."
+		conv.lines.append(new_line)
 		_mark_dirty(npc.id)
 		_rebuild_property_panel()
 	)
@@ -682,12 +684,12 @@ func _build_line_editor(npc: NpcData, conv: DialogueConversation, line_idx: int,
 	line_row.add_child(line_num)
 
 	var text_edit := TextEdit.new()
-	text_edit.text = conv.lines[line_idx]
+	text_edit.text = conv.lines[line_idx].text
 	text_edit.custom_minimum_size.y = 50
 	text_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	text_edit.text_changed.connect(func() -> void:
-		conv.lines[line_idx] = text_edit.text
+		conv.lines[line_idx].text = text_edit.text
 		_mark_dirty(npc.id)
 	)
 	line_row.add_child(text_edit)

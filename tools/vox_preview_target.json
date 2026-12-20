@@ -1,0 +1,5 @@
+{
+  "vox_path": "res://assets/voxels/kit_mesh/wall_straight_a.obj",
+  "voxel_size": 0.025,
+  "note": "Rewritten between iterations to point the preview at another model. Accepts .vox (raw voxel grid) or .obj/.glb (offline greedy-meshed asset)."
+}

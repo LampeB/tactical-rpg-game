@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_ifw14"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_fxv4b"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_1yvcg"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_rj0om"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_5eoc1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/rod.png" id="6_8fkuk"]
+[ext_resource type="Resource" path="res://data/skills/fire_bolt_iii.tres" id="7_agtce"]
+
+[sub_resource type="Resource" id="Resource_kzftg"]
+script = ExtResource("3_1yvcg")
+stat = 6
+value = 27.0
+
+[resource]
+script = ExtResource("1_ifw14")
+id = "rod_epic"
+display_name = "Rod"
+description = "A sturdy rod infused with arcane resonance."
+icon = ExtResource("6_8fkuk")
+category = 3
+rarity = 5
+hand_slots_required = 1
+armor_slot = 3
+shape = ExtResource("5_5eoc1")
+stat_modifiers = Array[ExtResource("3_1yvcg")]([SubResource("Resource_kzftg")])
+magical_power = 18
+base_price = 242

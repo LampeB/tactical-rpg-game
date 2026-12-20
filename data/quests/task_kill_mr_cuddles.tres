@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/quest_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/quest_objective.gd" id="2"]
+
+[sub_resource type="Resource" id="obj_boss"]
+script = ExtResource("2")
+objective_type = 4
+description = "Kill Mr. Cuddles"
+target_id = "minotaur"
+target_count = 1
+
+[resource]
+script = ExtResource("1")
+id = "task_kill_mr_cuddles"
+display_name = "Kill Mr. Cuddles"
+description = "A minotaur — inexplicably named Mr. Cuddles by the stable hands — has taken up residence in the manor gardens. It is not cuddly. Remove it."
+objectives = [SubResource("obj_boss")]
+reward_gold = 40
+reward_xp = 30
+quest_giver_npc_id = ""
+turn_in_npc_id = ""
+is_main_quest = false
+is_repeatable = true
+auto_accept = false
+dungeon_template = "garden"

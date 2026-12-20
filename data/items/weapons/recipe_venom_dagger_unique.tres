@@ -12,6 +12,6 @@ id = "recipe_venom_dagger_unique"
 display_name = "Blueprint: Venomfang"
 description = "Instructions for coating a blade with concentrated poison. Bring this to a blacksmith."
 item_type = 5
-rarity = 5
+rarity = 8
 shape = ExtResource("2_pge0m")
 base_price = 288

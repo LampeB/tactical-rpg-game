@@ -1,0 +1,312 @@
+# Dungeon World System — Design Spec
+
+> Migrated from Notion on 2026-12-19. Earlier history is in the Notion page and in Git.
+> The isometric navigation design (June 2026) was replaced by first-person
+> navigation on 2026-10-26; the superseded parts are summarised, not kept in full.
+> **Decided 2026-12-19: third person everywhere**
+> ([decision](decisions/2026-12-19-third-person-everywhere.md)). The
+> first-person camera described below is the current code and will be
+> replaced by a third-person camera following the party leader (alpha
+> Phase 3).
+
+## Overview
+
+The Dungeon World replaces both `dungeon.tscn` (2D grid room selection, see
+[dungeon-exploration-system.md](dungeon-exploration-system.md)) and the
+separately pushed `battle.tscn` with a single persistent 3D scene. The player
+walks through rooms, combat triggers on room entry with no scene change, and
+the battle arena is the room itself. Room structure inspired by The Binding of
+Isaac, with the existing turn-based combat.
+
+**Status:** milestones 1–3 shipped; navigation switched to first person on
+2026-10-26 (commit `0d516f4`, 395/395 GUT tests green).
+
+## Core architecture
+
+### Single persistent scene
+
+One Node3D scene stays alive for the whole dungeon run. No push/pop for
+combat. Two subsystems toggle:
+
+- **Navigation mode**: PlayerController active
+- **Combat mode**: PlayerController disabled, camera moves to combat framing, BattleOverlay fades in
+
+The hub launches it with
+`SceneManager.push_scene("res://scenes/dungeon_world/dungeon_world.tscn", {dungeon_id, quest_id})`,
+the same data contract as the old `dungeon.tscn`.
+
+### Input freeze on transition
+
+When `room_entered` fires, the **very first action** is setting the state
+machine to `TRANSITION` and zeroing the player's velocity, before any camera
+tween or UI fade. Otherwise the player can walk deep into the room (or out of
+bounds) during the 0.6 s transition.
+
+### Node structure
+
+```text
+DungeonWorld (Node3D)
+├── RoomGrid (Node3D)         — all rooms instantiated at grid positions
+│   ├── RoomInstance_0
+│   └── ...
+├── DungeonPlayer             — CharacterBody3D, party leader
+├── DungeonCamera             — Camera3D, perspective since 2026-10-26
+├── BattleOverlay             — CanvasLayer, battle UI (fades in/out)
+├── Minimap                   — CanvasLayer (corner HUD)
+└── DungeonWorldController    — state machine
+```
+
+### State machine
+
+| State | Description |
+| --- | --- |
+| `NAVIGATING` | Player moves freely, enemies idle/patrol in revealed rooms |
+| `COMBAT` | Player controller disabled, battle UI visible |
+| `EVENT` | Player controller disabled, dialogue/interaction UI visible |
+| `TRANSITION` | Brief camera tween between states (not interruptible) |
+
+## Rooms
+
+### Grid layout
+
+`world_pos = Vector3(grid_x * (ROOM_WIDTH + CORRIDOR_LENGTH), 0, grid_y * (ROOM_HEIGHT + CORRIDOR_LENGTH))`
+
+All rooms exist in the scene at once; visibility is per room (fog of war).
+Dimensions: **24×24** units for standard rooms, **8×24** for long/corridor
+rooms (24 divides cleanly by 2, 3, 4, 6, 8). The voxel kit is built from 4 m
+cubic blocks (see [voxel-kit-and-mesh-pipeline.md](voxel-kit-and-mesh-pipeline.md)).
+
+### Room shapes
+
+Corridors are rooms with different geometry, not separate hallway nodes; all
+appear on the minimap. `DungeonRoomData.room_shape`: STANDARD, LONG,
+L_SHAPED, T_SHAPED, CROSS. `RoomInstance` builds geometry procedurally from it.
+
+### Room state during a run
+
+| State | Description |
+| --- | --- |
+| `UNVISITED` | Never entered. Invisible in 3D. Not on the minimap |
+| `ACTIVE` | Entered, combat room with enemies alive. Visible |
+| `FLED` | Player fled combat. Visible. Enemies patrol |
+| `CLEARED` | Combat won, event resolved or chest opened. Visible |
+
+### Fog of war
+
+Applies to the 3D world and the minimap. `UNVISITED` rooms are invisible
+(`room.visible = false`, not shader-based); entered rooms are visible.
+Doorways to unvisited rooms are visible a short distance, then dark.
+
+### Lighting
+
+Each room has one or two `OmniLight3D` (ceiling or wall), set per room in
+`DungeonRoomData` (`light_type`: CEILING / WALL, `light_color`, default warm
+white). Low global ambient (`WorldEnvironment.ambient_light_energy`) so room
+lights dominate.
+
+## Player & movement
+
+### Party
+
+The whole squad is present during navigation: the leader rides the
+`CharacterBody3D`, up to two followers trail via a position-history buffer
+(`FOLLOW_DELAY_STEP = 0.3 s` per slot, `HISTORY_MAX_TIME = 1.2 s`). All use
+the same `CSGCharacterFactory` models as `BattleSprite`.
+`get_party_world_positions()` returns live positions (leader first); the
+combat bridge passes them to `CombatOrchestrator.party_start_world_positions`
+so BattleSprites spawn where each member stood and walk to their slots.
+`refresh_visuals()` rebuilds the models; a gold capsule is the fallback.
+
+### First-person navigation (2026-10-26)
+
+| | |
+| --- | --- |
+| Projection | `PROJECTION_PERSPECTIVE`, fov 75, near 0.05 |
+| Height | `EYE_HEIGHT = 1.7` above the feet (capsule `CAP_H = 1.8`) |
+| Driven by | `_sync_fps_camera()` in `dungeon_world.gd`, every frame |
+| Parenting | **Sibling** of the player, not a child |
+| Smoothing | None — snapped |
+
+- The camera is a sibling because `dungeon_combat_bridge.gd` holds it and tweens it for the combat transition.
+- No interpolation: in first person the camera is the head; lag reads as motion sickness.
+- `_setup_camera()` captures the mouse; `_process()` re-captures it once play resumes; ESC releases it before opening the menu.
+- Yaw on the body (`rotate_y`), pitch on `dungeon_player.look_pitch` clamped to ±1.45 rad. `MOUSE_SENS = 0.0022` rad/px.
+- Movement derives from the body basis:
+
+```gdscript
+var fwd: Vector3 = -global_transform.basis.z
+var rgt: Vector3 = global_transform.basis.x
+fwd.y = 0.0
+rgt.y = 0.0
+var dir := fwd.normalized() * (-raw.y) + rgt.normalized() * raw.x
+```
+
+- `_apply_first_person_visibility()` hides the party **meshes** only; follower
+  nodes keep tracking, so the seamless combat spawn still works.
+- Actions `move_up/down/left/right`, moderate walking speed, no sprint.
+
+### Door threshold detection
+
+Each doorway has an `Area3D`. On entry: `UNVISITED` → the room becomes
+visible and combat/event triggers; `FLED` → combat re-triggers; `CLEARED` → walk through.
+
+## Combat integration
+
+### First entry
+
+1. The player crosses into an `UNVISITED` combat room; it becomes visible
+2. Controller → `TRANSITION`, camera tweens to combat framing (~0.6 s), BattleOverlay fades in, PlayerController disabled
+3. Combat starts with the encounter from `DungeonRoomData.encounter_id`,
+   arena centre = room centre (a `Marker3D` per room; party on −X, enemies on
+   +X, shape modifier for L/T/Cross rooms)
+4. Room state → `ACTIVE`
+
+### Re-entry after fleeing
+
+The fled room is visible, so the player sees enemies patrolling through the
+doorway before crossing. Same transition; enemies tween to their spawn
+positions (~0.3 s); room stays `FLED` until cleared.
+
+### Flee
+
+Existing flee action → camera back to navigation, overlay fades out,
+controller re-enabled, room → `FLED`, player placed back in the previous room.
+
+### Room clear
+
+Particle burst, doors open, overlay fades out, camera back to navigation,
+controller re-enabled, room → `CLEARED`, minimap border turns white.
+
+### Combat camera
+
+Per-action camera transitions are kept (positions as constants / exported
+`Array[CameraPosition]`). The cinematic melee rush
+([combat-system.md](combat-system.md#cinematic-melee-rush)) was built on the
+`battle.tscn` path and still has to be wired here.
+
+## Enemy behavior
+
+- Unvisited rooms: enemies don't exist until combat triggers
+- First entry: enemies spawn at combat positions (walk-in animation)
+- Fled rooms: enemies persist and patrol slowly (purely visual)
+
+## Interaction system (event and special rooms)
+
+Interactables (NPC, chest, lectern…) show a `!` billboard and an `Area3D`
+proximity zone: grey out of range, white in range with
+"Press [key] to interact" (key from `InputManager.get_action_key_name("interact")`),
+hidden once used. NPCs push the dialogue system; objects are handled inline.
+
+Special rooms (all but COMBAT/BOSS/ENTRANCE/EXIT/JUNCTION) need the player to
+approach the room prop and press **E**:
+
+- `INTERACT_RADIUS = 5.0` world units
+- `_setup_interact_prompt()` — CanvasLayer (layer 10) with "[ E ]  Interact" at the bottom centre
+- `_check_interact_prompt()` — each frame, distance to `room_node.interactable_world_position()`
+- `_try_interact()` — dispatches to the matching `_open_*_panel()`
+- Each `RoomInstance` builds a prop per room type and registers it with `_register_interactable(local_pos)`
+
+## Special room types (`Enums.RoomType`, 16 entries)
+
+| Type | Value | Behaviour |
+| --- | --- | --- |
+| ENTRANCE | 0 | Starting room. Always revealed. No enemies |
+| EXIT | 1 | Sealed ("the dungeon's master still lives") until every BOSS room is cleared (`is_boss_defeated()`); then Leave/Stay, Leave pops back to the hub |
+| COMBAT | 2 | Auto-triggers battle on entry. Doors lock until cleared |
+| BOSS | 3 | Auto-triggers the boss battle on entry |
+| EVENT | 4 | Lectern prop, narrative only |
+| JUNCTION | 5 | Routing room |
+| SHOP | 6 | Routes to the NPC panel, opens the shop via NPC role |
+| REST | 7 | One-time. Heals the party for `heal_percent` (from RoomData) of max HP |
+| CURE | 8 | One-time. Lifts curse-type `_dungeon_modifiers` (`remove_curse_modifiers()`), keeps blessings; not consumed when nothing to cleanse |
+| SHRINE | 9 | One-time. 70% blessing / 30% curse on `_dungeon_modifiers` |
+| VAULT | 10 | Persistent chest, loot generated once from `loot_dungeon_vault.tres` |
+| ITEM_DEAL | 11 | "Deviled Bargain": items for gold, an item sacrifice, or a permanent stat cut (character picker); unpayable deals disabled |
+| CHALLENGE | 12 | One-time. Tougher combat for bonus loot |
+| CACHE | 13 | Persistent cache, loot generated once from `loot_dungeon_cache.tres` |
+| PASSAGE | 14 | Teleport to `passage_target_room_id` |
+| NPC | 15 | NPC camp; routes to shop/dialogue by `NpcData.role` |
+
+One-time rooms are tracked in `_cleared_rooms`; VAULT, CACHE, NPC, SHOP,
+ITEM_DEAL and PASSAGE are never blocked.
+
+### Room panel
+
+`DungeonRoomPanel` (`scenes/dungeon_world/dungeon_room_panel.gd`), a
+CanvasLayer (layer 20) built in code: `show_rest()`, `show_cure()`,
+`show_shrine()`, `show_vault(has_key, is_empty)`,
+`show_item_deal(deals, squad_names)` (dark red contract theme via
+`_apply_bargain_theme()`), `show_npc(npcs)`, `show_challenge(desc)`,
+`show_cache(is_empty)`, `show_passage(target_name)`, `show_exit(can_leave)`,
+`show_info(title, desc)`. Emits `closed(action: String, payload: Variant)`
+then frees itself. Player input is disabled while it is open.
+
+### Vault / cache loot caching
+
+`_room_loot: Dictionary` (room_id → Array[ItemData]) in `dungeon_world.gd`:
+generated once with `LootGenerator.roll_table()`; taking it pushes the loot
+screen and sets the entry to `[]`; leaving without taking keeps it; an emptied
+room shows a Leave-only panel. `_clear_rooms()` also clears `_room_loot`.
+
+### Dungeon modifiers (shrine)
+
+`_dungeon_modifiers` (keys `atk_mult`, `def_mult`, `gold_mult`,
+`hp_regen_pct`, `mp_regen_pct`) is passed to every `DungeonCombatBridge` and
+the `CombatOrchestrator`. `_apply_dungeon_modifiers()` stores it on each
+player `CombatEntity.dungeon_modifiers`: attack/defense multiply in
+`get_effective_stat()`, regen restores HP/MP at combat start, `gold_mult`
+scales `gold_earned`.
+
+## Minimap
+
+CanvasLayer in the top-right corner (`dungeon_minimap.gd`).
+
+| Room state | Border | Fill |
+| --- | --- | --- |
+| Unvisited | Hidden | Hidden |
+| Active / Fled | Red | Dark |
+| Cleared | White | Dark |
+| Current room | Bright blue (overrides) | Slightly lighter |
+| Quest objective (unvisited) | — | `?` icon only |
+
+- Unvisited rooms are hidden, except the current quest phase's `target_room_id`, shown as `?` (no path hint)
+- Door connections are thin lines between revealed rooms
+- Procedural room icons (`_draw_icon()`): skull BOSS, crossed swords COMBAT,
+  `!` CHALLENGE, `?` EVENT, up-arrow EXIT, down-triangle ENTRANCE, coin SHOP,
+  crescent REST, plus CURE, monolith SHRINE, keyhole VAULT, gem ITEM_DEAL,
+  chest CACHE, double chevron PASSAGE, head-and-shoulders NPC; none for junctions
+- `set_room_used(room_id)` greys spent rooms (combat/boss/challenge victory,
+  rest/shrine use, successful cure, emptied vault/cache). SHOP, NPC, PASSAGE
+  and ITEM_DEAL never grey. `setup()` resets per run
+
+## Data format
+
+Existing `DungeonData` / `DungeonRoomData` `.tres` files (e.g.
+`data/dungeons/atalake_manor.tres`) are read directly. Fields added for the
+3D world: `room_shape`, `grid_position`, `light_type`, `light_color`. All
+other fields (id, room_type, connections, events, encounter_id,
+unlock_conditions) are unchanged.
+
+## Art direction (as specified in June 2026)
+
+Placeholders: Quaternius low-poly rigged GLBs
+(`assets/models/characters/placeholder_hero.glb`,
+`assets/models/enemies/placeholder_enemy.glb`), referenced from
+`CharacterData.model_scene` / `EnemyData.model_scene`. The alpha replaces all
+models with VoxelGen assets (decision of 2026-12-19).
+
+## Known gaps (2026-10-26)
+
+1. **Combat entry zoom does nothing.** `dungeon_combat_bridge.gd` tweens `dungeon_camera.size`, an orthographic property with no effect on the perspective camera.
+2. **No ceilings.** Rooms were built open-top for the overhead camera; the 4 m kit blocks are meant to provide ceilings once wired into `room_instance`.
+3. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is a defect in first person. Keep it: the third-person camera of Phase 3
+   needs it ([decision](decisions/2026-12-19-third-person-everywhere.md)).
+4. **ZQSD does not work on AZERTY.** The `move_*` actions are bound by `keycode`, not `physical_keycode`. Arrow keys work.
+5. **Minimap carries no heading.** It is a room graph, not a spatial map.
+
+## Milestones
+
+1. **Navigation shell** — shipped 2026-06-10 (dungeon_world, room_instance, dungeon_player, dungeon_minimap, wall shader)
+2. **Combat integration** — shipped (state machine, overlay, orchestrator decoupled from battle.tscn, followers, enemy walk-in, combat HUD in `dungeon_combat_hud.tscn`)
+3. **Quest & event integration** — shipped (special rooms, interaction, quest marker, exit flow)
+4. **Polish** — open: per-action camera angles, room entry reveal, final lighting, final art

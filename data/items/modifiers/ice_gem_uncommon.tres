@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="ItemData" format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://60jeuenxkdaf"]
 
-[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="1_ao06p"]
-[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2_5efg7"]
-[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_37ib7"]
-[ext_resource type="Resource" path="res://data/status_effects/chilled.tres" id="3_37ib7"]
-[ext_resource type="Resource" path="res://data/skills/ice_shard.tres" id="4_2f58d"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/ice_gem.png" id="5_rfoof"]
-[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="6_0ccjh"]
+[ext_resource type="Script" uid="uid://df51f0yyvy3sr" path="res://scripts/resources/conditional_modifier_rule.gd" id="1_ao06p"]
+[ext_resource type="Script" uid="uid://bf66eywdmluoj" path="res://scripts/resources/stat_modifier.gd" id="2_5efg7"]
+[ext_resource type="Script" uid="uid://dvrm7t22l15xq" path="res://scripts/resources/skill_data.gd" id="2_37ib7"]
+[ext_resource type="Resource" uid="uid://dgu2we30li25f" path="res://data/status_effects/chilled.tres" id="3_37ib7"]
+[ext_resource type="Texture2D" uid="uid://d3h3afyq2enh5" path="res://assets/sprites/items/ice_gem.png" id="5_rfoof"]
+[ext_resource type="Script" uid="uid://mvw2aaq2wd2k" path="res://scripts/resources/item_data.gd" id="6_0ccjh"]
 [ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="7_jb64k"]
 
 [sub_resource type="Resource" id="Resource_2f58d"]
@@ -54,5 +53,7 @@ item_type = 2
 rarity = 1
 shape = ExtResource("7_jb64k")
 conditional_modifier_rules = Array[ExtResource("1_ao06p")]([SubResource("Resource_rfoof"), SubResource("Resource_jb64k"), SubResource("Resource_rsi2c")])
-element_points = { 1: 3 }
+element_points = {
+1: 3
+}
 base_price = 47

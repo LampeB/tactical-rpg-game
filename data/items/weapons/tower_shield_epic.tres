@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_qnkfv"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_64mvj"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_fwr03"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_rj1rv"]
+[ext_resource type="Resource" path="res://data/shapes/shape_2x2.tres" id="5_5sc3x"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/tower_shield.png" id="6_npace"]
+[ext_resource type="Resource" path="res://data/skills/shield_bash_iii.tres" id="7_gyjsi"]
+
+[sub_resource type="Resource" id="Resource_eaual"]
+script = ExtResource("3_fwr03")
+stat = 5
+value = 36.0
+
+[sub_resource type="Resource" id="Resource_0tji9"]
+script = ExtResource("3_fwr03")
+stat = 7
+value = 18.0
+
+[resource]
+script = ExtResource("1_qnkfv")
+id = "tower_shield_epic"
+display_name = "Tower Shield"
+description = "A massive shield that covers the entire body."
+icon = ExtResource("6_npace")
+category = 5
+rarity = 5
+hand_slots_required = 1
+armor_slot = 5
+shape = ExtResource("5_5sc3x")
+stat_modifiers = Array[ExtResource("3_fwr03")]([SubResource("Resource_eaual"), SubResource("Resource_0tji9")])
+base_price = 308

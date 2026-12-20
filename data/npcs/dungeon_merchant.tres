@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="NpcData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_g0"]
+script = ExtResource("4")
+speaker_npc_id = "dungeon_merchant"
+text = "Travelling light through these depths — but I've got what adventurers need."
+
+[sub_resource type="Resource" id="line_g1"]
+script = ExtResource("4")
+speaker_npc_id = "dungeon_merchant"
+text = "Better gear than the surface shops, if you can afford it."
+
+[sub_resource type="Resource" id="choice_browse"]
+script = ExtResource("3")
+text = "Show me what you have."
+action = "open_shop:travelling_merchant"
+
+[sub_resource type="Resource" id="choice_bye"]
+script = ExtResource("3")
+text = "Stay safe down here."
+action = "end"
+
+[sub_resource type="Resource" id="conv_greeting"]
+script = ExtResource("2")
+id = "greeting"
+lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1")])
+choices = [SubResource("choice_browse"), SubResource("choice_bye")]
+
+[resource]
+script = ExtResource("1")
+id = "dungeon_merchant"
+display_name = "Renn the Wandering Merchant"
+role = 1
+shop_id = "travelling_merchant"
+conversations = [SubResource("conv_greeting")]

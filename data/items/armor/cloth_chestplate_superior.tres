@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_v5pzo"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_f47lv"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_csk9j"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_1xulm"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_pqagn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/cloth_chestplate.png" id="6_x7j3d"]
+
+[sub_resource type="Resource" id="Resource_n05vg"]
+script = ExtResource("3_csk9j")
+stat = 5
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_pgvj0"]
+script = ExtResource("3_csk9j")
+stat = 7
+value = 13.0
+
+[sub_resource type="Resource" id="Resource_wnitc"]
+script = ExtResource("3_csk9j")
+stat = 1
+value = 26.0
+
+[resource]
+script = ExtResource("1_v5pzo")
+id = "cloth_chestplate_superior"
+display_name = "Cloth Robe"
+description = "An enchanter's robe layered with protective wards. Light as silk, strong against spells."
+icon = ExtResource("6_x7j3d")
+item_type = 1
+category = 8
+rarity = 4
+armor_slot = 8
+shape = ExtResource("5_pqagn")
+stat_modifiers = Array[ExtResource("3_csk9j")]([SubResource("Resource_n05vg"), SubResource("Resource_pgvj0"), SubResource("Resource_wnitc")])
+base_price = 170

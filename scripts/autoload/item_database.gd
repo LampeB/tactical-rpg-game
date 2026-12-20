@@ -15,6 +15,7 @@ const ITEM_DIRS: Array[String] = [
 	"res://data/items/modifiers/",
 	"res://data/items/blueprints/",
 	"res://data/items/jewelry/",
+	"res://data/items/materials/",
 ]
 
 func _ready() -> void:

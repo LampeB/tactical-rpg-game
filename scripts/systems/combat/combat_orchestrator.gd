@@ -1,0 +1,1140 @@
+extends Node
+## CombatOrchestrator — scene-agnostic turn-based combat state machine.
+## Owns CombatManager lifecycle, entity building, UI refresh, animation
+## sequencing, VFX, and damage popups. No class_name so it can freely
+## access autoloads (GameManager, EventBus, AudioManager, etc.).
+##
+## Inject all refs before calling start(). Typically done inside the
+## host scene's _start_battle() method:
+##   battle_world, popup_camera, popup_viewport_offset,
+##   arena_center, arena_rotation_y, player_positions, enemy_positions,
+##   title_label, round_label, turn_order_bar, enemy_list, party_list,
+##   target_prompt, action_menu, log_toggle, battle_log, popup_layer.
+
+const EntityStatusBarScene: PackedScene = preload("res://scenes/battle/ui/entity_status_bar.tscn")
+const BattleSpriteScene: PackedScene    = preload("res://scenes/battle/ui/battle_sprite.tscn")
+const DamagePopupScene: PackedScene     = preload("res://scenes/battle/ui/damage_popup.tscn")
+const LootGeneratorScript               = preload("res://scripts/systems/loot/loot_generator.gd")
+
+const ACTION_DELAY:      float = 0.6
+const VICTORY_DELAY:     float = 1.5
+const DEFEAT_DELAY:      float = 2.0
+const BATTLE_LOG_PATH         := "res://battle_log.txt"
+
+# ---------- Signals ----------
+
+## Emitted when combat resolves. Keys:
+##   victory (bool), player_fled (bool), gold_earned (int),
+##   player_entities (Array), enemy_entities (Array),
+##   encounter_data (EncounterData).
+signal combat_finished(result: Dictionary)
+
+## Emitted at the start of a player turn so the host can move the camera.
+signal player_turn_ready(entity: CombatEntity)
+
+## Emitted at the start of an enemy turn so the host can reset the camera.
+signal enemy_turn_ready(entity: CombatEntity)
+
+## Emitted when an action produces screen-shake (e.g. crit or AOE skill).
+signal camera_shake_requested(intensity: float, duration: float)
+
+## Emitted when the player selects an action category so the host can
+## apply a camera preset for that action type.
+signal action_category_selected(action_type: int, entity: CombatEntity)
+
+## Emitted when a melee rush cinematic takes over popup_camera, so the host
+## stops any camera tween of its own.
+signal cinematic_camera_started
+
+# ---------- Injected UI refs (set before start()) ----------
+
+var title_label:    Label         = null
+var round_label:    Label         = null
+var turn_order_bar: Control       = null
+var enemy_list:     VBoxContainer = null
+var party_list:     HBoxContainer = null
+var target_prompt:  Control       = null
+var action_menu:    PanelContainer = null
+var log_toggle:     Button        = null
+var battle_log:     PanelContainer = null
+var popup_layer:    CanvasLayer   = null
+
+# ---------- Injected 3D / camera refs ----------
+
+var battle_world:          Node3D   = null
+## Camera used to project 3D positions to 2D popup coordinates.
+var popup_camera:          Camera3D = null
+## Added to popup_camera.unproject_position() to convert SubViewport→screen coords.
+## Use Vector2.ZERO when the camera renders to the main viewport (dungeon mode).
+var popup_viewport_offset: Vector2  = Vector2.ZERO
+
+# ---------- Injected arena parameters ----------
+
+var arena_center:    Vector3       = Vector3.ZERO
+var arena_rotation_y: float        = 0.0
+var player_positions: Array[Vector3] = [
+	Vector3(-3.0, 0,  0.0), Vector3(-4.0, 0, 1.0),
+	Vector3(-3.5, 0, -1.0), Vector3(-5.0, 0, 0.5),
+	]
+var enemy_positions: Array[Vector3] = [
+	Vector3(3.0, 0,  0.0), Vector3(4.0, 0, 1.0),
+	Vector3(3.5, 0, -1.0), Vector3(5.0, 0, 0.5),
+	]
+
+## Sprite lookup for host scenes (the dungeon bridge repositions the party at
+## the leader's final battle position when combat ends).
+func get_entity_sprite(entity: CombatEntity) -> Node3D:
+	return _entity_sprites.get(entity)
+
+
+## World positions of party members at the moment combat triggered (from DungeonPlayer
+## followers). When set, player BattleSprites spawn here instead of the fixed entry
+## offset, creating a seamless visual continuation from dungeon exploration.
+var party_start_world_positions: Array[Vector3] = []
+
+# ---------- Internal state ----------
+
+enum BattleState { INIT, PLAYER_ACTION, TARGET_SELECT, ENEMY_ACTION, ANIMATING, VICTORY, DEFEAT }
+var _state: BattleState = BattleState.INIT
+
+var _encounter_data:    EncounterData = null
+var _combat_manager:    CombatManager = null
+var _grid_inventories:  Dictionary   = {}
+var _dungeon_modifiers: Dictionary   = {}
+
+var _entity_bars:    Dictionary = {}  # CombatEntity → EntityStatusBar
+var _entity_sprites: Dictionary = {}  # CombatEntity → BattleSprite (Node3D)
+var _entity_slots:   Dictionary = {}  # CombatEntity → slot index (int)
+
+var _pending_action_type:  int       = -1
+var _pending_skill:        SkillData = null
+var _pending_target_type:  int       = -1
+var _pending_item:         ItemData  = null
+var _pending_weapon:       ItemData  = null
+
+var _log_lines: Array[String] = []
+
+
+# =============================================================
+# Public API
+# =============================================================
+
+## Begin combat. Inject all refs before calling this.
+## walk_in_duration: seconds for the player walk-in animation (0 to skip).
+## dungeon_modifiers: shrine buff/curse dict — keys "atk_mult", "def_mult", "gold_mult",
+##   "hp_regen_pct", "mp_regen_pct". Omit or pass {} for no modifiers.
+## The host scene should fire any intro camera moves in parallel.
+func start(encounter_data: EncounterData, grid_inventories: Dictionary,
+		walk_in_duration: float = 2.5, dungeon_modifiers: Dictionary = {}) -> void:
+	_log_lines.clear()
+	_encounter_data    = encounter_data
+	_grid_inventories  = grid_inventories
+	_dungeon_modifiers = dungeon_modifiers
+
+	if not _encounter_data:
+		push_error("[CombatOrchestrator] No encounter data!")
+		return
+
+	if title_label:
+		title_label.text = "Battle: %s" % _encounter_data.display_name
+	if action_menu:
+		action_menu.hide_menu()
+		action_menu.action_chosen.connect(_on_action_chosen)
+		action_menu.category_selected.connect(_on_action_category_fwd)
+		action_menu.weapon_attack_chosen.connect(_on_weapon_attack_chosen)
+	if turn_order_bar:
+		turn_order_bar.entity_hovered.connect(_on_entity_bar_mouse_entered)
+		turn_order_bar.entity_unhovered.connect(_on_entity_bar_mouse_exited)
+	if target_prompt:
+		target_prompt.visible = false
+	if log_toggle:
+		log_toggle.toggled.connect(_on_log_toggle)
+	if battle_log:
+		battle_log.visible = false
+
+	EventBus.combat_started.emit(_encounter_data)
+
+	var player_entities: Array = _build_player_entities()
+	var enemy_entities: Array  = _build_enemy_entities()
+
+	_apply_dungeon_modifiers(player_entities)
+
+	_build_entity_bars(player_entities, enemy_entities)
+	_build_entity_sprites(player_entities, enemy_entities, walk_in_duration > 0.01)
+
+	_combat_manager = CombatManager.new()
+	_combat_manager.turn_ready.connect(_on_turn_ready)
+	_combat_manager.action_resolved.connect(_on_action_resolved)
+	_combat_manager.combat_finished.connect(_on_combat_finished)
+	_combat_manager.entity_died.connect(_on_entity_died)
+	_combat_manager.log_message.connect(_on_log_message)
+	_combat_manager.status_ticked.connect(_on_status_ticked)
+
+	_combat_manager.start_combat(_encounter_data, player_entities, enemy_entities)
+	_refresh_all_ui()
+
+	if walk_in_duration > 0.01:
+		_walk_players_in(player_entities, walk_in_duration)
+		_walk_enemies_in(enemy_entities, walk_in_duration)
+		await get_tree().create_timer(walk_in_duration).timeout
+
+	# Guard: combat may have ended during the walk-in (e.g. forced victory in tests).
+	if is_instance_valid(self) and _combat_manager and _combat_manager.is_combat_active:
+		_combat_manager.advance_turn()
+
+
+# =============================================================
+# Input
+# =============================================================
+
+func _input(event: InputEvent) -> void:
+	if _state == BattleState.INIT or _state == BattleState.ANIMATING:
+		return
+	var is_back: bool = (
+		event.is_action_pressed("escape")
+		or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT)
+	)
+	if not is_back:
+		return
+	if _state == BattleState.TARGET_SELECT:
+		_cancel_target_selection()
+		get_viewport().set_input_as_handled()
+	elif _state == BattleState.PLAYER_ACTION:
+		if action_menu:
+			action_menu.go_back()
+		get_viewport().set_input_as_handled()
+
+
+# =============================================================
+# Entity building
+# =============================================================
+
+func _build_player_entities() -> Array:
+	var player_entities: Array = []
+	if not GameManager.party:
+		DebugLogger.log_warn("No party data available!", "CombatOrch")
+		return player_entities
+	for character_id in GameManager.party.squad:
+		var char_data: CharacterData = GameManager.party.roster.get(character_id)
+		if not char_data:
+			DebugLogger.log_warn("Character '%s' not in roster" % character_id, "CombatOrch")
+			continue
+		var inv: GridInventory = _grid_inventories.get(character_id)
+		var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
+		var passive_bonuses: Dictionary = GameManager.party.get_passive_bonuses(character_id, tree)
+		var starting_hp: int = GameManager.party.get_current_hp(character_id)
+		var starting_mp: int = GameManager.party.get_current_mp(character_id)
+		var entity: CombatEntity = CombatEntity.from_character(char_data, inv, passive_bonuses, starting_hp, starting_mp)
+		player_entities.append(entity)
+	return player_entities
+
+
+## Inject dungeon shrine modifiers into player entities and apply HP/MP regen.
+func _apply_dungeon_modifiers(player_entities: Array) -> void:
+	if _dungeon_modifiers.is_empty():
+		return
+	var hp_regen: float = _dungeon_modifiers.get("hp_regen_pct", 0.0)
+	var mp_regen: float = _dungeon_modifiers.get("mp_regen_pct", 0.0)
+	for i in range(player_entities.size()):
+		var entity: CombatEntity = player_entities[i]
+		entity.dungeon_modifiers = _dungeon_modifiers
+		if hp_regen > 0.0:
+			entity.current_hp = mini(entity.max_hp, entity.current_hp + int(entity.max_hp * hp_regen))
+		if mp_regen > 0.0:
+			entity.current_mp = mini(entity.max_mp, entity.current_mp + int(entity.max_mp * mp_regen))
+
+
+func _build_enemy_entities() -> Array:
+	var enemy_entities: Array = []
+	for i in range(_encounter_data.enemies.size()):
+		var e_data: EnemyData = _encounter_data.enemies[i]
+		if not e_data:
+			continue
+		var entity: CombatEntity = CombatEntity.from_enemy(e_data)
+		var count: int = 0
+		for j in range(enemy_entities.size()):
+			var existing: CombatEntity = enemy_entities[j]
+			if existing.enemy_data and existing.enemy_data.id == e_data.id:
+				count += 1
+		if count > 0:
+			entity.entity_name = "%s %s" % [e_data.display_name, _letter(count)]
+		enemy_entities.append(entity)
+	return enemy_entities
+
+
+func _letter(index: int) -> String:
+	return char(65 + index)
+
+
+# =============================================================
+# UI building
+# =============================================================
+
+func _add_entity_bar(entity: CombatEntity, container: Container) -> void:
+	var bar: PanelContainer = EntityStatusBarScene.instantiate()
+	container.add_child(bar)
+	bar.setup(entity)
+	bar.gui_input.connect(_on_entity_bar_input.bind(entity))
+	bar.mouse_entered.connect(_on_entity_bar_mouse_entered.bind(entity))
+	bar.mouse_exited.connect(_on_entity_bar_mouse_exited.bind(entity))
+	_entity_bars[entity] = bar
+
+
+func _build_entity_bars(players: Array, enemies: Array) -> void:
+	if enemy_list:
+		for c in enemy_list.get_children():
+			c.queue_free()
+	if party_list:
+		for c in party_list.get_children():
+			c.queue_free()
+	_entity_bars.clear()
+	if enemy_list:
+		for i in range(enemies.size()):
+			_add_entity_bar(enemies[i], enemy_list)
+	if party_list:
+		for i in range(players.size()):
+			_add_entity_bar(players[i], party_list)
+
+
+func _add_entity_sprite(entity: CombatEntity, slot_index: int, is_player: bool,
+		walk_in: bool = false) -> void:
+	if not battle_world:
+		return
+	var sprite: Node3D = BattleSpriteScene.instantiate()
+	battle_world.add_child(sprite)
+
+	var positions: Array[Vector3] = player_positions if is_player else enemy_positions
+	var slot_offset: Vector3 = positions[slot_index % positions.size()]
+	var final_pos: Vector3 = arena_center + slot_offset.rotated(Vector3.UP, arena_rotation_y)
+
+	# Characters KO'd in an earlier fight lie at their slot from the start —
+	# visible and targetable so single-target heals can revive them.
+	if entity.is_dead:
+		walk_in = false
+
+	if walk_in:
+		if is_player and slot_index < party_start_world_positions.size():
+			# Spawn at the character's actual dungeon world position for a seamless transition.
+			var start_world: Vector3 = party_start_world_positions[slot_index]
+			start_world.y = arena_center.y  # normalise to arena floor height
+			sprite.position = battle_world.to_local(start_world)
+		else:
+			# Default: walk in from the west for players, east for enemies.
+			var entry_x: float = -8.0 if is_player else 8.0
+			var entry_offset: Vector3 = Vector3(entry_x, 0, 0).rotated(Vector3.UP, arena_rotation_y)
+			sprite.position = battle_world.to_local(final_pos + entry_offset)
+	else:
+		sprite.position = battle_world.to_local(final_pos)
+
+	sprite.rotation.y = arena_rotation_y
+	sprite.setup(entity)
+	if entity.is_dead and sprite.has_method("show_ko_pose"):
+		sprite.show_ko_pose()
+	sprite.clicked.connect(_on_sprite_clicked)
+	sprite.mouse_entered_sprite.connect(_on_entity_bar_mouse_entered)
+	sprite.mouse_exited_sprite.connect(_on_entity_bar_mouse_exited)
+
+	_entity_sprites[entity] = sprite
+	_entity_slots[entity]   = slot_index
+
+
+func _build_entity_sprites(players: Array, enemies: Array, do_walk_in: bool = false) -> void:
+	var sprite_keys: Array = _entity_sprites.keys()
+	for i in range(sprite_keys.size()):
+		var old_sprite: Node3D = _entity_sprites[sprite_keys[i]]
+		if is_instance_valid(old_sprite):
+			old_sprite.queue_free()
+	_entity_sprites.clear()
+	_entity_slots.clear()
+
+	for pi in range(players.size()):
+		_add_entity_sprite(players[pi], pi, true, do_walk_in)
+	for ei in range(enemies.size()):
+		_add_entity_sprite(enemies[ei], ei, false, do_walk_in)
+
+
+func _refresh_all_ui() -> void:
+	var keys: Array = _entity_bars.keys()
+	for i in range(keys.size()):
+		var entity: CombatEntity = keys[i]
+		var bar: PanelContainer  = _entity_bars[entity]
+		bar.refresh()
+
+	if not _combat_manager:
+		return
+
+	if turn_order_bar:
+		turn_order_bar.refresh(_combat_manager.get_turn_order(), _combat_manager.current_entity)
+	if round_label:
+		round_label.text = "Round %d" % (_combat_manager.round_number + 1)
+
+	for hi in range(keys.size()):
+		var hl_entity: CombatEntity = keys[hi]
+		var hl_bar: PanelContainer  = _entity_bars[hl_entity]
+		if hl_entity == _combat_manager.current_entity and hl_entity.is_player:
+			hl_bar.highlight_active_turn()
+		elif hl_entity == _combat_manager.current_entity:
+			hl_bar.highlight(true)
+		else:
+			hl_bar.highlight(false)
+
+
+# =============================================================
+# CombatManager callbacks
+# =============================================================
+
+func _on_turn_ready(entity: CombatEntity) -> void:
+	var turn_sprite: Node3D = _entity_sprites.get(entity)
+	if turn_sprite and turn_sprite.has_method("show_defend_indicator"):
+		turn_sprite.show_defend_indicator(false)
+	_refresh_all_ui()
+
+	if entity.is_player:
+		if entity.is_dead:
+			_combat_manager.advance_turn()
+			return
+		_state = BattleState.PLAYER_ACTION
+		DebugLogger.log_info("State -> PLAYER_ACTION: %s" % entity.entity_name, "CombatOrch")
+		player_turn_ready.emit(entity)
+		if action_menu:
+			action_menu.show_for_entity(entity, _encounter_data.can_flee)
+	else:
+		_state = BattleState.ENEMY_ACTION
+		DebugLogger.log_info("State -> ENEMY_ACTION: %s" % entity.entity_name, "CombatOrch")
+		enemy_turn_ready.emit(entity)
+		if action_menu:
+			action_menu.show_disabled()
+		await get_tree().create_timer(ACTION_DELAY).timeout
+		# Combat may have ended during the delay (DoT death, all enemies killed) —
+		# a finished fight must not play another action or overwrite VICTORY/DEFEAT.
+		if _combat_manager and _combat_manager.is_combat_active:
+			_execute_enemy_turn(entity)
+
+
+func _on_action_resolved(_results: Dictionary) -> void:
+	# Revived allies stand back up.
+	if _combat_manager:
+		var players: Array = _combat_manager.player_entities
+		for i in range(players.size()):
+			var entity: CombatEntity = players[i]
+			var sprite: Node3D = _entity_sprites.get(entity)
+			if sprite and not entity.is_dead \
+					and sprite.has_method("is_ko_posed") and sprite.is_ko_posed():
+				sprite.call("stand_up")
+	_refresh_all_ui()
+
+
+func _on_combat_finished(victory: bool) -> void:
+	_write_battle_log(victory)
+	if action_menu:
+		action_menu.hide_menu()
+	if target_prompt:
+		target_prompt.visible = false
+
+	_save_player_vitals(victory)
+
+	var raw_gold: int = _combat_manager.gold_earned if _combat_manager else 0
+	var gold_mult: float = _dungeon_modifiers.get("gold_mult", 1.0)
+	var result: Dictionary = {
+		"victory":         victory,
+		"player_fled":     _combat_manager.player_fled if _combat_manager else false,
+		"gold_earned":     int(raw_gold * gold_mult),
+		"player_entities": _combat_manager.player_entities.duplicate() if _combat_manager else [],
+		"enemy_entities":  _combat_manager.enemy_entities.duplicate() if _combat_manager else [],
+		"encounter_data":  _encounter_data,
+	}
+
+	if victory:
+		_state = BattleState.VICTORY
+		if title_label:
+			title_label.text = "Victory!"
+		DebugLogger.log_info("State -> VICTORY", "CombatOrch")
+		var defeated_ids: Array = []
+		var enemy_ents: Array = _combat_manager.enemy_entities
+		for i in range(enemy_ents.size()):
+			var entity: CombatEntity = enemy_ents[i]
+			if entity.enemy_data:
+				defeated_ids.append(entity.enemy_data.id)
+		EventBus.combat_ended.emit(true, defeated_ids)
+		GameManager.add_gold(_combat_manager.gold_earned)
+		await get_tree().create_timer(VICTORY_DELAY).timeout
+		combat_finished.emit(result)
+	elif _combat_manager and _combat_manager.player_fled:
+		DebugLogger.log_info("Player fled", "CombatOrch")
+		AudioManager.play_sfx("flee_success")
+		EventBus.combat_ended.emit(false, [])
+		combat_finished.emit(result)
+	else:
+		_state = BattleState.DEFEAT
+		if title_label:
+			title_label.text = "Defeat..."
+		DebugLogger.log_info("State -> DEFEAT", "CombatOrch")
+		EventBus.combat_ended.emit(false, [])
+		await get_tree().create_timer(DEFEAT_DELAY).timeout
+		combat_finished.emit(result)
+
+
+func _on_entity_died(entity: CombatEntity) -> void:
+	AudioManager.play_sfx("death_ko")
+	var sprite: Node3D = _entity_sprites.get(entity)
+	if sprite:
+		if entity.is_player and sprite.has_method("show_ko_pose"):
+			# Players stay visible lying on the ground — revivable by heals.
+			sprite.show_ko_pose()
+		else:
+			sprite.play_death_animation()
+			await sprite.animation_finished
+	_refresh_all_ui()
+
+
+func _on_log_message(text: String, color: Color) -> void:
+	if battle_log:
+		battle_log.add_message(text, color)
+	_log_lines.append(text)
+
+
+func _on_log_toggle(toggled_on: bool) -> void:
+	if battle_log:
+		battle_log.visible = toggled_on
+
+
+func _on_status_ticked(entity: CombatEntity, damage: int, status_name: String) -> void:
+	DebugLogger.log_info("Status tick: %s %d dmg from %s" % [entity.entity_name, damage, status_name], "CombatOrch")
+	_spawn_popup_at_entity(entity, damage, Enums.PopupType.DAMAGE)
+	var sprite: Node3D = _entity_sprites.get(entity)
+	if sprite:
+		sprite.play_hurt_animation()
+		await sprite.animation_finished
+	_refresh_all_ui()
+
+
+# =============================================================
+# Player input & target selection
+# =============================================================
+
+func _on_action_category_fwd(action_type: int) -> void:
+	var active_entity: CombatEntity = _combat_manager.current_entity if _combat_manager else null
+	action_category_selected.emit(action_type, active_entity)
+
+
+func _on_weapon_attack_chosen(weapon: ItemData) -> void:
+	_pending_weapon = weapon
+	_on_action_chosen(Enums.CombatAction.ATTACK, null, Enums.TargetType.SINGLE_ENEMY, null)
+
+
+func _on_action_chosen(action_type: int, skill: SkillData, target_type: int,
+		item: ItemData) -> void:
+	if _state == BattleState.TARGET_SELECT:
+		_exit_target_selection()
+	if _state != BattleState.PLAYER_ACTION:
+		return
+
+	match action_type:
+		Enums.CombatAction.DEFEND:
+			if action_menu:
+				action_menu.show_disabled()
+			_combat_manager.execute_defend(_combat_manager.current_entity)
+			AudioManager.play_sfx("defend_stance")
+			var def_sprite: Node3D = _entity_sprites.get(_combat_manager.current_entity)
+			if def_sprite:
+				def_sprite.play_defend_animation()
+				await def_sprite.animation_finished
+				def_sprite.show_defend_indicator(true)
+			_advance_after_action()
+
+		Enums.CombatAction.FLEE:
+			if action_menu:
+				action_menu.show_disabled()
+			_combat_manager.execute_flee()
+
+		Enums.CombatAction.ATTACK:
+			_pending_action_type  = action_type
+			_pending_skill        = null
+			_pending_target_type  = target_type
+			_pending_item         = null
+			_enter_target_selection()
+
+		Enums.CombatAction.SKILL:
+			if skill:
+				_pending_action_type = action_type
+				_pending_skill       = skill
+				_pending_target_type = target_type
+				_pending_item        = null
+				_enter_target_selection()
+
+		Enums.CombatAction.ITEM:
+			if skill:
+				_pending_action_type = action_type
+				_pending_skill       = skill
+				_pending_target_type = target_type
+				_pending_item        = item
+				_enter_target_selection()
+
+
+func _enter_target_selection() -> void:
+	_state = BattleState.TARGET_SELECT
+	if target_prompt:
+		target_prompt.visible = true
+	if action_menu:
+		if _pending_weapon:
+			action_menu.show_selection_info(_pending_weapon.display_name)
+		elif _pending_skill:
+			action_menu.show_selection_info(_pending_skill.display_name)
+
+
+func _exit_target_selection() -> void:
+	_clear_target_highlights()
+	_clear_pending_action()
+	_state = BattleState.PLAYER_ACTION
+	if target_prompt:
+		target_prompt.visible = false
+
+
+func _cancel_target_selection() -> void:
+	_exit_target_selection()
+	if action_menu and _combat_manager:
+		action_menu.show_for_entity(_combat_manager.current_entity, _encounter_data.can_flee)
+
+
+func _clear_pending_action() -> void:
+	_pending_action_type = -1
+	_pending_skill       = null
+	_pending_target_type = -1
+	_pending_item        = null
+
+
+func _on_entity_bar_input(event: InputEvent, entity: CombatEntity) -> void:
+	if _state != BattleState.TARGET_SELECT:
+		return
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var targets: Array = _get_targets_for_hover(entity)
+	if targets.is_empty():
+		return
+	_execute_player_action(targets)
+
+
+func _on_sprite_clicked(entity: CombatEntity) -> void:
+	if _state != BattleState.TARGET_SELECT:
+		return
+	var targets: Array = _get_targets_for_hover(entity)
+	if targets.is_empty():
+		return
+	_execute_player_action(targets)
+
+
+func _on_entity_bar_mouse_entered(entity: CombatEntity) -> void:
+	_highlight_entity_all(entity, true)
+	if _state == BattleState.TARGET_SELECT:
+		_update_target_highlights(entity)
+
+
+func _on_entity_bar_mouse_exited(_entity: CombatEntity) -> void:
+	_highlight_entity_all(_entity, false)
+	if _state == BattleState.TARGET_SELECT:
+		_clear_target_highlights()
+
+
+func _highlight_entity_all(entity: CombatEntity, active: bool) -> void:
+	if not entity:
+		return
+	var bar: PanelContainer = _entity_bars.get(entity)
+	if bar:
+		if active:
+			bar.set_highlight(bar.HighlightType.PRIMARY)
+		else:
+			bar.set_highlight(bar.HighlightType.NONE)
+	var sprite: Node3D = _entity_sprites.get(entity)
+	if sprite and sprite.has_method("set_outline"):
+		sprite.set_outline(active)
+	if turn_order_bar:
+		turn_order_bar.highlight_entity(entity, active)
+
+
+func _get_targets_for_hover(hovered_entity: CombatEntity) -> Array:
+	# Dead allies stay targetable for single-target skills (heals revive them).
+	if hovered_entity.is_dead and _pending_target_type != Enums.TargetType.SINGLE_ALLY:
+		return []
+	match _pending_target_type:
+		Enums.TargetType.SINGLE_ENEMY:
+			if not hovered_entity.is_player:
+				return [hovered_entity]
+			return []
+		Enums.TargetType.SINGLE_ALLY:
+			if hovered_entity.is_player:
+				return [hovered_entity]
+			return []
+		Enums.TargetType.SELF:
+			return [_combat_manager.current_entity]
+		Enums.TargetType.ALL_ENEMIES:
+			if not hovered_entity.is_player:
+				return _combat_manager.get_alive_enemies()
+			return []
+		Enums.TargetType.ALL_ALLIES:
+			if hovered_entity.is_player:
+				return _combat_manager.get_alive_players()
+			return []
+		_:
+			return []
+
+
+func _update_target_highlights(hovered_entity: CombatEntity) -> void:
+	_clear_target_highlights()
+	var targets: Array = _get_targets_for_hover(hovered_entity)
+	if targets.is_empty():
+		var bar: PanelContainer = _entity_bars.get(hovered_entity)
+		if bar:
+			_set_entity_highlight(hovered_entity, bar.HighlightType.INVALID, false)
+		return
+	for i in range(targets.size()):
+		var target: CombatEntity    = targets[i]
+		var is_primary: bool        = (target == hovered_entity)
+		var bar: PanelContainer     = _entity_bars.get(target)
+		if not bar:
+			continue
+		var hl_type: int = bar.HighlightType.PRIMARY if is_primary else bar.HighlightType.SECONDARY
+		_set_entity_highlight(target, hl_type, is_primary)
+
+
+func _clear_target_highlights() -> void:
+	var keys: Array = _entity_bars.keys()
+	for i in range(keys.size()):
+		var entity: CombatEntity   = keys[i]
+		var bar: PanelContainer    = _entity_bars[entity]
+		_set_entity_highlight(entity, bar.HighlightType.NONE, false)
+
+
+func _set_entity_highlight(entity: CombatEntity, highlight_type: int, sprite_active: bool) -> void:
+	var bar: PanelContainer = _entity_bars.get(entity)
+	if bar:
+		bar.set_highlight(highlight_type)
+	var sprite: Node3D = _entity_sprites.get(entity)
+	if sprite:
+		sprite.set_highlight(sprite_active)
+
+
+# =============================================================
+# Player action execution
+# =============================================================
+
+func _execute_player_action(targets: Array) -> void:
+	_clear_target_highlights()
+	if target_prompt:
+		target_prompt.visible = false
+	if action_menu:
+		action_menu.show_disabled()
+	_state = BattleState.ANIMATING
+
+	var source: CombatEntity = _combat_manager.current_entity
+
+	var attacker_sprite: Node3D = _entity_sprites.get(source)
+	# Melee rush: the attacker runs to the target and the damage lands on the blow
+	var rush_target: Node3D = null
+	if attacker_sprite and popup_camera and _pending_action_type == Enums.CombatAction.ATTACK \
+			and not targets.is_empty() and attacker_sprite.has_method("can_rush_attack") \
+			and attacker_sprite.can_rush_attack():
+		rush_target = _entity_sprites.get(targets[0])
+	var cinematic: AttackCinematic = null
+	if rush_target:
+		cinematic_camera_started.emit()
+		cinematic = AttackCinematic.new()
+		add_child(cinematic)
+		var others: Array = []
+		for sp: Node3D in _entity_sprites.values():
+			if sp != attacker_sprite and sp != rush_target:
+				others.append(sp)
+		cinematic.start(popup_camera, attacker_sprite, rush_target, others)
+		attacker_sprite.rush_attack(rush_target)
+		await attacker_sprite.attack_hit
+	elif attacker_sprite:
+		if _is_magical_action(_pending_action_type, _pending_skill):
+			attacker_sprite.play_cast_animation()
+		else:
+			attacker_sprite.play_attack_animation()
+		await attacker_sprite.animation_finished
+
+	if _pending_skill and (_pending_action_type == Enums.CombatAction.SKILL or _pending_action_type == Enums.CombatAction.ITEM):
+		await _fire_projectiles(source, targets, _pending_skill)
+
+	var result: Dictionary
+	match _pending_action_type:
+		Enums.CombatAction.ATTACK:
+			if not targets.is_empty():
+				result = _combat_manager.execute_attack(source, targets[0], _pending_weapon)
+				_spawn_damage_popup(targets[0], result)
+				var splash_results: Array = result.get("splash_results", [])
+				for s_r in splash_results:
+					var splash_result: Dictionary = {"actual_damage": s_r.damage, "is_crit": s_r.is_crit}
+					_spawn_damage_popup(s_r.target, splash_result)
+				_spawn_vfx_on_targets(targets, Enums.SkillVFX.SLASH, Color.WHITE, result.get("is_crit", false))
+				if result.get("is_crit", false):
+					AudioManager.play_sfx("critical_hit")
+				elif result.get("actual_damage", 0) > 0:
+					AudioManager.play_sfx("slash")
+				else:
+					AudioManager.play_sfx("miss_dodge")
+				await _play_target_reactions(targets, result)
+				_pending_weapon = null
+
+		Enums.CombatAction.SKILL:
+			if _pending_skill:
+				if _pending_skill.has_meta("multi_strike_count"):
+					var weapons: Array = source.get_equipped_weapons()
+					var strike_count: int = mini(_pending_skill.get_meta("multi_strike_count"), weapons.size())
+					for wi in range(strike_count):
+						var weapon: ItemData = weapons[wi]
+						result = _combat_manager.execute_attack(source, targets[0], weapon)
+						_spawn_damage_popup(targets[0], result)
+						_spawn_vfx_on_targets(targets, Enums.SkillVFX.SLASH, Color.WHITE, result.get("is_crit", false))
+						if result.get("is_crit", false):
+							AudioManager.play_sfx("critical_hit")
+						elif result.get("actual_damage", 0) > 0:
+							AudioManager.play_sfx("slash")
+						else:
+							AudioManager.play_sfx("miss_dodge")
+						await _play_target_reactions(targets, result)
+						if wi < strike_count - 1 and not targets[0].is_dead:
+							await get_tree().create_timer(0.3).timeout
+						if targets[0].is_dead:
+							break
+				else:
+					result = _combat_manager.execute_skill(source, _pending_skill, targets)
+					_spawn_popups_for_results(result)
+					_spawn_skill_vfx(targets, _pending_skill, result)
+					await _play_target_reactions_from_results(result)
+
+		Enums.CombatAction.ITEM:
+			if _pending_skill:
+				result = _combat_manager.execute_skill(source, _pending_skill, targets)
+				_spawn_popups_for_results(result)
+				_spawn_skill_vfx(targets, _pending_skill, result)
+				await _play_target_reactions_from_results(result)
+				if _pending_item and source.grid_inventory and source.character_data:
+					var char_id: String = source.character_data.id
+					var placed_items: Array = source.grid_inventory.get_all_placed_items()
+					for j in range(placed_items.size()):
+						var placed: GridInventory.PlacedItem = placed_items[j]
+						if placed.item_data == _pending_item:
+							source.grid_inventory.remove_item(placed)
+							EventBus.item_removed.emit(char_id, _pending_item, placed.grid_position)
+							EventBus.inventory_changed.emit(char_id)
+							break
+
+	if rush_target:
+		if attacker_sprite.is_rushing():
+			await attacker_sprite.animation_finished
+		cinematic.stop()
+
+	_clear_pending_action()
+	_advance_after_action()
+
+
+# =============================================================
+# Enemy turn
+# =============================================================
+
+func _execute_enemy_turn(entity: CombatEntity) -> void:
+	var alive_players: Array = _combat_manager.get_alive_players()
+	var decision: Dictionary = EnemyAI.choose_action(entity, alive_players)
+
+	_state = BattleState.ANIMATING
+	var action_type: int  = decision.action
+	var skill: SkillData  = decision.skill
+	var targets: Array    = decision.targets
+
+	if action_type != Enums.CombatAction.DEFEND:
+		var enemy_sprite: Node3D = _entity_sprites.get(entity)
+		if enemy_sprite:
+			if _is_magical_action(action_type, skill):
+				enemy_sprite.play_cast_animation()
+			else:
+				enemy_sprite.play_attack_animation()
+			await enemy_sprite.animation_finished
+
+	if skill and action_type == Enums.CombatAction.SKILL:
+		await _fire_projectiles(entity, targets, skill)
+
+	var result: Dictionary
+	match action_type:
+		Enums.CombatAction.ATTACK:
+			if not targets.is_empty():
+				result = _combat_manager.execute_attack(entity, targets[0])
+				_spawn_damage_popup(targets[0], result)
+				_spawn_vfx_on_targets(targets, Enums.SkillVFX.SLASH, Color.WHITE, result.get("is_crit", false))
+				await _play_target_reactions(targets, result)
+
+		Enums.CombatAction.SKILL:
+			if skill:
+				result = _combat_manager.execute_skill(entity, skill, targets)
+				_spawn_popups_for_results(result)
+				_spawn_skill_vfx(targets, skill, result)
+				await _play_target_reactions_from_results(result)
+
+		Enums.CombatAction.DEFEND:
+			var def_sprite: Node3D = _entity_sprites.get(entity)
+			if def_sprite:
+				def_sprite.play_defend_animation()
+				await def_sprite.animation_finished
+				def_sprite.show_defend_indicator(true)
+			_combat_manager.execute_defend(entity)
+
+	_advance_after_action()
+
+
+# =============================================================
+# Flow control
+# =============================================================
+
+func _advance_after_action() -> void:
+	_refresh_all_ui()
+	if _combat_manager and _combat_manager.is_combat_active:
+		await get_tree().create_timer(ACTION_DELAY).timeout
+		if _combat_manager and _combat_manager.is_combat_active:
+			_combat_manager.advance_turn()
+
+
+# =============================================================
+# Animation helpers
+# =============================================================
+
+func _is_magical_action(action_type: int, skill: SkillData) -> bool:
+	if action_type != Enums.CombatAction.SKILL and action_type != Enums.CombatAction.ITEM:
+		return false
+	if not skill:
+		return false
+	if skill.magical_scaling > skill.physical_scaling:
+		return true
+	if skill.heal_amount > 0 or skill.heal_percent > 0.0:
+		return true
+	return false
+
+
+func _play_hurt_animation_for(target: CombatEntity, dmg: int) -> void:
+	if dmg <= 0:
+		return
+	var sprite: Node3D = _entity_sprites.get(target)
+	if sprite and not target.is_dead:
+		sprite.play_hurt_animation()
+		await sprite.animation_finished
+
+
+func _play_target_reactions(targets: Array, result: Dictionary) -> void:
+	if targets.is_empty():
+		return
+	var target: CombatEntity = targets[0]
+	var dmg: int = result.get("damage", result.get("actual_damage", 0))
+	await _play_hurt_animation_for(target, dmg)
+
+
+func _play_target_reactions_from_results(result: Dictionary) -> void:
+	var target_results: Array = result.get("target_results", [])
+	for i in range(target_results.size()):
+		var target_result: Dictionary = target_results[i]
+		var target: CombatEntity      = target_result.target
+		var dmg: int = target_result.get("damage", target_result.get("actual_damage", 0))
+		await _play_hurt_animation_for(target, dmg)
+
+
+func _walk_enemies_in(enemies: Array, duration: float) -> void:
+	var walk_duration: float = duration
+	for ei in range(enemies.size()):
+		var entity: CombatEntity = enemies[ei]
+		var sprite: Node3D       = _entity_sprites.get(entity)
+		if not sprite:
+			continue
+		var slot_offset: Vector3  = enemy_positions[ei % enemy_positions.size()]
+		var final_world: Vector3  = arena_center + slot_offset.rotated(Vector3.UP, arena_rotation_y)
+		var final_local: Vector3  = battle_world.to_local(final_world) if battle_world else final_world
+		var delay: float          = ei * 0.15
+		var char_walk_time: float = maxf(walk_duration - delay, 0.5)
+		sprite.set_walking(true)
+		var tween: Tween = create_tween()
+		if delay > 0.0:
+			tween.tween_interval(delay)
+		tween.tween_property(sprite, "position", final_local, char_walk_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		tween.tween_callback(sprite.set_walking.bind(false))
+
+
+func _walk_players_in(players: Array, duration: float) -> void:
+	var walk_duration: float = duration
+	for pi in range(players.size()):
+		var entity: CombatEntity = players[pi]
+		var sprite: Node3D       = _entity_sprites.get(entity)
+		if not sprite:
+			continue
+		var slot_offset: Vector3 = player_positions[pi % player_positions.size()]
+		var final_world: Vector3 = arena_center + slot_offset.rotated(Vector3.UP, arena_rotation_y)
+		var final_local: Vector3 = battle_world.to_local(final_world) if battle_world else final_world
+		var delay: float         = pi * 0.15
+		var char_walk_time: float = maxf(walk_duration - delay, 0.5)
+		sprite.set_walking(true)
+		var tween: Tween = create_tween()
+		if delay > 0.0:
+			tween.tween_interval(delay)
+		tween.tween_property(sprite, "position", final_local, char_walk_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		tween.tween_callback(sprite.set_walking.bind(false))
+
+
+# =============================================================
+# VFX helpers
+# =============================================================
+
+func _spawn_vfx_on_targets(targets: Array, vfx_type: int, color: Color,
+		is_crit: bool) -> void:
+	for i in range(targets.size()):
+		var target: CombatEntity = targets[i]
+		var sprite: Node3D       = _entity_sprites.get(target)
+		if sprite and is_instance_valid(sprite) and battle_world:
+			var vfx_pos: Vector3 = sprite.global_position + Vector3(0, 1.0, 0)
+			BattleVFX.spawn_at(battle_world, vfx_pos, vfx_type, color)
+	if is_crit:
+		camera_shake_requested.emit(0.2, 0.3)
+
+
+func _spawn_skill_vfx(targets: Array, skill: SkillData, result: Dictionary) -> void:
+	var vfx_type: int = skill.vfx_type
+	if vfx_type == 0:
+		if skill.heal_amount > 0 or skill.heal_percent > 0.0:
+			vfx_type = 9
+		elif skill.magical_scaling > 0.0:
+			vfx_type = 5
+		elif skill.physical_scaling >= 1.3:
+			vfx_type = 2
+		elif skill.physical_scaling > 0.0:
+			vfx_type = 1
+	_spawn_vfx_on_targets(targets, vfx_type, skill.vfx_color, false)
+	AudioManager.play_sfx_for_vfx(vfx_type)
+	var has_crit: bool     = false
+	var target_results: Array = result.get("target_results", [])
+	for i in range(target_results.size()):
+		if target_results[i].get("is_crit", false):
+			has_crit = true
+			break
+	if skill.screen_shake or has_crit:
+		camera_shake_requested.emit(0.2 if skill.screen_shake else 0.15, 0.3)
+
+
+func _fire_projectiles(source: CombatEntity, targets: Array, skill: SkillData) -> void:
+	var should_fire: bool = skill.has_projectile
+	if not should_fire and skill.magical_scaling > 0.0 and skill.has_damage():
+		should_fire = true
+	if not should_fire or not battle_world:
+		return
+
+	var source_sprite: Node3D = _entity_sprites.get(source)
+	if not source_sprite or not is_instance_valid(source_sprite):
+		return
+
+	AudioManager.play_sfx("projectile_launch")
+	var from_pos: Vector3 = source_sprite.global_position + Vector3(0, 1.0, 0)
+	var vfx_type: int     = skill.vfx_type if skill.vfx_type != 0 else 5
+
+	var max_flight: float = 0.0
+	for i in range(targets.size()):
+		var target_sprite: Node3D = _entity_sprites.get(targets[i])
+		if target_sprite and is_instance_valid(target_sprite):
+			var to_pos: Vector3 = target_sprite.global_position + Vector3(0, 1.0, 0)
+			var flight: float   = BattleVFX.spawn_projectile(battle_world, from_pos, to_pos, vfx_type, skill.vfx_color)
+			if flight > max_flight:
+				max_flight = flight
+
+	if max_flight > 0.0:
+		await get_tree().create_timer(max_flight).timeout
+
+
+# =============================================================
+# Damage popups
+# =============================================================
+
+func _spawn_popups_for_results(result: Dictionary) -> void:
+	var target_results: Array = result.get("target_results", [])
+	for i in range(target_results.size()):
+		var target_result: Dictionary = target_results[i]
+		_spawn_damage_popup(target_result.target, target_result)
+
+
+func _spawn_damage_popup(target: CombatEntity, result: Dictionary) -> void:
+	if not _entity_bars.has(target):
+		return
+	var amount: int = result.get("damage", result.get("actual_damage", result.get("heal", 0)))
+	var popup_type: Enums.PopupType = Enums.PopupType.DAMAGE
+	if result.has("heal"):
+		popup_type = Enums.PopupType.HEAL
+	elif result.get("defended", false):
+		popup_type = Enums.PopupType.BLOCKED
+	elif result.get("is_crit", false):
+		popup_type = Enums.PopupType.CRIT
+	_spawn_popup_at_entity(target, amount, popup_type)
+
+
+func _spawn_popup_at_entity(entity: CombatEntity, amount: int,
+		popup_type: Enums.PopupType) -> void:
+	if not popup_layer:
+		return
+	var popup: Label = DamagePopupScene.instantiate()
+	popup_layer.add_child(popup)
+
+	var sprite: Node3D = _entity_sprites.get(entity)
+	if sprite and is_instance_valid(sprite) and popup_camera:
+		var world_pos: Vector3  = sprite.global_position + Vector3(0, 1.0, 0)
+		var viewport_pos: Vector2 = popup_camera.unproject_position(world_pos)
+		popup.global_position = viewport_pos + popup_viewport_offset + Vector2(randf_range(-20, 20), -40)
+	elif _entity_bars.has(entity):
+		var bar: PanelContainer = _entity_bars[entity]
+		popup.global_position = bar.get_global_center() + Vector2(randf_range(-20, 20), -10)
+	else:
+		popup.queue_free()
+		return
+
+	popup.setup(amount, popup_type)
+
+
+# =============================================================
+# Vitals persistence
+# =============================================================
+
+func _save_player_vitals(_victory: bool = false) -> void:
+	if not _combat_manager or not GameManager.party:
+		return
+	for i in range(_combat_manager.player_entities.size()):
+		var entity: CombatEntity = _combat_manager.player_entities[i]
+		if entity.character_data:
+			var char_id: String = entity.character_data.id
+			var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
+			GameManager.party.set_current_hp(char_id, entity.current_hp, tree)
+			GameManager.party.set_current_mp(char_id, entity.current_mp, tree)
+
+
+# =============================================================
+# Battle log
+# =============================================================
+
+## Free all battle sprites from battle_world. Called by the host (or bridge) after
+## combat_finished is emitted so sprites don't leak in the dungeon room.
+func cleanup_sprites() -> void:
+	var sprite_keys: Array = _entity_sprites.keys()
+	for i in range(sprite_keys.size()):
+		# Use untyped var: assigning a freed object to a typed Node3D throws in Godot 4.
+		var raw = _entity_sprites[sprite_keys[i]]
+		if is_instance_valid(raw):
+			raw.queue_free()
+	_entity_sprites.clear()
+	_entity_slots.clear()
+
+
+func _write_battle_log(victory: bool) -> void:
+	var encounter_name: String = _encounter_data.display_name if _encounter_data else "Unknown"
+	var result_str: String     = "VICTORY" if victory else "DEFEAT"
+	var path: String           = ProjectSettings.globalize_path(BATTLE_LOG_PATH)
+	var file: FileAccess       = FileAccess.open(path, FileAccess.WRITE)
+	if not file:
+		DebugLogger.log_warn("Could not write battle log to %s" % path, "CombatOrch")
+		return
+	file.store_line("=== BATTLE LOG: %s ===" % encounter_name)
+	file.store_line("=== %s ===" % result_str)
+	file.store_line("")
+	for line in _log_lines:
+		file.store_line(line)
+	file.store_line("")
+	file.store_line("=== END ===")
+	file.close()

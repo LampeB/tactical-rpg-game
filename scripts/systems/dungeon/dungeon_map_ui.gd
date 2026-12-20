@@ -15,15 +15,29 @@ const HALF_CELL := CELL_SIZE / 2.0
 
 ## Colours per RoomType (index matches Enums.RoomType order).
 const ROOM_COLORS := [
-	Color(0.2, 0.7, 0.3),   # ENTRANCE  — green
-	Color(0.8, 0.5, 0.1),   # EXIT      — orange
-	Color(0.7, 0.2, 0.2),   # COMBAT    — red
-	Color(0.4, 0.0, 0.0),   # BOSS      — dark red
-	Color(0.2, 0.4, 0.8),   # EVENT     — blue
-	Color(0.35, 0.35, 0.35),# EMPTY     — grey
-]
+	Color(0.2,  0.7,  0.3 ), # 0  ENTRANCE  — green
+	Color(0.8,  0.5,  0.1 ), # 1  EXIT      — orange
+	Color(0.7,  0.2,  0.2 ), # 2  COMBAT    — red
+	Color(0.4,  0.0,  0.0 ), # 3  BOSS      — dark red
+	Color(0.2,  0.4,  0.8 ), # 4  EVENT     — blue
+	Color(0.35, 0.35, 0.35), # 5  JUNCTION  — grey
+	Color(0.6,  0.3,  0.75), # 6  SHOP      — purple
+	Color(0.2,  0.5,  0.75), # 7  REST      — steel blue
+	Color(0.2,  0.72, 0.65), # 8  CURE      — teal
+	Color(0.75, 0.62, 0.1 ), # 9  SHRINE    — gold
+	Color(0.82, 0.72, 0.0 ), # 10 VAULT     — bright gold
+	Color(0.52, 0.1,  0.55), # 11 ITEM_DEAL — dark violet
+	Color(0.82, 0.42, 0.0 ), # 12 CHALLENGE — burnt orange
+	Color(0.62, 0.52, 0.2 ), # 13 CACHE     — bronze
+	Color(0.3,  0.62, 0.92), # 14 PASSAGE   — sky blue
+	Color(0.82, 0.42, 0.52), # 15 NPC       — rose
+	]
 
-const ROOM_LABELS := ["EN", "EX", "CM", "BS", "EV", "--"]
+const ROOM_LABELS := [
+	"EN", "EX", "CM", "BS", "EV", "--",  # 0–5
+	"SH", "RS", "CU", "SR", "VT", "DL",  # 6–11
+	"CH", "CA", "PS", "NP",              # 12–15
+	]
 
 var _dungeon_id: String = ""
 var _dungeon_data: _DungeonData = null

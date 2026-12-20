@@ -14,12 +14,15 @@ enum ItemType {
 }
 
 enum Rarity {
-	COMMON,         ## Green - T1
-	MAGIC,          ## Blue - T2
-	RARE,           ## Purple - T3
-	MYTHIC,         ## Orange - T4
-	LEGENDARY,      ## Red - T5
-	UNIQUE,         ## Gold - T6
+	COMMON    = 0,  ## Green - T1
+	UNCOMMON  = 1,  ## Blue - T2
+	RARE      = 2,  ## Purple - T3
+	ELITE     = 3,  ## Orange - T4
+	SUPERIOR  = 4,  ## Amber - T5
+	EPIC      = 5,  ## Crimson - T6
+	LEGENDARY = 6,  ## Dark red - T7
+	ASCENDED  = 7,  ## Deep purple - T8
+	UNIQUE    = 8,  ## Gold - T9
 }
 
 enum EquipmentCategory {
@@ -242,14 +245,36 @@ enum DungeonType {
 }
 
 enum RoomType {
-	ENTRANCE,  ## Starting point — always safe
-	EXIT,      ## Returns party to hub
-	COMBAT,    ## Enemy encounter — respawns on dungeon re-entry
-	BOSS,      ## Unique fight — permanently cleared once defeated
-	EVENT,     ## Scripted events: clues, interactables, loot, NPC
-	JUNCTION,  ## Path split with no content — purely structural
-	SHOP,      ## In-dungeon merchant or supply cache
-	REST,      ## Safe room — party can heal
+	ENTRANCE,   ## Starting point — always safe
+	EXIT,       ## Returns party to hub
+	COMBAT,     ## Enemy encounter — respawns on dungeon re-entry
+	BOSS,       ## Unique fight — permanently cleared once defeated
+	EVENT,      ## Scripted events: clues, interactables, loot, NPC
+	JUNCTION,   ## Path split with no content — purely structural
+	SHOP,       ## In-dungeon merchant or supply cache (legacy)
+	REST,       ## Restore heal_percent of max HP — one use per visit
+	CURE,       ## Remove all status effects — one use per visit
+	SHRINE,     ## Pray for a random dungeon-run buff (70%) or curse (30%)
+	VAULT,      ## Locked chest room — requires vault_key_flag to be set
+	ITEM_DEAL,  ## Trade gold / an item / a permanent stat for powerful loot
+	CHALLENGE,  ## Optional fight — skip or accept for better rewards
+	CACHE,      ## Multiple unlocked chests — pure loot room
+	PASSAGE,    ## Teleports party to passage_target_room_id
+	NPC,        ## Dungeon-exclusive service NPCs
+}
+
+## Cost types for ITEM_DEAL rooms.
+enum DealCostType {
+	GOLD,       ## Pay with gold
+	ITEM_TYPE,  ## Sacrifice an item of a given ItemType from the stash
+	STAT,       ## Permanently reduce a chosen character's stat
+}
+
+## Per-entry placement rule for procedural dungeon generation manifests.
+enum GenerationMode {
+	ALWAYS,  ## Always placed (best-effort — skipped only if no slot fits)
+	NEVER,   ## Never placed — disables an entry without deleting it
+	RANDOM,  ## Placed if a roll against `chance` succeeds
 }
 
 enum DungeonEventType {
@@ -263,6 +288,11 @@ enum DungeonEventType {
 	NPC_DIALOGUE,      ## Character present, triggers dialogue on entry
 	REST_POINT,        ## Safe spot to heal or take a short rest
 	INSPECTION,        ## Description panel explaining what the party observes
+	ADD_ITEM,          ## Give specific item(s) directly to the party stash
+	UNLOCK_RECIPE,     ## Party finds a recipe book — sets a crafting unlock flag
+	CHOICE,            ## Branching decision: 2-3 options each with DungeonAction outcomes
+	BLESSING,          ## Shrine or font that sets a beneficial story flag
+	HIDDEN_PASSAGE,    ## Party discovers a concealed path — sets a flag to reveal it
 }
 
 enum InteractionType {

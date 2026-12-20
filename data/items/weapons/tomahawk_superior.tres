@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_2nwos"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_bsqb8"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_9193r"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_ha1tx"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="5_a0ovy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/tomahawk.png" id="6_d7rmg"]
+
+[sub_resource type="Resource" id="Resource_knm0f"]
+script = ExtResource("3_9193r")
+stat = 4
+value = 16.0
+
+[sub_resource type="Resource" id="Resource_wleu6"]
+script = ExtResource("3_9193r")
+stat = 8
+value = 8.0
+
+[resource]
+script = ExtResource("1_2nwos")
+id = "tomahawk_superior"
+display_name = "Tomahawk"
+description = "A balanced hand axe that strikes with lethal precision."
+icon = ExtResource("6_d7rmg")
+category = 6
+rarity = 4
+hand_slots_required = 1
+armor_slot = 6
+shape = ExtResource("5_a0ovy")
+stat_modifiers = Array[ExtResource("3_9193r")]([SubResource("Resource_knm0f"), SubResource("Resource_wleu6")])
+base_power = 16
+base_price = 163

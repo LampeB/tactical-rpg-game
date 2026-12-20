@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_ol3zd"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2_spthm"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="3_4qhgk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/ring_common.png" id="4_rdxjn"]
+
+[sub_resource type="Resource" id="Resource_55mlk"]
+script = ExtResource("2_spthm")
+stat = 4
+value = 18.0
+
+[sub_resource type="Resource" id="Resource_8dmn3"]
+script = ExtResource("2_spthm")
+stat = 6
+value = 18.0
+
+[resource]
+script = ExtResource("1_ol3zd")
+id = "amber_pendant_epic"
+display_name = "Amber Pendant"
+description = "Ancient amber encasing a trapped spark. Empowers both blade and spell alike."
+icon = ExtResource("4_rdxjn")
+item_type = 1
+category = 12
+rarity = 5
+armor_slot = 12
+shape = ExtResource("3_4qhgk")
+stat_modifiers = Array[ExtResource("2_spthm")]([SubResource("Resource_55mlk"), SubResource("Resource_8dmn3")])
+base_price = 660

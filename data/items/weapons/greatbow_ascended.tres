@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_o5ifg"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_96fel"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_3rsmg"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_3qj7v"]
+[ext_resource type="Resource" path="res://data/shapes/shape_bow.tres" id="5_wux2e"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/greatbow.png" id="6_lrv3m"]
+[ext_resource type="Resource" path="res://data/skills/power_strike_iii.tres" id="7_t80yb"]
+
+[sub_resource type="Resource" id="Resource_jc82b"]
+script = ExtResource("3_3rsmg")
+stat = 4
+value = 42.0
+
+[resource]
+script = ExtResource("1_o5ifg")
+id = "greatbow_ascended"
+display_name = "Greatbow"
+description = "A massive siege bow that fires bolts as thick as spears."
+icon = ExtResource("6_lrv3m")
+category = 2
+rarity = 7
+hand_slots_required = 2
+armor_slot = 2
+shape = ExtResource("5_wux2e")
+stat_modifiers = Array[ExtResource("3_3rsmg")]([SubResource("Resource_jc82b")])
+base_power = 42
+base_price = 592

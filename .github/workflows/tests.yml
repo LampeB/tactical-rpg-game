@@ -1,0 +1,96 @@
+name: Tests
+run-name: 'Tests at ${{ github.event.pull_request.head.sha || github.sha }}'
+
+# Mechanical checks of every PR to main (docs/pr-validation.md, "Merge
+# conditions"): Godot import, GUT suite, Python tools tests, local doc links.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.6-stable
+
+jobs:
+  tests:
+    name: PR / Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Python tools tests
+        run: python3 -m unittest discover -s tools -p 'test_check_*.py'
+
+      - name: Local links in the docs
+        run: |
+          set -eu
+          git ls-files -z '*.md' ':!:addons/**' | xargs -0 python3 tools/check_docs_policy.py --files
+
+      # The same rule as the pre-commit hook, on the whole PR: code changes
+      # need a doc change. A shallow fetch of the base is enough for a tree
+      # diff. DOCS_EXEMPT is not available here: a PR always carries a doc.
+      - name: Docs policy on the PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin "$BASE"
+          python3 tools/check_docs_policy.py --diff FETCH_HEAD
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -eu
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
+
+      # A fresh clone has no .godot/ cache: the first import loads the theme
+      # and the translations before they are imported and logs errors for
+      # them. Only the second import, on a complete cache, is checked.
+      - name: Import the project
+        run: |
+          set -o pipefail
+          ~/godot/godot --headless --path . --import > /tmp/import-first.log 2>&1 \
+            || echo "::warning title=Godot import::first import exited with $?"
+          echo "::group::First import (fresh cache, errors expected)"
+          cat /tmp/import-first.log
+          echo "::endgroup::"
+          ~/godot/godot --headless --path . --import 2>&1 | tee /tmp/import.log
+          if grep -E "^(SCRIPT ERROR|ERROR: Failed to load script|ERROR: .*(Cannot open file|Failed loading resource))" /tmp/import.log; then
+            echo "::error title=Godot import::script errors during import"
+            exit 1
+          fi
+
+      - name: GUT tests
+        run: |
+          set -o pipefail
+          ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd \
+            -gconfig=res://tests/.gutconfig.json 2>&1 | tee /tmp/gut.log
+          if grep -E "^SCRIPT ERROR: (Parse|Compile) Error" /tmp/gut.log; then
+            echo "::error title=GUT::a script failed to parse or compile"
+            exit 1
+          fi

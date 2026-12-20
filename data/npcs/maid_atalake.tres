@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="NpcData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_choice.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/resources/dialogue_line.gd" id="4"]
+
+[sub_resource type="Resource" id="line_0"]
+script = ExtResource("4")
+speaker_npc_id = "player"
+text = "Excuse me — we're investigating what happened here. Did you see or hear anything unusual that day?"
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("4")
+speaker_npc_id = "maid_atalake"
+text = "I was in the kitchen all morning. I heard raised voices from the study — two men, arguing. Then the gate, and then silence. I didn't think anything of it until they found him."
+
+[sub_resource type="Resource" id="choice_end"]
+script = ExtResource("3")
+text = "Thank you for your time."
+action = "end"
+
+[sub_resource type="Resource" id="conv_greeting"]
+script = ExtResource("2")
+id = "greeting"
+lines = Array[DialogueLine]([SubResource("line_0"), SubResource("line_1")])
+choices = [SubResource("choice_end")]
+
+[resource]
+script = ExtResource("1")
+id = "maid_atalake"
+display_name = "Kitchen Maid"
+model_color = Color(0.45, 0.4, 0.35, 1)
+conversations = [SubResource("conv_greeting")]

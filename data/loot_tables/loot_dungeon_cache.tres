@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="LootTable" format=3 uid="uid://c46orbc2gvhec"]
+
+[ext_resource type="Script" uid="uid://nc2hnjrvpwlu" path="res://scripts/resources/loot_table.gd" id="1"]
+[ext_resource type="Script" uid="uid://m8o0rj7cecdp" path="res://scripts/resources/loot_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/consumables/potion_common.tres" id="3"]
+[ext_resource type="Resource" path="res://data/items/consumables/potion_uncommon.tres" id="4"]
+[ext_resource type="Resource" uid="uid://del3kkih2rk4x" path="res://data/items/modifiers/fire_gem_common.tres" id="5"]
+[ext_resource type="Resource" uid="uid://mqpcvsf3rcw8" path="res://data/items/modifiers/ice_gem_common.tres" id="6"]
+[ext_resource type="Resource" uid="uid://b661k1gnl55uq" path="res://data/items/modifiers/power_gem_common.tres" id="7"]
+[ext_resource type="Resource" path="res://data/items/consumables/whetstone_t1.tres" id="8"]
+[ext_resource type="Resource" path="res://data/items/consumables/tailors_needle_t1.tres" id="9"]
+[ext_resource type="Script" uid="uid://mvw2aaq2wd2k" path="res://scripts/resources/item_data.gd" id="9_w8316"]
+
+[sub_resource type="Resource" id="entry_potion1"]
+script = ExtResource("2")
+item = ExtResource("3")
+drop_chance = 0.9
+
+[sub_resource type="Resource" id="entry_potion2"]
+script = ExtResource("2")
+item = ExtResource("3")
+drop_chance = 0.6
+
+[sub_resource type="Resource" id="entry_potion_unc"]
+script = ExtResource("2")
+item = ExtResource("4")
+drop_chance = 0.35
+
+[sub_resource type="Resource" id="entry_fire_gem"]
+script = ExtResource("2")
+item = ExtResource("5")
+drop_chance = 0.25
+
+[sub_resource type="Resource" id="entry_ice_gem"]
+script = ExtResource("2")
+item = ExtResource("6")
+drop_chance = 0.25
+
+[sub_resource type="Resource" id="entry_power_gem"]
+script = ExtResource("2")
+item = ExtResource("7")
+drop_chance = 0.2
+
+[sub_resource type="Resource" id="entry_whetstone"]
+script = ExtResource("2")
+item = ExtResource("8")
+drop_chance = 0.5
+
+[sub_resource type="Resource" id="entry_needle"]
+script = ExtResource("2")
+item = ExtResource("9")
+drop_chance = 0.4
+
+[resource]
+script = ExtResource("1")
+id = "loot_dungeon_cache"
+entries = Array[ExtResource("2")]([SubResource("entry_potion1"), SubResource("entry_potion2"), SubResource("entry_potion_unc"), SubResource("entry_fire_gem"), SubResource("entry_ice_gem"), SubResource("entry_power_gem"), SubResource("entry_whetstone"), SubResource("entry_needle")])

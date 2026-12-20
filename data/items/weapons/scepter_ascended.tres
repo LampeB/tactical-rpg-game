@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_d1asp"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_cdvha"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_i7103"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_tfxf6"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_zmydq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/scepter.png" id="6_al64t"]
+[ext_resource type="Resource" path="res://data/skills/ice_shard_iii.tres" id="7_cp46y"]
+
+[sub_resource type="Resource" id="Resource_s86c7"]
+script = ExtResource("3_i7103")
+stat = 6
+value = 34.0
+
+[sub_resource type="Resource" id="Resource_drret"]
+script = ExtResource("3_i7103")
+stat = 8
+value = 13.0
+
+[resource]
+script = ExtResource("1_d1asp")
+id = "scepter_ascended"
+display_name = "Scepter"
+description = "An ornate scepter crackling with elemental power."
+icon = ExtResource("6_al64t")
+category = 3
+rarity = 7
+hand_slots_required = 1
+armor_slot = 3
+shape = ExtResource("5_zmydq")
+stat_modifiers = Array[ExtResource("3_i7103")]([SubResource("Resource_s86c7"), SubResource("Resource_drret")])
+magical_power = 21
+base_price = 429

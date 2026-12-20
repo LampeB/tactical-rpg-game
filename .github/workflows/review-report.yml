@@ -1,0 +1,75 @@
+name: Review report
+run-name: 'Review table of PR #${{ github.event.pull_request.number }} at ${{ github.event.pull_request.head.sha }}'
+
+# Checks the review table that opens the PR description
+# (docs/pr-validation.md, "Review table"). The checker comes from the tip of
+# main, so a PR cannot lower its own requirements; only while main does not
+# have it yet (the PR that introduces it) is the PR's own copy used.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: review-report-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review-table:
+    name: PR / Review report
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the checker from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          mkdir -p tools
+          if gh api "repos/${GITHUB_REPOSITORY}/contents/tools/check_review_report.py?ref=${BASE}" \
+               -H "Accept: application/vnd.github.raw" > tools/check_review_report.py 2> "$RUNNER_TEMP/err.txt"; then
+            echo "Checker taken from ${BASE}."
+          elif ! grep -q "HTTP 404" "$RUNNER_TEMP/err.txt"; then
+            cat "$RUNNER_TEMP/err.txt" >&2
+            echo "::error title=Review table::could not fetch the checker from ${BASE}"
+            exit 1
+          else
+            echo "::warning title=Review table::${BASE} has no checker yet: using the PR's copy"
+            gh api "repos/${GITHUB_REPOSITORY}/contents/tools/check_review_report.py?ref=${HEAD_SHA}" \
+              -H "Accept: application/vnd.github.raw" > tools/check_review_report.py
+          fi
+
+      - name: List the files the PR changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          : > "$RUNNER_TEMP/files.txt"
+          page=1
+          while :; do
+            batch=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100&page=${page}" \
+              --jq '.[] | .filename, (.previous_filename // empty)')
+            [ -z "$batch" ] && break
+            printf '%s\n' "$batch" >> "$RUNNER_TEMP/files.txt"
+            page=$((page + 1))
+          done
+          listed=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.changed_files')
+          if [ "$listed" -gt 3000 ]; then
+            echo "::warning title=Review table::over 3000 files: all profiles are required"
+            : > "$RUNNER_TEMP/files.txt"
+          fi
+
+      - name: Check the review table
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 tools/check_review_report.py --head-sha "$HEAD_SHA" --body-env PR_BODY \
+            --changed-files "$RUNNER_TEMP/files.txt"

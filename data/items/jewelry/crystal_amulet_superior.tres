@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_my87e"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2_p3tqx"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="3_eubct"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/ring_common.png" id="4_w2bao"]
+
+[sub_resource type="Resource" id="Resource_m3f41"]
+script = ExtResource("2_p3tqx")
+stat = 0
+value = 52.0
+
+[sub_resource type="Resource" id="Resource_7xy1u"]
+script = ExtResource("2_p3tqx")
+stat = 1
+value = 26.0
+
+[resource]
+script = ExtResource("1_my87e")
+id = "crystal_amulet_superior"
+display_name = "Crystal Amulet"
+description = "A prismatic crystal amulet that bolsters body and mind in equal measure."
+icon = ExtResource("4_w2bao")
+item_type = 1
+category = 12
+rarity = 4
+armor_slot = 12
+shape = ExtResource("3_eubct")
+stat_modifiers = Array[ExtResource("2_p3tqx")]([SubResource("Resource_m3f41"), SubResource("Resource_7xy1u")])
+base_price = 510

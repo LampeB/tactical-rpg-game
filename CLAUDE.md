@@ -1,93 +1,75 @@
-# Tactical RPG — Claude Instructions
+# Tactical RPG — Claude notes
 
-## Notion Integration (MANDATORY — every session)
+**Read [`AGENTS.md`](AGENTS.md) first: it is the single source of process
+(docs as contract, PR and review workflow, Notion tasks, what never to do
+without being asked).** This file only adds notes specific to Claude Code.
 
-The project has a Notion workspace synced via the **Claude AI Notion connector** (not the local MCP server in `.mcp.json`).
+## Notion tools
 
-### Notion IDs
-- **Root page**: `3147700f-d0fb-8147-85dc-e1bb6aba4513` (Tactical RPG)
-- **Tasks database data source**: `fe3e9c59-0d0b-4072-a5ee-96051dc534b9`
-- **Tasks database columns**: Name (title), Status (Todo/In Progress/Done), Category (UI, Items, Combat, World, Audio, Story, Gamepad, Localisation, QoL, Map Editor, Prerequisites)
+Notion holds tasks only (see `AGENTS.md`). Use the Claude connector tools
+(`mcp__claude_ai_Notion__*` or `mcp__Notion__*`, depending on the client), not
+the local `mcp__notion__API-*` server from `.mcp.json`, whose token is not
+valid.
 
-### Documentation Pages (under root)
-- Architecture Overview
-- Combat System
-- Inventory & Grid System
-- Items & Equipment
-- Backpack Tier System
-- Characters & Party
-- Loot & Economy
-- World & Overworld
-- NPC & Dialogue System
-- Shop System
-- Crafting System
-- Passive Skill Tree
-- Save System
-- Scene Management & UI
-- Constants & Enums Reference
+## Reviewers
 
-### Local Task Cache — `.claude/notion_tasks.md`
+The PR reviewer profiles are sub-agents in `.claude/agents/`
+(`reviewer-gameplay`, `reviewer-code`, `reviewer-tests-build`,
+`reviewer-ai-instructions`). Launch each one with the Agent tool on the PR
+diff, in parallel, with a fresh context; see
+[`docs/pr-validation.md`](docs/pr-validation.md).
 
-The Notion search API only returns ~10 results per semantic query — **it cannot list all database rows**. To work around this, a local task cache lives at `.claude/notion_tasks.md`.
+## Godot MCP — visual verification bridge (since 2026-10-24)
 
-- **Always read `.claude/notion_tasks.md` first** when looking up tasks, picking work, or checking what exists. This is the authoritative quick-reference.
-- The file is organized by Category, then by Status (Todo / Done), with each task's Name and Notion ID.
-- The file also contains a "3D Migration" section for tasks that are categorized under other Notion categories but grouped locally for clarity.
-- **Use Notion search only when** you need task details (description, acceptance criteria, dependencies) — fetch the task page by its Notion ID from the local file.
+This project has the `godot-mcp` server wired up (hybridindie,
+v2026.10.20.1). It lets Claude see the editor and the running game, inject
+input and read debug output.
 
-#### Keeping the local cache in sync
+### The critical constraint: one holder
 
-- **When creating a new task in Notion**: Also add it to `.claude/notion_tasks.md` under the correct Category and Status section. Include the Name and Notion ID returned by the create call.
-- **When changing a task status in Notion** (e.g. Todo → In Progress → Done): Move the row to the correct Status subsection in the local file.
-- **When the user asks to commit**: After updating Notion tasks to "Done", move those rows from the "Todo" table to the "Done" table in the local file.
-- **Update the `Total tasks` and `Last updated` comments** in the file header when adding or removing tasks.
-- Keep the tables sorted alphabetically by Name within each section.
+There is exactly one Godot editor. Two agents calling
+`godot_runtime_play_scene` at the same time fight over the debugger session,
+the runtime probe drops, and recovery needs a manual editor restart.
 
-### Rules — Follow these EVERY session:
+- Only one agent at a time may use the `runtime` / `input` / `testing`
+  toolsets.
+- Other agents work on things checkable another way: Python generation, GUT
+  tests, static analysis, data or resource edits.
+- Every task page states whether it needs the bridge. Honour it.
+- If the bridge is busy, do not "just try it".
 
-#### 0. Never act without being asked
-- **Never commit files** (git add/commit) unless the user explicitly asks.
-- **Never update Notion** (tasks, docs, changelogs) unless the user explicitly asks to commit.
-- **NEVER mark tasks as "Done"** on your own — only when the user explicitly asks to commit.
-- **NEVER update documentation pages or add changelog entries** on your own — only when the user explicitly asks to commit.
-- The ONLY Notion write allowed without explicit commit request is setting a task to "In Progress" when starting work.
-- When the user asks to commit: commit files, update Notion tasks to "Done", update affected documentation pages, and add changelog entries — all in one go.
+### Protocol (mandatory order)
 
-#### 1. Tasks Tracking
-- **Finding tasks**: Read `.claude/notion_tasks.md` to browse all tasks by category and status. Use the Notion ID from that file to fetch full task details from Notion when needed.
-- **When user asks to work on a category**: Read the local task file, pick a Todo task from that category, set it to "In Progress" in Notion, move it in the local file, and start working.
-- **Before starting work**: Check the local task file for related existing tasks. If one exists, set its status to "In Progress" in Notion and update the local file.
-- **When implementing a feature or fixing a bug**: If no matching task exists in the local file, create one in the Notion Tasks DB with status "In Progress" and the appropriate Category, then add it to the local file.
-- **When the user asks to commit**: Set completed task statuses to "Done" in Notion, move them to the Done section in the local file.
-- **If new TODOs are discovered** during work (e.g. a bug found, a follow-up needed): Create new tasks in Notion with status "Todo" and add them to the local file.
+1. `godot_health_check`: confirm `bridge_connected: true` (editor open).
+2. `godot_list_toolsets`: only `core` and `inspection` are on by default.
+3. `godot_enable_toolset("<category>")`: a comma-separated list or a bundle
+   (`author` / `playtest` / `ship`).
+4. Only then call the tools. A gated tool fails with
+   `Tool '<name>' is not enabled`.
 
-#### 2. Documentation Updates
-- **When the user asks to commit**: Update the corresponding Notion documentation pages to reflect the changes. Only update pages whose content is actually affected.
-- **What to update**: Code structure changes, new properties/methods, changed formulas or constants, new resources or scenes, removed features.
-- **What NOT to update**: Minor refactors that don't change behavior, variable renames, formatting changes.
+Mutating tools accept `dry_run=True`; destructive ones require `confirm=True`.
 
-#### 3. Change Log
-- When updating a documentation page, **append a changelog entry** at the bottom of the page under a "Changelog" heading:
-  ```
-  ### Changelog
-  - **2026-02-28** — Added quest system section (QuestData, QuestObjective, QuestManager)
-  - **2026-02-27** — Initial page creation
-  ```
+### Setup already done — do not redo
 
-#### 4. Notion Tools
-- Use `mcp__claude_ai_Notion__*` tools (the Claude connector), NOT `mcp__notion__API-*` (the local MCP server token is invalid).
-- To search: `mcp__claude_ai_Notion__notion-search`
-- To create pages: `mcp__claude_ai_Notion__notion-create-pages`
-- To create DB rows (tasks): `mcp__claude_ai_Notion__notion-create-pages` with `parent.data_source_id`
-- To update pages: `mcp__claude_ai_Notion__notion-update-page`
-- To read pages: `mcp__claude_ai_Notion__notion-fetch`
+- Addon tracked at `addons/godot_mcp/`, enabled in `project.godot`.
+- `MCPRuntimeProbe` registered last in the `[autoload]` list.
+- Server registered under both `e:/` and `E:/` project keys in `.claude.json`
+  (Windows drive-letter case creates two entries).
 
-## GDScript Rules
+### Gotchas
 
-See memory file for detailed GDScript error/warning patterns to avoid. Key rules:
-- Never use `:=` when RHS returns Variant — use explicit type annotation
-- No chained assignment (`a = b = value`)
-- Use `.assign()` for typed arrays from `Dictionary.get()`
-- Always cast int to enum: `item.rarity = idx as Enums.Rarity`
-- Never shadow global identifiers (`sign`, `clamp`, `lerp`, etc.)
-- Prefix unused params with `_`
+- A play/stop/play cycle exhausts the debugger session cap →
+  `probe is not connected`. Retrying is useless; Thomas must restart the
+  editor.
+- A newly registered probe autoload only works in play sessions after an
+  editor restart.
+- `dungeon_world.tscn` builds its rooms at runtime, so the editor 3D viewport
+  is empty; only a running capture shows the dungeon.
+- The editor screenshot also shows the Sortie / Débogueur panels: a usable
+  diagnostic channel without a play session.
+
+## Headless runs in a cloud session
+
+- Import: `godot --headless --path . --import`.
+- Rendering without a GPU: `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json
+  GALLIVM_PERF=no_aos_sampling LP_NUM_THREADS=0 xvfb-run -a godot --path . ...`.

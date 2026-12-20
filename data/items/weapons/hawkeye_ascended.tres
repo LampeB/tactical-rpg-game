@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_s0fla"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_qy9vv"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_lmprr"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_m80bs"]
+[ext_resource type="Resource" path="res://data/shapes/shape_bow.tres" id="5_kqsc2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/hawkeye.png" id="6_qrq5n"]
+
+[sub_resource type="Resource" id="Resource_4cf6g"]
+script = ExtResource("3_lmprr")
+stat = 4
+value = 17.0
+
+[sub_resource type="Resource" id="Resource_4epem"]
+script = ExtResource("3_lmprr")
+stat = 8
+value = 34.0
+
+[sub_resource type="Resource" id="Resource_qnmb2"]
+script = ExtResource("3_lmprr")
+stat = 9
+value = 50.0
+
+[resource]
+script = ExtResource("1_s0fla")
+id = "hawkeye_ascended"
+display_name = "Hawkeye"
+description = "A precision-crafted bow that guides arrows to vital targets. Every shot counts."
+icon = ExtResource("6_qrq5n")
+category = 2
+rarity = 7
+hand_slots_required = 2
+armor_slot = 2
+shape = ExtResource("5_kqsc2")
+stat_modifiers = Array[ExtResource("3_lmprr")]([SubResource("Resource_4cf6g"), SubResource("Resource_4epem"), SubResource("Resource_qnmb2")])
+base_power = 17
+base_price = 629

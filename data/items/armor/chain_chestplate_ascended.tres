@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_sz5av"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_e9dx2"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_o9lvf"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_efid2"]
+[ext_resource type="Resource" path="res://data/shapes/shape_2x2.tres" id="5_3jqiv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/chain_chestplate.png" id="6_yn6qp"]
+
+[sub_resource type="Resource" id="Resource_vuja3"]
+script = ExtResource("3_o9lvf")
+stat = 5
+value = 29.0
+
+[sub_resource type="Resource" id="Resource_06gkw"]
+script = ExtResource("3_o9lvf")
+stat = 7
+value = 17.0
+
+[sub_resource type="Resource" id="Resource_bbfzy"]
+script = ExtResource("3_o9lvf")
+stat = 0
+value = 42.0
+
+[resource]
+script = ExtResource("1_sz5av")
+id = "chain_chestplate_ascended"
+display_name = "Chain Hauberk"
+description = "A knee-length shirt of riveted chain. The backbone of any soldier's kit."
+icon = ExtResource("6_yn6qp")
+item_type = 1
+category = 8
+rarity = 7
+armor_slot = 8
+shape = ExtResource("5_3jqiv")
+stat_modifiers = Array[ExtResource("3_o9lvf")]([SubResource("Resource_vuja3"), SubResource("Resource_06gkw"), SubResource("Resource_bbfzy")])
+base_price = 629

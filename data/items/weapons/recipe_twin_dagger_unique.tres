@@ -12,6 +12,6 @@ id = "recipe_twin_dagger_unique"
 display_name = "Blueprint: Shadow Blades"
 description = "Detailed forging instructions for a twin dagger. Bring this to a blacksmith to learn the recipe."
 item_type = 5
-rarity = 5
+rarity = 8
 shape = ExtResource("2_jb1rv")
 base_price = 480

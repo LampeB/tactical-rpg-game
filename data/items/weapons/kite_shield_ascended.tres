@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_07hr6"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_93brj"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_7rdqj"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_550dm"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_awuwb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/kite_shield.png" id="6_qj2hr"]
+[ext_resource type="Resource" path="res://data/skills/shield_bash_iii.tres" id="7_61n46"]
+
+[sub_resource type="Resource" id="Resource_c8njv"]
+script = ExtResource("3_7rdqj")
+stat = 5
+value = 34.0
+
+[sub_resource type="Resource" id="Resource_5hxr0"]
+script = ExtResource("3_7rdqj")
+stat = 7
+value = 17.0
+
+[resource]
+script = ExtResource("1_07hr6")
+id = "kite_shield_ascended"
+display_name = "Kite Shield"
+description = "A tapered shield offering solid all-round protection."
+icon = ExtResource("6_qj2hr")
+category = 5
+rarity = 7
+hand_slots_required = 1
+armor_slot = 5
+shape = ExtResource("5_awuwb")
+stat_modifiers = Array[ExtResource("3_7rdqj")]([SubResource("Resource_c8njv"), SubResource("Resource_5hxr0")])
+base_price = 370

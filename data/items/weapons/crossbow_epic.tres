@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_4ze72"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_lqud5"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_esl54"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_4z2d1"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_b9s4q"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/crossbow.png" id="6_o50t9"]
+
+[sub_resource type="Resource" id="Resource_0acf6"]
+script = ExtResource("3_esl54")
+stat = 4
+value = 24.0
+
+[sub_resource type="Resource" id="Resource_4v16l"]
+script = ExtResource("3_esl54")
+stat = 9
+value = 18.0
+
+[resource]
+script = ExtResource("1_4ze72")
+id = "crossbow_epic"
+display_name = "Crossbow"
+description = "A mechanical bow that trades speed for raw penetration."
+icon = ExtResource("6_o50t9")
+category = 2
+rarity = 5
+hand_slots_required = 2
+armor_slot = 2
+shape = ExtResource("5_b9s4q")
+stat_modifiers = Array[ExtResource("3_esl54")]([SubResource("Resource_0acf6"), SubResource("Resource_4v16l")])
+base_power = 24
+base_price = 286

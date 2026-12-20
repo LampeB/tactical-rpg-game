@@ -55,10 +55,6 @@ text = "NPC Editor"
 layout_mode = 2
 text = "Backpack Editor"
 
-[node name="MapEditorButton" type="Button" parent="VBoxContainer" unique_id=206434535]
-layout_mode = 2
-text = "Map Editor"
-
 [node name="TweaksEditorButton" type="Button" parent="VBoxContainer" unique_id=1939938214]
 layout_mode = 2
 text = "Tweaks Editor"

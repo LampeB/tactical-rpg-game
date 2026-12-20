@@ -39,7 +39,6 @@ func _update_button_states() -> void:
 	$VBoxContainer/ItemEditorButton.visible = debug
 	$VBoxContainer/NpcEditorButton.visible = debug
 	$VBoxContainer/BackpackEditorButton.visible = debug
-	$VBoxContainer/MapEditorButton.visible = false  ## Removed in tactics-hub cleanup; button hidden, will be deleted from .tscn next pass
 	$VBoxContainer/TweaksEditorButton.visible = debug
 	$VBoxContainer/DebugSpacer.visible = debug
 

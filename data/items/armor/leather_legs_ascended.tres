@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_0dwox"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_y8jtl"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_6xk5a"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_ocwxg"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_y37ox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/leather_legs.png" id="6_j3uhp"]
+
+[sub_resource type="Resource" id="Resource_3gxh6"]
+script = ExtResource("3_6xk5a")
+stat = 5
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_ti4zm"]
+script = ExtResource("3_6xk5a")
+stat = 2
+value = 13.0
+
+[sub_resource type="Resource" id="Resource_pj3iw"]
+script = ExtResource("3_6xk5a")
+stat = 8
+value = 8.0
+
+[resource]
+script = ExtResource("1_0dwox")
+id = "leather_legs_ascended"
+display_name = "Leather Leggings"
+description = "Supple leather leggings built for quick footwork and silent movement."
+icon = ExtResource("6_j3uhp")
+item_type = 1
+category = 10
+rarity = 7
+armor_slot = 10
+shape = ExtResource("5_y37ox")
+stat_modifiers = Array[ExtResource("3_6xk5a")]([SubResource("Resource_3gxh6"), SubResource("Resource_ti4zm"), SubResource("Resource_pj3iw")])
+base_price = 296

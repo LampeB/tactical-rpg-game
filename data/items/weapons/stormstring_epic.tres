@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_so73b"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_pb9pr"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_c30cd"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_jzgxs"]
+[ext_resource type="Resource" path="res://data/shapes/shape_shortbow.tres" id="5_tp13f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/stormstring.png" id="6_n9rfk"]
+[ext_resource type="Resource" path="res://data/status_effects/shocked.tres" id="7_46e66"]
+
+[sub_resource type="Resource" id="Resource_hh5gi"]
+script = ExtResource("3_c30cd")
+stat = 4
+value = 12.0
+
+[sub_resource type="Resource" id="Resource_lf08a"]
+script = ExtResource("3_c30cd")
+stat = 2
+value = 9.0
+
+[resource]
+script = ExtResource("1_so73b")
+id = "stormstring_epic"
+display_name = "Stormstring"
+description = "Each arrow crackles with captured lightning. Fast, relentless, and paralyzing."
+icon = ExtResource("6_n9rfk")
+category = 2
+rarity = 5
+hand_slots_required = 2
+armor_slot = 2
+shape = ExtResource("5_tp13f")
+stat_modifiers = Array[ExtResource("3_c30cd")]([SubResource("Resource_hh5gi"), SubResource("Resource_lf08a")])
+base_power = 12
+innate_status_effect = ExtResource("7_46e66")
+innate_status_effect_chance = 0.45
+innate_status_stacks = 2
+innate_crit_status_stacks = 4
+base_price = 308

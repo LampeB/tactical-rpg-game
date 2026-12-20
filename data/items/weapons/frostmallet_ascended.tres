@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="1_a3rjj"]
+[ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="2_t0iw6"]
+[ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_u2c6j"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_9d7u5"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_40xvm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/frostmallet.png" id="6_xcxfh"]
+[ext_resource type="Resource" path="res://data/status_effects/chilled.tres" id="7_b0pna"]
+
+[sub_resource type="Resource" id="Resource_c5uwo"]
+script = ExtResource("3_u2c6j")
+stat = 4
+value = 21.0
+
+[resource]
+script = ExtResource("1_a3rjj")
+id = "frostmallet_ascended"
+display_name = "Frostmallet"
+description = "A hammer forged from glacier ice that never melts. Each blow numbs the foe."
+icon = ExtResource("6_xcxfh")
+category = 1
+rarity = 7
+hand_slots_required = 1
+armor_slot = 1
+shape = ExtResource("5_40xvm")
+stat_modifiers = Array[ExtResource("3_u2c6j")]([SubResource("Resource_c5uwo")])
+base_power = 21
+innate_status_effect = ExtResource("7_b0pna")
+innate_status_effect_chance = 0.55
+innate_status_stacks = 3
+innate_crit_status_stacks = 4
+base_price = 444

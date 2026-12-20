@@ -10,7 +10,6 @@ enum Tab {
 	SKILLS,
 	PASSIVES,
 	STATS,
-	MAP,
 	QUESTS,
 	GLOSSARY,
 	OPTIONS,
@@ -25,7 +24,6 @@ const TAB_NAMES: Dictionary = {
 	Tab.SKILLS: "Skills",
 	Tab.PASSIVES: "Passives",
 	Tab.STATS: "Stats",
-	Tab.MAP: "Map",
 	Tab.QUESTS: "Quests",
 	Tab.GLOSSARY: "Glossary",
 	Tab.OPTIONS: "Options",
@@ -37,7 +35,6 @@ const TAB_ACTIONS: Dictionary = {
 	Tab.SKILLS: "open_skills",
 	Tab.PASSIVES: "open_passives",
 	Tab.STATS: "open_stats",
-	Tab.MAP: "open_map",
 	Tab.QUESTS: "open_quest_log",
 	Tab.GLOSSARY: "open_glossary",
 	Tab.OPTIONS: "open_options",
@@ -285,8 +282,6 @@ func _create_view(tab: int) -> Control:
 			_content_area.add_child(view)
 			view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			view.setup_embedded(_current_character_id)
-		Tab.MAP:
-			view = _create_placeholder("World Map", "Map coming soon...")
 		Tab.QUESTS:
 			view = load("res://scenes/menus/quest_log_ui.tscn").instantiate()
 			_content_area.add_child(view)

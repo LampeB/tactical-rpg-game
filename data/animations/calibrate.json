@@ -1,0 +1,10 @@
+{
+  "name": "calibrate",
+  "length": 3.0,
+  "keys": [
+    {"t": 0.0, "pose": {}},
+    {"t": 1.0, "pose": {"RightArm": [-90, 0, 0], "LeftArm": [0, 0, 60]}},
+    {"t": 2.0, "pose": {"RightArm": [0, 0, -60], "RightForearm": [-90, 0, 0]}},
+    {"t": 3.0, "pose": {"Chest": [0, 30, 0], "RightThigh": [-45, 0, 0]}}
+  ]
+}

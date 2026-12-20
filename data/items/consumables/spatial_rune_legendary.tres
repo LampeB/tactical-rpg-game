@@ -12,6 +12,6 @@ id = "spatial_rune_legendary"
 display_name = "Spatial Rune"
 description = "A crystallized fragment of compressed dimensional space. Skilled weavers use these to craft a superior backpack for the whole party."
 item_type = 3
-rarity = 4
+rarity = 6
 shape = ExtResource("2_v4m0g")
 base_price = 1800
