@@ -268,9 +268,10 @@ func _add_debug_hitbox_visual() -> void:
 
 
 func set_outline(active: bool) -> void:
-	## Highlight the model with a glow effect.
+	## Highlight the model with a glow effect (kept faint: close target shots
+	## would otherwise burn the model to white).
 	if active:
-		_set_emission(Color(1.0, 0.84, 0.0), 0.3)
+		_set_emission(Color(1.0, 0.84, 0.0), 0.12)
 	else:
 		_set_emission(Color.BLACK, 0.0)
 
@@ -1012,8 +1013,10 @@ func show_defend_indicator(active: bool) -> void:
 
 
 func set_highlight(active: bool) -> void:
+	## Marks a valid target while choosing one. Kept faint: close target shots
+	## would otherwise burn the model to white.
 	if active:
-		_set_emission(Color(1, 1, 1), 0.3)
+		_set_emission(Color(1, 1, 1), 0.1)
 	else:
 		_set_emission(Color.BLACK, 0.0)
 
