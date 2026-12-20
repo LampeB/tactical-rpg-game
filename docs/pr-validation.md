@@ -169,3 +169,4 @@ file itself comes from the PR, which is why `.github/` changes are reviewed.
 ### Changelog
 
 - **2026-12-19** — Created.
+- **2026-12-20** — Claude merges after Thomas's go for each PR ([decision](decisions/2026-12-20-claude-merges.md)).

@@ -81,7 +81,10 @@ short:
 - the PR body opens with the review table; the `PR / Review report` CI check
   reads it;
 - merge needs two clean passes in a row on the head commit, CI green and the
-  PR conversations resolved. Any new commit restarts the count.
+  PR conversations resolved. Any new commit restarts the count;
+- Claude merges, with a merge commit, only once those conditions hold and
+  Thomas has given the go for that PR; never otherwise, even when asked
+  ([decision](docs/decisions/2026-12-20-claude-merges.md)).
 
 ## Tasks (Notion)
 
@@ -121,9 +124,8 @@ Carried over from the former `tools/workflow.yaml` (2026-12-19):
 ## Never without being asked
 
 - Commit, push or open a PR unless Thomas explicitly asks for it.
-- Merge a PR that has not met the merge conditions of
-  `docs/pr-validation.md`, or merge without Thomas's go for that PR.
-- Rewrite Git history, force-push `main`, or delete a branch.
+- Merge a PR without Thomas's go for that PR.
+- Rewrite Git history, force-push, or delete a branch.
 - Spend money (paid APIs such as the VoxelGen API agent).
 - Commit a secret: `.mcp.json`, `.codex/config.toml`,
   `.claude/settings.local.json`, `.env` are local only and ignored.

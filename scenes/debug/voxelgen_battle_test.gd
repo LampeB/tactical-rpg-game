@@ -24,13 +24,6 @@ class VoxelGenBattleDriver:
 	const WALL_H := 3.0
 	const HEROES := {"warrior": "body_warrior", "mage": "body_female", "rogue": "body_male"}
 	const ENEMIES := {"wolf": "wolf"}
-	const PART_NAMES := {
-		"hips": "Hip", "torso": "Chest", "neck": "Neck", "head": "Head",
-		"upper_arm_l": "LeftArm", "lower_arm_l": "LeftForearm", "hand_l": "LeftHand",
-		"upper_arm_r": "RightArm", "lower_arm_r": "RightForearm", "hand_r": "RightHand",
-		"upper_leg_l": "LeftThigh", "lower_leg_l": "LeftLeg", "foot_l": "LeftFoot",
-		"upper_leg_r": "RightThigh", "lower_leg_r": "RightLeg", "foot_r": "RightFoot",
-	}
 
 	var _assets_dir: String = ""
 	var _scenes: Dictionary = {}
@@ -289,12 +282,7 @@ class VoxelGenBattleDriver:
 			old_model.queue_free()
 		if old_animator:
 			old_animator.queue_free()
-		for src in PART_NAMES:
-			var part: Node = model.find_child(src, true, false)
-			if part:
-				part.name = PART_NAMES[src]
-		model.name = "VoxelGenModel"
-		model.set_meta("pose_rig", true)  # attacks use the keyframed clips in data/animations/
+		VoxelGenModel.prepare(model)  # battle part names, pose_rig, hand attach marker
 		model.rotation.y = facing
 		sprite.add_child(model)
 		sprite.set("_model", model)

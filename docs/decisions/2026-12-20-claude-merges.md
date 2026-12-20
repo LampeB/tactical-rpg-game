@@ -15,7 +15,9 @@ merges every PR. Thomas has never merged a PR and expects Claude to do it.
 
 Once a PR meets the merge conditions (two clean review passes in a row on the
 head commit, CI green, conversations resolved), the session that prepared it
-asks Thomas for the go on that PR and merges it, with a merge commit.
+asks Thomas for the go on that PR and merges it. Merging with a merge
+commit (not squash or rebase) is a convention of the workflow, not part of
+Thomas's words.
 
 ## Consequences
 

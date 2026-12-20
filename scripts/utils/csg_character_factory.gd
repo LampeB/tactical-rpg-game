@@ -1,6 +1,6 @@
 class_name CSGCharacterFactory
 ## Builds 3D character models at runtime.
-## Priority: animated 3D model → multi-part voxel → single voxel → CSG fallback.
+## Priority: model_scene → VoxelGen glb → animated 3D model → multi-part voxel → single voxel → CSG fallback.
 
 const _AnimatedCharacter = preload("res://scripts/utils/animated_character.gd")
 
@@ -63,6 +63,7 @@ static func create_from_character(char_data: CharacterData) -> Node3D:
 		if voxelgen_model:
 			_add_name_label(voxelgen_model, char_data.display_name, 2.0)
 			return voxelgen_model
+		push_warning("VoxelGen model for '%s' failed to load: %s" % [char_data.id, voxelgen_path])
 	# Try animated 3D model from outfit map
 	var char_entry: Variant = CHARACTER_MODEL_MAP.get(char_data.id)
 	if not char_entry:

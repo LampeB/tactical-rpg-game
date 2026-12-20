@@ -132,7 +132,9 @@ static func add_hand_attach(model: Node3D) -> Node3D:
 
 static func _socket(node: Node, socket_name: String) -> Variant:
 	## A VoxelGen socket from the node's glTF extras ({"sockets": {name: {...}}}), or null.
-	var extras: Variant = node.get_meta("extras", null)
+	if not node.has_meta("extras"):
+		return null
+	var extras: Variant = node.get_meta("extras")
 	if extras is Dictionary:
 		var sockets: Variant = (extras as Dictionary).get("sockets", null)
 		if sockets is Dictionary and (sockets as Dictionary).has(socket_name):
