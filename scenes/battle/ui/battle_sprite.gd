@@ -20,7 +20,7 @@ const _MELEE_WEAPON_CATEGORIES: Array[int] = [
 	Enums.EquipmentCategory.DAGGER, Enums.EquipmentCategory.AXE,
 ]
 
-## Looping animation for each stance on rigged models (AnimatedCharacter). Missing = idle.
+## Looping animation for each stance on skeleton-rigged models with play() (none in the game today). Missing = idle.
 const STANCE_ANIMS: Dictionary = {
 	Stance.MELEE: "sword_idle",
 	Stance.SPELL: "spell_idle",

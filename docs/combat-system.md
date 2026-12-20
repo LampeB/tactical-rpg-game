@@ -436,8 +436,6 @@ back to the menu stance when the pointer leaves.
 - Pose-rig models play the looping clips `stance_melee`, `stance_spell`,
   `stance_bow`, `stance_guard` (`data/animations/`) through `PoseAnimPlayer`,
   blended in over 0.25 s.
-- Rigged `AnimatedCharacter` models play `sword_idle`, `spell_idle`,
-  `bow_aim`, `shield_idle`.
 - Every attack, cast, defend or rush clears the stance first, so the action
   starts from rest.
 
@@ -518,4 +516,4 @@ by room type" (Phase 3).
 - **2026-12-20** — Dynamic combat camera (menu, target choice, action shots), ready stances and the battle capture tool.
 - **2026-12-20** — The dynamic camera moves to `BattleCameraDirector` and also runs in dungeon combat; wider impact and target-focus shots.
 - **2026-12-20** — Dungeon shots raised over the party, wider dungeon home shot (fov 68); fainter hover outline (0.12) and target-choice highlight (0.1) so close shots do not burn the model (all combats); target-focus shot frames the whole head (all combats).
-- **2026-12-20** — Battle background is the VoxelGen hall (forest clearing removed); weapons show `PlaceholderSword`.
+- **2026-12-20** — Battle background is the VoxelGen hall (forest clearing removed); melee weapons show `PlaceholderSword`, bows and staves nothing.

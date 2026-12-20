@@ -95,8 +95,9 @@ parallel with **Phase 2 — VoxelGen for the game**.
   2026-10-26).
 - Missions do not launch a dungeon; no boss room; no unlock conditions.
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
-- Only the wolf has its own enemy model; the 11 other enemies are grey
-  VoxelGen silhouettes until generated. Weapons are a placeholder sword. The
+- Only the wolf has its own enemy model; the 12 other enemies are grey
+  VoxelGen silhouettes until generated. Melee weapons are a placeholder
+  sword; bows and staves show nothing. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
 - The dungeon decor is still built from code boxes and cylinders.
 - Debug buttons are visible in the menus.

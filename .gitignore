@@ -10,9 +10,6 @@ tools/*_log.txt
 # Generated tool caches
 tools/wall_grid.bin
 
-# Local test scenes (often bloated by Generate All; never commit)
-scenes/maps/*_test.tscn
-scenes/maps/*_ortho_test.tscn
 
 # OS generated files
 .DS_Store
@@ -39,9 +36,6 @@ builds/
 !.agent/history/
 .env
 
-# Voxel kit build output — regenerate with tools/generate_vox_kit.py + vox_to_mesh.py
-assets/voxels/kit/
-assets/voxels/kit_mesh/
 
 # Python bytecode from the tools/ scripts
 tools/__pycache__/

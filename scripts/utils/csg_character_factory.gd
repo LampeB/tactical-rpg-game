@@ -55,10 +55,13 @@ static func create_from_enemy(enemy_data: EnemyData) -> Node3D:
 	if not voxelgen_path.is_empty():
 		var voxelgen_model: Node3D = VoxelGenModel.instantiate(voxelgen_path)
 		if voxelgen_model:
+			voxelgen_model.scale = Vector3.ONE * enemy_data.model_scale
 			_add_name_label(voxelgen_model, enemy_data.display_name, _get_model_top(voxelgen_model) + 0.3)
 			return voxelgen_model
 		push_warning("VoxelGen model for '%s' failed to load: %s" % [enemy_data.id, voxelgen_path])
-	var silhouette: Node3D = create_silhouette(SILHOUETTE_HEIGHTS.get(enemy_data.id, 1.8))
+	# model_scale (troll 1.5, orc 1.3...) multiplies the base height, as before
+	var height: float = SILHOUETTE_HEIGHTS.get(enemy_data.id, 1.8) * enemy_data.model_scale
+	var silhouette: Node3D = create_silhouette(height)
 	_add_name_label(silhouette, enemy_data.display_name, _get_model_top(silhouette) + 0.3)
 	return silhouette
 

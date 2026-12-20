@@ -30,10 +30,11 @@ UI, 2D sprites (icons, portraits) and audio are not concerned.
 ## Consequences
 
 - Lyra and Vex use `body_female` and `body_male`; the wolf uses `wolf.glb`.
-- The 11 other enemies show a grey VoxelGen body scaled to their height until
-  VoxelGen generates them.
+- The 12 other enemies show a grey VoxelGen body scaled to their height
+  (times their `model_scale`) until VoxelGen generates them.
 - The battle background is the VoxelGen hall (`VoxelGenHall`).
-- Weapons show `PlaceholderSword` until VoxelGen makes weapons.
+- Melee weapons (sword, mace, dagger, axe) show `PlaceholderSword` until
+  VoxelGen makes weapons; bows and staves show nothing yet.
 - Removed: `assets/models/`, `assets/terrain_textures/`, `assets/voxels/`,
   `scenes/world/`, `scenes/maps/`, `scripts/terrain/`, `AssetPaths`,
   `AnimatedCharacter`, the `.vox` importer and generators.

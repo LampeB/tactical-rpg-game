@@ -37,7 +37,8 @@ Where this page and those two disagree, they win.
   (`VoxelGenModel`), which renames the parts to the battle names and flags the
   model as a pose rig. `CSGCharacterFactory` maps heroes and enemies to their
   glb; an enemy with no VoxelGen model yet shows a grey VoxelGen silhouette.
-  Weapons show `PlaceholderSword` until VoxelGen makes weapons.
+  Melee weapons show `PlaceholderSword` until VoxelGen makes weapons; bows
+  and staves show nothing yet.
 - **Renderer**: Forward+ (`config/features=PackedStringArray("4.6", "Forward Plus")`),
   so `LightmapGI`, `VoxelGI`, `SDFGI`, volumetric fog, SSIL and SSR are available.
 - **Lighting language**: Octopath / Bravely Default 2 (warm high contrast,

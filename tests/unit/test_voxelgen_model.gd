@@ -111,7 +111,7 @@ func test_factory_ungenerated_enemy_is_grey_silhouette() -> void:
 	if model:
 		assert_true(model.get_meta("silhouette", false), "troll has no VoxelGen model yet")
 		assert_true(model.get_meta("pose_rig", false), "the silhouette is a pose rig")
-		assert_almost_eq(model.scale.y, 2.8 / CSGCharacterFactory.SILHOUETTE_BODY_HEIGHT, 0.001)
+		assert_almost_eq(model.scale.y, 2.8 * troll.model_scale / CSGCharacterFactory.SILHOUETTE_BODY_HEIGHT, 0.001)
 		var mesh: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
 		assert_eq((mesh.material_override as StandardMaterial3D).albedo_color,
 				CSGCharacterFactory.SILHOUETTE_COLOR)
