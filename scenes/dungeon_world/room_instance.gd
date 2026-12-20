@@ -19,6 +19,12 @@ const KIT_DIR := "res://assets/voxelgen/kit/"
 const KIT_STEP := 2.0
 ## Kit floor tiles are 0.25 m thick; this puts their top at the collision floor top.
 const FLOOR_TILE_Y := -0.2
+## Half the kit wall thickness (0.5 m). Each room draws its wall row this far
+## inside its own edge, so two rooms sharing an edge put their rows back to
+## back instead of on top of each other (no z-fighting).
+const KIT_WALL_HALF := 0.25
+## Half the kit pillar width (0.625 m).
+const KIT_PILLAR_HALF := 0.3125
 
 ## Mesh of each kit piece, loaded once and shared by every room.
 static var _kit_meshes: Dictionary = {}
@@ -36,7 +42,8 @@ var _prop_origin:        Vector3      = Vector3.ZERO
 ## Combat-cell markers by local cell — removed when the cell is cleared.
 var _cell_markers:       Dictionary   = {}
 ## Kit piece name -> Array[Transform3D] collected while building, turned
-## into one MultiMeshInstance3D per piece by _flush_kit().
+## into one MultiMeshInstance3D per piece by _flush_kit(). Kept afterwards
+## (small) so tests can check the layout without a rendering server.
 var _kit_batches:        Dictionary   = {}
 ## Invisible barrier + ward visual per locked doorway, keyed "side_offset".
 var _door_barriers:      Dictionary   = {}
@@ -416,7 +423,9 @@ func _build_walls(door_specs: Array) -> void:
 	var x1: float = (_footprint.x - 1) * ROOM_SIZE + half
 	var z0: float = -half
 	var z1: float = (_footprint.y - 1) * ROOM_SIZE + half
-	for corner in [Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3(x0, 0, z1), Vector3(x1, 0, z1)]:
+	var k: float = KIT_WALL_HALF
+	for corner in [Vector3(x0 + k, 0, z0 + k), Vector3(x1 - k, 0, z0 + k),
+			Vector3(x0 + k, 0, z1 - k), Vector3(x1 - k, 0, z1 - k)]:
 		_kit_at("pillar", corner, 0.0)
 
 
@@ -447,28 +456,32 @@ func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: floa
 		_add_collision(pos + axis * off, seg_size)
 	else:
 		_add_collision(pos, thick)
-	# visual: 2 m wall segments, skipping the door slots
+	# visual: 2 m wall segments just inside the edge, skipping the door slots
 	var half := ROOM_SIZE / 2.0
+	var inward := Vector3(sin(facing), 0, cos(facing))
+	var row := Vector3(center.x, 0.0, center.z) + inward * KIT_WALL_HALF
 	var slots: int = int(ROOM_SIZE / KIT_STEP)
 	for i in range(slots):
 		var t: float = -half + (i + 0.5) * KIT_STEP
 		if has_door and absf(t) < DOOR_WIDTH / 2.0:
 			continue
-		_kit_at("wall_segment", Vector3(center.x, 0.0, center.z) + axis * t, facing)
+		_kit_at("wall_segment", row + axis * t, facing)
 	if has_door:
-		for sgn in [-1.0, 1.0]:
-			_kit_at("pillar", Vector3(center.x, 0.0, center.z) + axis * (sgn * DOOR_WIDTH / 2.0), 0.0)
-	# torches on the inner face, a third of the way from each end
-	var inward := Vector3(sin(facing), 0, cos(facing))
-	for sgn in [-1.0, 1.0]:
-		var wall_point: Vector3 = Vector3(center.x, 1.5, center.z) + axis * (sgn * ROOM_SIZE / 4.0)
-		_kit_at("torch", wall_point + inward * 0.36, facing)
-		var light := OmniLight3D.new()
-		light.position = wall_point + inward * 0.6 + Vector3(0, 0.5, 0)
-		light.light_color = Color(1.0, 0.62, 0.32)
-		light.light_energy = 1.2
-		light.omni_range = 8.0
-		add_child(light)
+		# door frame pillars stand just outside the 4 m opening
+		var frame: float = DOOR_WIDTH / 2.0 + KIT_PILLAR_HALF
+		_kit_at("pillar", row - axis * frame, 0.0)
+		_kit_at("pillar", row + axis * frame, 0.0)
+	# two torches on the inner face, a quarter of the way from each end,
+	# and one warm light between them
+	var face: Vector3 = Vector3(center.x, 1.5, center.z) + inward * (2.0 * KIT_WALL_HALF)
+	_kit_at("torch", face - axis * (ROOM_SIZE / 4.0) + inward * 0.11, facing)
+	_kit_at("torch", face + axis * (ROOM_SIZE / 4.0) + inward * 0.11, facing)
+	var light := OmniLight3D.new()
+	light.position = face + inward * 0.5 + Vector3(0, 0.5, 0)
+	light.light_color = Color(1.0, 0.62, 0.32)
+	light.light_energy = 1.6
+	light.omni_range = 11.0
+	add_child(light)
 
 
 ## One ceiling light per footprint cell so large rooms stay evenly lit.
@@ -529,7 +542,6 @@ func _flush_kit() -> void:
 		inst.name = "Kit_" + str(piece)
 		inst.multimesh = mm
 		add_child(inst)
-	_kit_batches.clear()
 
 
 ## The single mesh of a kit piece (floor, wall, pillar, torch), cached.

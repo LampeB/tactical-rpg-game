@@ -79,9 +79,10 @@ rooms (24 divides cleanly by 2, 3, 4, 6, 8).
 
 Since 2026-12-20 `RoomInstance` draws its rooms with VoxelGen kit pieces from
 `assets/voxelgen/kit/` (2 m modules): `floor_tile` over the whole footprint,
-`wall_segment` along each edge (the 4 m doorway left open and framed by two
-`pillar`s), a `pillar` at each outer corner, and two `torch`es with a warm
-light on the inner face of each edge. Each piece type is one
+`wall_segment` along each edge, drawn 0.25 m inside the edge so two rooms
+sharing an edge put their walls back to back (the 4 m doorway is left open
+and framed by two `pillar`s), a `pillar` at each outer corner, and two
+`torch`es with one warm light on the inner face of each edge. Each piece type is one
 `MultiMeshInstance3D` per room, so a room costs a handful of draw calls.
 Collision stays as plain boxes under the room's `StaticBody3D`. Vault and
 cache rooms use the VoxelGen chests and barrels. The other room props
@@ -314,12 +315,12 @@ yet shows a grey VoxelGen silhouette.
 
 ## Known gaps (2026-10-26)
 
-1. **No ceilings.** Rooms were built open-top for the overhead camera; the 4 m kit blocks are meant to provide ceilings once wired into `room_instance`.
+1. **No ceilings.** Rooms are built open-top for the overhead camera; the VoxelGen `ceiling_tile` kit piece can close them once the camera allows it.
 2. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is no longer applied since the walls became VoxelGen kit pieces (2026-12-20). Keep the file: the third-person camera of Phase 3
    may need a fade again ([decision](decisions/2026-12-19-third-person-everywhere.md)).
-5. **Room props still code-built** except chests and barrels (see Room visuals). The per-dungeon wall colour (`wall_color`) and per-room floor tints are not shown on the kit pieces.
 3. **ZQSD does not work on AZERTY.** The `move_*` actions are bound by `keycode`, not `physical_keycode`. Arrow keys work.
 4. **Minimap carries no heading.** It is a room graph, not a spatial map.
+5. **Room props still code-built** except chests and barrels (see Room visuals). The per-dungeon wall colour (`wall_color`) and per-room floor tints are not shown on the kit pieces.
 
 ## Milestones
 
