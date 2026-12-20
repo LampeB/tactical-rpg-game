@@ -12,7 +12,8 @@ const _DEFAULT_CAMERA_CONFIG: String = "res://data/battle/default_camera_config.
 ## (x -5 to -7.5) than the classic arena's (x -3 to -5).
 ## Home: higher and looking down on the party so every hero is in frame.
 const DUNGEON_HOME_OFFSET: Vector3 = Vector3(-11.2, 6.5, 2.5)
-const DUNGEON_HOME_LOOK:   Vector3 = Vector3(-1.0, 0.0, 0.0)
+const DUNGEON_HOME_LOOK:   Vector3 = Vector3(0.5, 0.3, 0.0)
+const DUNGEON_HOME_FOV:    float   = 68.0
 ## Player turn: above the heads, so the heroes behind the active one don't block it.
 const DUNGEON_TURN_OFFSET: Vector3 = Vector3(-4.0, 3.6, 2.0)
 const DUNGEON_TURN_LOOK:   Vector3 = Vector3(3.0, 0.4, 0.0)
@@ -247,6 +248,7 @@ func _make_camera_config() -> Resource:
 	if config.home:
 		config.home.position_offset = DUNGEON_HOME_OFFSET
 		config.home.look_offset = DUNGEON_HOME_LOOK
+		config.home.fov = DUNGEON_HOME_FOV
 	if config.player_turn:
 		config.player_turn.position_offset = DUNGEON_TURN_OFFSET
 		config.player_turn.look_offset = DUNGEON_TURN_LOOK

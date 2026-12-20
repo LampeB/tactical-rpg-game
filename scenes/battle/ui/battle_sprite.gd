@@ -1013,8 +1013,10 @@ func show_defend_indicator(active: bool) -> void:
 
 
 func set_highlight(active: bool) -> void:
+	## Marks a valid target while choosing one. Kept faint: close target shots
+	## would otherwise burn the model to white.
 	if active:
-		_set_emission(Color(1, 1, 1), 0.3)
+		_set_emission(Color(1, 1, 1), 0.1)
 	else:
 		_set_emission(Color.BLACK, 0.0)
 
