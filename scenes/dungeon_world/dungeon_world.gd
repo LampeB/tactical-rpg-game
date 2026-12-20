@@ -203,6 +203,8 @@ func _process(delta: float) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_check_room_entry()
 	_check_interact_prompt()
+	# No material reads this since the kit walls (PR 7); it stays for the
+	# planned Phase 3 wall fade (dungeon_wall.gdshader).
 	RenderingServer.global_shader_parameter_set("dungeon_player_pos", _player.global_position)
 
 
@@ -339,8 +341,8 @@ func _setup_environment() -> void:
 	add_child(we)
 
 
-## Applies the DungeonType theme to ambience; rooms pick up the wall colour
-## through _spawn_rooms (must run before rooms are built).
+## Applies the DungeonType theme to ambience. The theme's wall colour is still
+## passed to rooms but unused since the walls are VoxelGen kit pieces.
 func _apply_dungeon_theme(dtype: Enums.DungeonType) -> void:
 	var theme_cfg: Dictionary = DUNGEON_THEMES.get(dtype, {})
 	if theme_cfg.is_empty() or not _environment:

@@ -1,0 +1,148 @@
+extends GutTest
+## RoomInstance draws its rooms with VoxelGen kit pieces (one MultiMesh per
+## piece type) and keeps box collision for floors and walls.
+
+const RoomInstanceScene = preload("res://scenes/dungeon_world/room_instance.tscn")
+const DungeonPlayer = preload("res://scenes/dungeon_world/dungeon_player.gd")
+## Deepest kit piece from the room edge: the torch tip (row inset 0.5 m +
+## torch offset 0.11 m + half its depth, measured from torch.glb).
+const VISUAL_DEPTH := 0.64
+## First-person camera near plane (dungeon_world.gd).
+const CAMERA_NEAR := 0.05
+
+
+func _room(room_type: int, footprint: Vector2i, doors: Array) -> Node3D:
+	var rd := RoomData.new()
+	rd.id = "kit_room"
+	rd.room_type = room_type
+	rd.footprint = footprint
+	var inst: Node3D = RoomInstanceScene.instantiate()
+	add_child_autofree(inst)
+	inst.setup(rd, doors)
+	return inst
+
+
+func _count(inst: Node3D, piece: String) -> int:
+	var mmi: MultiMeshInstance3D = inst.get_node_or_null("Kit_" + piece) as MultiMeshInstance3D
+	assert_not_null(mmi, "Kit_%s should exist" % piece)
+	return mmi.multimesh.instance_count if mmi else 0
+
+
+func test_closed_room_has_full_floor_and_walls() -> void:
+	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [])
+	var per_edge: int = int(inst.ROOM_SIZE / inst.KIT_STEP)
+	assert_eq(_count(inst, "floor_tile"), per_edge * per_edge)
+	assert_eq(_count(inst, "wall_segment"), 4 * per_edge)
+	assert_eq(_count(inst, "pillar"), 4, "one pillar per outer corner")
+	assert_eq(_count(inst, "torch"), 8, "two torches per edge")
+	var lights: int = 0
+	for child in inst.get_children():
+		if child is OmniLight3D:
+			lights += 1
+	assert_eq(lights, 4 + 1, "one torch light per edge plus the ceiling light")
+
+
+func test_door_leaves_a_gap_framed_by_pillars() -> void:
+	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "N", "offset": 0}])
+	var per_edge: int = int(inst.ROOM_SIZE / inst.KIT_STEP)
+	var door_slots: int = int(inst.DOOR_WIDTH / inst.KIT_STEP)
+	assert_eq(_count(inst, "wall_segment"), 4 * per_edge - door_slots)
+	assert_eq(_count(inst, "pillar"), 4 + 2)
+
+
+func test_large_room_tiles_every_cell() -> void:
+	var inst: Node3D = _room(Enums.RoomType.COMBAT, Vector2i(2, 1), [])
+	var per_edge: int = int(inst.ROOM_SIZE / inst.KIT_STEP)
+	assert_eq(_count(inst, "floor_tile"), 2 * per_edge * per_edge)
+	assert_eq(_count(inst, "wall_segment"), 6 * per_edge, "2x1 room has 6 cell edges")
+
+
+func test_vault_uses_voxelgen_chest() -> void:
+	var inst: Node3D = _room(Enums.RoomType.VAULT, Vector2i.ONE, [])
+	var found: bool = false
+	for child in inst.get_children():
+		if child.find_child("lock", true, false) != null:  # chest_v2 has a lock part
+			found = true
+	assert_true(found, "vault room should hold the VoxelGen chest")
+	assert_true(inst.has_interactable())
+
+
+func test_floor_and_walls_keep_collision() -> void:
+	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "E", "offset": 0}])
+	var body: StaticBody3D = inst._body
+	# floor + 3 closed walls + 2 halves of the door wall
+	assert_eq(body.get_child_count(), 1 + 3 + 2)
+
+
+func test_neighbour_rooms_do_not_overlap_their_walls() -> void:
+	# Room B sits east of room A; A's E edge and B's W edge are the same line.
+	var a: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [])
+	var b: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [])
+	b.position = Vector3(a.ROOM_SIZE, 0, 0)
+	var seen: Dictionary = {}
+	for room in [a, b]:
+		var xforms: Array = room._kit_batches["wall_segment"]
+		for i in range(xforms.size()):
+			var origin: Vector3 = (room as Node3D).position + (xforms[i] as Transform3D).origin
+			var key: String = "%.2f,%.2f" % [origin.x, origin.z]
+			assert_false(seen.has(key), "two wall segments drawn at %s" % key)
+			seen[key] = true
+
+
+func test_wall_collision_keeps_the_camera_out_of_the_kit() -> void:
+	# The camera sits on the capsule axis, so it stops CAP_R in front of the
+	# collision face. That must stay in front of every kit mesh.
+	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "E", "offset": 0}])
+	var half: float = inst.ROOM_SIZE / 2.0
+	var walls: int = 0
+	for col in inst._body.get_children():
+		var box: BoxShape3D = (col as CollisionShape3D).shape as BoxShape3D
+		var p: Vector3 = (col as CollisionShape3D).position
+		var inner: float
+		if box.size.z < box.size.x and box.size.z < 1.0:
+			inner = half - absf(p.z) + box.size.z / 2.0
+		elif box.size.x < 1.0:
+			inner = half - absf(p.x) + box.size.x / 2.0
+		else:
+			continue  # floor
+		walls += 1
+		assert_true(inner + DungeonPlayer.CAP_R >= VISUAL_DEPTH + CAMERA_NEAR,
+			"wall collision face %.2f m from the edge lets the camera into the wall" % inner)
+	assert_eq(walls, 5)
+
+
+func test_shared_doorway_pillars_do_not_share_faces() -> void:
+	# Room B sits east of room A with a shared doorway; their door pillars
+	# must sit at different positions along the edge.
+	var a: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "E", "offset": 0}])
+	var b: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "W", "offset": 0}])
+	b.position = Vector3(a.ROOM_SIZE, 0, 0)
+	# only the pillars along the shared edge (A's east side, B's west side)
+	var half: float = a.ROOM_SIZE / 2.0
+	var along_a: Array = []
+	for x in a._kit_batches["pillar"]:
+		var o: Vector3 = (x as Transform3D).origin
+		if o.x > half - 1.0:
+			along_a.append(snappedf(o.z, 0.001))
+	var checked: int = 0
+	for x in b._kit_batches["pillar"]:
+		var o: Vector3 = (x as Transform3D).origin
+		if o.x < -half + 1.0:
+			checked += 1
+			var z: float = snappedf(o.z, 0.001)
+			assert_false(along_a.has(z), "pillars of both rooms share the plane z=%.3f" % z)
+	assert_eq(checked, 4, "2 corner + 2 door pillars on B's west edge")
+
+
+func test_cache_uses_voxelgen_chests_and_barrels() -> void:
+	var inst: Node3D = _room(Enums.RoomType.CACHE, Vector2i.ONE, [])
+	var barrels: int = 0
+	var chests: int = 0
+	for child in inst.get_children():
+		if child.find_child("barrel", true, false) != null:
+			barrels += 1
+		if child.find_child("lid", true, false) != null:
+			chests += 1
+	assert_eq(barrels, 2)
+	assert_eq(chests, 2)
+	assert_true(inst.has_interactable())
