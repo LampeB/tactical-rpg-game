@@ -51,8 +51,6 @@ parallel with **Phase 2 — VoxelGen for the game**.
       the nine special-room props (lectern, counter, bedroll, basin, altar,
       item table, banner, rune disc, campfire); the wolf is animated
       (2026-12-20).
-- [ ] VoxelGen room props for the other special rooms (lectern, counter,
-      bedroll, basin, altar, table, banner, rune disc, campfire).
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
 - [ ] Dead code: `DayNightCycle` autoload, dead EventBus
@@ -103,9 +101,9 @@ parallel with **Phase 2 — VoxelGen for the game**.
   2026-10-26).
 - Missions do not launch a dungeon; no boss room; no unlock conditions.
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
-- Only the wolf has creature animations (gallop, bite, trot). Bat, spider and slime
-  glide when they rush (no wing, eight-leg or blob clips yet); the humanoid enemies
-  use the hero clips. Melee weapons are a placeholder
+- Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
+  slime have no clips yet (no wing, eight-leg or blob rig): they attack with the
+  old lunge tweens; the humanoid enemies use the hero clips. Melee weapons are a placeholder
   sword; bows and staves show nothing. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
 - Debug buttons are visible in the menus.

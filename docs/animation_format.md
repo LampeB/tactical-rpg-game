@@ -50,7 +50,9 @@ gives the clip to play on that rig (`PoseAnimPlayer.QUADRUPED_CLIPS`):
 | `attack_slash` | `quadruped_bite` (crouch, leap, bite on `hit`) |
 | `stance_melee`, `stance_guard` | `quadruped_stance` (head low, loops) |
 
-A name with no quadruped version (spell and bow stances) plays nothing. Outside clips,
+A name with no quadruped version (spell and bow stances) plays nothing. A model with
+neither a `Hip` nor four legs (bat, slime, spider) gets `rig` = `creature`: `rig_clip`
+returns "" for every clip, so it attacks with the old lunge tweens. Outside clips,
 `ModelAnimator` gives a quadruped a trot (diagonal legs together), breathing and a tail
 wag.
 

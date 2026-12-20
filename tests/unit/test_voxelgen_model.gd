@@ -194,3 +194,13 @@ func test_model_animator_detects_quadruped() -> void:
 	_keep(animator)
 	animator.setup(wolf)
 	assert_eq(animator._model_type, ModelAnimator.ModelType.QUADRUPED)
+
+
+func test_creatures_without_rig_clips_use_tweens() -> void:
+	for id in ["bat", "slime", "spider"]:
+		var model: Node3D = _keep(VoxelGenModel.instantiate("res://assets/voxelgen/enemies/%s.glb" % id)) as Node3D
+		assert_not_null(model)
+		if model:
+			assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_CREATURE, id)
+			assert_eq(PoseAnimPlayer.rig_clip(model, "attack_slash"), "", "%s has no slash clip" % id)
+			assert_eq(PoseAnimPlayer.rig_clip(model, "run"), "", "%s has no run clip" % id)

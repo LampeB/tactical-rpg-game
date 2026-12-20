@@ -26,6 +26,7 @@ const TORSO_TWIST_ANGLE: float = 0.05      ## Chest/belly twist during walk
 const QUAD_LEG_SWING_ANGLE: float = 0.45   ## ~26 degrees leg swing for a four-legged trot
 const QUAD_TAIL_SWAY_ANGLE: float = 0.18   ## Tail wag, side to side
 const QUAD_HEAD_NOD_ANGLE: float = 0.06    ## Head nod while trotting
+const QUAD_BOB_AMPLITUDE: float = 0.025    ## Body bounce while trotting
 
 var _model: Node3D = null
 var _model_type: ModelType = ModelType.UNKNOWN
@@ -269,7 +270,7 @@ func _animate_quadruped() -> void:
 		+ walk_sin * QUAD_TAIL_SWAY_ANGLE * 0.6 * _blend
 	_set_quad_rot(_tail, Vector3(0, wag, 0))
 	_set_quad_rot(_quad_head, Vector3(sin(_walk_phase * 2.0) * QUAD_HEAD_NOD_ANGLE * _blend, 0, 0))
-	var walk_bob: float = abs(sin(_walk_phase * 2.0)) * 0.025 * _blend
+	var walk_bob: float = absf(sin(_walk_phase * 2.0)) * QUAD_BOB_AMPLITUDE * _blend
 	var idle_bob: float = idle_sin * IDLE_BOB_AMPLITUDE * 0.5 * (1.0 - _blend)
 	_model.position.y = _original_model_y + walk_bob + idle_bob
 

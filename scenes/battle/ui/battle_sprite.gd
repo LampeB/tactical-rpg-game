@@ -955,7 +955,10 @@ func set_stance(stance: Stance) -> void:
 		_stop_stance_clip()
 		return
 	var clip: String = PoseAnimPlayer.rig_clip(_model, STANCE_CLIPS.get(stance, ""))
-	if clip.is_empty() or not PoseAnimPlayer.has_clip(clip):
+	if clip.is_empty():
+		_stop_stance_clip()  # no ready pose for this rig: back to rest
+		return
+	if not PoseAnimPlayer.has_clip(clip):
 		return
 	if _pose_player == null:
 		_pose_player = PoseAnimPlayer.new()

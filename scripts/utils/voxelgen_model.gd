@@ -30,6 +30,8 @@ const QUADRUPED_PART_NAMES: Dictionary = {
 ## (PoseAnimPlayer.rig_clip).
 const RIG_HUMANOID := "humanoid"
 const RIG_QUADRUPED := "quadruped"
+## Neither a body nor four legs (bat, slime, spider): no clip fits, attacks use tweens.
+const RIG_CREATURE := "creature"
 
 
 ## Instantiates the VoxelGen scene at `path` as a battle-ready rig, or returns
@@ -48,7 +50,7 @@ static func instantiate(path: String) -> Node3D:
 
 
 ## Renames the parts, sets the pose_rig flag and the rig kind, and adds the
-## hand attach marker (humanoids only: a creature has no RightHand).
+## hand attach marker (does nothing on a model without a RightHand).
 static func prepare(model: Node3D) -> void:
 	for src in PART_NAMES:
 		var part: Node = model.find_child(src, true, false)
@@ -60,6 +62,10 @@ static func prepare(model: Node3D) -> void:
 			part.name = QUADRUPED_PART_NAMES[src]
 	model.name = "VoxelGenModel"
 	model.set_meta("pose_rig", true)
-	var quadruped: bool = model.find_child("FrontLeftLeg", true, false) != null
-	model.set_meta("rig", RIG_QUADRUPED if quadruped else RIG_HUMANOID)
+	var rig: String = RIG_CREATURE
+	if model.find_child("FrontLeftLeg", true, false) != null:
+		rig = RIG_QUADRUPED
+	elif model.find_child("Hip", true, false) != null:
+		rig = RIG_HUMANOID
+	model.set_meta("rig", rig)
 	PoseAnimPlayer.add_hand_attach(model)

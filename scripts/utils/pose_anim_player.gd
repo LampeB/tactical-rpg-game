@@ -155,9 +155,13 @@ static func _socket(node: Node, socket_name: String) -> Variant:
 
 static func rig_clip(model: Node, clip_name: String) -> String:
 	## The clip to play on `model` for a humanoid clip name: the quadruped version on a
-	## four-legged rig (meta "rig" == "quadruped"), else the name itself.
-	if model != null and String(model.get_meta("rig", "")) == "quadruped":
+	## four-legged rig, "" on a creature with no rig clips (bat, slime, spider), else
+	## the name itself.
+	var rig: String = String(model.get_meta("rig", "")) if model != null else ""
+	if rig == VoxelGenModel.RIG_QUADRUPED:
 		return String(QUADRUPED_CLIPS.get(clip_name, ""))
+	if rig == VoxelGenModel.RIG_CREATURE:
+		return ""
 	return clip_name
 
 
