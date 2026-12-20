@@ -118,7 +118,8 @@ Kael's 3D model is the VoxelGen export
 `assets/voxelgen/characters/body_warrior.glb`, loaded by
 `CSGCharacterFactory` through `VOXELGEN_CHARACTER_MAP` and prepared by
 `VoxelGenModel` (part renaming, `pose_rig` meta, hand attach). Lyra and Vex
-still use their multipart `.vox` models until VoxelGen replaces them.
+use the outfit glTF when the local vendor pack is present, otherwise their
+multipart `.vox` models, until VoxelGen replaces them.
 
 Starter items are added to the stash. Starting gold: 100.
 

@@ -2141,7 +2141,7 @@ def main():
     # --- Multi-part articulated models (Sukuna-quality for all) ---
     multipart = {
         "characters": {
-            "warrior": make_kael_sukuna,
+            # "warrior" now comes from VoxelGen (assets/voxelgen/characters/body_warrior.glb)
             "mage": make_lyra_sukuna,
             "rogue": make_vex_sukuna,
         },

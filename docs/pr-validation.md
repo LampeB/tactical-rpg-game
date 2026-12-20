@@ -149,9 +149,11 @@ deletion. Thomas sets it in the repository settings (Settings → Rules →
 Rulesets); until then the gate is an instruction only.
 
 Claude merges, not Thomas ([decision](decisions/2026-12-20-claude-merges.md)):
-once the conditions above hold, the session that prepared the PR asks Thomas
-for the go on that PR and then merges it with a merge commit. It never merges
-a PR whose conditions are not met.
+once the conditions above hold on the head commit, the session that prepared
+the PR asks Thomas for the go on that PR and then merges it with a merge
+commit. A go given before the conditions hold, or before a newer commit, does
+not count: Claude asks again. Claude never merges a PR whose conditions are
+not met.
 
 ## Executable safeguards
 

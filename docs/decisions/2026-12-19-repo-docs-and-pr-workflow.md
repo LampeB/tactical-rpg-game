@@ -1,5 +1,7 @@
 # Docs in the repo, PR workflow with AI reviewers
 
+> Amended by [2026-12-20-claude-merges.md](2026-12-20-claude-merges.md): Claude merges the PRs.
+
 - **Date**: 2026-12-19
 - **Decided by**: Thomas (decision 7 of the alpha plan, and "Dans le dépôt"
   on the follow-up card)

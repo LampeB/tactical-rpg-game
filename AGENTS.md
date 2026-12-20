@@ -82,9 +82,11 @@ short:
   reads it;
 - merge needs two clean passes in a row on the head commit, CI green and the
   PR conversations resolved. Any new commit restarts the count;
-- Claude merges, with a merge commit, only once those conditions hold and
-  Thomas has given the go for that PR; never otherwise, even when asked
-  ([decision](docs/decisions/2026-12-20-claude-merges.md)).
+- Claude merges, with a merge commit, only once those conditions hold on the
+  head commit and Thomas has then given the go for that PR: the go is asked
+  for after the conditions hold, and any new commit voids an earlier go
+  ([decision](docs/decisions/2026-12-20-claude-merges.md)). Claude never
+  merges a PR whose conditions are not met.
 
 ## Tasks (Notion)
 
@@ -124,7 +126,8 @@ Carried over from the former `tools/workflow.yaml` (2026-12-19):
 ## Never without being asked
 
 - Commit, push or open a PR unless Thomas explicitly asks for it.
-- Merge a PR without Thomas's go for that PR.
+- Merge a PR without Thomas's go, given for that PR after its merge
+  conditions hold on the head commit.
 - Rewrite Git history, force-push, or delete a branch.
 - Spend money (paid APIs such as the VoxelGen API agent).
 - Commit a secret: `.mcp.json`, `.codex/config.toml`,

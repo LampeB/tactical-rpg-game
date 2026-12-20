@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-19.
+Last updated: 2026-12-20.
 
 This file says what is actually delivered, what is being worked on and what is
 open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
