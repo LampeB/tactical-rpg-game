@@ -95,23 +95,35 @@ func test_factory_loads_every_hero_from_voxelgen() -> void:
 			assert_false(model.has_meta("silhouette"), "%s should not be a silhouette" % id)
 
 
-func test_factory_wolf_uses_its_voxelgen_model() -> void:
-	var wolf: EnemyData = load("res://data/enemies/wolf.tres") as EnemyData
-	var model: Node3D = _keep(CSGCharacterFactory.create_from_enemy(wolf)) as Node3D
-	assert_not_null(model)
-	if model:
-		assert_eq(model.name, "VoxelGenModel")
-		assert_false(model.has_meta("silhouette"), "the wolf has its own model")
+func test_factory_every_enemy_uses_its_voxelgen_model() -> void:
+	# Every enemy in data/enemies has its own VoxelGen model, none is a silhouette.
+	var dir := DirAccess.open("res://data/enemies")
+	assert_not_null(dir)
+	if dir == null:
+		return
+	var count: int = 0
+	for file in dir.get_files():
+		if not file.ends_with(".tres"):
+			continue
+		var data: EnemyData = load("res://data/enemies/" + file) as EnemyData
+		assert_true(CSGCharacterFactory.VOXELGEN_ENEMY_MAP.has(data.id), "%s has no VoxelGen model" % data.id)
+		var model: Node3D = _keep(CSGCharacterFactory.create_from_enemy(data)) as Node3D
+		assert_not_null(model)
+		if model:
+			assert_eq(model.name, "VoxelGenModel", "%s should come from VoxelGen" % data.id)
+			assert_false(model.has_meta("silhouette"), "%s should not be a silhouette" % data.id)
+			assert_almost_eq(model.scale.y, data.model_scale, 0.001)
+		count += 1
+	assert_eq(count, 13)
 
 
-func test_factory_ungenerated_enemy_is_grey_silhouette() -> void:
-	var troll: EnemyData = load("res://data/enemies/troll.tres") as EnemyData
-	var model: Node3D = _keep(CSGCharacterFactory.create_from_enemy(troll)) as Node3D
+func test_silhouette_is_grey_pose_rig_of_the_asked_height() -> void:
+	var model: Node3D = _keep(CSGCharacterFactory.create_silhouette(2.8)) as Node3D
 	assert_not_null(model)
 	if model:
-		assert_true(model.get_meta("silhouette", false), "troll has no VoxelGen model yet")
+		assert_true(model.get_meta("silhouette", false))
 		assert_true(model.get_meta("pose_rig", false), "the silhouette is a pose rig")
-		assert_almost_eq(model.scale.y, 2.8 * troll.model_scale / CSGCharacterFactory.SILHOUETTE_BODY_HEIGHT, 0.001)
+		assert_almost_eq(model.scale.y, 2.8 / CSGCharacterFactory.SILHOUETTE_BODY_HEIGHT, 0.001)
 		var mesh: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
 		assert_eq((mesh.material_override as StandardMaterial3D).albedo_color,
 				CSGCharacterFactory.SILHOUETTE_COLOR)

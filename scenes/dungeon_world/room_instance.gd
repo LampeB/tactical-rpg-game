@@ -211,8 +211,7 @@ func interactable_world_position() -> Vector3:
 
 
 # =============================================================
-# Props — one placeholder per interactable room type.
-# Replaced by authored .tscn scenes when the room library exists.
+# Props — one VoxelGen prop per interactable room type (assets/voxelgen/kit/).
 # =============================================================
 
 func _build_prop(room_type: int) -> void:
@@ -253,55 +252,32 @@ func _register_interactable(local_pos: Vector3) -> void:
 # --- individual prop builders ---
 
 func _prop_lectern() -> void:
-	# Tall thin pedestal with a flat-top book board — EVENT room (visual only, not interactable).
-	var mat := _prop_mat(Color(0.45, 0.38, 0.28))
-	_add_prop(Vector3(0.0, 0.55, 0.0), Vector3(0.3, 1.1, 0.5), mat)  # stand
-	_add_prop(Vector3(0.0, 1.15, 0.0), Vector3(0.7, 0.06, 0.55), mat)  # reading surface
+	# VoxelGen lectern with an open book — EVENT room (visual only, not interactable).
+	_add_kit_prop("lectern", Vector3.ZERO, 0.0)
 	# _register_interactable intentionally NOT called — events fire via the event system
 
 
 func _prop_counter() -> void:
-	# Wide wooden counter — SHOP room.
-	var mat := _prop_mat(Color(0.48, 0.32, 0.55))
-	_add_prop(Vector3(0.0, 0.45, 0.0), Vector3(2.2, 0.9, 0.8), mat)
-	_add_prop(Vector3(0.0, 0.92, 0.0), Vector3(2.4, 0.06, 1.0), mat)  # counter top
+	# VoxelGen merchant counter (scales, jars, coins) — SHOP room.
+	_add_kit_prop("counter", Vector3.ZERO, 0.0)
 	_register_interactable(Vector3(0.0, 0.0, 0.0))
 
 
 func _prop_bedroll() -> void:
-	# Flat bedroll on the floor — REST room.
-	var mat_roll := _prop_mat(Color(0.38, 0.32, 0.50))
-	var mat_pill := _prop_mat(Color(0.55, 0.48, 0.65))
-	_add_prop(Vector3(0.0,  0.06, 0.1),  Vector3(1.6, 0.12, 0.85), mat_roll)  # mat
-	_add_prop(Vector3(0.0,  0.14, -0.55), Vector3(0.7, 0.25, 0.25), mat_pill)  # pillow
+	# VoxelGen bedroll with a pillow and a rolled blanket — REST room.
+	_add_kit_prop("bedroll", Vector3.ZERO, 0.0)
 	_register_interactable(Vector3(0.0, 0.0, 0.0))
 
 
 func _prop_basin() -> void:
-	# Stone basin — CURE room.
-	var mat := _prop_mat(Color(0.25, 0.60, 0.55))
-	var mesh := CylinderMesh.new()
-	mesh.top_radius    = 0.65
-	mesh.bottom_radius = 0.55
-	mesh.height        = 0.5
-	_add_prop_mesh(Vector3(0.0, 0.55, 0.0), mesh, mat)
-	_add_prop(Vector3(0.0, 0.25, 0.0), Vector3(0.5, 0.5, 0.5), mat)  # base
+	# VoxelGen stone basin of healing water — CURE room.
+	_add_kit_prop("basin", Vector3.ZERO, 0.0)
 	_register_interactable(Vector3(0.0, 0.0, 0.0))
 
 
 func _prop_altar() -> void:
-	# Stone altar pedestal + glowing sphere — SHRINE room.
-	var mat_stone := _prop_mat(Color(0.55, 0.48, 0.25))
-	var mat_glow  := _prop_mat(Color(1.0, 0.92, 0.45))
-	mat_glow.emission_enabled = true
-	mat_glow.emission         = Color(1.0, 0.85, 0.3)
-	mat_glow.emission_energy  = 1.5
-	_add_prop(Vector3(0.0, 0.5, 0.0),  Vector3(1.3, 1.0, 1.3), mat_stone)  # body
-	_add_prop(Vector3(0.0, 1.05, 0.0), Vector3(1.5, 0.12, 1.5), mat_stone)  # top slab
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.28
-	sphere.height = 0.56
-	_add_prop_mesh(Vector3(0.0, 1.4, 0.0), sphere, mat_glow)
+	# VoxelGen stone altar with a glowing orb and candles — SHRINE room.
+	_add_kit_prop("altar", Vector3.ZERO, 0.0)
 	_register_interactable(Vector3(0.0, 0.0, 0.0))
 
 
@@ -312,28 +288,14 @@ func _prop_chest(offset: Vector3) -> void:
 
 
 func _prop_table() -> void:
-	# Low table with mysterious items on top — ITEM_DEAL room.
-	var mat_wood := _prop_mat(Color(0.35, 0.20, 0.42))
-	var mat_item := _prop_mat(Color(0.80, 0.70, 0.90))
-	_add_prop(Vector3(0.0, 0.42, 0.0), Vector3(2.0, 0.84, 0.9), mat_wood)
-	_add_prop(Vector3(0.0, 0.88, 0.0), Vector3(2.2, 0.06, 1.0), mat_wood)  # top
-	# Small items on the table surface.
-	_add_prop(Vector3(-0.5, 1.05, 0.0), Vector3(0.22, 0.22, 0.22), mat_item)
-	_add_prop(Vector3( 0.3, 1.10, 0.0), Vector3(0.18, 0.28, 0.18), mat_item)
+	# VoxelGen table with a skull, a potion and a small chest — ITEM_DEAL room.
+	_add_kit_prop("item_table", Vector3.ZERO, 0.0)
 	_register_interactable(Vector3(0.0, 0.0, 0.0))
 
 
 func _prop_banner() -> void:
-	# War standard / trophy pole — CHALLENGE room.
-	var mat_pole   := _prop_mat(Color(0.45, 0.35, 0.20))
-	var mat_banner := _prop_mat(Color(0.82, 0.38, 0.12))
-	var cyl := CylinderMesh.new()
-	cyl.top_radius    = 0.07
-	cyl.bottom_radius = 0.07
-	cyl.height        = 2.6
-	_add_prop_mesh(Vector3(0.0, 1.3, 0.0), cyl, mat_pole)
-	_add_prop(Vector3(0.0, 0.12, 0.0), Vector3(0.5, 0.24, 0.5), mat_pole)  # base
-	_add_prop(Vector3(0.35, 2.3, 0.0), Vector3(0.72, 0.48, 0.06), mat_banner)  # flag
+	# VoxelGen war banner on a stone base — CHALLENGE room.
+	_add_kit_prop("banner", Vector3.ZERO, 0.0)
 	_register_interactable(Vector3(0.0, 0.0, 0.0))
 
 
@@ -348,41 +310,20 @@ func _prop_chest_pile() -> void:
 
 
 func _prop_rune_disc() -> void:
-	# Glowing floor rune — PASSAGE room.
-	var mat := _prop_mat(Color(0.35, 0.70, 1.0))
-	mat.emission_enabled = true
-	mat.emission         = Color(0.3, 0.6, 1.0)
-	mat.emission_energy  = 1.2
-	var disc := CylinderMesh.new()
-	disc.top_radius    = 1.6
-	disc.bottom_radius = 1.6
-	disc.height        = 0.06
-	_add_prop_mesh(Vector3(0.0, 0.05, 0.0), disc, mat)
-	# Inner ring.
-	var inner := CylinderMesh.new()
-	inner.top_radius    = 0.9
-	inner.bottom_radius = 0.9
-	inner.height        = 0.07
-	_add_prop_mesh(Vector3(0.0, 0.055, 0.0), inner, mat)
+	# VoxelGen floor disc with glowing runes — PASSAGE room.
+	_add_kit_prop("rune_disc", Vector3.ZERO, 0.0)
 	_register_interactable(Vector3(0.0, 0.0, 0.0))
 
 
 func _prop_campfire() -> void:
-	# Small campfire with glowing flame sphere — NPC room.
-	var mat_stone := _prop_mat(Color(0.35, 0.33, 0.30))
-	var mat_flame := _prop_mat(Color(1.0, 0.55, 0.10))
-	mat_flame.emission_enabled = true
-	mat_flame.emission         = Color(1.0, 0.4, 0.05)
-	mat_flame.emission_energy  = 2.0
-	var log_cyl := CylinderMesh.new()
-	log_cyl.top_radius    = 0.32
-	log_cyl.bottom_radius = 0.32
-	log_cyl.height        = 0.18
-	_add_prop_mesh(Vector3(0.0, 0.09, 0.0), log_cyl, mat_stone)
-	var flame := SphereMesh.new()
-	flame.radius = 0.22
-	flame.height = 0.44
-	_add_prop_mesh(Vector3(0.0, 0.44, 0.0), flame, mat_flame)
+	# VoxelGen campfire (stone ring, logs, flames) with a warm light — NPC room.
+	_add_kit_prop("campfire", Vector3.ZERO, 0.0)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.6, 0.3)
+	light.light_energy = 1.6
+	light.omni_range = 5.0
+	light.position = Vector3(0.0, 0.6, 0.0) + _prop_origin
+	add_child(light)
 	_register_interactable(Vector3(0.0, 0.0, 0.0))
 
 
@@ -580,29 +521,3 @@ static func _kit_scene(piece: String) -> PackedScene:
 		DebugLogger.log_warn("missing kit piece: %s" % path, "RoomInstance")
 		return null
 	return load(path) as PackedScene
-
-
-## Box visual only — no collision. Used for room props.
-func _add_prop(pos: Vector3, size: Vector3, mat: Material) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var inst := MeshInstance3D.new()
-	inst.mesh = mesh
-	inst.material_override = mat
-	inst.position = pos + _prop_origin
-	add_child(inst)
-
-
-## Arbitrary mesh visual — no collision. Used for cylinders, spheres, etc.
-func _add_prop_mesh(pos: Vector3, mesh: Mesh, mat: Material) -> void:
-	var inst := MeshInstance3D.new()
-	inst.mesh = mesh
-	inst.material_override = mat
-	inst.position = pos + _prop_origin
-	add_child(inst)
-
-
-func _prop_mat(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	return mat

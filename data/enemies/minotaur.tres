@@ -16,4 +16,5 @@ magical_attack = 10
 magical_defense = 25
 damage_type = 0
 gold_reward = 150
+model_scale = 1.4
 loot_table = ExtResource("2_loot")

@@ -88,10 +88,12 @@ Collision stays as plain boxes under the room's `StaticBody3D`; each wall box
 runs from the edge to `WALL_COLLISION_DEPTH` (0.7 m) inside, deeper than the
 deepest kit piece (torch tip, about 0.64 m), so the first-person camera never
 enters a wall mesh. Door and corner pillars get small per-side offsets so the
-pillars of two neighbouring rooms never share a face (no z-fighting). Vault and
-cache rooms use the VoxelGen chests and barrels. The other room props
-(lectern, counter, bedroll, basin, altar, table, banner, rune disc, campfire)
-are still code-built until VoxelGen generates them. The old `.vox` kit is in
+pillars of two neighbouring rooms never share a face (no z-fighting). Every
+special room shows a VoxelGen prop from the same folder, placed at the room
+centre: event `lectern`, shop `counter`, rest `bedroll`, cure `basin`, shrine
+`altar`, vault `chest_v2`, item deal `item_table`, challenge `banner`, cache
+`chest_open` + `chest_v2` + two `barrel`s, passage `rune_disc`, NPC `campfire`
+(with a warm `OmniLight3D`). No room mesh is code-built any more. The old `.vox` kit is in
 [history](history/voxel-kit-and-mesh-pipeline.md).
 
 ### Room shapes
@@ -314,8 +316,8 @@ unlock_conditions) are unchanged.
 
 The June 2026 placeholders (Quaternius low-poly GLBs) are gone. Since
 2026-12-20 every character and enemy model comes from VoxelGen
-([decision](decisions/2026-12-20-voxelgen-only.md)); an enemy not generated
-yet shows a grey VoxelGen silhouette.
+([decision](decisions/2026-12-20-voxelgen-only.md)); all 13 enemies have their
+own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Known gaps (2026-10-26)
 
@@ -324,7 +326,7 @@ yet shows a grey VoxelGen silhouette.
    may need a fade again ([decision](decisions/2026-12-19-third-person-everywhere.md)).
 3. **ZQSD does not work on AZERTY.** The `move_*` actions are bound by `keycode`, not `physical_keycode`. Arrow keys work.
 4. **Minimap carries no heading.** It is a room graph, not a spatial map.
-5. **Room props still code-built** except chests and barrels (see Room visuals). The per-dungeon wall colour (`wall_color`) and per-room floor tints are not shown on the kit pieces.
+5. **Room tints.** The per-dungeon wall colour (`wall_color`) and per-room floor tints are not shown on the kit pieces.
 
 ## Milestones
 
@@ -334,6 +336,8 @@ yet shows a grey VoxelGen silhouette.
 4. **Polish** — open: room entry reveal, final lighting, final art
 
 ## Changelog
+
+- **2026-12-20** — Special-room props are VoxelGen models (lectern, counter, bedroll, basin, altar, item table, banner, rune disc, campfire); every enemy has its own VoxelGen model.
 
 - **2026-12-20** — Dungeon combat uses the dynamic combat camera (`BattleCameraDirector`).
 - **2026-12-20** — Quaternius placeholders gone: models come from VoxelGen, grey silhouette for enemies not generated yet.

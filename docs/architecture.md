@@ -36,7 +36,10 @@ Where this page and those two disagree, they win.
   `kit/`) and are loaded by `scripts/utils/voxelgen_model.gd`
   (`VoxelGenModel`), which renames the parts to the battle names and flags the
   model as a pose rig. `CSGCharacterFactory` maps heroes and enemies to their
-  glb; an enemy with no VoxelGen model yet shows a grey VoxelGen silhouette.
+  glb (all 13 enemies have one; a future enemy without one shows a grey
+  VoxelGen silhouette). Models above 2 m are built smaller (a VoxelGen
+  character stays under 256 voxels per axis) and scaled by the enemy's
+  `model_scale`.
   Melee weapons show `PlaceholderSword` until VoxelGen makes weapons; bows
   and staves show nothing yet.
 - **Renderer**: Forward+ (`config/features=PackedStringArray("4.6", "Forward Plus")`),

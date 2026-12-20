@@ -146,3 +146,31 @@ func test_cache_uses_voxelgen_chests_and_barrels() -> void:
 	assert_eq(barrels, 2)
 	assert_eq(chests, 2)
 	assert_true(inst.has_interactable())
+
+
+func test_special_rooms_use_voxelgen_props() -> void:
+	# Each special room holds its VoxelGen prop (a glb scene) and no code-built mesh.
+	var props := {
+		Enums.RoomType.EVENT: "lectern", Enums.RoomType.SHOP: "counter",
+		Enums.RoomType.REST: "bedroll", Enums.RoomType.CURE: "basin",
+		Enums.RoomType.SHRINE: "altar", Enums.RoomType.ITEM_DEAL: "item_table",
+		Enums.RoomType.CHALLENGE: "banner", Enums.RoomType.PASSAGE: "rune_disc",
+		Enums.RoomType.NPC: "campfire",
+	}
+	for room_type in props:
+		var piece: String = props[room_type]
+		assert_true(ResourceLoader.exists(_kit_path(piece)), "missing kit prop %s" % piece)
+		var inst: Node3D = _room(room_type, Vector2i.ONE, [])
+		var found: bool = false
+		for child in inst.get_children():
+			if child is MeshInstance3D:
+				var mesh: Mesh = (child as MeshInstance3D).mesh
+				assert_false(mesh is PrimitiveMesh, "%s room still has a code-built mesh" % piece)
+			if child.scene_file_path.ends_with("/%s.glb" % piece):
+				found = true
+		assert_true(found, "%s room should hold the VoxelGen %s" % [Enums.RoomType.keys()[room_type], piece])
+		assert_eq(inst.has_interactable(), room_type != Enums.RoomType.EVENT)
+
+
+func _kit_path(piece: String) -> String:
+	return "res://assets/voxelgen/kit/%s.glb" % piece

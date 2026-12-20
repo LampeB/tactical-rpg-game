@@ -46,6 +46,11 @@ parallel with **Phase 2 — VoxelGen for the game**.
       [decision](docs/decisions/2026-12-20-voxelgen-only.md)).
 - [x] Dungeon rooms drawn with VoxelGen kit pieces (floor, walls, pillars,
       torches, chests, barrels) (2026-12-20).
+- [x] Every enemy in VoxelGen (13: wolf, bandit, goblin, skeleton, orc, dark
+      mage, slime, bat, spider, wraith, forest elemental, troll, minotaur) and
+      the nine special-room props (lectern, counter, bedroll, basin, altar,
+      item table, banner, rune disc, campfire); the wolf is animated
+      (2026-12-20).
 - [ ] VoxelGen room props for the other special rooms (lectern, counter,
       bedroll, basin, altar, table, banner, rune disc, campfire).
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
@@ -98,12 +103,11 @@ parallel with **Phase 2 — VoxelGen for the game**.
   2026-10-26).
 - Missions do not launch a dungeon; no boss room; no unlock conditions.
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
-- Only the wolf has its own enemy model (animated: gallop, bite, ready stance,
-  trot); the 12 other enemies are grey
-  VoxelGen silhouettes until generated. Melee weapons are a placeholder
+- Only the wolf has creature animations (gallop, bite, trot). Bat, spider and slime
+  glide when they rush (no wing, eight-leg or blob clips yet); the humanoid enemies
+  use the hero clips. Melee weapons are a placeholder
   sword; bows and staves show nothing. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
-- Special-room props other than chests and barrels are still code-built.
 - Debug buttons are visible in the menus.
 
 ## Open questions
