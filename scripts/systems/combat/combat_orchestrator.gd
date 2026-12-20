@@ -582,8 +582,12 @@ func _on_category_unhovered(action_type: int) -> void:
 
 
 func _on_menu_returned_to_root() -> void:
+	# The Back button stays visible during target selection: leave it cleanly
+	if _state == BattleState.TARGET_SELECT:
+		_exit_target_selection()
 	if _state != BattleState.PLAYER_ACTION:
 		return
+	_submenu_hovering = false
 	_menu_stance = BattleSpriteScript.Stance.NEUTRAL
 	_set_active_stance(_menu_stance)
 	action_menu_returned.emit(get_active_entity())
@@ -997,7 +1001,10 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 	var skill: SkillData  = decision.skill
 	var targets: Array    = decision.targets
 
-	if action_type != Enums.CombatAction.DEFEND:
+	if action_type == Enums.CombatAction.DEFEND:
+		# Defend has no attack shots: still frame the enemy instead of the last impact
+		await _shot_windup(entity)
+	else:
 		var enemy_sprite: Node3D = _entity_sprites.get(entity)
 		await _shot_windup(entity)
 		if enemy_sprite:
