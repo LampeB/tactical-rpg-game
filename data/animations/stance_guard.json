@@ -1,0 +1,143 @@
+{
+ "name": "stance_guard",
+ "comment": "Guard while browsing Defend: left forearm folded across the chest, body turned.",
+ "length": 2.0,
+ "loop": true,
+ "keys": [
+  {
+   "t": 0.0,
+   "root": [
+    0,
+    -0.05,
+    0
+   ],
+   "pose": {
+    "Chest": [
+     0,
+     -15,
+     0
+    ],
+    "LeftArm": [
+     -50,
+     0,
+     10
+    ],
+    "LeftForearm": [
+     -100,
+     0,
+     0
+    ],
+    "RightArm": [
+     -20,
+     0,
+     -10
+    ],
+    "RightForearm": [
+     -50,
+     0,
+     0
+    ],
+    "LeftThigh": [
+     -8,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     12,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 1.0,
+   "root": [
+    0,
+    -0.06,
+    0
+   ],
+   "pose": {
+    "Chest": [
+     0,
+     -17,
+     0
+    ],
+    "LeftArm": [
+     -53,
+     0,
+     10
+    ],
+    "LeftForearm": [
+     -103,
+     0,
+     0
+    ],
+    "RightArm": [
+     -22,
+     0,
+     -10
+    ],
+    "RightForearm": [
+     -53,
+     0,
+     0
+    ],
+    "LeftThigh": [
+     -9,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     14,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 2.0,
+   "root": [
+    0,
+    -0.05,
+    0
+   ],
+   "pose": {
+    "Chest": [
+     0,
+     -15,
+     0
+    ],
+    "LeftArm": [
+     -50,
+     0,
+     10
+    ],
+    "LeftForearm": [
+     -100,
+     0,
+     0
+    ],
+    "RightArm": [
+     -20,
+     0,
+     -10
+    ],
+    "RightForearm": [
+     -50,
+     0,
+     0
+    ],
+    "LeftThigh": [
+     -8,
+     0,
+     0
+    ],
+    "LeftLeg": [
+     12,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

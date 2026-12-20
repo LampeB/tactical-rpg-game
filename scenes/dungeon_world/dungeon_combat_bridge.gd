@@ -1,19 +1,32 @@
 extends Node
 ## DungeonCombatBridge — wires a dungeon room into CombatOrchestrator.
 ## Created and owned by dungeon_world.gd on COMBAT/BOSS room entry.
-## Handles: encounter loading, HUD lifecycle, ortho camera zoom,
-##          player input disable/restore, minimap hide/show.
+## Handles: encounter loading, HUD lifecycle, the combat camera (a
+##          BattleCameraDirector driving the dungeon camera), player input
+##          disable/restore, minimap hide/show.
 
 const _CombatOrchestrator = preload("res://scripts/systems/combat/combat_orchestrator.gd")
 const _DungeonCombatHUD   = preload("res://scenes/dungeon_world/dungeon_combat_hud.tscn")
+const _DEFAULT_CAMERA_CONFIG: String = "res://data/battle/default_camera_config.tres"
+## Shots retuned for the dungeon slots, which stand further back and wider
+## (x -5 to -7.5) than the classic arena's (x -3 to -5).
+## Home: higher and looking down on the party so every hero is in frame.
+const DUNGEON_HOME_OFFSET: Vector3 = Vector3(-11.2, 6.5, 2.5)
+const DUNGEON_HOME_LOOK:   Vector3 = Vector3(0.5, 0.3, 0.0)
+const DUNGEON_HOME_FOV:    float   = 68.0
+## Player turn: above the heads, so the heroes behind the active one don't block it.
+const DUNGEON_TURN_OFFSET: Vector3 = Vector3(-4.0, 3.6, 2.0)
+const DUNGEON_TURN_LOOK:   Vector3 = Vector3(3.0, 0.4, 0.0)
+## Menu shots over the active hero's shoulder are raised by this much, for the
+## same reason (the slots behind stand closer to the camera).
+const DUNGEON_MENU_LIFT:   float   = 1.0
 
-const COMBAT_CAM_SIZE:    float = 14.0
+## Exploration camera size handed back to dungeon_world in the combat result.
 const NAV_CAM_SIZE:       float = 24.0
-const ZOOM_DURATION:      float = 0.6
-## Camera orbit duration for the combat zoom-in.
-const WALK_IN_DURATION:   float = 1.5
+## Camera orbit duration from the player's eyes to the combat home shot.
+const WALK_IN_DURATION:   float = 2.2
 ## Character walk-in duration — slightly longer so characters finish after the camera settles.
-const CHAR_WALK_DURATION: float = 2.0
+const CHAR_WALK_DURATION: float = 2.4
 
 ## Emitted once combat resolves (victory, flee, or defeat). Caller destroys the bridge.
 signal combat_ended(result: Dictionary)
@@ -21,7 +34,8 @@ signal combat_ended(result: Dictionary)
 # --- Injected by dungeon_world (set before start()) ---
 ## The room node whose world space is used as the arena.
 var room_node:       Node3D       = null
-## The dungeon orthographic camera (size-tweened during combat).
+## The dungeon camera: moved by the combat camera director during combat,
+## handed back to dungeon_world (fov and offsets restored) when combat ends.
 var dungeon_camera:  Camera3D     = null
 ## The DungeonPlayer CharacterBody3D — input disabled during combat.
 var dungeon_player:  CharacterBody3D = null
@@ -55,14 +69,9 @@ var dungeon_modifiers:   Dictionary = {}
 
 var _hud:                CanvasLayer = null
 var _orchestrator:       Node        = null
-var _cam_tween:          Tween       = null
 var _saved_cam_rotation: Vector3     = Vector3.ZERO
-
-# Orbit-arc state — written by _zoom_to_battle, read by _orbit_camera_pos.
-var _orbit_start_pos:    Vector3 = Vector3.ZERO
-var _orbit_target_pos:   Vector3 = Vector3.ZERO
-var _orbit_room_center:  Vector3 = Vector3.ZERO
-var _orbit_start_rot_x:  float   = -35.264  # camera X tilt at start of transition
+var _saved_cam_fov:      float       = 75.0
+var _cam_director:       BattleCameraDirector = null
 
 
 # =============================================================
@@ -103,6 +112,7 @@ func start(encounter_id: String) -> void:
 
 	# Build HUD immediately so it's present when walk-in starts.
 	_saved_cam_rotation = dungeon_camera.rotation_degrees if dungeon_camera else Vector3.ZERO
+	_saved_cam_fov      = dungeon_camera.fov if dungeon_camera else 75.0
 	_hud = _DungeonCombatHUD.instantiate()
 	get_tree().root.add_child(_hud)
 
@@ -133,24 +143,32 @@ func start(encounter_id: String) -> void:
 	_orchestrator.popup_viewport_offset = Vector2.ZERO
 	_orchestrator.arena_center          = room_center
 	# Negate entry_rotation_y so the party combat slots are on the SAME SIDE of the room
-	# as the door they came through.  Camera is chosen to match (see _zoom_to_battle).
+	# as the door they came through. The camera presets are rotated the same way.
 	_orchestrator.arena_rotation_y      = -entry_rotation_y
 	_orchestrator.player_positions.assign(_PLAYER_POSITIONS)
 	_orchestrator.enemy_positions.assign(_ENEMY_POSITIONS)
 	_orchestrator.party_start_world_positions.assign(party_start_positions)
 
-	# Connect signals.
+	# Connect signals. The camera director handles every camera signal.
 	_orchestrator.combat_finished.connect(_on_combat_finished)
-	_orchestrator.camera_shake_requested.connect(_on_camera_shake)
+	_cam_director = BattleCameraDirector.new()
+	_cam_director.name             = "CameraDirector"
+	_cam_director.camera           = dungeon_camera
+	_cam_director.config           = _make_camera_config()
+	_cam_director.arena_center     = room_center
+	_cam_director.arena_rotation_y = -entry_rotation_y
+	_cam_director.fallback_player_slot = _PLAYER_POSITIONS[0]
+	add_child(_cam_director)
+	_cam_director.bind(_orchestrator)
 
 	# Grid inventories come from GameManager.party directly.
 	var grid_invs: Dictionary = {}
 	if GameManager.party:
 		grid_invs = GameManager.party.grid_inventories
 
-	# Start camera tween and walk-in simultaneously — seamless transition.
+	# Camera orbit from the player's eyes and walk-in run together.
 	# Camera settles at WALK_IN_DURATION; characters keep walking until CHAR_WALK_DURATION.
-	_zoom_to_battle(WALK_IN_DURATION)
+	_cam_director.intro_orbit(WALK_IN_DURATION, true)
 	_orchestrator.start(encounter_data, grid_invs, CHAR_WALK_DURATION, dungeon_modifiers)
 
 	# BattleSprites are now spawned at the party's dungeon positions.
@@ -182,11 +200,15 @@ func _on_combat_finished(result: Dictionary) -> void:
 	if _orchestrator and is_instance_valid(_orchestrator):
 		_orchestrator.cleanup_sprites()
 
-	if _cam_tween and _cam_tween.is_valid():
-		_cam_tween.kill()
+	if _cam_director and is_instance_valid(_cam_director):
+		_cam_director.stop()
 
 	if dungeon_camera and is_instance_valid(dungeon_camera):
 		dungeon_camera.get_viewport().physics_object_picking = false
+		# Hand the exploration lens back (the director changes fov and shakes offsets).
+		dungeon_camera.fov      = _saved_cam_fov
+		dungeon_camera.h_offset = 0.0
+		dungeon_camera.v_offset = 0.0
 		# On defeat/flee restore the camera immediately so the player sees the dungeon.
 		# On victory the loot screen covers everything — dungeon_world will restore the
 		# camera once EventBus.loot_screen_shown fires, hidden behind the overlay.
@@ -213,96 +235,27 @@ func _on_combat_finished(result: Dictionary) -> void:
 	combat_ended.emit(result)
 
 
-func _on_camera_shake(_intensity: float, _duration: float) -> void:
-	pass  # Fixed orthographic camera — screen shake not applied
-
-
 # =============================================================
 # Camera
 # =============================================================
 
-func _zoom_to_battle(duration: float) -> void:
-	if not dungeon_camera:
-		return
-	if _cam_tween and _cam_tween.is_valid():
-		_cam_tween.kill()
-
-	# Pick camera corner based on how the player entered the room.
-	# arena_rotation_y = -entry_rotation_y ensures party combat slots are on the entry
-	# side. The corner is chosen so the party always appears bottom-left and enemies
-	# appear top-right. Rotation is derived live in _orbit_camera_pos via look-at.
-	#
-	#  entry_rotation_y  | walked   | party side | camera corner
-	#  0                 | east     | west  (−X) | SW (−X, +Z)
-	#  PI/2              | south    | north (−Z) | NW (−X, −Z)
-	#  PI                | west     | east  (+X) | NE (+X, −Z)
-	# −PI/2              | north    | south (+Z) | SE (+X, +Z)
-	var D: float = 14.0
-	var H: float = 13.5
-	var cam_offset: Vector3
-	if abs(entry_rotation_y - PI) < 0.1:
-		cam_offset = Vector3( D, H, -D)
-	elif entry_rotation_y > 0.1:
-		cam_offset = Vector3(-D, H, -D)
-	elif entry_rotation_y < -0.1:
-		cam_offset = Vector3( D, H,  D)
-	else:
-		cam_offset = Vector3(-D, H,  D)
-
-	var room_center: Vector3 = room_node.global_position + arena_offset if room_node else Vector3.ZERO
-
-	# Store arc state — read by _orbit_camera_pos during the tween.
-	_orbit_room_center  = room_center
-	_orbit_start_pos    = dungeon_camera.position
-	_orbit_target_pos   = room_center + cam_offset
-	_orbit_start_rot_x  = dungeon_camera.rotation_degrees.x
-
-	_cam_tween = create_tween()
-	_cam_tween.set_ease(Tween.EASE_IN_OUT)
-	_cam_tween.set_trans(Tween.TRANS_CUBIC)
-	_cam_tween.set_parallel(true)
-	# Position sweeps an arc; rotation is computed live inside _orbit_camera_pos.
-	# Only the orthographic size is tweened independently.
-	_cam_tween.tween_method(Callable(self, "_orbit_camera_pos"), 0.0, 1.0, duration)
-	_cam_tween.tween_property(dungeon_camera, "size", COMBAT_CAM_SIZE, duration)
-
-
-## Called each frame by tween_method with t in [0, 1] (already eased by the tween).
-## Moves the camera along a polar arc around _orbit_room_center and continuously
-## recomputes the Y rotation via look-at so the camera always faces the room center.
-## X tilt is interpolated from the captured exploration angle to −31°.
-func _orbit_camera_pos(t: float) -> void:
-	if not dungeon_camera:
-		return
-	var center: Vector3 = _orbit_room_center
-	# Polar coordinates of start and target in the XZ plane.
-	var sf: Vector2 = Vector2(_orbit_start_pos.x  - center.x, _orbit_start_pos.z  - center.z)
-	var tf: Vector2 = Vector2(_orbit_target_pos.x - center.x, _orbit_target_pos.z - center.z)
-	var a0: float = atan2(sf.x, sf.y)
-	var a1: float = atan2(tf.x, tf.y)
-	var angle:  float = lerp_angle(a0, a1, t)
-	var radius: float = lerp(sf.length(), tf.length(), t)
-	var height: float = lerp(_orbit_start_pos.y, _orbit_target_pos.y, t)
-	var new_pos: Vector3 = center + Vector3(sin(angle) * radius, height, cos(angle) * radius)
-	dungeon_camera.position = new_pos
-	# Y rotation derived from position so the camera always faces the room center.
-	# atan2(cam.x − cx, cam.z − cz) gives the angle whose forward (−sin,0,−cos) points
-	# from the camera toward the center, matching the camera forward convention.
-	var rot_y: float = rad_to_deg(atan2(new_pos.x - center.x, new_pos.z - center.z))
-	var rot_x: float = lerp(_orbit_start_rot_x, -31.0, t)
-	dungeon_camera.rotation_degrees = Vector3(rot_x, rot_y, 0.0)
-
-
-func _zoom_from_battle(duration: float) -> void:
-	if not dungeon_camera:
-		return
-	if _cam_tween and _cam_tween.is_valid():
-		_cam_tween.kill()
-	_cam_tween = create_tween()
-	_cam_tween.set_ease(Tween.EASE_IN_OUT)
-	_cam_tween.set_trans(Tween.TRANS_CUBIC)
-	_cam_tween.set_parallel(true)
-	_cam_tween.tween_property(dungeon_camera, "size", NAV_CAM_SIZE, duration)
-	_cam_tween.tween_property(dungeon_camera, "rotation_degrees", _saved_cam_rotation, duration)
-	# Position is not tweened back — dungeon_world._process lerps the camera
-	# back to the player once _combat_bridge is cleared.
+func _make_camera_config() -> Resource:
+	## The battle camera config with the home and player-turn shots retuned for
+	## the dungeon slots (a deep copy: the classic battle keeps its own values).
+	if not ResourceLoader.exists(_DEFAULT_CAMERA_CONFIG):
+		return null
+	var config: Resource = (load(_DEFAULT_CAMERA_CONFIG) as Resource).duplicate(true)
+	if config.home:
+		config.home.position_offset = DUNGEON_HOME_OFFSET
+		config.home.look_offset = DUNGEON_HOME_LOOK
+		config.home.fov = DUNGEON_HOME_FOV
+	if config.player_turn:
+		config.player_turn.position_offset = DUNGEON_TURN_OFFSET
+		config.player_turn.look_offset = DUNGEON_TURN_LOOK
+	var menu_shots: Array = [config.attack, config.skill, config.item, config.defend,
+		config.flee, config.target_select]
+	for i in range(menu_shots.size()):
+		var preset: Resource = menu_shots[i]
+		if preset:
+			preset.position_offset.y += DUNGEON_MENU_LIFT
+	return config

@@ -5,6 +5,12 @@ extends PanelContainer
 signal action_chosen(action_type: int, skill: SkillData, target_type: int, item: ItemData)
 signal category_selected(action_type: int)  ## Emitted when a top-level button is clicked (before sub-menu)
 signal weapon_attack_chosen(weapon: ItemData)  ## Single weapon attack
+signal category_hovered(action_type: int)  ## Mouse/focus entered an enabled top-level button
+signal category_unhovered(action_type: int)  ## Mouse/focus left a top-level button
+signal returned_to_root  ## Sub-menu closed, top-level buttons shown again
+signal skill_hovered(skill: SkillData)  ## Mouse entered a skill button
+signal weapon_hovered(weapon: ItemData)  ## Mouse entered a weapon button
+signal submenu_unhovered  ## Mouse left a skill or weapon button
 
 var _current_entity: CombatEntity
 var _skill_buttons: Array = []
@@ -56,6 +62,11 @@ func _ready() -> void:
 	_items_btn.pressed.connect(_on_items_open)
 	_flee_btn.pressed.connect(_on_flee)
 	_confirm_btn.pressed.connect(_on_confirm)
+	_connect_category_hover(_attack_btn, Enums.CombatAction.ATTACK)
+	_connect_category_hover(_defend_btn, Enums.CombatAction.DEFEND)
+	_connect_category_hover(_skills_btn, Enums.CombatAction.SKILL)
+	_connect_category_hover(_items_btn, Enums.CombatAction.ITEM)
+	_connect_category_hover(_flee_btn, Enums.CombatAction.FLEE)
 	_cancel_btn.pressed.connect(_on_cancel)
 	_skill_list_scroll.visible = false
 	_item_list_scroll.visible = false
@@ -76,6 +87,22 @@ func _ready() -> void:
 
 	# Cap all sub-panels to MainButtons height after layout completes
 	_cap_panel_heights.call_deferred()
+
+
+func _connect_category_hover(btn: Button, action_type: int) -> void:
+	btn.mouse_entered.connect(_on_category_hover.bind(btn, action_type))
+	btn.focus_entered.connect(_on_category_hover.bind(btn, action_type))
+	btn.mouse_exited.connect(_on_category_unhover.bind(action_type))
+	btn.focus_exited.connect(_on_category_unhover.bind(action_type))
+
+
+func _on_category_hover(btn: Button, action_type: int) -> void:
+	if btn.visible and not btn.disabled:
+		category_hovered.emit(action_type)
+
+
+func _on_category_unhover(action_type: int) -> void:
+	category_unhovered.emit(action_type)
 
 
 func _cap_panel_heights() -> void:
@@ -233,6 +260,7 @@ func _on_back() -> void:
 	_hide_all_sub()
 	_clear_inline_confirm()
 	_show_action_buttons(true)
+	returned_to_root.emit()
 
 
 func show_selection_info(selected_name: String) -> void:
@@ -381,6 +409,7 @@ func _build_skill_list() -> void:
 
 
 func _on_skill_hovered(skill: SkillData) -> void:
+	skill_hovered.emit(skill)
 	_skill_details_name.text = skill.display_name
 	var desc_parts: Array = []
 	if skill.has_damage():
@@ -401,6 +430,7 @@ func _on_skill_hovered(skill: SkillData) -> void:
 
 func _on_skill_unhovered() -> void:
 	_skill_details.visible = false
+	submenu_unhovered.emit()
 
 
 # === Item List ===
@@ -532,6 +562,8 @@ func _build_weapon_list(weapons: Array) -> void:
 		var btn := Button.new()
 		btn.text = weapon.display_name
 		btn.pressed.connect(_on_weapon_selected.bind(weapon))
+		btn.mouse_entered.connect(func() -> void: weapon_hovered.emit(weapon))
+		btn.mouse_exited.connect(func() -> void: submenu_unhovered.emit())
 		_skill_list.add_child(btn)
 		_weapon_buttons.append(btn)
 

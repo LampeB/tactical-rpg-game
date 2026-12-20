@@ -1,6 +1,6 @@
 extends Control
 ## Battle scene — thin wrapper around CombatOrchestrator.
-## Owns: SubViewport setup, camera presets, scene navigation (loot / defeat).
+## Owns: SubViewport setup, the camera director, scene navigation (loot / defeat).
 ## All combat state machine logic lives in CombatOrchestrator.
 
 const _CombatOrchestrator = preload("res://scripts/systems/combat/combat_orchestrator.gd")
@@ -48,10 +48,8 @@ var _arena_center:    Vector3  = Vector3.ZERO
 var _arena_rotation_y: float   = 0.0
 var _cam_config:      Resource = null
 
-# --- Camera home position (set in _sync_viewport_size, used by signal handlers) ---
-var _cam_home_pos:  Vector3 = Vector3.ZERO
-var _cam_home_look: Vector3 = Vector3.ZERO
-var _cam_tween:     Tween   = null
+# --- Camera director (moves _battle_camera between the config presets) ---
+var _cam_director: BattleCameraDirector = null
 
 # --- Orchestrator ---
 var _orchestrator: Node = null
@@ -111,17 +109,13 @@ func _start_battle() -> void:
 	_orchestrator.player_positions.assign(PLAYER_POSITIONS)
 	_orchestrator.enemy_positions.assign(ENEMY_POSITIONS)
 
-	# Connect camera and navigation signals
+	# Navigation signal; the camera director handles the camera signals
 	_orchestrator.combat_finished.connect(_on_combat_finished)
-	_orchestrator.player_turn_ready.connect(_on_player_turn_ready)
-	_orchestrator.enemy_turn_ready.connect(_on_enemy_turn_ready)
-	_orchestrator.camera_shake_requested.connect(_shake_camera)
-	_orchestrator.action_category_selected.connect(_on_action_category_selected)
-	_orchestrator.cinematic_camera_started.connect(_on_cinematic_camera_started)
+	_cam_director.bind(_orchestrator)
 
 	# Intro orbit runs in parallel with the walk-in inside orchestrator.start()
 	var cam_sweep_duration: float = 2.5
-	_orbit_camera_to(_cam_home_pos, _cam_home_look, cam_sweep_duration)
+	_cam_director.intro_orbit(cam_sweep_duration)
 	_orchestrator.start(_encounter_data, _grid_inventories, cam_sweep_duration)
 
 
@@ -153,17 +147,15 @@ func _sync_viewport_size() -> void:
 	_battle_camera.position = _arena_center + rotated_default
 	_battle_camera.look_at(_arena_center + Vector3(0, 0.5, 0))
 
-	var home_preset: Resource = _cam_config.home if _cam_config and _cam_config.home else null
-	if home_preset:
-		_cam_home_pos  = _arena_center + home_preset.position_offset.rotated(Vector3.UP, _arena_rotation_y)
-		_cam_home_look = _arena_center + home_preset.look_offset.rotated(Vector3.UP, _arena_rotation_y)
-		_battle_camera.fov = home_preset.fov
-	else:
-		var behind_offset: Vector3 = Vector3(-7.0, 4.0, 2.2)
-		_cam_home_pos  = _arena_center + behind_offset.rotated(Vector3.UP, _arena_rotation_y)
-		var look_ahead: Vector3    = Vector3(2.0, 0.6, -0.3)
-		_cam_home_look = _arena_center + look_ahead.rotated(Vector3.UP, _arena_rotation_y)
-		_battle_camera.fov = 40.0
+	_cam_director = BattleCameraDirector.new()
+	_cam_director.name = "CameraDirector"
+	_cam_director.camera = _battle_camera
+	_cam_director.config = _cam_config
+	_cam_director.arena_center = _arena_center
+	_cam_director.arena_rotation_y = _arena_rotation_y
+	_cam_director.fallback_player_slot = PLAYER_POSITIONS[0]
+	add_child(_cam_director)
+	_cam_director.compute_home()
 
 	var dn_state:   Dictionary = DayNightCycle.get_lighting_state()
 	var dn_sun:     float      = dn_state.get("sun_energy", 1.2)
@@ -214,157 +206,8 @@ func _sync_viewport_size() -> void:
 
 
 # =============================================================
-# Camera
+# Combat end
 # =============================================================
-
-func _shake_camera(intensity: float = 0.15, duration: float = 0.3) -> void:
-	if not _battle_camera:
-		return
-	var base_pos: Vector3 = _cam_home_pos if _cam_home_pos != Vector3.ZERO else _battle_camera.position
-	var tween: Tween      = create_tween()
-	var steps: int        = int(duration / 0.04)
-	for i in range(steps):
-		var offset := Vector3(
-			randf_range(-intensity, intensity),
-			randf_range(-intensity, intensity),
-			randf_range(-intensity * 0.5, intensity * 0.5)
-		)
-		tween.tween_property(_battle_camera, "position", base_pos + offset, 0.04)
-	tween.tween_property(_battle_camera, "position", base_pos, 0.04)
-
-
-func _move_camera_to(target_pos: Vector3, look_at_pos: Vector3, duration: float = 0.5) -> void:
-	if not _battle_camera:
-		return
-	if _cam_tween and _cam_tween.is_valid():
-		_cam_tween.kill()
-	var start_pos:  Vector3 = _battle_camera.position
-	var start_look: Vector3 = _battle_camera.global_position + (-_battle_camera.global_transform.basis.z * 5.0)
-	_cam_tween = create_tween()
-	_cam_tween.set_ease(Tween.EASE_IN_OUT)
-	_cam_tween.set_trans(Tween.TRANS_CUBIC)
-	var steps: int     = maxi(int(duration / 0.03), 2)
-	var step_time: float = duration / steps
-	for i in range(steps + 1):
-		var t: float    = float(i) / float(steps)
-		var pos: Vector3  = start_pos.lerp(target_pos, t)
-		var look: Vector3 = start_look.lerp(look_at_pos, t)
-		_cam_tween.tween_callback(_set_camera_pose.bind(pos, look))
-		if i < steps:
-			_cam_tween.tween_interval(step_time)
-
-
-func _orbit_camera_to(target_pos: Vector3, _look_at_pos: Vector3, duration: float = 1.5) -> void:
-	if not _battle_camera:
-		return
-	if _cam_tween and _cam_tween.is_valid():
-		_cam_tween.kill()
-	var start_offset: Vector3 = _battle_camera.position - _arena_center
-	var end_offset:   Vector3 = target_pos - _arena_center
-	var start_angle:  float   = atan2(start_offset.x, start_offset.z)
-	var start_radius: float   = Vector2(start_offset.x, start_offset.z).length()
-	var start_height: float   = start_offset.y
-	var end_angle:    float   = atan2(end_offset.x, end_offset.z)
-	var end_radius:   float   = Vector2(end_offset.x, end_offset.z).length()
-	var end_height:   float   = end_offset.y
-	var angle_diff:   float   = end_angle - start_angle
-	while angle_diff < 0.0:
-		angle_diff += TAU
-	if angle_diff < PI * 0.5:
-		angle_diff += TAU
-	_cam_tween = create_tween()
-	var steps:     int   = maxi(int(duration / 0.025), 2)
-	var step_time: float = duration / steps
-	for i in range(steps + 1):
-		var t:      float = float(i) / float(steps)
-		var st:     float = t * t * (3.0 - 2.0 * t)
-		var angle:  float  = start_angle + angle_diff * st
-		var radius: float  = lerpf(start_radius, end_radius, st)
-		var height: float  = lerpf(start_height, end_height, st)
-		var pos:    Vector3 = Vector3(sin(angle) * radius, height, cos(angle) * radius) + _arena_center
-		var look:   Vector3 = _arena_center + Vector3(0, 0.5, 0)
-		_cam_tween.tween_callback(_set_camera_pose.bind(pos, look))
-		if i < steps:
-			_cam_tween.tween_interval(step_time)
-
-
-func _set_camera_pose(pos: Vector3, look: Vector3) -> void:
-	if _battle_camera:
-		_battle_camera.position = pos
-		_battle_camera.look_at(look)
-
-
-func _reset_camera(duration: float = 0.3) -> void:
-	var home_preset: Resource = _cam_config.home if _cam_config and _cam_config.home else null
-	if home_preset:
-		_cam_home_pos  = _arena_center + home_preset.position_offset.rotated(Vector3.UP, _arena_rotation_y)
-		_cam_home_look = _arena_center + home_preset.look_offset.rotated(Vector3.UP, _arena_rotation_y)
-		_battle_camera.fov = home_preset.fov
-	if _cam_home_pos != Vector3.ZERO:
-		_move_camera_to(_cam_home_pos, _cam_home_look, duration)
-
-
-func _move_camera_behind_entity(entity: CombatEntity) -> void:
-	var preset: Resource = _cam_config.player_turn if _cam_config and _cam_config.player_turn else null
-	if preset:
-		_apply_camera_preset(preset, entity)
-	else:
-		var slot_offset: Vector3 = PLAYER_POSITIONS[0]
-		var cam_pos:  Vector3 = _arena_center + (slot_offset + Vector3(-3.5, 2.5, 1.5)).rotated(Vector3.UP, _arena_rotation_y)
-		var look_pos: Vector3 = _arena_center + Vector3(3.0, 0.5, 0.0).rotated(Vector3.UP, _arena_rotation_y)
-		_move_camera_to(cam_pos, look_pos, 0.6)
-
-
-func _apply_camera_preset(preset: Resource, entity: CombatEntity = null) -> void:
-	if not preset:
-		return
-	var anchor: Vector3 = _get_entity_anchor(entity)
-	var cam_pos:  Vector3 = anchor + preset.position_offset.rotated(Vector3.UP, _arena_rotation_y)
-	var look_pos: Vector3 = anchor + preset.look_offset.rotated(Vector3.UP, _arena_rotation_y)
-	if preset.fov > 0:
-		_battle_camera.fov = preset.fov
-	if preset.transition_type == 1:
-		_orbit_camera_to(cam_pos, look_pos, preset.transition_duration)
-	else:
-		_move_camera_to(cam_pos, look_pos, preset.transition_duration)
-
-
-func _get_entity_anchor(entity: CombatEntity = null) -> Vector3:
-	return _arena_center
-
-
-# =============================================================
-# Orchestrator signal handlers
-# =============================================================
-
-func _on_player_turn_ready(entity: CombatEntity) -> void:
-	_move_camera_behind_entity(entity)
-
-
-func _on_enemy_turn_ready(_entity: CombatEntity) -> void:
-	_reset_camera(0.5)
-
-
-func _on_action_category_selected(action_type: int, entity: CombatEntity) -> void:
-	if not _cam_config:
-		return
-	match action_type:
-		Enums.CombatAction.ATTACK:
-			_apply_camera_preset(_cam_config.attack, entity)
-		Enums.CombatAction.SKILL:
-			_apply_camera_preset(_cam_config.skill, entity)
-		Enums.CombatAction.ITEM:
-			_apply_camera_preset(_cam_config.item, entity)
-		Enums.CombatAction.DEFEND:
-			_apply_camera_preset(_cam_config.defend, entity)
-		Enums.CombatAction.FLEE:
-			_apply_camera_preset(_cam_config.flee, entity)
-
-
-func _on_cinematic_camera_started() -> void:
-	if _cam_tween and _cam_tween.is_valid():
-		_cam_tween.kill()
-
 
 func _on_combat_finished(result: Dictionary) -> void:
 	var victory:    bool = result.get("victory", false)
@@ -372,7 +215,7 @@ func _on_combat_finished(result: Dictionary) -> void:
 
 	if victory:
 		if _cam_config and _cam_config.victory:
-			_apply_camera_preset(_cam_config.victory)
+			_cam_director.apply_preset(_cam_config.victory)
 		var loot: Array = LootGeneratorScript.generate_loot(
 			result.encounter_data,
 			result.enemy_entities
@@ -391,7 +234,7 @@ func _on_combat_finished(result: Dictionary) -> void:
 		SceneManager.pop_scene({"from_battle": true, "victory": false})
 	else:
 		if _cam_config and _cam_config.defeat:
-			_apply_camera_preset(_cam_config.defeat)
+			_cam_director.apply_preset(_cam_config.defeat)
 		_show_defeat_screen()
 
 

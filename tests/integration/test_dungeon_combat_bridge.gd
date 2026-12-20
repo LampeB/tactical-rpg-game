@@ -60,7 +60,8 @@ func _bridge_result() -> Dictionary:
 
 ## Waits for start()'s async zoom timer to expire so orchestrator/HUD are ready.
 func _wait_for_bridge_start() -> void:
-	await get_tree().create_timer(_BridgeScript.ZOOM_DURATION + 0.2).timeout
+	# Walk-in camera orbit is under way and the HUD/orchestrator are built.
+	await get_tree().create_timer(_BridgeScript.WALK_IN_DURATION * 0.5).timeout
 	await get_tree().process_frame
 
 
@@ -144,19 +145,36 @@ func test_valid_encounter_hides_minimap() -> void:
 		"Minimap should be hidden during combat")
 
 
-func test_valid_encounter_zooms_camera_in() -> void:
-	var initial_size: float = _camera.size
+func test_valid_encounter_moves_camera_with_director() -> void:
+	# The first-combat tutorial pauses the tree (and the camera tween): mark it seen.
+	var ids: Array = TutorialManager.TUTORIALS.keys()
+	for i in range(ids.size()):
+		var tutorial_id: String = ids[i]
+		GameManager.set_flag(TutorialManager.FLAG_PREFIX + tutorial_id)
+	while TutorialManager._is_showing:
+		TutorialManager._dismiss()
+	var start_pos: Vector3 = _camera.global_position
 	_bridge.start("encounter_slimes")
-	await get_tree().process_frame
-	await get_tree().process_frame
-	# ZOOM_DURATION=0.6s; after a few frames the tween is running.
-	# We just assert the tween has changed (or will change) the size.
-	# Allow a small tolerance for tween not having progressed much yet.
-	var target_size: float = _BridgeScript.COMBAT_CAM_SIZE
-	assert_true(
-		_camera.size <= initial_size and _camera.size >= target_size - 1.0,
-		"Camera size should be tweening toward COMBAT_CAM_SIZE (%.1f), was %.1f" % [target_size, _camera.size]
-	)
+	await _wait_for_bridge_start()
+	await get_tree().create_timer(0.3).timeout
+	assert_not_null(_bridge._cam_director, "Bridge must create a camera director")
+	assert_eq(_bridge._cam_director.camera, _camera, "The director drives the dungeon camera")
+	assert_not_null(_bridge._orchestrator.camera_config,
+		"The orchestrator gets the camera config (action shots)")
+	assert_ne(_camera.global_position, start_pos, "The intro orbit moves the camera")
+
+
+func test_combat_end_restores_camera_lens() -> void:
+	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	_camera.fov = 75.0
+	_bridge.start("encounter_slimes")
+	await _wait_for_bridge_start()
+	_camera.fov = 40.0
+	_camera.h_offset = 0.1
+	_force_victory()
+	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
+	assert_eq(_camera.fov, 75.0, "fov handed back to exploration")
+	assert_eq(_camera.h_offset, 0.0, "shake offset cleared")
 
 
 func test_valid_encounter_creates_orchestrator() -> void:
@@ -247,3 +265,12 @@ func test_result_contains_nav_cam_values_for_deferred_restore() -> void:
 	var result: Dictionary = _bridge_result()
 	assert_eq(result.get("_nav_cam_size", 0.0), _BridgeScript.NAV_CAM_SIZE,
 		"On victory, result must carry _nav_cam_size = NAV_CAM_SIZE for dungeon_world to restore")
+
+
+func test_dungeon_camera_config_is_a_retuned_copy() -> void:
+	var config: Resource = _bridge._make_camera_config()
+	assert_eq(config.home.position_offset, _BridgeScript.DUNGEON_HOME_OFFSET,
+		"Dungeon home shot is retuned for the dungeon slots")
+	var shared: Resource = load(_BridgeScript._DEFAULT_CAMERA_CONFIG)
+	assert_ne(shared.home.position_offset, _BridgeScript.DUNGEON_HOME_OFFSET,
+		"The classic battle config keeps its own home shot")
