@@ -371,6 +371,63 @@ and `attack_slash` clips):
 
 Other models and actions keep the tween animations.
 
+### Dynamic combat camera (classic battle scene)
+
+`scenes/battle/battle.gd` (the host of `CombatOrchestrator`) moves the camera
+between presets of `BattleCameraConfig`
+(`scripts/resources/battle_camera_config.gd`, values in
+`data/battle/default_camera_config.tres`). The orchestrator only emits
+signals; the host picks the preset and moves the camera.
+
+- **Menu browsing.** `ActionMenu` emits `category_hovered`,
+  `category_unhovered`, `skill_hovered`, `weapon_hovered`,
+  `submenu_unhovered` and `returned_to_root`. The orchestrator relays them as
+  `action_category_hovered`, `action_category_unhovered` and
+  `action_menu_returned`; with `preview_on_hover` the host previews the
+  category preset (Attack, Skill, Defend) before the click.
+- **Target choice.** `target_selection_started(entity, target_type)` frames
+  the whole opposite side (`target_select`); `target_hovered(target)` moves
+  to `target_focus` (enemy) or `ally_focus` (ally), anchored on the hovered
+  model; `null` returns to the base shot.
+- **Action shots.** When `action_sequence_enabled` is on (and
+  `enemy_turns_use_sequence` for enemies), the orchestrator emits
+  `action_shot_requested(kind, anchor, mirror, cut)` with `kind` in
+  `windup`, `travel`, `impact`, `impact_area`: windup on the attacker,
+  travel for projectiles, impact on the target (skipped for dead targets),
+  then a hold (`impact_hold`). Enemy turns use a held side shot
+  (`enemy_windup_hold`). Basic attacks that use the melee rush keep the
+  `AttackCinematic` camera instead.
+- A duration of 0 is a hard cut; the host caches the last preset so the same
+  shot is not applied twice.
+
+The dungeon combat (`scenes/dungeon_world/dungeon_combat_bridge.gd`) keeps
+its fixed orthographic camera for now.
+
+### Ready stances while browsing actions
+
+`BattleSprite.set_stance(Stance)` (`NEUTRAL`, `MELEE`, `SPELL`, `BOW`,
+`GUARD`) shows what the active hero is about to do while the player browses
+the menu: hands on the weapon for melee attacks, casting hands for spells,
+bow drawn, shield raised for Defend. The orchestrator picks the stance from
+the hovered category, skill or weapon and from the target choice, and goes
+back to the menu stance when the pointer leaves.
+
+- Pose-rig models play the looping clips `stance_melee`, `stance_spell`,
+  `stance_bow`, `stance_guard` (`data/animations/`) through `PoseAnimPlayer`,
+  blended in over 0.25 s.
+- Rigged `AnimatedCharacter` models play `sword_idle`, `spell_idle`,
+  `bow_aim`, `shield_idle`.
+- Every attack, cast, defend or rush clears the stance first, so the action
+  starts from rest.
+
+### Video capture of a battle
+
+`tools/capture/battle_capture.tscn` plays a battle on its own (hovers the
+menu, the skills and two targets, then clicks) so it can be recorded with
+Movie Maker (`--write-movie out.avi --fixed-fps 30`). Arguments after `--`:
+`--mission=`, `--seed=`, `--max-seconds=`, `--no-background`. The VoxelGen
+test scene takes `--autoplay` to run the same driver on its own battle.
+
 ### Damage popups
 
 `_spawn_popup_at_entity()` projects the 3D model position into screen space
@@ -429,3 +486,7 @@ by room type" (Phase 3).
 - [Passive Skill Tree](passive-skill-tree.md) — stat modifiers and special effects
 - [Loot & Economy](loot-and-economy.md) — post-battle rewards
 - [Constants & Enums Reference](constants-and-enums.md) — combat constants (crit rates, defend reduction, etc.)
+
+## Changelog
+
+- **2026-12-20** — Dynamic combat camera (menu, target choice, action shots), ready stances and the battle capture tool.
