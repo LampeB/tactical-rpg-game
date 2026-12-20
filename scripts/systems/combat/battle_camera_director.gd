@@ -140,6 +140,10 @@ func orbit_to(target_pos: Vector3, duration: float = 1.5, shortest: bool = false
 	var start_angle:  float   = atan2(start_offset.x, start_offset.z)
 	var start_radius: float   = Vector2(start_offset.x, start_offset.z).length()
 	var start_height: float   = start_offset.y
+	if shortest:
+		# The leader's model spawns where the camera stands (dungeon: the player's
+		# eyes): start just above the heads rather than inside one.
+		start_height += 0.8
 	var end_angle:    float   = atan2(end_offset.x, end_offset.z)
 	var end_radius:   float   = Vector2(end_offset.x, end_offset.z).length()
 	var end_height:   float   = end_offset.y
@@ -150,10 +154,12 @@ func orbit_to(target_pos: Vector3, duration: float = 1.5, shortest: bool = false
 	for i in range(steps + 1):
 		var t:      float = float(i) / float(steps)
 		var st:     float = t * t * (3.0 - 2.0 * t)
-		var angle:  float  = start_angle + angle_diff * st
-		var radius: float  = lerpf(start_radius, end_radius, st)
-		# Short arcs start among the party (dungeon: at the player's eyes): rise first.
-		var ht:     float  = 1.0 - pow(1.0 - t, 3.0) if shortest else st
+		# Short arcs start among the party (dungeon: at the player's eyes): rise
+		# above the heads first, then swing round.
+		var at:     float  = smoothstep(0.3, 1.0, t) if shortest else st
+		var ht:     float  = 1.0 - pow(1.0 - minf(t / 0.4, 1.0), 3.0) if shortest else st
+		var angle:  float  = start_angle + angle_diff * at
+		var radius: float  = lerpf(start_radius, end_radius, at)
 		var height: float  = lerpf(start_height, end_height, ht)
 		var pos:    Vector3 = Vector3(sin(angle) * radius, height, cos(angle) * radius) + arena_center
 		var look:   Vector3 = arena_center + Vector3(0, 0.5, 0)

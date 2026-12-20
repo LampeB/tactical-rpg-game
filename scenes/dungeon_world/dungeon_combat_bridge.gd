@@ -8,13 +8,16 @@ extends Node
 const _CombatOrchestrator = preload("res://scripts/systems/combat/combat_orchestrator.gd")
 const _DungeonCombatHUD   = preload("res://scenes/dungeon_world/dungeon_combat_hud.tscn")
 const _DEFAULT_CAMERA_CONFIG: String = "res://data/battle/default_camera_config.tres"
+## Home shot for the dungeon slots, which stand further back (x -5 to -7.5) than
+## the classic arena's (x -3 to -5): same angle, pulled back so all heroes fit.
+const DUNGEON_HOME_OFFSET: Vector3 = Vector3(-10.5, 4.5, 3.0)
 
 ## Exploration camera size handed back to dungeon_world in the combat result.
 const NAV_CAM_SIZE:       float = 24.0
 ## Camera orbit duration from the player's eyes to the combat home shot.
-const WALK_IN_DURATION:   float = 1.5
+const WALK_IN_DURATION:   float = 2.2
 ## Character walk-in duration — slightly longer so characters finish after the camera settles.
-const CHAR_WALK_DURATION: float = 2.0
+const CHAR_WALK_DURATION: float = 2.4
 
 ## Emitted once combat resolves (victory, flee, or defeat). Caller destroys the bridge.
 signal combat_ended(result: Dictionary)
@@ -142,7 +145,7 @@ func start(encounter_id: String) -> void:
 	_cam_director = BattleCameraDirector.new()
 	_cam_director.name             = "CameraDirector"
 	_cam_director.camera           = dungeon_camera
-	_cam_director.config           = load(_DEFAULT_CAMERA_CONFIG) if ResourceLoader.exists(_DEFAULT_CAMERA_CONFIG) else null
+	_cam_director.config           = _make_camera_config()
 	_cam_director.arena_center     = room_center
 	_cam_director.arena_rotation_y = -entry_rotation_y
 	_cam_director.fallback_player_slot = _PLAYER_POSITIONS[0]
@@ -221,3 +224,17 @@ func _on_combat_finished(result: Dictionary) -> void:
 		dungeon_player.set_physics_process(true)
 
 	combat_ended.emit(result)
+
+
+# =============================================================
+# Camera
+# =============================================================
+
+func _make_camera_config() -> Resource:
+	## The battle camera config with the home shot moved back for the dungeon slots.
+	if not ResourceLoader.exists(_DEFAULT_CAMERA_CONFIG):
+		return null
+	var config: Resource = (load(_DEFAULT_CAMERA_CONFIG) as Resource).duplicate(true)
+	if config.home:
+		config.home.position_offset = DUNGEON_HOME_OFFSET
+	return config

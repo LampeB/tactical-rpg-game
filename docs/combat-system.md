@@ -383,8 +383,9 @@ hosts use it:
 - the classic battle scene (`scenes/battle/battle.gd`) on its own
   `BattleCamera`;
 - the dungeon combat (`scenes/dungeon_world/dungeon_combat_bridge.gd`) on the
-  dungeon camera: it orbits the short way from the player's eyes to the home
-  shot during the walk-in, follows the same shots during the fight, and gives the camera
+  dungeon camera: it orbits the short way from the player's eyes (rising
+  above the heads first, 2.2 s) to the home shot during the walk-in; the home
+  shot is pulled back (`DUNGEON_HOME_OFFSET`) for the wider dungeon slots, follows the same shots during the fight, and gives the camera
   back (fov, offsets) when the fight ends. Exploration is unchanged.
 
 Presets are offsets in arena space, rotated by the arena rotation, so they
@@ -508,4 +509,4 @@ by room type" (Phase 3).
 ## Changelog
 
 - **2026-12-20** — Dynamic combat camera (menu, target choice, action shots), ready stances and the battle capture tool.
-- **2026-12-20** — The dynamic camera moves to `BattleCameraDirector` and also runs in dungeon combat.
+- **2026-12-20** — The dynamic camera moves to `BattleCameraDirector` and also runs in dungeon combat; wider impact and target-focus shots.
