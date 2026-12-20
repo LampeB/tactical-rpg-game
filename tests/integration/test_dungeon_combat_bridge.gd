@@ -265,3 +265,12 @@ func test_result_contains_nav_cam_values_for_deferred_restore() -> void:
 	var result: Dictionary = _bridge_result()
 	assert_eq(result.get("_nav_cam_size", 0.0), _BridgeScript.NAV_CAM_SIZE,
 		"On victory, result must carry _nav_cam_size = NAV_CAM_SIZE for dungeon_world to restore")
+
+
+func test_dungeon_camera_config_is_a_retuned_copy() -> void:
+	var config: Resource = _bridge._make_camera_config()
+	assert_eq(config.home.position_offset, _BridgeScript.DUNGEON_HOME_OFFSET,
+		"Dungeon home shot is retuned for the dungeon slots")
+	var shared: Resource = load(_BridgeScript._DEFAULT_CAMERA_CONFIG)
+	assert_ne(shared.home.position_offset, _BridgeScript.DUNGEON_HOME_OFFSET,
+		"The classic battle config keeps its own home shot")

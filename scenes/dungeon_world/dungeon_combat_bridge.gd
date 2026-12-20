@@ -8,9 +8,17 @@ extends Node
 const _CombatOrchestrator = preload("res://scripts/systems/combat/combat_orchestrator.gd")
 const _DungeonCombatHUD   = preload("res://scenes/dungeon_world/dungeon_combat_hud.tscn")
 const _DEFAULT_CAMERA_CONFIG: String = "res://data/battle/default_camera_config.tres"
-## Home shot for the dungeon slots, which stand further back (x -5 to -7.5) than
-## the classic arena's (x -3 to -5): same angle, pulled back so all heroes fit.
-const DUNGEON_HOME_OFFSET: Vector3 = Vector3(-10.5, 4.5, 3.0)
+## Shots retuned for the dungeon slots, which stand further back and wider
+## (x -5 to -7.5) than the classic arena's (x -3 to -5).
+## Home: higher and looking down on the party so every hero is in frame.
+const DUNGEON_HOME_OFFSET: Vector3 = Vector3(-11.2, 6.5, 2.5)
+const DUNGEON_HOME_LOOK:   Vector3 = Vector3(-1.0, 0.0, 0.0)
+## Player turn: above the heads, so the heroes behind the active one don't block it.
+const DUNGEON_TURN_OFFSET: Vector3 = Vector3(-4.0, 3.6, 2.0)
+const DUNGEON_TURN_LOOK:   Vector3 = Vector3(3.0, 0.4, 0.0)
+## Menu shots over the active hero's shoulder are raised by this much, for the
+## same reason (the slots behind stand closer to the camera).
+const DUNGEON_MENU_LIFT:   float   = 1.0
 
 ## Exploration camera size handed back to dungeon_world in the combat result.
 const NAV_CAM_SIZE:       float = 24.0
@@ -231,10 +239,21 @@ func _on_combat_finished(result: Dictionary) -> void:
 # =============================================================
 
 func _make_camera_config() -> Resource:
-	## The battle camera config with the home shot moved back for the dungeon slots.
+	## The battle camera config with the home and player-turn shots retuned for
+	## the dungeon slots (a deep copy: the classic battle keeps its own values).
 	if not ResourceLoader.exists(_DEFAULT_CAMERA_CONFIG):
 		return null
 	var config: Resource = (load(_DEFAULT_CAMERA_CONFIG) as Resource).duplicate(true)
 	if config.home:
 		config.home.position_offset = DUNGEON_HOME_OFFSET
+		config.home.look_offset = DUNGEON_HOME_LOOK
+	if config.player_turn:
+		config.player_turn.position_offset = DUNGEON_TURN_OFFSET
+		config.player_turn.look_offset = DUNGEON_TURN_LOOK
+	var menu_shots: Array = [config.attack, config.skill, config.item, config.defend,
+		config.flee, config.target_select]
+	for i in range(menu_shots.size()):
+		var preset: Resource = menu_shots[i]
+		if preset:
+			preset.position_offset.y += DUNGEON_MENU_LIFT
 	return config
