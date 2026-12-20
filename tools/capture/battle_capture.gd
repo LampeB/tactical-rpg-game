@@ -5,6 +5,7 @@ extends Node
 ## Usage (from the repo root):
 ##   godot --path . res://tools/capture/battle_capture.tscn --write-movie build/videos/battle.avi --fixed-fps 30
 ##       -- [--mission=<id>] [--seed=<int>] [--max-seconds=<float>] [--no-background]
+##          [--dungeon=<id>]  (fight in that dungeon's first combat room instead of a mission)
 ##
 ## The driver node is attached to the tree root so it survives SceneManager scene swaps.
 

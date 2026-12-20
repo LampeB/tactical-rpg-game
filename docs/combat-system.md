@@ -371,13 +371,24 @@ and `attack_slash` clips):
 
 Other models and actions keep the tween animations.
 
-### Dynamic combat camera (classic battle scene)
+### Dynamic combat camera
 
-`scenes/battle/battle.gd` (the host of `CombatOrchestrator`) moves the camera
-between presets of `BattleCameraConfig`
+`BattleCameraDirector` (`scripts/systems/combat/battle_camera_director.gd`)
+moves a camera between the presets of `BattleCameraConfig`
 (`scripts/resources/battle_camera_config.gd`, values in
 `data/battle/default_camera_config.tres`). The orchestrator only emits
-signals; the host picks the preset and moves the camera.
+signals; the director picks the preset and moves the camera. Both combat
+hosts use it:
+
+- the classic battle scene (`scenes/battle/battle.gd`) on its own
+  `BattleCamera`;
+- the dungeon combat (`scenes/dungeon_world/dungeon_combat_bridge.gd`) on the
+  dungeon camera: it orbits from the player's eyes to the home shot during
+  the walk-in, follows the same shots during the fight, and gives the camera
+  back (fov, offsets) when the fight ends. Exploration is unchanged.
+
+Presets are offsets in arena space, rotated by the arena rotation, so they
+follow the room's entry side in the dungeon.
 
 - **Menu browsing.** `ActionMenu` emits `category_hovered`,
   `category_unhovered`, `skill_hovered`, `weapon_hovered`,
@@ -408,8 +419,6 @@ signals; the host picks the preset and moves the camera.
 - A duration of 0 is a hard cut; the host caches the last preset so the same
   shot is not applied twice.
 
-The dungeon combat (`scenes/dungeon_world/dungeon_combat_bridge.gd`) keeps
-its fixed orthographic camera for now.
 
 ### Ready stances while browsing actions
 
@@ -433,7 +442,8 @@ back to the menu stance when the pointer leaves.
 `tools/capture/battle_capture.tscn` plays a battle on its own (hovers the
 menu, the skills and two targets, then clicks) so it can be recorded with
 Movie Maker (`--write-movie out.avi --fixed-fps 30`). Arguments after `--`:
-`--mission=`, `--seed=`, `--max-seconds=`, `--no-background`. The VoxelGen
+`--mission=`, `--seed=`, `--max-seconds=`, `--no-background`, and
+`--dungeon=<id>` to fight in that dungeon's first combat room instead. The VoxelGen
 test scene takes `--autoplay` to run the same driver on its own battle.
 
 ### Damage popups
@@ -498,3 +508,4 @@ by room type" (Phase 3).
 ## Changelog
 
 - **2026-12-20** — Dynamic combat camera (menu, target choice, action shots), ready stances and the battle capture tool.
+- **2026-12-20** — The dynamic camera moves to `BattleCameraDirector` and also runs in dungeon combat.

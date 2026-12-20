@@ -5,6 +5,8 @@ extends Node
 ## paths are visible. Quits a few seconds after victory/defeat or after max_seconds.
 
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const DUNGEON_SCENE := "res://scenes/dungeon_world/dungeon_world.tscn"
+const DUNGEON_SETTLE_SECONDS := 1.5
 const FOREST_SCENE := "res://scenes/maps/forest_clearing.tscn"
 const DEFAULT_MISSION := "mission_medium_01"
 const DEFAULT_SEED := 1234
@@ -17,12 +19,13 @@ const MENU_STEP_PAUSE := 1.0
 const TARGET_HOVER_PAUSE := 1.2
 const HOVER_PAUSE := 0.8
 
-## Mirrors battle.gd BattleState (INIT, PLAYER_ACTION, TARGET_SELECT, ENEMY_ACTION, ANIMATING, VICTORY, DEFEAT)
+## Mirrors CombatOrchestrator.BattleState (INIT, PLAYER_ACTION, TARGET_SELECT, ENEMY_ACTION, ANIMATING, VICTORY, DEFEAT)
 const STATE_PLAYER_ACTION := 1
 const STATE_VICTORY := 5
 const STATE_DEFEAT := 6
 
 var _mission_id: String = DEFAULT_MISSION
+var _dungeon_id: String = ""  ## --dungeon=<id>: fight in the first combat room of that dungeon
 var _max_seconds: float = DEFAULT_MAX_SECONDS
 var _with_background: bool = true
 var _elapsed: float = 0.0
@@ -46,13 +49,18 @@ func _ready() -> void:
 			_max_seconds = float(a.substr(14))
 		elif a == "--no-background":
 			_with_background = false
+		elif a.begins_with("--dungeon="):
+			_dungeon_id = a.substr(10)
 	seed(rng_seed)
 	_build_caption()
 	if args.has("--attach") or args.has("--autoplay"):
 		# Another scene already started the battle (e.g. the VoxelGen test scene)
 		_mark_tutorials_seen()
 		return
-	_start_battle()
+	if _dungeon_id.is_empty():
+		_start_battle()
+	else:
+		_start_dungeon_combat()
 
 
 func _process(delta: float) -> void:
@@ -87,6 +95,37 @@ func _start_battle() -> void:
 	SceneManager.push_scene(BATTLE_SCENE, data)
 
 
+func _start_dungeon_combat() -> void:
+	## Open the dungeon, put the party at the west door of its first combat room
+	## and start that room's fight (what walking into it does).
+	GameManager.new_game()
+	_mark_tutorials_seen()
+	SceneManager.push_scene(DUNGEON_SCENE, {"dungeon_id": _dungeon_id})
+	await _wait(DUNGEON_SETTLE_SECONDS)
+	var world: Node = get_tree().current_scene
+	if world == null or world.scene_file_path != DUNGEON_SCENE:
+		push_error("[Capture] Dungeon scene did not open")
+		get_tree().quit(1)
+		return
+	var data: DungeonData = world.get("_dungeon_data")
+	var room: RoomData = null
+	for i in range(data.rooms.size()):
+		var rd: RoomData = data.rooms[i]
+		if (rd.room_type == Enums.RoomType.COMBAT or rd.room_type == Enums.RoomType.BOSS) \
+				and not rd.encounter_id.is_empty():
+			room = rd
+			break
+	if room == null:
+		push_error("[Capture] No combat room in dungeon %s" % _dungeon_id)
+		get_tree().quit(1)
+		return
+	var player: Node3D = world.get("_player")
+	player.global_position = world.call("_room_world_pos", room.id) + Vector3(-6.0, 0.0, 0.0)
+	world.set("_prev_room_id", room.id)
+	world.call("_reveal_room", room.id)
+	world.call("_start_dungeon_combat", room)
+
+
 func _mark_tutorials_seen() -> void:
 	## Tutorials pause the tree: mark them all as seen so the capture runs unattended.
 	var ids: Array = TutorialManager.TUTORIALS.keys()
@@ -111,6 +150,10 @@ func _get_combat() -> Node:
 	var scene: Node = get_tree().current_scene
 	if scene and scene.scene_file_path == BATTLE_SCENE:
 		return scene.get("_orchestrator")
+	if scene and scene.scene_file_path == DUNGEON_SCENE:
+		var bridge: Node = scene.get("_combat_bridge")
+		if bridge and is_instance_valid(bridge):
+			return bridge.get("_orchestrator")
 	return null
 
 

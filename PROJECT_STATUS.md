@@ -64,14 +64,14 @@ parallel with **Phase 2 — VoxelGen for the game**.
   guild board, not from missions.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for VoxelGen rigs.
-- Dynamic combat camera in the classic battle scene: the shot changes while
-  browsing the menu, choosing a target and during attacks; heroes take a
-  ready stance for the hovered action. Not yet in the dungeon combat, which
-  keeps its fixed camera ([combat-system.md](docs/combat-system.md)).
+- Dynamic combat camera in both the classic battle scene and the dungeon
+  combat: the shot changes while browsing the menu, choosing a target and
+  during attacks; heroes take a ready stance for the hovered action
+  ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 395 tests, all passing (2026-12-19).
+- GUT: the runner reports 403 tests, all passing (2026-12-20).
 
 ## Next (Phase 3, already known)
 
