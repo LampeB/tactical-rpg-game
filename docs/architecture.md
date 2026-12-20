@@ -29,12 +29,15 @@ Where this page and those two disagree, they win.
 - **Art**: all models come from VoxelGen, a separate Python tool
   (`LampeB/voxelgen`), exported as `.glb` with a single palette. Voxels are an
   authoring format only: the engine never parses a voxel grid at runtime.
-  The old pipeline (`tools/generate_vox_python.py`, `.vox` files under
-  `assets/voxels/`, `scripts/utils/vox_importer.gd`) is legacy and will be
-  replaced asset by asset. VoxelGen models live in `assets/voxelgen/` and are
-  loaded by `scripts/utils/voxelgen_model.gd` (`VoxelGenModel`), which renames
-  the parts to the battle names and flags the model as a pose rig; the first
-  one in the game is Kael (`assets/voxelgen/characters/body_warrior.glb`). See [voxel-kit-and-mesh-pipeline.md](voxel-kit-and-mesh-pipeline.md).
+  Nothing else is in the game since 2026-12-20
+  ([decision](decisions/2026-12-20-voxelgen-only.md)): the old `.vox`
+  pipeline, the vendor 3D packs and the forest battle background are gone.
+  VoxelGen models live in `assets/voxelgen/` (`characters/`, `enemies/`,
+  `kit/`) and are loaded by `scripts/utils/voxelgen_model.gd`
+  (`VoxelGenModel`), which renames the parts to the battle names and flags the
+  model as a pose rig. `CSGCharacterFactory` maps heroes and enemies to their
+  glb; an enemy with no VoxelGen model yet shows a grey VoxelGen silhouette.
+  Weapons show `PlaceholderSword` until VoxelGen makes weapons.
 - **Renderer**: Forward+ (`config/features=PackedStringArray("4.6", "Forward Plus")`),
   so `LightmapGI`, `VoxelGI`, `SDFGI`, volumetric fog, SSIL and SSR are available.
 - **Lighting language**: Octopath / Bravely Default 2 (warm high contrast,
@@ -68,7 +71,8 @@ dungeon world.
 3. **Mission Board** — list of missions, click → briefing.
 4. **Mission Briefing** — preview enemies + rewards → Start.
 5. **Battle** — turn-based ATB combat against the mission's encounter, with
-   `scenes/maps/forest_clearing.tscn` as the visual backdrop.
+   the VoxelGen hall (`VoxelGenHall`, `scripts/utils/voxelgen_hall.gd`) as
+   the visual backdrop.
 6. **Loot** — post-battle Tetris-grid loot pickup.
 7. **Pop back to hub** — mission marked complete, gold/xp recorded, next mission available.
 
@@ -112,10 +116,8 @@ Registered in `project.godot`, always available globally. 23 in total (order mat
 ```text
 res://
 ├── assets/                        # Visual + audio assets
-│   ├── voxels/                    # Legacy MagicaVoxel .vox models (being replaced by VoxelGen)
-│   ├── voxelgen/                  # .glb exported by VoxelGen (target pipeline; Kael so far)
+│   ├── voxelgen/                  # .glb exported by VoxelGen: characters/, enemies/, kit/ (the only 3D art)
 │   ├── sprites/                   # Item icons, UI icons, status effect icons
-│   ├── terrain_textures/          # PBR splatmap textures for the forest battle BG
 │   └── audio/                     # Music + SFX
 ├── data/                          # All game data (.tres resources)
 │   ├── animations/                # Keyframed pose clips (JSON), see animation_format.md
@@ -151,9 +153,7 @@ res://
 │   │   ├── inventory/             # GridInventory, ToolModifierState, InventoryUndo
 │   │   └── loot/                  # LootGenerator
 │   ├── utils/                     # Constants, Enums, MissionLauncher, RandomEncounterGenerator,
-│   │                              #   VoxImporter (legacy), ModelAnimator, PoseAnimPlayer
-│   └── terrain/                   # forest_clearing_generator + heightmap pipeline
-│                                  #   (battle background only)
+│                                  #   VoxelGenModel, VoxelGenHall, ModelAnimator, PoseAnimPlayer
 ├── scenes/
 │   ├── main_menu/                 # Title + Continue / Load / New Game / Settings
 │   ├── hub/                       # hub.tscn + mission_board.tscn + mission_briefing.tscn
@@ -169,7 +169,6 @@ res://
 │   ├── crafting/                  # Crafting station UI
 │   ├── menus/                     # save_load_menu
 │   ├── settings/                  # Settings menu
-│   ├── maps/                      # forest_clearing.tscn (battle BG only)
 │   ├── shared/                    # environment_3d.tscn + starry sky shader
 │   └── item_editor/, tree_editor/, npc_editor/, backpack_editor/, debug/
 ├── tools/                         # Offline scripts (Python, GDScript) and the animation preview
@@ -222,7 +221,7 @@ re-running `_ready()`.
 1. Mission Board (opened directly; no hub button today) → click mission → push briefing
 2. Briefing Start → `MissionLauncher.resolve_encounter(mission)` (loads `encounter_path` or random fallback)
 3. `MissionLauncher.build_battle_data(mission, encounter, party.grid_inventories)` returns the data dict
-4. Pre-load `scenes/maps/forest_clearing.tscn`, run `_generate_all()`, disable collider picking
+4. `VoxelGenHall.preload_as_battle_background()` builds the VoxelGen hall as the battle background
 5. `SceneManager.push_scene("res://scenes/battle/battle.tscn", data)`
 6. Battle resolves → emits `EventBus.combat_ended(victory, defeated_ids)`
 7. Stashed mission board's handler updates `GameManager.completed_missions` + xp flag

@@ -82,3 +82,48 @@ func test_factory_loads_kael_from_voxelgen() -> void:
 	assert_not_null(model)
 	if model:
 		assert_eq(model.name, "VoxelGenModel", "Kael should come from the VoxelGen glb")
+
+
+func test_factory_loads_every_hero_from_voxelgen() -> void:
+	GameManager.new_game()
+	for id in ["warrior", "mage", "rogue"]:
+		var char_data: CharacterData = GameManager.party.roster[id]
+		var model: Node3D = _keep(CSGCharacterFactory.create_from_character(char_data)) as Node3D
+		assert_not_null(model)
+		if model:
+			assert_eq(model.name, "VoxelGenModel", "%s should come from VoxelGen" % id)
+			assert_false(model.has_meta("silhouette"), "%s should not be a silhouette" % id)
+
+
+func test_factory_wolf_uses_its_voxelgen_model() -> void:
+	var wolf: EnemyData = load("res://data/enemies/wolf.tres") as EnemyData
+	var model: Node3D = _keep(CSGCharacterFactory.create_from_enemy(wolf)) as Node3D
+	assert_not_null(model)
+	if model:
+		assert_eq(model.name, "VoxelGenModel")
+		assert_false(model.has_meta("silhouette"), "the wolf has its own model")
+
+
+func test_factory_ungenerated_enemy_is_grey_silhouette() -> void:
+	var troll: EnemyData = load("res://data/enemies/troll.tres") as EnemyData
+	var model: Node3D = _keep(CSGCharacterFactory.create_from_enemy(troll)) as Node3D
+	assert_not_null(model)
+	if model:
+		assert_true(model.get_meta("silhouette", false), "troll has no VoxelGen model yet")
+		assert_true(model.get_meta("pose_rig", false), "the silhouette is a pose rig")
+		assert_almost_eq(model.scale.y, 2.8 / CSGCharacterFactory.SILHOUETTE_BODY_HEIGHT, 0.001)
+		var mesh: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+		assert_eq((mesh.material_override as StandardMaterial3D).albedo_color,
+				CSGCharacterFactory.SILHOUETTE_COLOR)
+
+
+func test_hall_builds_every_kit_piece() -> void:
+	var hall: Node3D = _keep(VoxelGenHall.build()) as Node3D
+	assert_eq(hall.position, MissionLauncher.BATTLE_ARENA_CENTER)
+	assert_gt(hall.get_child_count(), 200, "hall should hold the floor, walls, pillars and props")
+	for piece in ["floor_tile", "ceiling_tile", "wall_segment", "wall_upper", "wall_arch",
+			"pillar", "pillar_top", "torch", "chandelier", "chest_open", "chest_v2", "barrel"]:
+		var scene: Node3D = VoxelGenHall.instance({}, piece)
+		assert_not_null(scene, "kit piece %s should load" % piece)
+		if scene:
+			scene.free()

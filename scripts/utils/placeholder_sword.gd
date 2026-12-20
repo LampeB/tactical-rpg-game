@@ -3,7 +3,7 @@ extends RefCounted
 ## A plain box sword (grip, guard, blade), modelled blade-up (+Y) from the grip at the
 ## origin, like a weapon prop. The edge runs along z (attached with
 ## PoseAnimPlayer.add_hand_attach, the edge faces down when the arm hangs: it cuts). Stands in for weapon models that are not in the repo
-## (assets/3D/props/ is not committed), for previews and render tests.
+## yet: VoxelGen does not generate weapons so far. Used in battle and previews.
 
 
 static func build() -> Node3D:

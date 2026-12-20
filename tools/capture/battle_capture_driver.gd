@@ -7,7 +7,6 @@ extends Node
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const DUNGEON_SCENE := "res://scenes/dungeon_world/dungeon_world.tscn"
 const DUNGEON_SETTLE_SECONDS := 1.5
-const FOREST_SCENE := "res://scenes/maps/forest_clearing.tscn"
 const DEFAULT_MISSION := "mission_medium_01"
 const DEFAULT_SEED := 1234
 const DEFAULT_MAX_SECONDS := 120.0
@@ -141,13 +140,7 @@ func _mark_tutorials_seen() -> void:
 
 func _preload_background() -> void:
 	## Same background setup as mission_briefing.gd
-	var bg: Node3D = (load(FOREST_SCENE) as PackedScene).instantiate() as Node3D
-	bg.tree_entered.connect(func() -> void:
-		if bg.has_method("_generate_all"):
-			bg._generate_all(), CONNECT_ONE_SHOT)
-	GameManager.preloaded_battle_bg = bg
-	GameManager.preloaded_battle_arena_center = MissionLauncher.BATTLE_ARENA_CENTER
-	GameManager.preloaded_battle_arena_rotation = 0.0
+	VoxelGenHall.preload_as_battle_background()
 
 
 func _get_combat() -> Node:

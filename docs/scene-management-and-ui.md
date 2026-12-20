@@ -192,13 +192,11 @@ persistent CanvasLayer (layer 100), not pushed on the SceneManager stack.
 
 ## Battle background pre-load
 
-`scenes/maps/forest_clearing.tscn` is a `@tool` generator scene used as the
-battle backdrop. The mission briefing pre-loads it before pushing the battle:
-
-1. `load("res://scenes/maps/forest_clearing.tscn").instantiate()`
-2. Run `_generate_all()` so trees/props exist before the battle reads it
-3. `_disable_picking_recursive(bg)` zeros `collision_layer` + `input_ray_pickable` on every CollisionObject3D
-4. Stash on `GameManager.preloaded_battle_bg` (read by `battle.gd`'s `_sync_viewport_size`)
+The mission briefing calls `VoxelGenHall.preload_as_battle_background()`
+(`scripts/utils/voxelgen_hall.gd`) before pushing the battle. It builds the
+VoxelGen hall and stashes it on `GameManager.preloaded_battle_bg` (read by
+`battle.gd`'s `_sync_viewport_size`). The hall has no colliders, so nothing
+needs its picking disabled.
 
 ## TutorialManager (autoload)
 

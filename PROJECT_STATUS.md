@@ -40,9 +40,14 @@ parallel with **Phase 2 — VoxelGen for the game**.
       Thomas, in the repository settings.
 - [x] Remove the Sukuna model (no rights) and replace Kael's model with the
       VoxelGen `body_warrior` (2026-12-20).
+- [x] Only VoxelGen art: Lyra, Vex and the wolf in VoxelGen, grey silhouette
+      for the other enemies, VoxelGen hall as battle background; old models,
+      voxels, terrain and open-world prefabs removed (2026-12-20,
+      [decision](docs/decisions/2026-12-20-voxelgen-only.md)).
+- [ ] Dungeon decor built from VoxelGen kit pieces instead of code boxes.
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
-- [ ] Dead code: 12 terrain scripts, `DayNightCycle` autoload, dead EventBus
+- [ ] Dead code: `DayNightCycle` autoload, dead EventBus
       signals, `_auto_equip_starter_weapons`, old test files.
 - [ ] Debug buttons behind a build flag.
 - [ ] Known bugs: empty `receive_data` after the Esc menu in the dungeon,
@@ -90,9 +95,10 @@ parallel with **Phase 2 — VoxelGen for the game**.
   2026-10-26).
 - Missions do not launch a dungeon; no boss room; no unlock conditions.
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
-- In-game models still come from the old pipeline except Kael (VoxelGen
-  `body_warrior`); Lyra, Vex, enemies and NPCs are legacy. The VoxelGen
-  surface shader is not applied to in-game VoxelGen models yet.
+- Only the wolf has its own enemy model; the 11 other enemies are grey
+  VoxelGen silhouettes until generated. Weapons are a placeholder sword. The
+  VoxelGen surface shader is not applied to in-game VoxelGen models yet.
+- The dungeon decor is still built from code boxes and cylinders.
 - Debug buttons are visible in the menus.
 
 ## Open questions

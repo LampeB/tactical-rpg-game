@@ -74,7 +74,7 @@ DungeonWorld (Node3D)
 All rooms exist in the scene at once; visibility is per room (fog of war).
 Dimensions: **24×24** units for standard rooms, **8×24** for long/corridor
 rooms (24 divides cleanly by 2, 3, 4, 6, 8). The voxel kit is built from 4 m
-cubic blocks (see [voxel-kit-and-mesh-pipeline.md](voxel-kit-and-mesh-pipeline.md)).
+cubic blocks (see the [old kit pipeline](history/voxel-kit-and-mesh-pipeline.md)).
 
 ### Room shapes
 
@@ -294,11 +294,10 @@ unlock_conditions) are unchanged.
 
 ## Art direction (as specified in June 2026)
 
-Placeholders: Quaternius low-poly rigged GLBs
-(`assets/models/characters/placeholder_hero.glb`,
-`assets/models/enemies/placeholder_enemy.glb`), referenced from
-`CharacterData.model_scene` / `EnemyData.model_scene`. The alpha replaces all
-models with VoxelGen assets (decision of 2026-12-19).
+The June 2026 placeholders (Quaternius low-poly GLBs) are gone. Since
+2026-12-20 every character and enemy model comes from VoxelGen
+([decision](decisions/2026-12-20-voxelgen-only.md)); an enemy not generated
+yet shows a grey VoxelGen silhouette.
 
 ## Known gaps (2026-10-26)
 
@@ -318,3 +317,4 @@ models with VoxelGen assets (decision of 2026-12-19).
 ## Changelog
 
 - **2026-12-20** — Dungeon combat uses the dynamic combat camera (`BattleCameraDirector`).
+- **2026-12-20** — Quaternius placeholders gone: models come from VoxelGen, grey silhouette for enemies not generated yet.

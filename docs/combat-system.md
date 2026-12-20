@@ -311,7 +311,7 @@ player, ALL_ENEMIES → all players, SELF → self).
 ## Battle animations
 
 `scenes/battle/ui/battle_sprite.gd` — procedural tween-based attack
-animations using articulated limb rotation on multi-part voxel models.
+animations using articulated limb rotation on the VoxelGen rigid-part models.
 
 ### Attack animation types
 
@@ -458,24 +458,28 @@ if the sprite is unavailable.
 
 ## Battle background
 
-Battles render the forest clearing scene as background scenery instead of a
-flat color. There is currently one shared background for all missions.
+Battles outside the dungeon render the VoxelGen hall as background scenery: a
+pillared stone hall with arches, torches, chandeliers, chests and barrels,
+built from the kit pieces in `assets/voxelgen/kit/`. There is one shared
+background for all missions. It replaced the forest clearing on 2026-12-20
+([decision](decisions/2026-12-20-voxelgen-only.md)).
 
 **Key files:**
 
-- `scenes/maps/forest_clearing.tscn` — `@tool` generator scene (heightmap + trees + props)
-- `scripts/terrain/forest_clearing_generator.gd` — build pipeline (`_generate_all()`)
+- `scripts/utils/voxelgen_hall.gd` — `VoxelGenHall.build()` and
+  `preload_as_battle_background()`
 - `scenes/battle/battle.gd` — reads `GameManager.preloaded_battle_bg`, parents it under the SubViewport
 
 ### Pre-load flow
 
-1. Mission briefing instantiates `forest_clearing.tscn`
-2. Calls `_generate_all()` so the scene is fully populated before battle reads it
-3. Recursively zeros `collision_layer` and `input_ray_pickable` on every
-   CollisionObject3D so terrain/prop colliders don't intercept clicks meant
-   for enemy sprite Area3Ds
-4. Stashes the node on `GameManager.preloaded_battle_bg`
-5. `battle.gd` parents it under the SubViewport during `_sync_viewport_size`
+1. Mission briefing (and the capture tool) call
+   `VoxelGenHall.preload_as_battle_background()`
+2. It builds the hall and stashes it on `GameManager.preloaded_battle_bg`,
+   with the arena centre and rotation
+3. `battle.gd` parents it under the SubViewport during `_sync_viewport_size`
+
+The hall has no colliders, so nothing intercepts clicks meant for the enemy
+sprite Area3Ds.
 
 ### Arena anchoring
 
@@ -486,7 +490,7 @@ flat color. There is currently one shared background for all missions.
 ### Planned: contextual combat environments
 
 For dungeon encounters, the battle scene must visually reflect the dungeon
-environment rather than using the shared forest clearing for all fights. A
+environment rather than using the shared VoxelGen hall for all fights. A
 fight in a house dungeon should look like a house interior; a cave dungeon
 should look like a cave.
 
@@ -514,3 +518,4 @@ by room type" (Phase 3).
 - **2026-12-20** — Dynamic combat camera (menu, target choice, action shots), ready stances and the battle capture tool.
 - **2026-12-20** — The dynamic camera moves to `BattleCameraDirector` and also runs in dungeon combat; wider impact and target-focus shots.
 - **2026-12-20** — Dungeon shots raised over the party, wider dungeon home shot (fov 68); fainter hover outline (0.12) and target-choice highlight (0.1) so close shots do not burn the model (all combats); target-focus shot frames the whole head (all combats).
+- **2026-12-20** — Battle background is the VoxelGen hall (forest clearing removed); weapons show `PlaceholderSword`.

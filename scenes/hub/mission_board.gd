@@ -4,9 +4,6 @@ extends Control
 ## MVP: no filtering by chapter / unlock conditions yet, all missions shown.
 
 const MISSIONS_DIR := "res://data/missions/"
-## Path to the rich generator scene used as the battle background.
-## (Map id + arena center live in MissionLauncher so they stay testable.)
-const BATTLE_SCENE_PATH := "res://scenes/maps/forest_clearing.tscn"
 
 @onready var _mission_list: VBoxContainer = $VBox/Scroll/MissionList
 @onready var _back_button: Button = $VBox/BackButton
@@ -90,27 +87,6 @@ func _on_combat_ended(victory: bool, _defeated_ids: Array) -> void:
 
 func _on_back_pressed() -> void:
 	SceneManager.pop_scene()
-
-
-func _run_forest_generator(bg: Node3D) -> void:
-	## Run the ForestClearingGenerator's full generation pass once the scene
-	## is in tree. The function is conventionally private (`_` prefix) but
-	## GDScript doesn't enforce that and it's the canonical entry point.
-	if bg and bg.has_method("_generate_all"):
-		bg._generate_all()
-	# Disable mouse picking on every collider in the battle background.
-	# Otherwise terrain chunks and prop colliders intercept clicks before they
-	# reach the enemy sprite Area3Ds inside the battle SubViewport.
-	_disable_picking_recursive(bg)
-
-
-func _disable_picking_recursive(node: Node) -> void:
-	if node is CollisionObject3D:
-		var co: CollisionObject3D = node
-		co.input_ray_pickable = false
-		co.collision_layer = 0
-	for child in node.get_children():
-		_disable_picking_recursive(child)
 
 
 func _load_all_missions() -> Array[MissionData]:
