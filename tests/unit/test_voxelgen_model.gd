@@ -26,6 +26,16 @@ func test_instantiate_kael_has_all_battle_parts() -> void:
 		return
 	for battle_name in VoxelGenModel.PART_NAMES.values():
 		assert_not_null(model.find_child(battle_name, true, false), "missing part %s" % battle_name)
+	# BattleSprite and ModelAnimator rely on the limb chains, not only the names
+	for chain in [["Hip", "Chest", "LeftArm", "LeftForearm", "LeftHand"],
+			["Hip", "Chest", "RightArm", "RightForearm", "RightHand"],
+			["Hip", "LeftThigh", "LeftLeg", "LeftFoot"],
+			["Hip", "RightThigh", "RightLeg", "RightFoot"]]:
+		for i in range(1, chain.size()):
+			var child: Node = model.find_child(chain[i], true, false)
+			if child:
+				assert_eq(String(child.get_parent().name), chain[i - 1],
+						"%s should be under %s" % [chain[i], chain[i - 1]])
 
 
 func test_instantiate_kael_is_pose_rig_with_hand_attach() -> void:
@@ -38,7 +48,12 @@ func test_instantiate_kael_is_pose_rig_with_hand_attach() -> void:
 	var hand: Node = model.find_child("RightHand", true, false)
 	assert_not_null(hand)
 	if hand:
-		assert_not_null(hand.get_node_or_null("RightHandAttach"), "weapon marker missing")
+		var marker: Node3D = hand.get_node_or_null("RightHandAttach") as Node3D
+		assert_not_null(marker, "weapon marker missing")
+		if marker:
+			# placed on the glb's grip socket (hand_r extras), not the fallback offset
+			assert_true(marker.position.is_equal_approx(Vector3(-0.0074, -0.1551, -0.0004)),
+					"marker on grip socket, got %s" % marker.position)
 
 
 func test_instantiate_missing_path_returns_null() -> void:

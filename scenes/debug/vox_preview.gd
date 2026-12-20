@@ -19,7 +19,7 @@ const TARGET_CONFIG := "res://tools/vox_preview_target.json"
 const REF_MODEL_DIR := "res://assets/voxels/characters/mage"
 
 ## Fallback box dimensions, used only if the figure fails to load.
-const REF_HEIGHT := 1.86
+const REF_HEIGHT := 1.8
 const REF_WIDTH  := 0.5
 const REF_DEPTH  := 0.3
 
