@@ -385,8 +385,9 @@ signals; the host picks the preset and moves the camera.
   `action_category_hovered`, `action_category_unhovered` and
   `action_menu_returned`; with `preview_on_hover` the host previews the
   category preset (Attack, Skill, Defend) before the click.
-- **Target choice.** `target_selection_started(entity, target_type)` frames
-  the whole opposite side (`target_select`); `target_hovered(target)` moves
+- **Target choice.** `target_selection_started(entity, target_type)` cuts to an
+  over-the-shoulder shot from the acting hero towards the targets
+  (`target_select`; self-target actions skip it); `target_hovered(target)` moves
   to `target_focus` (enemy) or `ally_focus` (ally), anchored on the hovered
   model; `null` returns to the base shot.
 - **Action shots.** When `action_sequence_enabled` is on (and
@@ -397,6 +398,8 @@ signals; the host picks the preset and moves the camera.
   then a hold (`impact_hold`). Enemy turns use a held side shot
   (`enemy_windup_hold`). Basic attacks that use the melee rush keep the
   `AttackCinematic` camera instead.
+- The presets are anchored on the acting model, not on the arena centre.
+- Camera shake (crits, `screen_shake` skills) moves `h_offset`/`v_offset`, on top of the current shot.
 - A duration of 0 is a hard cut; the host caches the last preset so the same
   shot is not applied twice.
 

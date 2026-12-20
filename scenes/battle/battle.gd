@@ -238,14 +238,11 @@ func _shake_camera(intensity: float = 0.15, duration: float = 0.3) -> void:
 		return
 	var tween: Tween = create_tween()
 	var steps: int = int(duration / 0.04)
-	for i in range(steps):
-		tween.set_parallel(true)
+	for _i in range(steps):
 		tween.tween_property(_battle_camera, "h_offset", randf_range(-intensity, intensity), 0.04)
-		tween.tween_property(_battle_camera, "v_offset", randf_range(-intensity, intensity), 0.04)
-		tween.set_parallel(false)
-	tween.set_parallel(true)
+		tween.parallel().tween_property(_battle_camera, "v_offset", randf_range(-intensity, intensity), 0.04)
 	tween.tween_property(_battle_camera, "h_offset", 0.0, 0.04)
-	tween.tween_property(_battle_camera, "v_offset", 0.0, 0.04)
+	tween.parallel().tween_property(_battle_camera, "v_offset", 0.0, 0.04)
 
 
 func _move_camera_to(target_pos: Vector3, look_at_pos: Vector3, duration: float = 0.5) -> void:

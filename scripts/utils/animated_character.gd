@@ -9,6 +9,7 @@ var _model: Node3D = null
 var _anim_player: AnimationPlayer = null
 var _skeleton: Skeleton3D = null
 var _current_anim: String = ""
+var _missing_warned: Dictionary = {}  ## animations already reported missing (warn once each)
 var _pending_model_path: String = ""
 var _pending_scale: float = 1.0
 var _pending_head_path: String = ""
@@ -303,7 +304,9 @@ func play(logical_name: String, blend: float = 0.2) -> void:
 
 	var full_name: String = _find_animation(anim_name)
 	if full_name.is_empty():
-		push_warning("AnimatedCharacter: animation '%s' (%s) not found" % [logical_name, anim_name])
+		if not _missing_warned.has(anim_name):
+			_missing_warned[anim_name] = true
+			push_warning("AnimatedCharacter: animation '%s' (%s) not found" % [logical_name, anim_name])
 		return
 
 	_anim_player.play(full_name, blend)

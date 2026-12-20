@@ -89,7 +89,9 @@ func _start_battle() -> void:
 
 func _mark_tutorials_seen() -> void:
 	## Tutorials pause the tree: mark them all as seen so the capture runs unattended.
-	for tutorial_id: String in TutorialManager.TUTORIALS.keys():
+	var ids: Array = TutorialManager.TUTORIALS.keys()
+	for i in range(ids.size()):
+		var tutorial_id: String = ids[i]
 		GameManager.set_flag(TutorialManager.FLAG_PREFIX + tutorial_id)
 
 
