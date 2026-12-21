@@ -35,8 +35,9 @@ parallel with **Phase 2 — VoxelGen for the game**.
       status file.
 - [x] Pre-commit docs hook, CI (GUT, Godot import, review table), reviewer
       profiles ([docs/pr-validation.md](docs/pr-validation.md)).
-- [ ] Protect `main` on GitHub (ruleset requiring a PR and the two CI
-      checks, see [pr-validation.md](docs/pr-validation.md#merge-conditions)):
+- [ ] Protect `main` on GitHub (ruleset requiring a PR, the `PR / Tests`
+      check and the `PR / Review report` status, both with GitHub Actions as
+      their source, see [pr-validation.md](docs/pr-validation.md#merge-conditions)):
       Thomas, in the repository settings.
 - [x] Remove the Sukuna model (no rights) and replace Kael's model with the
       VoxelGen `body_warrior` (2026-12-20).

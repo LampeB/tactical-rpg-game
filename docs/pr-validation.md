@@ -138,13 +138,16 @@ On the final commit:
 
 1. two clean passes in a row in the review table;
 2. CI green: `PR / Tests` (Godot import, GUT, tools tests, doc links, docs
-   policy on the whole PR) and
-   `PR / Review report`;
+   policy on the whole PR) and the `PR / Review report` commit status at
+   `success` (`pending` is not green, even though the job that sets it,
+   `Review report (sets the status)`, is then green);
 3. PR conversations resolved.
 
 These conditions only bind if `main` is protected on GitHub: a ruleset (or
 branch protection) on `main` that requires a pull request, requires the
-`PR / Tests` and `PR / Review report` checks, and blocks force pushes and
+`PR / Tests` check and the `PR / Review report` commit status, each with
+**GitHub Actions** as its expected source (not "any source", or anyone with
+write access could post the status by hand), and blocks force pushes and
 deletion. Thomas sets it in the repository settings (Settings → Rules →
 Rulesets); until then the gate is an instruction only.
 
@@ -161,14 +164,31 @@ not met.
 | --- | --- |
 | `.githooks/pre-commit` | `tools/check_docs_policy.py --staged`: doc update and local links. Enable with `git config core.hooksPath .githooks`. |
 | `.github/workflows/tests.yml` | Godot 4.6 headless import, GUT suite, Python tools tests, local links of every doc, docs policy on the PR's tree diff with `main`. |
-| `.github/workflows/review-report.yml` | `tools/check_review_report.py` on the PR description and head SHA. |
+| `.github/workflows/review-report.yml` | `tools/check_review_report.py` on the PR description and head SHA; sets the `PR / Review report` commit status. |
 | `.claude/settings.json` | Claude hook `tools/gdscript_check.py` after each edit (column-0 statements). |
 
 The review-report check runs on `pull_request`, with the script taken from
 the tip of `main` (the PR's own copy only while `main` has none, on a 404), so a PR cannot lower its own requirements; the workflow
 file itself comes from the PR, which is why `.github/` changes are reviewed.
 
+`PR / Review report` is a **commit status** on the head commit, not the
+result of the workflow job. Each run first sets it to `pending` ("Checking the
+review table"), then to `success` when the table allows the merge, or leaves
+it `pending` with the first reason as its description when the checker
+refuses the table, which is the normal state right after every push. Only
+when the check cannot run (the checker cannot be fetched, crashes, or the run
+is cancelled) does the job fail, and the status is then set to `error`. So a
+table that waits for its passes no longer sends a "workflow failed" email.
+A ruleset must require the `PR / Review report` status context with GitHub
+Actions as its source, not the job `Review report (sets the status)`, which is
+green whenever the check ran. The workflow tells a refusal from a crash by the
+checker's exit code 1 together with its first stderr line, `Review table
+refused`: keep that line as it is. The
+status needs a token that can write statuses, so a PR from a fork would fail
+the job instead.
+
 ### Changelog
 
 - **2026-12-19** — Created.
 - **2026-12-20** — Claude merges after Thomas's go for each PR ([decision](decisions/2026-12-20-claude-merges.md)).
+- **2026-12-21** — `PR / Review report` becomes a commit status that stays pending, instead of a failing job, until the table allows the merge (no more failure emails on every push).

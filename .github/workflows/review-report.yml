@@ -5,6 +5,12 @@ run-name: 'Review table of PR #${{ github.event.pull_request.number }} at ${{ gi
 # (docs/pr-validation.md, "Review table"). The checker comes from the tip of
 # main, so a PR cannot lower its own requirements; only while main does not
 # have it yet (the PR that introduces it) is the PR's own copy used.
+#
+# The verdict is a commit status named "PR / Review report" on the head
+# commit: success, or pending while the table does not allow the merge yet
+# (the normal state right after a push, before the passes on the new head).
+# The job itself only fails when the check cannot run (then the status is
+# set to error), so a waiting table never sends a "workflow failed" email.
 on:
   pull_request:
     branches: [main]
@@ -13,6 +19,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  statuses: write
 
 concurrency:
   group: review-report-${{ github.event.pull_request.number }}
@@ -20,15 +27,25 @@ concurrency:
 
 jobs:
   review-table:
-    name: PR / Review report
+    name: Review report (sets the status)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      # First, so that an earlier success on the same commit never stands
+      # while this run checks a newer description.
+      - name: Mark the status as checking
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
+            -f state=pending -f context="PR / Review report" \
+            -f description="Checking the review table" -f target_url="$RUN_URL" > /dev/null
+
       - name: Fetch the checker from main
         env:
-          GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.pull_request.base.ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -eu
           mkdir -p tools
@@ -47,7 +64,6 @@ jobs:
 
       - name: List the files the PR changes
         env:
-          GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
@@ -66,10 +82,39 @@ jobs:
             : > "$RUNNER_TEMP/files.txt"
           fi
 
-      - name: Check the review table
+      - name: Check the review table and set the status
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -eu
+          code=0
           python3 tools/check_review_report.py --head-sha "$HEAD_SHA" --body-env PR_BODY \
-            --changed-files "$RUNNER_TEMP/files.txt"
+            --changed-files "$RUNNER_TEMP/files.txt" > "$RUNNER_TEMP/out.txt" 2>&1 || code=$?
+          cat "$RUNNER_TEMP/out.txt"
+          if [ "$code" -eq 0 ]; then
+            state=success
+            desc="Two clean passes on the head commit"
+          elif [ "$code" -eq 1 ] && grep -q '^Review table refused' "$RUNNER_TEMP/out.txt"; then
+            state=pending
+            reason=$(sed -n 's/^- //p' "$RUNNER_TEMP/out.txt" | head -n 1)
+            desc="Waiting: ${reason:-see the run log}"
+            echo "::notice title=Review table::merge not allowed yet (status left pending)"
+          else
+            echo "::error title=Review table::the checker crashed (exit ${code})"
+            exit 1
+          fi
+          # A commit status description holds at most 140 characters.
+          desc=$(DESC="$desc" python3 -c 'import os; print(os.environ["DESC"][:140])')
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
+            -f state="$state" -f context="PR / Review report" \
+            -f description="$desc" -f target_url="$RUN_URL" > /dev/null
+
+      # A run cancelled by a newer one marks error; the newer run sets
+      # pending again as its first step.
+      - name: Mark the status as error
+        if: failure() || cancelled()
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
+            -f state=error -f context="PR / Review report" \
+            -f description="The review table could not be checked: see the run log" \
+            -f target_url="$RUN_URL" > /dev/null
