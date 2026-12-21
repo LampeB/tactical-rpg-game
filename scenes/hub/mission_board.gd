@@ -50,7 +50,7 @@ func _build_mission_button(mission: MissionData) -> Button:
 	# Rewards are paid once (MissionLauncher.compute_outcome).
 	var reward: String = "already claimed" if completed \
 		else "%d gold" % mission.gold_reward
-	button.text = "%s%s    [Lv %d  %d-%d enemies]\n  Reward: %s\n  %s" % [
+	button.text = "%s%s    [Difficulty %d  %d-%d enemies]\n  Reward: %s\n  %s" % [
 		mission.display_name,
 		"    [Done]" if completed else "",
 		mission.recommended_level,
@@ -74,7 +74,7 @@ func _on_back_pressed() -> void:
 
 
 func _load_all_missions() -> Array[MissionData]:
-	## MissionDatabase indexes data/missions/ at startup (exported builds too).
+	## MissionDatabase indexes data/missions/ at startup.
 	var result: Array[MissionData] = []
 	var all_missions: Array = MissionDatabase.get_all()
 	for i in range(all_missions.size()):

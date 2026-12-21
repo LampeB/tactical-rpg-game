@@ -9,7 +9,8 @@
   card about bags to equip.
 - **Status**: accepted. Overrides the "Progression (XP, levels)" row and the
   Phase 3 "XP and levels" item of
-  [2026-12-19-alpha-plan.md](2026-12-19-alpha-plan.md).
+  [2026-12-19-alpha-plan.md](2026-12-19-alpha-plan.md), and the "XP and
+  levels" step in [2026-12-21-3d-hub-in-alpha.md](2026-12-21-3d-hub-in-alpha.md).
 
 ## Context
 
@@ -43,11 +44,13 @@ For the alpha, each hero keeps one backpack line of its own (what
 ## Consequences
 
 - XP is removed from missions, quests, quest phases, the boards, the journal
-  and the party cards. Rewards are gold and items.
+  and the party cards, and the Party screen no longer shows a level. Rewards
+  are gold and items.
 - Gold carries all progression (shop, passive tree, backpack cells and
   tiers): balancing the economy is a Phase 4 task, including repeatable
   tasks that could be farmed.
-- The mission "recommended level" stays a difficulty hint for now; mission
+- The mission "recommended level" stays a difficulty hint for now (shown as
+  "Difficulty N"); mission
   unlock conditions (Phase 3) give the order.
 - Open questions: which item unlocks a backpack tier (the generic Spatial
   Rune today, or one item per tier, for example dropped by a mission boss),

@@ -300,7 +300,6 @@ func _refresh_detail() -> void:
 			UIThemes.style_label(gold_label, Constants.FONT_SIZE_SMALL, Constants.COLOR_TEXT_IMPORTANT)
 			_detail_panel.add_child(gold_label)
 
-
 		for ri in range(quest.reward_items.size()):
 			var item: ItemData = quest.reward_items[ri]
 			var item_row := HBoxContainer.new()

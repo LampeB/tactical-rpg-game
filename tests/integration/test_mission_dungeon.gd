@@ -173,3 +173,19 @@ func test_has_boss_room() -> void:
 	var dungeon: DungeonData = _MissionLauncher.build_dungeon(_mission, "run_g", 2)
 	assert_true(_DungeonWorld.has_boss_room(dungeon.rooms))
 	assert_false(_DungeonWorld.has_boss_room([]), "no data: no boss, no pay")
+
+
+func test_leaving_a_mission_dungeon_without_a_boss_room_pays_nothing() -> void:
+	# Mission data that slipped past can_launch: no BOSS room, nothing paid.
+	assert_false(SceneManager.can_go_back())
+	var dw: Node3D = (load("res://scenes/dungeon_world/dungeon_world.tscn") as PackedScene).instantiate()
+	add_child_autofree(dw)
+	await get_tree().process_frame
+	var dungeon: DungeonData = _DungeonGenerator.generate("basement", "run_noboss", 5)
+	assert_false(_DungeonWorld.has_boss_room(dungeon.rooms), "basement has no boss of its own")
+	DungeonManager.register_generated_dungeon(dungeon)
+	dw.receive_data(_MissionLauncher.build_dungeon_scene_data(_mission, "run_noboss"))
+	var gold_before: int = GameManager.gold
+	dw._do_exit_leave()
+	assert_false(GameManager.is_mission_complete(_mission.id))
+	assert_eq(GameManager.gold, gold_before)

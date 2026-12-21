@@ -215,7 +215,7 @@ mission board → briefing → Start → mission dungeon → boss room → exit 
 ```
 
 1. The mission board (`scenes/hub/mission_board.gd`) lists every
-   `MissionData` from `MissionDatabase` (indexed from `data/missions/`), sorted by recommended level, with
+   `MissionData` from `MissionDatabase` (indexed from `data/missions/`), sorted by `recommended_level` (shown as "Difficulty"), with
    `[Done]` on completed ones. Completed missions stay listed and can be
    replayed. No unlock conditions yet (alpha Phase 3).
 2. Clicking a mission pushes the briefing with `{"mission": mission}`.
@@ -254,7 +254,7 @@ drop.
 ## Mission briefing
 
 Receives `{"mission": MissionData}` via `receive_data`. Shows the mission
-name and recommended level, summary, the boss roster (from `encounter_path`),
+name and difficulty (`recommended_level`), summary, the boss roster (from `encounter_path`),
 rewards (gold, or "Already claimed"), Start / Back. A mission with no
 boss shows "(no boss set)" and cannot start.
 
@@ -264,7 +264,7 @@ boss shows "(no boss set)" and cannot start.
 @export var id: String
 @export var display_name: String
 @export var summary: String            # briefing text
-@export var recommended_level: int
+@export var recommended_level: int     # difficulty hint ("Difficulty N"), no hero levels
 @export_file("*.tres") var encounter_path: String  # boss encounter
 @export var enemy_count_min: int = 1   # board hint; random fallback range of resolve_encounter()
 @export var enemy_count_max: int = 5

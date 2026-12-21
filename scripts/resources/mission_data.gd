@@ -11,7 +11,8 @@ extends Resource
 @export_multiline var summary: String = ""
 
 @export_group("Difficulty")
-## Hint shown to the player; doesn't directly affect generation yet.
+## Difficulty hint shown as "Difficulty N" (there are no hero levels).
+## Does not affect generation.
 @export_range(1, 20) var recommended_level: int = 1
 ## Boss encounter: an EncounterData .tres under res://data/encounters/. It
 ## becomes the BOSS room of the mission's dungeon; beating it opens the exit.

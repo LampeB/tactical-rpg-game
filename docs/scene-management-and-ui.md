@@ -147,7 +147,7 @@ Centralized scene background colors: `BG_MAIN_MENU`, `BG_CHARACTER_HUB`,
 | --- | --- | --- |
 | Main Menu | Entry point | — |
 | Hub | replace from main menu (New Game / Continue / Load) | — |
-| Mission Board | opened directly until the walkable 3D hub opens it | — |
+| Mission Board | no in-game entry yet: run `mission_board.tscn` with F6 until the walkable 3D hub opens it | — |
 | Guild Board | push from hub (Guild button) | — |
 | Dungeon world | push from the travel map (after accepting on the guild board), or replaces the mission briefing | `{dungeon_id, quest_id}`, plus `mission_id` from a briefing |
 | Travel Map | push from hub (Map button) | — |
