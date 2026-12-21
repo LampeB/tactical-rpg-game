@@ -86,9 +86,11 @@ short:
   PR conversations resolved. Any new commit restarts the count;
 - Claude merges, with a merge commit, as soon as those conditions hold on
   the head commit, without asking Thomas for a go
-  ([decision](docs/decisions/2026-12-21-merge-without-asking.md)), unless he
-  asked to hold that PR. Claude never merges a PR whose conditions are not
-  met, even if asked. Until the `main` ruleset exists, the merging session
+  ([decision](docs/decisions/2026-12-21-merge-without-asking.md)). No PR is
+  put on hold: the policy is fail fast, and a problem found after a merge is
+  handled by a revert or a new fix PR
+  ([decision](docs/decisions/2026-12-22-fail-fast-no-held-pr.md)). Claude
+  never merges a PR whose conditions are not met, even if asked. Until the `main` ruleset exists, the merging session
   checks right before the merge that, on the head SHA, the `PR / Review
   report` status is `success` and the `PR / Tests` check passed.
 
