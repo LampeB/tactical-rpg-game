@@ -84,11 +84,13 @@ short:
   green job that sets it);
 - merge needs two clean passes in a row on the head commit, CI green and the
   PR conversations resolved. Any new commit restarts the count;
-- Claude merges, with a merge commit, only once those conditions hold on the
-  head commit and Thomas has then given the go for that PR: the go is asked
-  for after the conditions hold, and any new commit voids an earlier go
-  ([decision](docs/decisions/2026-12-20-claude-merges.md)). Claude never
-  merges a PR whose conditions are not met.
+- Claude merges, with a merge commit, as soon as those conditions hold on
+  the head commit, without asking Thomas for a go
+  ([decision](docs/decisions/2026-12-21-merge-without-asking.md)), unless he
+  asked to hold that PR. Claude never merges a PR whose conditions are not
+  met, even if asked. Until the `main` ruleset exists, the merging session
+  checks right before the merge that, on the head SHA, the `PR / Review
+  report` status is `success` and the `PR / Tests` check passed.
 
 ## Tasks (Notion)
 
@@ -128,8 +130,6 @@ Carried over from the former `tools/workflow.yaml` (2026-12-19):
 ## Never without being asked
 
 - Commit, push or open a PR unless Thomas explicitly asks for it.
-- Merge a PR without Thomas's go, given for that PR after its merge
-  conditions hold on the head commit.
 - Rewrite Git history, force-push, or delete a branch.
 - Create or change a commit status or check run by hand (`gh api
   .../statuses`, `.../check-runs`): only CI sets them.

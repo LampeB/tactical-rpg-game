@@ -151,12 +151,15 @@ write access could post the status by hand), and blocks force pushes and
 deletion. Thomas sets it in the repository settings (Settings → Rules →
 Rulesets); until then the gate is an instruction only.
 
-Claude merges, not Thomas ([decision](decisions/2026-12-20-claude-merges.md)):
-once the conditions above hold on the head commit, the session that prepared
-the PR asks Thomas for the go on that PR and then merges it with a merge
-commit. A go given before the conditions hold, or before a newer commit, does
-not count: Claude asks again. Claude never merges a PR whose conditions are
-not met.
+Claude merges, not Thomas ([decision](decisions/2026-12-20-claude-merges.md)),
+and without asking him for a go
+([decision](decisions/2026-12-21-merge-without-asking.md)): once the
+conditions above hold on the head commit, the session that prepared the PR
+merges it with a merge commit, unless Thomas asked to hold that PR. Claude
+never merges a PR whose conditions are not met, even if asked. Until the
+ruleset exists, the merging session checks right before the merge that, on
+the head SHA, the `PR / Review report` status is `success` and the
+`PR / Tests` check passed.
 
 ## Executable safeguards
 
@@ -192,3 +195,4 @@ the job instead.
 - **2026-12-19** — Created.
 - **2026-12-20** — Claude merges after Thomas's go for each PR ([decision](decisions/2026-12-20-claude-merges.md)).
 - **2026-12-21** — `PR / Review report` becomes a commit status that stays pending, instead of a failing job, until the table allows the merge (no more failure emails on every push).
+- **2026-12-21** — Claude merges without asking Thomas for a go ([decision](decisions/2026-12-21-merge-without-asking.md)).

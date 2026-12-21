@@ -15,3 +15,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-19 | [Third-person camera everywhere, dungeon included (hub stays a menu)](2026-12-19-third-person-everywhere.md) |
 | 2026-12-20 | [Claude merges the pull requests](2026-12-20-claude-merges.md) |
 | 2026-12-20 | [Only VoxelGen art in the game](2026-12-20-voxelgen-only.md) |
+| 2026-12-21 | [Claude merges without asking for a go](2026-12-21-merge-without-asking.md) |
