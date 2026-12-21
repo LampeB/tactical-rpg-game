@@ -1,5 +1,9 @@
 # Third-person camera everywhere, dungeon included
 
+> The "hub stays a menu" part is overridden by
+> [2026-12-21-3d-hub-in-alpha.md](2026-12-21-3d-hub-in-alpha.md): the alpha
+> gets a walkable 3D hub.
+
 The question Thomas answered was about the 3D dungeon ("Dans le donjon 3D, on
 garde l'exploration en vue FPS ?" → "Non, tout en 3e personne"): every 3D
 view of the game is third person.

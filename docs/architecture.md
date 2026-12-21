@@ -222,14 +222,14 @@ re-running `_ready()`.
 
 ### Launching a mission
 
-1. Mission Board (opened directly; no hub button today) → click mission → push briefing
-2. Briefing Start → `MissionLauncher.resolve_encounter(mission)` (loads `encounter_path` or random fallback)
-3. `MissionLauncher.build_battle_data(mission, encounter, party.grid_inventories)` returns the data dict
-4. `VoxelGenHall.preload_as_battle_background()` builds the VoxelGen hall as the battle background
-5. `SceneManager.push_scene("res://scenes/battle/battle.tscn", data)`
-6. Battle resolves → emits `EventBus.combat_ended(victory, defeated_ids)`
-7. Stashed mission board's handler updates `GameManager.completed_missions` + xp flag
-8. Pop chain: battle → loot → briefing → mission board → hub
+1. Mission Board (opened directly; no hub button until the 3D hub) → click mission → push briefing
+2. Briefing Start → `MissionLauncher.build_dungeon(mission, run_id)` generates the mission's dungeon (template rooms, mission encounter as the boss)
+3. `DungeonManager.register_generated_dungeon(dungeon)`
+4. `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id, quest_id: "", mission_id})`
+5. Boss cleared → exit opens → Leave → `MissionLauncher.finish_mission(mission_id, true)` (completion, gold, XP flag)
+6. Pop: dungeon → mission board (refreshed) → hub
+
+See [hub-and-missions.md](hub-and-missions.md#mission-loop).
 
 ### NPC interaction (in-hub)
 

@@ -1,8 +1,9 @@
 class_name MissionData
 extends Resource
 ## Defines a mission shown on the Mission Board.
-## MVP version — random-encounter only. Will gain encounter_path (for fixed
-## encounters), unlock conditions, and story_chapter fields in later iterations.
+## A mission is a procedural dungeon run (dungeon_template) that ends in a
+## boss fight (encounter_path). The mission is complete when the party leaves
+## the dungeon after defeating that boss. See docs/hub-and-missions.md.
 
 @export_group("Identity")
 @export var id: String = ""
@@ -12,16 +13,23 @@ extends Resource
 @export_group("Difficulty")
 ## Hint shown to the player; doesn't directly affect generation yet.
 @export_range(1, 20) var recommended_level: int = 1
-## Path to a fixed EncounterData .tres. When set, this exact encounter is
-## used in battle (no random spawn). When empty, falls back to the random
-## generator with the min/max range below.
+## Boss encounter: an EncounterData .tres under res://data/encounters/. It
+## becomes the BOSS room of the mission's dungeon; beating it opens the exit.
 @export_file("*.tres") var encounter_path: String = ""
-## Min/max enemies for the random encounter fallback. Used only when
-## encounter_path is empty. Inclusive.
+## Enemy-count range shown on the board as a difficulty hint, and the random
+## fallback range of MissionLauncher.resolve_encounter(). Inclusive.
 @export_range(1, 10) var enemy_count_min: int = 1
 @export_range(1, 10) var enemy_count_max: int = 5
 
+@export_group("Dungeon")
+## DungeonGenTemplate id (file name under res://data/dungeon_templates/,
+## without .tres). Each run generates a fresh dungeon from it.
+@export var dungeon_template: String = ""
+
 @export_group("Rewards")
-## Bonus gold awarded on victory (on top of per-enemy gold from EncounterData).
+## Gold given once, when the mission is first completed (on top of the gold
+## the dungeon's fights drop).
 @export var gold_reward: int = 0
+## XP given once, when the mission is first completed. Stored as the story
+## flag "mission_<id>_xp_awarded" until XP and levels exist (alpha Phase 3).
 @export var xp_reward: int = 0

@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-20.
+Last updated: 2026-12-21.
 
 This file says what is actually delivered, what is being worked on and what is
 open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
@@ -10,19 +10,21 @@ the same commit as any work that changes the delivery state.
 
 A clean alpha: about one hour of play, hub, 5 missions, 2 dungeons, 4-hero
 combat with a dynamic camera, every visual from VoxelGen, a third-person
-camera in the dungeon and in combat (the hub stays a menu), shared on a private itch.io page. Full plan and scope:
+camera in the dungeon, in combat and in a walkable 3D hub
+([decision](docs/decisions/2026-12-21-3d-hub-in-alpha.md)), shared on a private itch.io page. Full plan and scope:
 [docs/decisions/2026-12-19-alpha-plan.md](docs/decisions/2026-12-19-alpha-plan.md).
 
 ## Where we are
 
 **Phase 1 — clean up the repo** (in progress, started 2026-12-19), in
-parallel with **Phase 2 — VoxelGen for the game**.
+parallel with **Phase 2 — VoxelGen for the game**. **Phase 3 — playable loop**
+started on 2026-12-21 with the mission loop.
 
 | Phase | State |
 | --- | --- |
 | 1. Clean up tactical-rpg | In progress |
 | 2. VoxelGen for the game | In progress (combat test scene, animation tool) |
-| 3. Playable loop end to end | Not started |
+| 3. Playable loop end to end | In progress (mission loop) |
 | 4. Content and assets | Not started |
 | 5. Polish and build | Not started |
 
@@ -69,13 +71,16 @@ parallel with **Phase 2 — VoxelGen for the game**.
 ## What works today
 
 - Main menu, new game, save and load.
-- Hub (menu scene): guild board, party, inventory, blacksmith, shop,
-  crafting, passive tree, NPC dialogue, travel map, journal. The mission board
-  (3 missions) and briefing exist but have no hub button since 2026-10-26.
+- Hub (menu scene, until the 3D hub): guild board, party, inventory,
+  blacksmith, shop, crafting, passive tree, NPC dialogue, travel map, journal.
+- Mission loop: the mission board (3 placeholder missions, opened directly
+  until the 3D hub opens it) → briefing → the mission's own procedural
+  dungeon → its boss → exit → gold and XP paid once
+  ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
   rooms, in-room combat, minimap, quest tracker. Explored in first person
-  today; reached from the travel map after accepting a quest or task on the
-  guild board, not from missions.
+  today; reached from a mission briefing, or from the travel map after
+  accepting a quest or task on the guild board.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for VoxelGen rigs;
   in real battles this now includes Kael.
@@ -86,23 +91,32 @@ parallel with **Phase 2 — VoxelGen for the game**.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 427 tests, all passing (2026-12-20).
+- GUT: the runner reports 446 tests, all passing (2026-12-21).
 
-## Next (Phase 3, already known)
+## Next (Phase 3)
 
-- Third-person camera and movement in the 3D dungeon, replacing the first
-  person view ([decision](docs/decisions/2026-12-19-third-person-everywhere.md)).
-  Keep the wall proximity shader (`assets/shaders/dungeon_wall.gdshader`)
-  for it: do not delete it in the Phase 1 cleanup.
-- Put the mission board back in the hub; missions launch their dungeon,
-  boss rooms, XP and levels (see the plan).
+Order agreed on 2026-12-21
+([decision](docs/decisions/2026-12-21-3d-hub-in-alpha.md)):
+
+- [x] Mission loop: a mission launches its own dungeon, ends with its boss and
+      pays its rewards when the party leaves (2026-12-21).
+- [ ] XP and levels: give the XP of fights and missions, level-ups.
+- [ ] Save and load with a dungeon in progress (GUT test).
+- [ ] Mission unlock conditions.
+- [ ] Third-person camera and movement in the 3D dungeon, replacing the first
+      person view ([decision](docs/decisions/2026-12-19-third-person-everywhere.md)).
+      Keep the wall proximity shader (`assets/shaders/dungeon_wall.gdshader`)
+      for it: do not delete it in the Phase 1 cleanup.
+- [ ] Walkable third-person 3D hub, reusing the dungeon movement and camera;
+      it opens the mission board, shops and NPCs.
 
 ## Known gaps
 
-- XP is shown but never given; no levels.
-- The mission board is not reachable from the hub (button removed on
-  2026-10-26).
-- Missions do not launch a dungeon; no boss room; no unlock conditions.
+- XP is shown but never given; no levels. Mission XP is only recorded as the
+  story flag `mission_<id>_xp_awarded`.
+- The mission board has no button in the menu hub: open
+  `scenes/hub/mission_board.tscn` directly until the 3D hub.
+- No mission unlock conditions; the 3 missions are placeholders.
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
   slime have no clips yet (no wing, eight-leg or blob rig): they attack with the
@@ -130,5 +144,5 @@ parallel with **Phase 2 — VoxelGen for the game**.
 ## After the alpha
 
 Ideas kept out of scope until the alpha ships: investigation between
-dungeons, multi-hub, chapters, multiple endings, cutscenes, full gamepad and
+dungeons, multi-hub (the alpha has one walkable 3D hub), chapters, multiple endings, cutscenes, full gamepad and
 Steam Deck, the 1,000-node passive tree.

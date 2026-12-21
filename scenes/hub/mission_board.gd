@@ -1,24 +1,29 @@
 extends Control
-## Mission Board — lists available missions; click one to launch a battle
-## with a randomly-generated encounter scaled by the mission's parameters.
-## MVP: no filtering by chapter / unlock conditions yet, all missions shown.
+## Mission Board — lists the missions; clicking one opens its briefing, which
+## starts the mission's dungeon. Rewards are paid by dungeon_world when the
+## party leaves after the boss (MissionLauncher.finish_mission).
+## No unlock conditions yet (alpha Phase 3), all missions shown.
+## Not reachable from the menu hub: the 3D hub will open it
+## (docs/decisions/2026-12-21-3d-hub-in-alpha.md).
 
 const MISSIONS_DIR := "res://data/missions/"
 
 @onready var _mission_list: VBoxContainer = $VBox/Scroll/MissionList
 @onready var _back_button: Button = $VBox/BackButton
 
-## Mission whose battle is currently in flight. Set in _on_mission_selected,
-## consumed in _on_combat_ended. Null at all other times.
-var _active_mission: MissionData = null
-
 
 func _ready() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
+	# Opened alone with F6 (no hub button until the 3D hub): start a game so
+	# the mission dungeon has a party.
+	if GameManager.party == null or GameManager.party.roster.is_empty():
+		GameManager.new_game()
 	_populate_missions()
-	# Connect once for the lifetime of the scene (persists while stashed).
-	if not EventBus.combat_ended.is_connected(_on_combat_ended):
-		EventBus.combat_ended.connect(_on_combat_ended)
+
+
+func receive_data(_data: Dictionary) -> void:
+	## Back from a mission dungeon: refresh the completed marks.
+	_populate_missions()
 
 
 func _populate_missions() -> void:
@@ -43,8 +48,10 @@ func _build_mission_button(mission: MissionData) -> Button:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.custom_minimum_size = Vector2(0, 96)
 	button.add_theme_font_size_override("font_size", 16)
-	button.text = "%s    [Lv %d  %d-%d enemies]\n  Reward: %d gold, %d xp\n  %s" % [
+	var done: String = "    [Done]" if GameManager.is_mission_complete(mission.id) else ""
+	button.text = "%s%s    [Lv %d  %d-%d enemies]\n  Reward: %d gold, %d xp\n  %s" % [
 		mission.display_name,
+		done,
 		mission.recommended_level,
 		mission.enemy_count_min,
 		mission.enemy_count_max,
@@ -57,32 +64,9 @@ func _build_mission_button(mission: MissionData) -> Button:
 
 
 func _on_mission_selected(mission: MissionData) -> void:
-	## Selecting a mission opens the briefing screen. Briefing handles the
-	## actual battle launch (Start button) so the player can review enemies
-	## and rewards first.
-	_active_mission = mission  # remembered for the combat_ended handler
+	## Selecting a mission opens the briefing screen; its Start button
+	## launches the mission's dungeon.
 	SceneManager.push_scene("res://scenes/hub/mission_briefing.tscn", {"mission": mission})
-
-
-func _on_combat_ended(victory: bool, _defeated_ids: Array) -> void:
-	## Receives the EventBus.combat_ended signal fired by Battle on win/loss.
-	## Applies mission completion + xp via the pure helper.
-	if _active_mission == null:
-		return  # Battle wasn't launched from this Mission Board (e.g., overworld encounter)
-	var outcome: Dictionary = MissionLauncher.compute_battle_outcome(
-		_active_mission, victory, GameManager.completed_missions
-	)
-	if outcome.complete:
-		GameManager.mark_mission_complete(_active_mission.id)
-		if outcome.xp_awarded > 0:
-			# XP system isn't wired yet — store as a story flag for later consumption.
-			GameManager.set_flag(
-				"mission_%s_xp_awarded" % _active_mission.id, outcome.xp_awarded
-			)
-		DebugLogger.log_info("[MissionBoard] Mission '%s' complete (xp=%d)" % [
-			_active_mission.id, outcome.xp_awarded
-		], "MissionBoard")
-	_active_mission = null
 
 
 func _on_back_pressed() -> void:

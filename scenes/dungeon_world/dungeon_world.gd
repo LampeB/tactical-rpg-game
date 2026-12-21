@@ -1,7 +1,8 @@
 extends Node3D
 ## Root scene for the 3D isometric dungeon world.
 ## Loads DungeonData, spawns RoomInstance nodes on a grid, reveals rooms as the player enters.
-## Hub launches via SceneManager.push_scene with {dungeon_id, quest_id} data dict.
+## The travel map pushes it with {dungeon_id, quest_id}; a mission briefing
+## opens it with {dungeon_id, quest_id: "", mission_id} (MissionLauncher).
 ## For F6 testing: set debug_dungeon_id in the editor and run the scene directly.
 
 const _RoomInstance        = preload("res://scenes/dungeon_world/room_instance.tscn")
@@ -83,6 +84,9 @@ var _in_loot_transition: bool        = false
 var _interact_prompt:    Label       = null
 var _prompt_visible:     bool        = false
 var _quest_id:           String      = ""
+## Set when the run is a mission dungeon: leaving after the boss pays the
+## mission's rewards (MissionLauncher.finish_mission).
+var _mission_id:         String      = ""
 var _quest_tracker:      Control     = null
 var _game_menu:          CanvasLayer = null
 ## Shrine modifiers active for this dungeon run. Passed to every combat via the bridge.
@@ -184,6 +188,7 @@ func receive_data(data: Dictionary) -> void:
 			_quest_tracker.refresh()
 		return
 	_quest_id = str(data.get("quest_id", ""))
+	_mission_id = str(data.get("mission_id", ""))
 	_clear_rooms()
 	_load_dungeon(dungeon_id)
 	if _quest_tracker:
@@ -1019,6 +1024,10 @@ func _open_exit_panel() -> void:
 
 
 func _do_exit_leave() -> void:
+	if not _mission_id.is_empty():
+		var rooms: Array = _dungeon_data.rooms if _dungeon_data else []
+		MissionLauncher.finish_mission(_mission_id, is_boss_defeated(rooms, _cleared_rooms))
+		_mission_id = ""
 	SceneManager.pop_scene()
 
 

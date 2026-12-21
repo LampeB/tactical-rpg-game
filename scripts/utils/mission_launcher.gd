@@ -1,15 +1,18 @@
 class_name MissionLauncher
 extends RefCounted
-## Pure helpers for launching missions from the hub.
+## Helpers for the mission loop: board → briefing → mission dungeon → boss →
+## exit → rewards. See docs/hub-and-missions.md ("Mission loop").
 ##
-## The actual scene push + battle background pre-load lives in mission_board.gd
-## because they have hard-to-test side effects (PackedScene.load, mutating
-## GameManager state). The data-dict construction is extracted HERE so it can
-## be unit tested in isolation.
+## The scene pushes live in mission_briefing.gd and dungeon_world.gd; the
+## data building and the outcome rules are here so GUT can test them.
 ##
-## Regression target: 2026-04-30 bug where grid_inventories was missing from
-## the data dict, leaving battle entities with empty inventories. The test for
-## this helper makes that class of bug impossible to ship silently.
+## build_battle_data() / resolve_encounter() launch a single mission battle
+## with no dungeon. The game no longer does that; the VoxelGen combat test
+## scene and the battle capture tool still do.
+
+const _DungeonGenerator = preload("res://scripts/systems/dungeon/dungeon_generator.gd")
+
+const DUNGEON_WORLD_SCENE := "res://scenes/dungeon_world/dungeon_world.tscn"
 
 const BATTLE_MAP_ID := "forest_clearing"
 const BATTLE_ARENA_CENTER := Vector3(128.0, 3.0, 145.0)
@@ -62,29 +65,91 @@ static func resolve_encounter(mission: MissionData) -> EncounterData:
 	)
 
 
-## Computes what should change in GameManager when a mission's battle ends.
-## Returns a dict with:
-##   - "complete": bool   — true if this mission should be marked completed now
-##   - "xp_awarded": int  — XP to record (0 if no reward / already claimed)
-## Caller applies the changes via GameManager.mark_mission_complete() and
-## GameManager.set_flag(). Pure (no autoload access) so it's unit-testable.
-##
-## Idempotent: if `already_completed` already contains the mission id,
-## returns no-op (complete=false, xp_awarded=0). Repeating a finished mission
-## should not re-award XP — bookkeeping responsibility lives with the caller
-## via the already_completed input.
-static func compute_battle_outcome(
+## Encounter id (EncounterData file name without .tres) of the mission's boss,
+## or "" when the mission has no encounter_path.
+static func boss_encounter_id(mission: MissionData) -> String:
+	if mission == null or mission.encounter_path.is_empty():
+		return ""
+	return mission.encounter_path.get_file().get_basename()
+
+
+## True when the mission can start: it names a dungeon template that exists
+## and a boss encounter that exists.
+static func can_launch(mission: MissionData) -> bool:
+	if mission == null or mission.id.is_empty():
+		return false
+	if not _DungeonGenerator.has_template(mission.dungeon_template):
+		return false
+	return mission.encounter_path != "" and ResourceLoader.exists(mission.encounter_path)
+
+
+## Unique dungeon id for one run of a mission.
+static func make_run_id(mission: MissionData) -> String:
+	return "%s_%d" % [mission.id, Time.get_ticks_usec()]
+
+
+## Generates the mission's dungeon: the rooms come from its template, the BOSS
+## room fights the mission's encounter. Returns null when the mission cannot
+## launch. Pass rng_seed >= 0 for a deterministic layout (tests).
+static func build_dungeon(mission: MissionData, run_id: String, rng_seed: int = -1) -> DungeonData:
+	if not can_launch(mission):
+		push_error("[MissionLauncher] Mission %s cannot launch (template '%s', boss '%s')" % [
+			mission.id if mission else "<null>",
+			mission.dungeon_template if mission else "",
+			mission.encounter_path if mission else ""])
+		return null
+	return _DungeonGenerator.generate(mission.dungeon_template, run_id, rng_seed,
+		boss_encounter_id(mission))
+
+
+## Scene data for dungeon_world.tscn. dungeon_world reads "dungeon_id" and
+## "quest_id" (empty here: a mission is not a quest), and "mission_id" to pay
+## the mission's rewards when the party leaves after the boss.
+static func build_dungeon_scene_data(mission: MissionData, run_id: String) -> Dictionary:
+	return {
+		"dungeon_id": run_id,
+		"quest_id": "",
+		"mission_id": mission.id,
+	}
+
+
+## What changes when the party leaves a mission dungeon. Returns:
+##   - "complete": bool     mark the mission complete now
+##   - "gold_awarded": int  gold to add
+##   - "xp_awarded": int    XP to record
+## Rewards are paid once: a mission already in `already_completed` (replayed)
+## gives nothing. Pure, so it is unit-testable.
+static func compute_outcome(
 	mission: MissionData,
-	victory: bool,
+	boss_defeated: bool,
 	already_completed: Array,
 ) -> Dictionary:
-	if mission == null:
-		return {"complete": false, "xp_awarded": 0}
-	if not victory:
-		return {"complete": false, "xp_awarded": 0}
+	var none: Dictionary = {"complete": false, "gold_awarded": 0, "xp_awarded": 0}
+	if mission == null or not boss_defeated:
+		return none
 	if mission.id in already_completed:
-		return {"complete": false, "xp_awarded": 0}
+		return none
 	return {
 		"complete": true,
+		"gold_awarded": maxi(mission.gold_reward, 0),
 		"xp_awarded": maxi(mission.xp_reward, 0),
 	}
+
+
+## Applies compute_outcome() to GameManager: completion, gold, and the XP as
+## the story flag "mission_<id>_xp_awarded" (XP and levels are not wired yet).
+## Returns the outcome it applied.
+static func finish_mission(mission_id: String, boss_defeated: bool) -> Dictionary:
+	var mission: MissionData = MissionDatabase.get_mission(mission_id)
+	var outcome: Dictionary = compute_outcome(mission, boss_defeated,
+		GameManager.completed_missions)
+	if not outcome.complete:
+		return outcome
+	GameManager.mark_mission_complete(mission.id)
+	if outcome.gold_awarded > 0:
+		GameManager.add_gold(outcome.gold_awarded)
+	if outcome.xp_awarded > 0:
+		GameManager.set_flag("mission_%s_xp_awarded" % mission.id, outcome.xp_awarded)
+	DebugLogger.log_info("[MissionLauncher] Mission '%s' complete (gold=%d, xp=%d)" % [
+		mission.id, outcome.gold_awarded, outcome.xp_awarded], "MissionLauncher")
+	return outcome

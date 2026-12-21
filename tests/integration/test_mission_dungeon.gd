@@ -1,0 +1,132 @@
+extends GutTest
+## Mission loop: a mission generates its dungeon with the mission's boss, and
+## leaving after the boss pays the rewards once (MissionLauncher).
+
+const _MissionLauncher = preload("res://scripts/utils/mission_launcher.gd")
+const _DungeonGenerator = preload("res://scripts/systems/dungeon/dungeon_generator.gd")
+const _DungeonWorld = preload("res://scenes/dungeon_world/dungeon_world.gd")
+
+var _mission: MissionData
+
+
+func before_each() -> void:
+	GameManager.new_game()
+	_mission = preload("res://data/missions/mission_easy_01.tres")
+
+
+func _boss_rooms(dungeon: DungeonData) -> Array:
+	var bosses: Array = []
+	for rd in dungeon.rooms:
+		if rd.room_type == Enums.RoomType.BOSS:
+			bosses.append(rd)
+	return bosses
+
+
+# === Dungeon generation ===
+
+func test_boss_encounter_id_is_the_encounter_file_name() -> void:
+	assert_eq(_MissionLauncher.boss_encounter_id(_mission), "encounter_wolves")
+	assert_eq(_MissionLauncher.boss_encounter_id(MissionData.new()), "")
+	assert_eq(_MissionLauncher.boss_encounter_id(null), "")
+
+
+func test_mission_dungeon_has_one_boss_with_the_mission_encounter() -> void:
+	var dungeon: DungeonData = _MissionLauncher.build_dungeon(_mission, "run_a", 7)
+	assert_not_null(dungeon)
+	assert_eq(dungeon.id, "run_a")
+	var bosses: Array = _boss_rooms(dungeon)
+	assert_eq(bosses.size(), 1, "a mission dungeon ends in exactly one boss room")
+	assert_eq(bosses[0].encounter_id, "encounter_wolves")
+
+
+func test_mission_boss_overrides_the_template_boss() -> void:
+	# The garden template has its own boss (minotaur); the mission's wins.
+	var m: MissionData = _mission.duplicate()
+	m.dungeon_template = "garden"
+	m.encounter_path = "res://data/encounters/encounter_troll.tres"
+	var bosses: Array = _boss_rooms(_MissionLauncher.build_dungeon(m, "run_b", 3))
+	assert_eq(bosses.size(), 1)
+	assert_eq(bosses[0].encounter_id, "encounter_troll")
+
+
+func test_template_boss_kept_without_override() -> void:
+	# Quest dungeons call generate() without a boss and keep the template's.
+	var dungeon: DungeonData = _DungeonGenerator.generate("garden", "run_c", 3)
+	assert_eq(_boss_rooms(dungeon)[0].encounter_id, "encounter_minotaur")
+
+
+func test_mission_without_template_cannot_launch() -> void:
+	var m: MissionData = _mission.duplicate()
+	m.dungeon_template = ""
+	assert_false(_MissionLauncher.can_launch(m))
+
+
+func test_mission_with_missing_boss_cannot_launch() -> void:
+	var m: MissionData = _mission.duplicate()
+	m.encounter_path = "res://data/encounters/this_file_does_not_exist.tres"
+	assert_false(_MissionLauncher.can_launch(m))
+
+
+func test_scene_data_carries_run_and_mission_ids() -> void:
+	var data: Dictionary = _MissionLauncher.build_dungeon_scene_data(_mission, "run_e")
+	assert_eq(data.dungeon_id, "run_e")
+	assert_eq(data.mission_id, _mission.id)
+	assert_eq(data.quest_id, "", "a mission is not a quest")
+
+
+func test_run_ids_start_with_the_mission_id() -> void:
+	assert_true(_MissionLauncher.make_run_id(_mission).begins_with(_mission.id + "_"))
+
+
+func test_exit_stays_sealed_until_the_mission_boss_is_cleared() -> void:
+	var dungeon: DungeonData = _MissionLauncher.build_dungeon(_mission, "run_f", 11)
+	var boss: RoomData = _boss_rooms(dungeon)[0]
+	assert_false(_DungeonWorld.is_boss_defeated(dungeon.rooms, {}))
+	assert_true(_DungeonWorld.is_boss_defeated(dungeon.rooms, {boss.id: true}))
+
+
+# === Outcome ===
+
+func test_outcome_first_clear_pays_gold_and_xp() -> void:
+	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, true, [])
+	assert_true(outcome.complete)
+	assert_eq(outcome.gold_awarded, _mission.gold_reward)
+	assert_eq(outcome.xp_awarded, _mission.xp_reward)
+
+
+func test_outcome_without_boss_pays_nothing() -> void:
+	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, false, [])
+	assert_false(outcome.complete)
+	assert_eq(outcome.gold_awarded, 0)
+	assert_eq(outcome.xp_awarded, 0)
+
+
+func test_outcome_replay_pays_nothing() -> void:
+	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, true, [_mission.id])
+	assert_false(outcome.complete)
+	assert_eq(outcome.gold_awarded, 0)
+
+
+func test_outcome_other_completed_missions_do_not_block() -> void:
+	assert_true(_MissionLauncher.compute_outcome(_mission, true, ["other"]).complete)
+
+
+func test_outcome_null_mission_is_a_no_op() -> void:
+	assert_false(_MissionLauncher.compute_outcome(null, true, []).complete)
+
+
+func test_finish_mission_applies_rewards_once() -> void:
+	var gold_before: int = GameManager.gold
+	_MissionLauncher.finish_mission(_mission.id, true)
+	assert_true(GameManager.is_mission_complete(_mission.id))
+	assert_eq(GameManager.gold, gold_before + _mission.gold_reward)
+	assert_eq(GameManager.get_flag("mission_%s_xp_awarded" % _mission.id, 0), _mission.xp_reward)
+	_MissionLauncher.finish_mission(_mission.id, true)
+	assert_eq(GameManager.gold, gold_before + _mission.gold_reward, "replay pays no gold")
+
+
+func test_finish_mission_without_boss_changes_nothing() -> void:
+	var gold_before: int = GameManager.gold
+	_MissionLauncher.finish_mission(_mission.id, false)
+	assert_false(GameManager.is_mission_complete(_mission.id))
+	assert_eq(GameManager.gold, gold_before)
