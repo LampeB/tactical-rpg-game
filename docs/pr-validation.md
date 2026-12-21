@@ -138,8 +138,9 @@ On the final commit:
 
 1. two clean passes in a row in the review table;
 2. CI green: `PR / Tests` (Godot import, GUT, tools tests, doc links, docs
-   policy on the whole PR) and
-   `PR / Review report`;
+   policy on the whole PR) and the `PR / Review report` commit status at
+   `success` (`pending` or `error` is not green, even though the job that
+   sets it, `Review report (sets the status)`, is);
 3. PR conversations resolved.
 
 These conditions only bind if `main` is protected on GitHub: a ruleset (or
@@ -169,14 +170,17 @@ the tip of `main` (the PR's own copy only while `main` has none, on a 404), so a
 file itself comes from the PR, which is why `.github/` changes are reviewed.
 
 `PR / Review report` is a **commit status** on the head commit, not the
-result of the workflow job: `success` when the table allows the merge,
-`pending` (with the first reason as its description) as long as it does not,
-which is the normal state right after every push. The job itself only fails
-when something breaks (the checker cannot be fetched or crashes), so a table
-that waits for its passes no longer sends a "workflow failed" email. A
-ruleset that requires the check must require this status context. The status
-needs a token that can write statuses, so a PR from a fork would fail the job
-instead.
+result of the workflow job. Each run first sets it to `pending` ("Checking the
+review table"), then to `success` when the table allows the merge, or leaves
+it `pending` with the first reason as its description when the checker
+refuses the table, which is the normal state right after every push. Only
+when the check cannot run (the checker cannot be fetched, crashes, or the run
+is cancelled) does the job fail, and the status is then set to `error`. So a
+table that waits for its passes no longer sends a "workflow failed" email.
+A ruleset must require the `PR / Review report` status context, not the job
+`Review report (sets the status)`, which is green whenever the check ran. The
+status needs a token that can write statuses, so a PR from a fork would fail
+the job instead.
 
 ### Changelog
 
