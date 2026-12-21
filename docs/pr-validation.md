@@ -161,14 +161,25 @@ not met.
 | --- | --- |
 | `.githooks/pre-commit` | `tools/check_docs_policy.py --staged`: doc update and local links. Enable with `git config core.hooksPath .githooks`. |
 | `.github/workflows/tests.yml` | Godot 4.6 headless import, GUT suite, Python tools tests, local links of every doc, docs policy on the PR's tree diff with `main`. |
-| `.github/workflows/review-report.yml` | `tools/check_review_report.py` on the PR description and head SHA. |
+| `.github/workflows/review-report.yml` | `tools/check_review_report.py` on the PR description and head SHA; sets the `PR / Review report` commit status. |
 | `.claude/settings.json` | Claude hook `tools/gdscript_check.py` after each edit (column-0 statements). |
 
 The review-report check runs on `pull_request`, with the script taken from
 the tip of `main` (the PR's own copy only while `main` has none, on a 404), so a PR cannot lower its own requirements; the workflow
 file itself comes from the PR, which is why `.github/` changes are reviewed.
 
+`PR / Review report` is a **commit status** on the head commit, not the
+result of the workflow job: `success` when the table allows the merge,
+`pending` (with the first reason as its description) as long as it does not,
+which is the normal state right after every push. The job itself only fails
+when something breaks (the checker cannot be fetched or crashes), so a table
+that waits for its passes no longer sends a "workflow failed" email. A
+ruleset that requires the check must require this status context. The status
+needs a token that can write statuses, so a PR from a fork would fail the job
+instead.
+
 ### Changelog
 
 - **2026-12-19** — Created.
 - **2026-12-20** — Claude merges after Thomas's go for each PR ([decision](decisions/2026-12-20-claude-merges.md)).
+- **2026-12-21** — `PR / Review report` becomes a commit status that stays pending, instead of a failing job, until the table allows the merge (no more failure emails on every push).
