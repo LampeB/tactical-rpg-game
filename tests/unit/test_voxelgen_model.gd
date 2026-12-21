@@ -95,23 +95,35 @@ func test_factory_loads_every_hero_from_voxelgen() -> void:
 			assert_false(model.has_meta("silhouette"), "%s should not be a silhouette" % id)
 
 
-func test_factory_wolf_uses_its_voxelgen_model() -> void:
-	var wolf: EnemyData = load("res://data/enemies/wolf.tres") as EnemyData
-	var model: Node3D = _keep(CSGCharacterFactory.create_from_enemy(wolf)) as Node3D
-	assert_not_null(model)
-	if model:
-		assert_eq(model.name, "VoxelGenModel")
-		assert_false(model.has_meta("silhouette"), "the wolf has its own model")
+func test_factory_every_enemy_uses_its_voxelgen_model() -> void:
+	# Every enemy in data/enemies has its own VoxelGen model, none is a silhouette.
+	var dir := DirAccess.open("res://data/enemies")
+	assert_not_null(dir)
+	if dir == null:
+		return
+	var count: int = 0
+	for file in dir.get_files():
+		if not file.ends_with(".tres"):
+			continue
+		var data: EnemyData = load("res://data/enemies/" + file) as EnemyData
+		assert_true(CSGCharacterFactory.VOXELGEN_ENEMY_MAP.has(data.id), "%s has no VoxelGen model" % data.id)
+		var model: Node3D = _keep(CSGCharacterFactory.create_from_enemy(data)) as Node3D
+		assert_not_null(model)
+		if model:
+			assert_eq(model.name, "VoxelGenModel", "%s should come from VoxelGen" % data.id)
+			assert_false(model.has_meta("silhouette"), "%s should not be a silhouette" % data.id)
+			assert_almost_eq(model.scale.y, data.model_scale, 0.001)
+		count += 1
+	assert_eq(count, 13)
 
 
-func test_factory_ungenerated_enemy_is_grey_silhouette() -> void:
-	var troll: EnemyData = load("res://data/enemies/troll.tres") as EnemyData
-	var model: Node3D = _keep(CSGCharacterFactory.create_from_enemy(troll)) as Node3D
+func test_silhouette_is_grey_pose_rig_of_the_asked_height() -> void:
+	var model: Node3D = _keep(CSGCharacterFactory.create_silhouette(2.8)) as Node3D
 	assert_not_null(model)
 	if model:
-		assert_true(model.get_meta("silhouette", false), "troll has no VoxelGen model yet")
+		assert_true(model.get_meta("silhouette", false))
 		assert_true(model.get_meta("pose_rig", false), "the silhouette is a pose rig")
-		assert_almost_eq(model.scale.y, 2.8 * troll.model_scale / CSGCharacterFactory.SILHOUETTE_BODY_HEIGHT, 0.001)
+		assert_almost_eq(model.scale.y, 2.8 / CSGCharacterFactory.SILHOUETTE_BODY_HEIGHT, 0.001)
 		var mesh: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
 		assert_eq((mesh.material_override as StandardMaterial3D).albedo_color,
 				CSGCharacterFactory.SILHOUETTE_COLOR)
@@ -127,3 +139,68 @@ func test_hall_builds_every_kit_piece() -> void:
 		assert_not_null(scene, "kit piece %s should load" % piece)
 		if scene:
 			scene.free()
+
+
+const WOLF_GLB := "res://assets/voxelgen/enemies/wolf.glb"
+
+
+func test_instantiate_wolf_is_quadruped_rig() -> void:
+	var model: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
+	assert_not_null(model, "the wolf glb should instantiate")
+	if model == null:
+		return
+	assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_QUADRUPED)
+	for battle_name in VoxelGenModel.QUADRUPED_PART_NAMES.values():
+		assert_not_null(model.find_child(battle_name, true, false), "missing part %s" % battle_name)
+	assert_not_null(model.find_child("Head", true, false), "head -> Head")
+	assert_null(model.find_child("RightHandAttach", true, false), "no weapon marker on a creature")
+
+
+func test_kael_is_humanoid_rig() -> void:
+	var model: Node3D = _keep(VoxelGenModel.instantiate(KAEL_GLB)) as Node3D
+	assert_not_null(model)
+	if model:
+		assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_HUMANOID)
+
+
+func test_rig_clip_picks_quadruped_clips() -> void:
+	var wolf: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
+	var kael: Node3D = _keep(VoxelGenModel.instantiate(KAEL_GLB)) as Node3D
+	assert_eq(PoseAnimPlayer.rig_clip(kael, "run"), "run")
+	assert_eq(PoseAnimPlayer.rig_clip(wolf, "run"), "quadruped_run")
+	assert_eq(PoseAnimPlayer.rig_clip(wolf, "attack_slash"), "quadruped_bite")
+	assert_eq(PoseAnimPlayer.rig_clip(wolf, "stance_spell"), "", "no quadruped spell stance")
+	for clip in PoseAnimPlayer.QUADRUPED_CLIPS.values():
+		assert_true(PoseAnimPlayer.has_clip(clip), "clip file %s should exist" % clip)
+	assert_true(PoseAnimPlayer.load_clip("quadruped_bite").get("events", {}).has("hit"),
+			"the bite needs a hit event for the rush attack")
+
+
+func test_wolf_run_moves_the_legs() -> void:
+	var wolf: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
+	var player := PoseAnimPlayer.new()
+	_keep(player)
+	player.bind(wolf)
+	var leg: Node3D = wolf.find_child("FrontLeftLeg", true, false) as Node3D
+	var rest: Basis = leg.transform.basis
+	player.set_clip_data(PoseAnimPlayer.load_clip("quadruped_run"))
+	player.apply_at(0.0)
+	assert_false(leg.transform.basis.is_equal_approx(rest), "the run clip swings the legs")
+
+
+func test_model_animator_detects_quadruped() -> void:
+	var wolf: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
+	var animator := ModelAnimator.new()
+	_keep(animator)
+	animator.setup(wolf)
+	assert_eq(animator._model_type, ModelAnimator.ModelType.QUADRUPED)
+
+
+func test_creatures_without_rig_clips_use_tweens() -> void:
+	for id in ["bat", "slime", "spider"]:
+		var model: Node3D = _keep(VoxelGenModel.instantiate("res://assets/voxelgen/enemies/%s.glb" % id)) as Node3D
+		assert_not_null(model)
+		if model:
+			assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_CREATURE, id)
+			assert_eq(PoseAnimPlayer.rig_clip(model, "attack_slash"), "", "%s has no slash clip" % id)
+			assert_eq(PoseAnimPlayer.rig_clip(model, "run"), "", "%s has no run clip" % id)

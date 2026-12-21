@@ -14,6 +14,18 @@ const VOXELGEN_CHARACTER_MAP: Dictionary = {
 ## Enemy ID → VoxelGen model.
 const VOXELGEN_ENEMY_MAP: Dictionary = {
 	"wolf": "res://assets/voxelgen/enemies/wolf.glb",
+	"bandit": "res://assets/voxelgen/enemies/bandit.glb",
+	"bat": "res://assets/voxelgen/enemies/bat.glb",
+	"dark_mage": "res://assets/voxelgen/enemies/dark_mage.glb",
+	"forest_elemental": "res://assets/voxelgen/enemies/forest_elemental.glb",
+	"goblin": "res://assets/voxelgen/enemies/goblin.glb",
+	"minotaur": "res://assets/voxelgen/enemies/minotaur.glb",
+	"orc": "res://assets/voxelgen/enemies/orc.glb",
+	"skeleton": "res://assets/voxelgen/enemies/skeleton.glb",
+	"slime": "res://assets/voxelgen/enemies/slime.glb",
+	"spider": "res://assets/voxelgen/enemies/spider.glb",
+	"troll": "res://assets/voxelgen/enemies/troll.glb",
+	"wraith": "res://assets/voxelgen/enemies/wraith.glb",
 }
 
 ## Body used for the grey placeholder silhouette.

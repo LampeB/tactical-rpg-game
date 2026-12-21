@@ -18,6 +18,21 @@ const PART_NAMES: Dictionary = {
 	"upper_leg_r": "RightThigh", "lower_leg_r": "RightLeg", "foot_r": "RightFoot",
 }
 
+## VoxelGen creature part name -> battle part name, for four-legged creatures
+## (the wolf: body, head, tail and four one-piece legs).
+const QUADRUPED_PART_NAMES: Dictionary = {
+	"body": "Body", "tail": "Tail",
+	"leg_fl": "FrontLeftLeg", "leg_fr": "FrontRightLeg",
+	"leg_bl": "BackLeftLeg", "leg_br": "BackRightLeg",
+}
+
+## Rig kinds, stored in the "rig" meta. Clips are picked per rig kind
+## (PoseAnimPlayer.rig_clip).
+const RIG_HUMANOID := "humanoid"
+const RIG_QUADRUPED := "quadruped"
+## Neither a body nor four legs (bat, slime, spider): no clip fits, attacks use tweens.
+const RIG_CREATURE := "creature"
+
 
 ## Instantiates the VoxelGen scene at `path` as a battle-ready rig, or returns
 ## null when the file is missing or is not a scene.
@@ -34,12 +49,23 @@ static func instantiate(path: String) -> Node3D:
 	return model
 
 
-## Renames the parts, sets the pose_rig flag and adds the hand attach marker.
+## Renames the parts, sets the pose_rig flag and the rig kind, and adds the
+## hand attach marker (does nothing on a model without a RightHand).
 static func prepare(model: Node3D) -> void:
 	for src in PART_NAMES:
 		var part: Node = model.find_child(src, true, false)
 		if part:
 			part.name = PART_NAMES[src]
+	for src in QUADRUPED_PART_NAMES:
+		var part: Node = model.find_child(src, true, false)
+		if part:
+			part.name = QUADRUPED_PART_NAMES[src]
 	model.name = "VoxelGenModel"
 	model.set_meta("pose_rig", true)
+	var rig: String = RIG_CREATURE
+	if model.find_child("FrontLeftLeg", true, false) != null:
+		rig = RIG_QUADRUPED
+	elif model.find_child("Hip", true, false) != null:
+		rig = RIG_HUMANOID
+	model.set_meta("rig", rig)
 	PoseAnimPlayer.add_hand_attach(model)

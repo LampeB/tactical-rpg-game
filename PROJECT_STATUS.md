@@ -46,8 +46,13 @@ parallel with **Phase 2 — VoxelGen for the game**.
       [decision](docs/decisions/2026-12-20-voxelgen-only.md)).
 - [x] Dungeon rooms drawn with VoxelGen kit pieces (floor, walls, pillars,
       torches, chests, barrels) (2026-12-20).
-- [ ] VoxelGen room props for the other special rooms (lectern, counter,
-      bedroll, basin, altar, table, banner, rune disc, campfire).
+- [x] Every enemy in VoxelGen (13: wolf, bandit, goblin, skeleton, orc, dark
+      mage, slime, bat, spider, wraith, forest elemental, troll, minotaur) and
+      the nine special-room props (lectern, counter, bedroll, basin, altar,
+      item table, banner, rune disc, campfire); the wolf is animated
+      (2026-12-20). Troll, orc, wolf, forest elemental and wraith rebuilt with
+      flat planes and points instead of rounded blobs, after Thomas found them
+      "un peu trop ronds" (2026-12-21).
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
 - [ ] Dead code: `DayNightCycle` autoload, dead EventBus
@@ -98,11 +103,11 @@ parallel with **Phase 2 — VoxelGen for the game**.
   2026-10-26).
 - Missions do not launch a dungeon; no boss room; no unlock conditions.
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
-- Only the wolf has its own enemy model; the 12 other enemies are grey
-  VoxelGen silhouettes until generated. Melee weapons are a placeholder
+- Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
+  slime have no clips yet (no wing, eight-leg or blob rig): they attack with the
+  old lunge tweens; the humanoid enemies use the hero clips. Melee weapons are a placeholder
   sword; bows and staves show nothing. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
-- Special-room props other than chests and barrels are still code-built.
 - Debug buttons are visible in the menus.
 
 ## Open questions

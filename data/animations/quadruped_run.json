@@ -1,0 +1,233 @@
+{
+ "name": "quadruped_run",
+ "comment": "Four-legged gallop, loops (wolf). Leg angles: x < 0 swings the leg forward. Tail x > 0 lifts it.",
+ "length": 0.42,
+ "loop": true,
+ "keys": [
+  {
+   "t": 0.0,
+   "root": [
+    0,
+    0.03,
+    0
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     -50,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     -40,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     45,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     35,
+     0,
+     0
+    ],
+    "Body": [
+     -5,
+     0,
+     0
+    ],
+    "Head": [
+     -4,
+     0,
+     0
+    ],
+    "Tail": [
+     15,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.105,
+   "root": [
+    0,
+    -0.02,
+    0
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     5,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     -10,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     20,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     30,
+     0,
+     0
+    ],
+    "Body": [
+     4,
+     0,
+     0
+    ],
+    "Head": [
+     6,
+     0,
+     0
+    ],
+    "Tail": [
+     15,
+     6,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.21,
+   "root": [
+    0,
+    0.0,
+    0
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     40,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     30,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     -40,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     -30,
+     0,
+     0
+    ],
+    "Body": [
+     0,
+     0,
+     0
+    ],
+    "Head": [
+     2,
+     0,
+     0
+    ],
+    "Tail": [
+     15,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.315,
+   "root": [
+    0,
+    0.04,
+    0
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     0,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     10,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     -10,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     -20,
+     0,
+     0
+    ],
+    "Body": [
+     -4,
+     0,
+     0
+    ],
+    "Head": [
+     -2,
+     0,
+     0
+    ],
+    "Tail": [
+     15,
+     -6,
+     0
+    ]
+   }
+  },
+  {
+   "t": 0.42,
+   "root": [
+    0,
+    0.03,
+    0
+   ],
+   "pose": {
+    "FrontLeftLeg": [
+     -50,
+     0,
+     0
+    ],
+    "FrontRightLeg": [
+     -40,
+     0,
+     0
+    ],
+    "BackLeftLeg": [
+     45,
+     0,
+     0
+    ],
+    "BackRightLeg": [
+     35,
+     0,
+     0
+    ],
+    "Body": [
+     -5,
+     0,
+     0
+    ],
+    "Head": [
+     -4,
+     0,
+     0
+    ],
+    "Tail": [
+     15,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

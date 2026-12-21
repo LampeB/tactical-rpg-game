@@ -5,7 +5,7 @@ extends Node
 ## Auto-detects CSG humanoid vs voxel model and animates accordingly.
 ## Supports both 10-part (legacy) and 16-part (full skeleton) formats.
 
-enum ModelType { CSG_HUMANOID, VOXEL, SLIME, UNKNOWN }
+enum ModelType { CSG_HUMANOID, VOXEL, SLIME, QUADRUPED, UNKNOWN }
 
 # --- Animation constants (inline — class_name scripts cannot use autoloads) ---
 const WALK_CYCLE_SPEED: float = 8.0        ## Radians per second for leg swing
@@ -23,6 +23,10 @@ const FOOT_TILT_ANGLE: float = 0.25        ## Foot tilt during walk cycle (stepp
 const KNEE_BEND_RATIO: float = 0.8         ## Calf swing as fraction of thigh swing
 const ELBOW_BEND_RATIO: float = 0.7        ## Forearm swing as fraction of arm swing
 const TORSO_TWIST_ANGLE: float = 0.05      ## Chest/belly twist during walk
+const QUAD_LEG_SWING_ANGLE: float = 0.45   ## ~26 degrees leg swing for a four-legged trot
+const QUAD_TAIL_SWAY_ANGLE: float = 0.18   ## Tail wag, side to side
+const QUAD_HEAD_NOD_ANGLE: float = 0.06    ## Head nod while trotting
+const QUAD_BOB_AMPLITUDE: float = 0.025    ## Body bounce while trotting
 
 var _model: Node3D = null
 var _model_type: ModelType = ModelType.UNKNOWN
@@ -56,6 +60,15 @@ var _right_hand: Node3D = null
 var _left_foot: Node3D = null
 var _right_foot: Node3D = null
 
+# Four-legged creatures (VoxelGenModel.QUADRUPED_PART_NAMES)
+var _front_left: Node3D = null
+var _front_right: Node3D = null
+var _back_left: Node3D = null
+var _back_right: Node3D = null
+var _tail: Node3D = null
+var _quad_head: Node3D = null
+var _quad_rest: Dictionary = {}  ## Node3D -> rest Basis
+
 # Original transforms for reset
 var _original_model_y: float = 0.0
 var _original_model_rotation_z: float = 0.0
@@ -74,6 +87,8 @@ func setup(model: Node3D) -> void:
 			_setup_16_part()
 		else:
 			_setup_10_part()
+	elif _model_type == ModelType.QUADRUPED:
+		_setup_quadruped()
 
 	_original_model_y = _model.position.y
 	_original_model_rotation_z = _model.rotation.z
@@ -128,6 +143,20 @@ func _setup_10_part() -> void:
 		_right_foot = _find_part(_right_leg, "RightFoot")
 
 
+func _setup_quadruped() -> void:
+	## Cache the legs, tail and head of a four-legged creature and their rest pose.
+	_front_left = _find_part(_model, "FrontLeftLeg")
+	_front_right = _find_part(_model, "FrontRightLeg")
+	_back_left = _find_part(_model, "BackLeftLeg")
+	_back_right = _find_part(_model, "BackRightLeg")
+	_tail = _find_part(_model, "Tail")
+	_quad_head = _find_part(_model, "Head")
+	_quad_rest.clear()
+	for part in [_front_left, _front_right, _back_left, _back_right, _tail, _quad_head]:
+		if part:
+			_quad_rest[part] = (part as Node3D).transform.basis
+
+
 func set_walking(walking: bool) -> void:
 	## Call each frame to indicate whether the character is moving.
 	_is_walking = walking
@@ -153,6 +182,8 @@ func _process(delta: float) -> void:
 			_animate_voxel()
 		ModelType.SLIME:
 			_animate_slime()
+		ModelType.QUADRUPED:
+			_animate_quadruped()
 
 
 func _animate_csg() -> void:
@@ -225,6 +256,32 @@ func _animate_voxel() -> void:
 	_model.rotation.z = _original_model_rotation_z + walk_tilt + idle_sway
 
 
+func _animate_quadruped() -> void:
+	## Trot: diagonal pairs swing together (front left with back right), a light
+	## bounce and head nod; idle: breathing, slow tail sway.
+	var walk_sin: float = sin(_walk_phase)
+	var idle_sin: float = sin(_idle_phase)
+	var swing: float = walk_sin * QUAD_LEG_SWING_ANGLE * _blend
+	_set_quad_rot(_front_left, Vector3(swing, 0, 0))
+	_set_quad_rot(_back_right, Vector3(swing, 0, 0))
+	_set_quad_rot(_front_right, Vector3(-swing, 0, 0))
+	_set_quad_rot(_back_left, Vector3(-swing, 0, 0))
+	var wag: float = sin(_idle_phase * 1.5) * QUAD_TAIL_SWAY_ANGLE * (1.0 - _blend) \
+		+ walk_sin * QUAD_TAIL_SWAY_ANGLE * 0.6 * _blend
+	_set_quad_rot(_tail, Vector3(0, wag, 0))
+	_set_quad_rot(_quad_head, Vector3(sin(_walk_phase * 2.0) * QUAD_HEAD_NOD_ANGLE * _blend, 0, 0))
+	var walk_bob: float = absf(sin(_walk_phase * 2.0)) * QUAD_BOB_AMPLITUDE * _blend
+	var idle_bob: float = idle_sin * IDLE_BOB_AMPLITUDE * 0.5 * (1.0 - _blend)
+	_model.position.y = _original_model_y + walk_bob + idle_bob
+
+
+func _set_quad_rot(part: Node3D, euler: Vector3) -> void:
+	## Rotation on top of the part's rest pose (Euler radians, YXZ).
+	if part == null or not _quad_rest.has(part):
+		return
+	part.transform.basis = (_quad_rest[part] as Basis) * Basis.from_euler(euler)
+
+
 func _animate_slime() -> void:
 	var idle_sin: float = sin(_idle_phase)
 
@@ -258,6 +315,10 @@ func _detect_model_type() -> ModelType:
 	# Check for slime
 	if _model.name == "CSGSlime":
 		return ModelType.SLIME
+
+	# Four-legged creature (VoxelGen wolf after VoxelGenModel.prepare)
+	if _find_part(_model, "FrontLeftLeg") and _find_part(_model, "BackRightLeg"):
+		return ModelType.QUADRUPED
 
 	# Check for articulated humanoid (16-part: has Hip; 10-part: has LeftLeg+RightLeg)
 	if _find_part(_model, "Hip"):
@@ -318,6 +379,10 @@ func reset_pose() -> void:
 		_left_foot.rotation = Vector3.ZERO
 	if _right_foot:
 		_right_foot.rotation = Vector3.ZERO
+
+	for part in _quad_rest:
+		if is_instance_valid(part):
+			(part as Node3D).transform.basis = _quad_rest[part]
 
 	_blend = 0.0
 	_walk_phase = 0.0
