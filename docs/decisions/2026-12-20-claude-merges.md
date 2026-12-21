@@ -1,5 +1,7 @@
 # Claude merges the pull requests
 
+> Amended by [2026-12-21-merge-without-asking.md](2026-12-21-merge-without-asking.md): no go is asked for any more.
+
 - **Date**: 2026-12-20
 - **Decided by**: Thomas ("C'est toi qui merge, c'est pas moi ? [...] J'ai
   jamais mergé une seule PR", then "Oui, fusionne-la" for PR 1)
