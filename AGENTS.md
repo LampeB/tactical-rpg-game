@@ -78,8 +78,10 @@ short:
   instructions when the PR touches agent instructions or configuration;
 - each report ends with `Final verdict: CLEAN` or `Final verdict: BLOCKED`,
   with findings typed `Blocker`, `Important` or `Suggestion`;
-- the PR body opens with the review table; the `PR / Review report` CI check
-  reads it;
+- the PR body opens with the review table; the review-report workflow reads
+  it and sets the `PR / Review report` commit status (`pending` while the
+  table does not allow the merge; only `success` counts as green, not the
+  green job that sets it);
 - merge needs two clean passes in a row on the head commit, CI green and the
   PR conversations resolved. Any new commit restarts the count;
 - Claude merges, with a merge commit, only once those conditions hold on the
@@ -129,6 +131,8 @@ Carried over from the former `tools/workflow.yaml` (2026-12-19):
 - Merge a PR without Thomas's go, given for that PR after its merge
   conditions hold on the head commit.
 - Rewrite Git history, force-push, or delete a branch.
+- Create or change a commit status or check run by hand (`gh api
+  .../statuses`, `.../check-runs`): only CI sets them.
 - Spend money (paid APIs such as the VoxelGen API agent).
 - Commit a secret: `.mcp.json`, `.codex/config.toml`,
   `.claude/settings.local.json`, `.env` are local only and ignored.

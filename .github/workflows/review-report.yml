@@ -97,7 +97,7 @@ jobs:
           elif [ "$code" -eq 1 ] && grep -q '^Review table refused' "$RUNNER_TEMP/out.txt"; then
             state=pending
             reason=$(sed -n 's/^- //p' "$RUNNER_TEMP/out.txt" | head -n 1)
-            desc="Waiting: ${reason}"
+            desc="Waiting: ${reason:-see the run log}"
             echo "::notice title=Review table::merge not allowed yet (status left pending)"
           else
             echo "::error title=Review table::the checker crashed (exit ${code})"
@@ -109,6 +109,8 @@ jobs:
             -f state="$state" -f context="PR / Review report" \
             -f description="$desc" -f target_url="$RUN_URL" > /dev/null
 
+      # A run cancelled by a newer one marks error; the newer run sets
+      # pending again as its first step.
       - name: Mark the status as error
         if: failure() || cancelled()
         run: |

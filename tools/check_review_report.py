@@ -233,6 +233,8 @@ def main(argv: list[str] | None = None) -> int:
 
     errors = check(body, args.head_sha, changed)
     if errors:
+        # The review-report workflow matches this first line and the "- "
+        # reason lines to tell a refusal from a crash: keep their wording.
         print("Review table refused (docs/pr-validation.md, 'Review table'):", file=sys.stderr)
         for e in errors:
             print(f"- {e}", file=sys.stderr)

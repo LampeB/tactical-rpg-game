@@ -139,13 +139,15 @@ On the final commit:
 1. two clean passes in a row in the review table;
 2. CI green: `PR / Tests` (Godot import, GUT, tools tests, doc links, docs
    policy on the whole PR) and the `PR / Review report` commit status at
-   `success` (`pending` or `error` is not green, even though the job that
-   sets it, `Review report (sets the status)`, is);
+   `success` (`pending` is not green, even though the job that sets it,
+   `Review report (sets the status)`, is then green);
 3. PR conversations resolved.
 
 These conditions only bind if `main` is protected on GitHub: a ruleset (or
 branch protection) on `main` that requires a pull request, requires the
-`PR / Tests` and `PR / Review report` checks, and blocks force pushes and
+`PR / Tests` check and the `PR / Review report` commit status, each with
+**GitHub Actions** as its expected source (not "any source", or anyone with
+write access could post the status by hand), and blocks force pushes and
 deletion. Thomas sets it in the repository settings (Settings → Rules →
 Rulesets); until then the gate is an instruction only.
 
@@ -177,8 +179,11 @@ refuses the table, which is the normal state right after every push. Only
 when the check cannot run (the checker cannot be fetched, crashes, or the run
 is cancelled) does the job fail, and the status is then set to `error`. So a
 table that waits for its passes no longer sends a "workflow failed" email.
-A ruleset must require the `PR / Review report` status context, not the job
-`Review report (sets the status)`, which is green whenever the check ran. The
+A ruleset must require the `PR / Review report` status context with GitHub
+Actions as its source, not the job `Review report (sets the status)`, which is
+green whenever the check ran. The workflow tells a refusal from a crash by the
+checker's exit code 1 together with its first stderr line, `Review table
+refused`: keep that line as it is. The
 status needs a token that can write statuses, so a PR from a fork would fail
 the job instead.
 
