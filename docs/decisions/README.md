@@ -12,7 +12,8 @@ consequences, and who decided (Thomas, with the date).
 | --- | --- |
 | 2026-12-19 | [Alpha plan: scope, asset pipeline, repo weight, release](2026-12-19-alpha-plan.md) |
 | 2026-12-19 | [Docs in the repo, PR workflow with AI reviewers](2026-12-19-repo-docs-and-pr-workflow.md) |
-| 2026-12-19 | [Third-person camera everywhere, dungeon included (hub stays a menu)](2026-12-19-third-person-everywhere.md) |
+| 2026-12-19 | [Third-person camera everywhere, dungeon included (hub part overridden on 2026-12-21)](2026-12-19-third-person-everywhere.md) |
 | 2026-12-20 | [Claude merges the pull requests](2026-12-20-claude-merges.md) |
 | 2026-12-20 | [Only VoxelGen art in the game](2026-12-20-voxelgen-only.md) |
 | 2026-12-21 | [Claude merges without asking for a go](2026-12-21-merge-without-asking.md) |
+| 2026-12-21 | [Walkable 3D hub in the alpha; missions launch their dungeon](2026-12-21-3d-hub-in-alpha.md) |

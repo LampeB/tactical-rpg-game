@@ -7,18 +7,19 @@
 Out of battle, the player navigates a set of menus from a single hub scene.
 Missions and quests launch battles or dungeons, then return to the hub. The
 hub fronts the existing systems (combat, grid inventory, shops, crafting,
-passive tree, save/load). It is planned to become a walkable 3D town after the
-alpha; for the alpha it stays a menu.
+passive tree, save/load). It becomes a walkable third-person 3D hub in the
+alpha, after the dungeon's third-person camera
+([decision](decisions/2026-12-21-3d-hub-in-alpha.md)); until then it is a menu.
 
 **Key files:**
 
 - `scenes/hub/hub.gd` / `hub.tscn` — hub controller (button wiring, party auto-init, doctor heal) and layout
-- `scenes/hub/mission_board.gd` / `.tscn` — lists random-encounter missions, tracks completion via `EventBus.combat_ended`
+- `scenes/hub/mission_board.gd` / `.tscn` — lists the missions, marks the completed ones
 - `scenes/hub/guild_board.gd` / `.tscn` — Quests/Tasks board (story quests + repeatable task dungeons)
 - `scenes/hub/travel_map.gd` / `.tscn` — map pin UI driven by MapLocationData resources
 - `scenes/hub/journal.gd` / `.tscn` — quest log (active + completed quests, phase-aware detail view)
-- `scenes/hub/mission_briefing.gd` / `.tscn` — pre-battle preview screen, runs the forest battle background generator
-- `scripts/utils/mission_launcher.gd` — pure helpers for battle data + outcome resolution
+- `scenes/hub/mission_briefing.gd` / `.tscn` — mission preview; Start generates and enters the mission dungeon
+- `scripts/utils/mission_launcher.gd` — mission dungeon building, outcome rules and rewards
 - `scripts/resources/mission_data.gd` — MissionData
 - `scripts/resources/quest_data.gd` — QuestData (multi-phase story/task quests)
 - `scripts/resources/quest_phase_data.gd` — QuestPhaseData (one phase of a multi-phase quest)
@@ -30,10 +31,12 @@ alpha; for the alpha it stays a menu.
 
 Single root scene at `res://scenes/hub/hub.tscn`. Buttons in a vertical stack.
 
-**The Mission Board is not reachable**: the hub has had no Mission Board button since 2026-10-26 (commit 68c41c3).
-`scenes/hub/mission_board.tscn` and the briefing still exist and work when
-opened directly; reconnecting missions is alpha Phase 3 work. Today every
-fight comes from a dungeon room (Guild Board → Travel Map → dungeon world).
+**The Mission Board has no button in the menu hub** (removed on 2026-10-26,
+commit 68c41c3). It stays that way: the walkable 3D hub will open it
+([decision](decisions/2026-12-21-3d-hub-in-alpha.md)). Until then, open
+`scenes/hub/mission_board.tscn` directly (F6); it starts a new game when no
+party exists. Every fight comes from a dungeon room: mission dungeons (board
+→ briefing) or quest and task dungeons (Guild Board → Travel Map).
 
 | Button | Target | Notes |
 | --- | --- | --- |
@@ -204,96 +207,107 @@ EventBus signals: `quest_accepted(quest_id: String)`,
 | doctors_supplies | Task | 1 | |
 | act1_investigation | Quest | 1 | |
 
-## Mission board
+## Mission loop
 
-Lists every `MissionData` in `data/missions/` via
-`MissionDatabase.get_available(GameManager.completed_missions)`. Completed
-missions are excluded. No chapter/unlock filtering yet (alpha Phase 3:
-mission unlock conditions).
+A mission is a procedural dungeon run that ends with a boss:
 
-**Selection flow:**
+```text
+mission board → briefing → Start → mission dungeon → boss room → exit → rewards → mission board
+```
 
-1. The player clicks a mission → `_on_mission_selected(mission)` stores it in
-   `_active_mission` and pushes mission_briefing.tscn with `{"mission": mission}`.
-2. Briefing → Start → battle (see below).
-3. The battle ends → `EventBus.combat_ended(victory, defeated_ids)`. The
-   mission board is stashed (alive but detached) so its `_on_combat_ended` handler still fires.
-4. The handler calls `MissionLauncher.compute_battle_outcome(...)` to decide
-   whether to mark the mission complete and award XP. Bookkeeping lands on
-   `GameManager.completed_missions` and `GameManager.story_flags["mission_<id>_xp_awarded"]`.
-5. SceneManager pops back to the briefing, then to the refreshed mission board.
+1. The mission board (`scenes/hub/mission_board.gd`) lists every
+   `MissionData` in `data/missions/`, sorted by recommended level, with
+   `[Done]` on completed ones. Completed missions stay listed and can be
+   replayed. No unlock conditions yet (alpha Phase 3).
+2. Clicking a mission pushes the briefing with `{"mission": mission}`.
+3. Briefing Start (disabled when `MissionLauncher.can_launch(mission)` is
+   false):
+   - `MissionLauncher.make_run_id(mission)` → `"<mission_id>_<ticks>"`;
+   - `MissionLauncher.build_dungeon(mission, run_id)` →
+     `DungeonGenerator.generate(mission.dungeon_template, run_id, -1, boss)`,
+     where `boss` is the mission's encounter id
+     (`MissionLauncher.boss_encounter_id`); it replaces the template's own
+     `boss_encounter`, so every mission dungeon ends in exactly one BOSS room
+     fighting the mission's encounter;
+   - `DungeonManager.register_generated_dungeon(dungeon)`;
+   - `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id: run_id,
+     quest_id: "", mission_id})`. The briefing is replaced, so leaving the
+     dungeon returns to the mission board.
+4. In the dungeon, the exit stays sealed until the boss room is cleared
+   (`DungeonWorld.is_boss_defeated`).
+5. Leave at the exit → `_do_exit_leave()` calls
+   `MissionLauncher.finish_mission(mission_id, boss_defeated)` before popping
+   back to the board, which refreshes in `receive_data`.
+
+Leaving any other way (game menu, party wipe) pays nothing.
+
+### Rewards
+
+`MissionLauncher.compute_outcome(mission, boss_defeated, already_completed)`
+(pure) returns `{complete, gold_awarded, xp_awarded}`. `finish_mission`
+applies it: `GameManager.mark_mission_complete(id)`,
+`GameManager.add_gold(gold_reward)`, and the XP as the story flag
+`mission_<id>_xp_awarded` (XP and levels are not wired yet). Rewards are paid
+once: replaying a completed mission pays nothing beyond the gold its fights
+drop.
 
 ## Mission briefing
 
-Pre-battle preview pushed by the mission board. Receives `{"mission": MissionData}` via `receive_data`.
-Shows the mission name + recommended level, summary, enemy roster preview,
+Receives `{"mission": MissionData}` via `receive_data`. Shows the mission
+name and recommended level, summary, the boss roster (from `encounter_path`),
 rewards (gold + xp), Start / Back.
-
-Start:
-
-1. `MissionLauncher.resolve_encounter(mission)` — loads `encounter_path` if
-   set, otherwise `RandomEncounterGenerator.generate(...)` with the mission's
-   `enemy_count_min`/`max`.
-2. `MissionLauncher.build_battle_data(mission, encounter, party.grid_inventories)` — pure constructor for the battle data dict.
-3. `VoxelGenHall.preload_as_battle_background()` builds the VoxelGen hall as the battle background.
-4. `SceneManager.push_scene("res://scenes/battle/battle.tscn", data)`.
-
-The data dict has four keys, all required:
-
-```text
-{
-  "encounter": EncounterData,              # combat setup
-  "map_id": "forest_clearing",             # legacy id kept for saves; the background is the VoxelGen hall
-  "fight_position": Vector3(128, 3, 145),  # arena center / camera target
-  "grid_inventories": Dictionary,          # char_id -> GridInventory
-}
-```
-
-The `grid_inventories` key was the regression target for the 2026-04-30 bug
-where battle entities were built with empty inventories. The MissionLauncher
-unit test guards it.
 
 ## MissionData resource
 
 ```gdscript
-@export var id: String                 # e.g. "easy_01"
-@export var display_name: String       # "Wolves on the road"
-@export var summary: String            # 1-2 line briefing text
+@export var id: String
+@export var display_name: String
+@export var summary: String            # briefing text
 @export var recommended_level: int
-@export_file("*.tres") var encounter_path: String  # explicit roster, else random
-@export var enemy_count_min: int = 1   # random fallback range
+@export_file("*.tres") var encounter_path: String  # boss encounter
+@export var enemy_count_min: int = 1   # board hint; random fallback range of resolve_encounter()
 @export var enemy_count_max: int = 5
-@export var gold_reward: int
-@export var xp_reward: int
+@export var dungeon_template: String   # DungeonGenTemplate id in data/dungeon_templates/
+@export var gold_reward: int           # paid once, on first completion
+@export var xp_reward: int             # recorded once, on first completion
 ```
 
 **Current missions:**
 
-| id | display_name | recommended_level | encounter |
-| --- | --- | --- | --- |
-| easy_01 | Wolves on the road | 1 | encounter_wolves |
-| medium_01 | Bandit ambush | 3 | encounter_bandits |
-| hard_01 | The Minotaur | 6 | encounter_minotaur |
+| id | display_name | Level | Dungeon template | Boss |
+| --- | --- | --- | --- | --- |
+| mission_easy_01 | Wolves at the Edge | 1 | basement | encounter_wolves |
+| mission_medium_01 | Bandit Camp Raid | 3 | bandit_toll | encounter_bandits |
+| mission_hard_01 | The Beast in the Woods | 5 | garden | encounter_minotaur |
 
-## MissionLauncher (pure helpers)
+These are placeholders until the 5 alpha missions are written (Phase 4).
+
+## MissionLauncher
 
 `scripts/utils/mission_launcher.gd` — `class_name MissionLauncher`
-(RefCounted, never instantiated). Static helpers, all pure (no autoload access):
+(RefCounted, never instantiated).
 
 | Function | Purpose |
 | --- | --- |
-| `build_battle_data(mission, encounter, grid_inventories)` | Returns the dict passed to battle.tscn. Adding a key battle reads requires updating this AND the test |
-| `resolve_encounter(mission)` | Load `encounter_path` if set + valid, else random via `RandomEncounterGenerator.generate(...)` |
-| `compute_battle_outcome(mission, victory, already_completed)` | Returns `{complete: bool, xp_awarded: int}`. Idempotent |
+| `boss_encounter_id(mission)` | Encounter file name of `encounter_path`, without `.tres` |
+| `can_launch(mission)` | The dungeon template and the boss encounter exist |
+| `make_run_id(mission)` | Unique dungeon id for one run |
+| `build_dungeon(mission, run_id, rng_seed = -1)` | Generated `DungeonData` with the mission's boss, or null |
+| `build_dungeon_scene_data(mission, run_id)` | `{dungeon_id, quest_id: "", mission_id}` for `dungeon_world.tscn` |
+| `compute_outcome(mission, boss_defeated, already_completed)` | Pure reward rule, idempotent |
+| `finish_mission(mission_id, boss_defeated)` | Applies the outcome to `GameManager` |
+| `build_battle_data(...)`, `resolve_encounter(mission)` | Single battle with no dungeon: only the VoxelGen combat test scene and the battle capture tool use them |
 
-Constants: `BATTLE_MAP_ID = "forest_clearing"`, `BATTLE_ARENA_CENTER = Vector3(128, 3, 145)`.
+Constants: `DUNGEON_WORLD_SCENE`, `BATTLE_MAP_ID = "forest_clearing"`,
+`BATTLE_ARENA_CENTER = Vector3(128, 3, 145)`.
 
 ## Mission completion tracking
 
 `GameManager.completed_missions: Array[String]` — mutated by
 `mark_mission_complete(id)` (idempotent). Serialized in the save file under
 `completed_missions`; older saves load with an empty list. When a mission
-completes, `story_flags["mission_<id>_xp_awarded"]` records the XP awarded.
+completes, `story_flags["mission_<id>_xp_awarded"]` records the XP awarded
+and the mission's `gold_reward` is added.
 XP is not actually granted yet (alpha Phase 3: progression).
 
 ## Save & quit
@@ -322,14 +336,15 @@ hall.
 
 ## Related pages
 
-- [Combat System](combat-system.md) — battles run from missions
+- [Combat System](combat-system.md) — battles in dungeon rooms
 - [Save System](save-system.md) — `completed_missions` persistence
 - [NPC & Dialogue System](npc-and-dialogue-system.md) — hub interactions
 - [Scene Management & UI](scene-management-and-ui.md) — push/pop/replace patterns
 - [Loot & Economy](loot-and-economy.md) — post-battle rewards
-- [Dungeon World System](dungeon-world-system.md) — the 3D dungeon the Travel Map launches
+- [Dungeon World System](dungeon-world-system.md) — the 3D dungeon the Travel Map and missions launch
 
 ### Changelog
 
 - **2026-12-19** — Accept flow corrected: the guild board only accepts; the Travel Map generates the run and pushes `dungeon_world.tscn`.
 - **2026-12-20** — Battle background: VoxelGen hall instead of the forest clearing.
+- **2026-12-21** — Mission loop: a mission generates its own dungeon (`dungeon_template`) with its encounter as the boss, and pays gold and XP once when the party leaves after the boss. No mission board button in the menu hub: the walkable 3D hub will open it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).

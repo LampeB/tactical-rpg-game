@@ -14,6 +14,8 @@ extends RefCounted
 ## QuestData.dungeon_template and MapLocationData.dungeon_id).
 ##
 ## Pass rng_seed >= 0 for deterministic output (tests); -1 randomizes.
+## A non-empty boss_encounter replaces the template's boss_encounter (mission
+## dungeons: the mission picks the boss, the template the rooms).
 
 const TEMPLATE_DIR := "res://data/dungeon_templates/"
 
@@ -35,7 +37,8 @@ static func load_template(template_id: String) -> DungeonGenTemplate:
 	return load(path) as DungeonGenTemplate
 
 
-static func generate(template_id: String, dungeon_id: String, rng_seed: int = -1) -> DungeonData:
+static func generate(template_id: String, dungeon_id: String, rng_seed: int = -1,
+		boss_encounter: String = "") -> DungeonData:
 	var cfg: DungeonGenTemplate = load_template(template_id)
 	if not cfg:
 		push_error("DungeonGenerator: unknown template '%s'" % template_id)
@@ -79,12 +82,13 @@ static func generate(template_id: String, dungeon_id: String, rng_seed: int = -1
 		room.first_visit_description = "Something hostile stirs here."
 
 	# Boss at the far east end (gates the exit until defeated).
-	if not cfg.boss_encounter.is_empty():
+	var boss_id: String = boss_encounter if not boss_encounter.is_empty() else cfg.boss_encounter
+	if not boss_id.is_empty():
 		var last: RoomData = spine[spine.size() - 1]
 		var boss: RoomData = _place(ctx, "The Lair", Enums.RoomType.BOSS,
 			"Something enormous has made its home here.",
 			last.grid_position + Vector2i(1, 0), Vector2i.ONE)
-		boss.encounter_id = cfg.boss_encounter
+		boss.encounter_id = boss_id
 		_connect(last, boss, "E")
 
 	# Collect quest: ADD_ITEM events spread across EVENT rooms on the spine.

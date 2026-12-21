@@ -13,3 +13,4 @@ enemy_count_min = 3
 enemy_count_max = 5
 gold_reward = 100
 xp_reward = 200
+dungeon_template = "garden"

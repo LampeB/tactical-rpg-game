@@ -20,6 +20,15 @@ func test_each_mission_has_required_fields() -> void:
 			"Mission '%s' enemy_count_max < min" % mission.id)
 
 
+func test_each_mission_can_launch_its_dungeon() -> void:
+	# Every shipped mission names a dungeon template and a boss encounter
+	# that exist, so its briefing Start button is enabled.
+	for mission in _load_all_missions():
+		assert_true(MissionLauncher.can_launch(mission),
+			"Mission '%s' cannot launch (template '%s', boss '%s')" % [
+				mission.id, mission.dungeon_template, mission.encounter_path])
+
+
 func test_missions_have_unique_ids() -> void:
 	var missions: Array = _load_all_missions()
 	var seen: Dictionary = {}

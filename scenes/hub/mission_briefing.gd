@@ -1,7 +1,9 @@
 extends Control
 ## Mission briefing — shown after selecting a mission on the Mission Board.
 ## Displays full description, recommended level, enemy roster, and rewards.
-## "Start Mission" launches the battle; "Back" returns to the Mission Board.
+## "Start Mission" generates the mission's dungeon and enters it (this screen
+## is replaced, so leaving the dungeon returns to the Mission Board); "Back"
+## returns to the Mission Board.
 ##
 ## The mission resource is passed in via SceneManager push data, key "mission".
 
@@ -47,9 +49,12 @@ func _refresh() -> void:
 		reward_lines.append("• %d xp" % _mission.xp_reward)
 	if reward_lines.is_empty():
 		reward_lines.append("• (no rewards)")
+	elif GameManager.is_mission_complete(_mission.id):
+		# Rewards are paid once (MissionLauncher.compute_outcome).
+		reward_lines = ["• Already claimed"]
 	_rewards_label.text = "\n".join(reward_lines)
 
-	_start_button.disabled = false
+	_start_button.disabled = not MissionLauncher.can_launch(_mission)
 
 
 func _format_enemy_roster(mission: MissionData) -> String:
@@ -81,16 +86,16 @@ func _format_enemy_roster(mission: MissionData) -> String:
 func _on_start_pressed() -> void:
 	if _mission == null:
 		return
-	var encounter: EncounterData = MissionLauncher.resolve_encounter(_mission)
-	if encounter == null:
-		push_error("[MissionBriefing] Failed to resolve encounter for mission %s" % _mission.id)
+	_start_button.disabled = true  # one dungeon per press, even from the keyboard
+	var run_id: String = MissionLauncher.make_run_id(_mission)
+	var dungeon: DungeonData = MissionLauncher.build_dungeon(_mission, run_id)
+	if dungeon == null:
+		push_error("[MissionBriefing] Failed to build the dungeon of mission %s" % _mission.id)
+		_start_button.disabled = false
 		return
-
-	VoxelGenHall.preload_as_battle_background()
-
-	var party_inv: Dictionary = GameManager.party.grid_inventories if GameManager.party else {}
-	var data: Dictionary = MissionLauncher.build_battle_data(_mission, encounter, party_inv)
-	SceneManager.push_scene("res://scenes/battle/battle.tscn", data)
+	DungeonManager.register_generated_dungeon(dungeon)
+	SceneManager.replace_scene(MissionLauncher.DUNGEON_WORLD_SCENE,
+		MissionLauncher.build_dungeon_scene_data(_mission, run_id))
 
 
 func _on_back_pressed() -> void:
