@@ -5,9 +5,10 @@
 ## Overview
 
 Turn-based combat using an **Active Time Battle (ATB)** system where turn
-order is driven by each entity's speed stat. Today fights start in dungeon
-rooms (Guild Board → Travel Map → dungeon world). The Mission Board → briefing
-→ battle path still works but has no hub button since 2026-10-26.
+order is driven by each entity's speed stat. Fights start in dungeon
+rooms: quest and task dungeons (Guild Board → Travel Map → dungeon world) and
+mission dungeons (Mission Board → briefing → dungeon world, see
+[hub-and-missions.md](hub-and-missions.md#mission-loop)).
 
 **Key files:**
 
@@ -517,3 +518,4 @@ by room type" (Phase 3).
 - **2026-12-20** — The dynamic camera moves to `BattleCameraDirector` and also runs in dungeon combat; wider impact and target-focus shots.
 - **2026-12-20** — Dungeon shots raised over the party, wider dungeon home shot (fov 68); fainter hover outline (0.12) and target-choice highlight (0.1) so close shots do not burn the model (all combats); target-focus shot frames the whole head (all combats).
 - **2026-12-20** — Battle background is the VoxelGen hall (forest clearing removed); melee weapons show `PlaceholderSword`, bows and staves nothing.
+- **2026-12-21** — Mission fights happen in the mission dungeon (board → briefing → dungeon world), no longer as a standalone battle.

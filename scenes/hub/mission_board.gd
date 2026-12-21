@@ -48,15 +48,17 @@ func _build_mission_button(mission: MissionData) -> Button:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.custom_minimum_size = Vector2(0, 96)
 	button.add_theme_font_size_override("font_size", 16)
-	var done: String = "    [Done]" if GameManager.is_mission_complete(mission.id) else ""
-	button.text = "%s%s    [Lv %d  %d-%d enemies]\n  Reward: %d gold, %d xp\n  %s" % [
+	var completed: bool = GameManager.is_mission_complete(mission.id)
+	# Rewards are paid once (MissionLauncher.compute_outcome).
+	var reward: String = "already claimed" if completed \
+		else "%d gold, %d xp" % [mission.gold_reward, mission.xp_reward]
+	button.text = "%s%s    [Lv %d  %d-%d enemies]\n  Reward: %s\n  %s" % [
 		mission.display_name,
-		done,
+		"    [Done]" if completed else "",
 		mission.recommended_level,
 		mission.enemy_count_min,
 		mission.enemy_count_max,
-		mission.gold_reward,
-		mission.xp_reward,
+		reward,
 		mission.summary,
 	]
 	button.pressed.connect(_on_mission_selected.bind(mission))

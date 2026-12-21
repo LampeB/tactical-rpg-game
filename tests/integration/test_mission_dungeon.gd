@@ -130,3 +130,42 @@ func test_finish_mission_without_boss_changes_nothing() -> void:
 	_MissionLauncher.finish_mission(_mission.id, false)
 	assert_false(GameManager.is_mission_complete(_mission.id))
 	assert_eq(GameManager.gold, gold_before)
+
+
+func test_can_launch_requires_the_boss_where_the_bridge_loads_it() -> void:
+	# dungeon_combat_bridge loads bosses by id from ENCOUNTERS_DIR: a boss file
+	# anywhere else would leave the exit sealed forever.
+	var m: MissionData = _mission.duplicate()
+	m.encounter_path = "res://data/missions/mission_easy_01.tres"
+	assert_false(_MissionLauncher.can_launch(m))
+
+
+# === dungeon_world wiring ===
+
+func test_leaving_the_mission_dungeon_after_the_boss_pays_the_mission() -> void:
+	# The real scene: receive_data keeps mission_id, the exit pays on Leave.
+	assert_false(SceneManager.can_go_back(),
+		"pop_scene on Leave must not swap the test runner's scene")
+	var dw: Node3D = (load("res://scenes/dungeon_world/dungeon_world.tscn") as PackedScene).instantiate()
+	add_child_autofree(dw)
+	await get_tree().process_frame
+	var dungeon: DungeonData = _MissionLauncher.build_dungeon(_mission, "run_wire", 5)
+	DungeonManager.register_generated_dungeon(dungeon)
+	dw.receive_data(_MissionLauncher.build_dungeon_scene_data(_mission, "run_wire"))
+	var gold_before: int = GameManager.gold
+	dw._cleared_rooms[_boss_rooms(dungeon)[0].id] = true
+	dw._do_exit_leave()
+	assert_true(GameManager.is_mission_complete(_mission.id))
+	assert_eq(GameManager.gold, gold_before + _mission.gold_reward)
+
+
+func test_leaving_without_the_boss_pays_nothing() -> void:
+	assert_false(SceneManager.can_go_back())
+	var dw: Node3D = (load("res://scenes/dungeon_world/dungeon_world.tscn") as PackedScene).instantiate()
+	add_child_autofree(dw)
+	await get_tree().process_frame
+	var dungeon: DungeonData = _MissionLauncher.build_dungeon(_mission, "run_wire2", 5)
+	DungeonManager.register_generated_dungeon(dungeon)
+	dw.receive_data(_MissionLauncher.build_dungeon_scene_data(_mission, "run_wire2"))
+	dw._do_exit_leave()
+	assert_false(GameManager.is_mission_complete(_mission.id))

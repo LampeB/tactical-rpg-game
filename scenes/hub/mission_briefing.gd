@@ -49,6 +49,9 @@ func _refresh() -> void:
 		reward_lines.append("• %d xp" % _mission.xp_reward)
 	if reward_lines.is_empty():
 		reward_lines.append("• (no rewards)")
+	elif GameManager.is_mission_complete(_mission.id):
+		# Rewards are paid once (MissionLauncher.compute_outcome).
+		reward_lines = ["• Already claimed"]
 	_rewards_label.text = "\n".join(reward_lines)
 
 	_start_button.disabled = not MissionLauncher.can_launch(_mission)
@@ -83,10 +86,12 @@ func _format_enemy_roster(mission: MissionData) -> String:
 func _on_start_pressed() -> void:
 	if _mission == null:
 		return
+	_start_button.disabled = true  # one dungeon per press, even from the keyboard
 	var run_id: String = MissionLauncher.make_run_id(_mission)
 	var dungeon: DungeonData = MissionLauncher.build_dungeon(_mission, run_id)
 	if dungeon == null:
 		push_error("[MissionBriefing] Failed to build the dungeon of mission %s" % _mission.id)
+		_start_button.disabled = false
 		return
 	DungeonManager.register_generated_dungeon(dungeon)
 	SceneManager.replace_scene(MissionLauncher.DUNGEON_WORLD_SCENE,

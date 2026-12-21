@@ -13,6 +13,8 @@ extends RefCounted
 const _DungeonGenerator = preload("res://scripts/systems/dungeon/dungeon_generator.gd")
 
 const DUNGEON_WORLD_SCENE := "res://scenes/dungeon_world/dungeon_world.tscn"
+## Where dungeon_combat_bridge.gd loads encounters by id.
+const ENCOUNTERS_DIR := "res://data/encounters/"
 
 const BATTLE_MAP_ID := "forest_clearing"
 const BATTLE_ARENA_CENTER := Vector3(128.0, 3.0, 145.0)
@@ -74,13 +76,17 @@ static func boss_encounter_id(mission: MissionData) -> String:
 
 
 ## True when the mission can start: it names a dungeon template that exists
-## and a boss encounter that exists.
+## and a boss encounter that the dungeon can load. The combat bridge loads a
+## boss by id from ENCOUNTERS_DIR, so the boss file must sit there.
 static func can_launch(mission: MissionData) -> bool:
 	if mission == null or mission.id.is_empty():
 		return false
 	if not _DungeonGenerator.has_template(mission.dungeon_template):
 		return false
-	return mission.encounter_path != "" and ResourceLoader.exists(mission.encounter_path)
+	var boss_id: String = boss_encounter_id(mission)
+	return not boss_id.is_empty() \
+		and mission.encounter_path == ENCOUNTERS_DIR + boss_id + ".tres" \
+		and ResourceLoader.exists(mission.encounter_path)
 
 
 ## Unique dungeon id for one run of a mission.

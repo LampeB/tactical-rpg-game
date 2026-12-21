@@ -33,7 +33,7 @@ New ideas go to the "After the alpha" list in
 
 | System | In the alpha | Note |
 | --- | --- | --- |
-| Hub, mission board, briefing | Yes | Add mission unlock conditions |
+| Hub, mission board, briefing | Yes | Add mission unlock conditions; walkable 3D hub ([2026-12-21](2026-12-21-3d-hub-in-alpha.md)) |
 | Dungeon | Yes | Fix known bugs, link to missions, add bosses |
 | Turn-based combat, 4 heroes | Yes | Camera shots during attacks, target choice |
 | Grid inventory and gems | Yes | Finish INV-1 to INV-9 only if a bug hurts the player |

@@ -63,22 +63,23 @@ The game is a turn-based, hub-based RPG. Three architectural principles run thro
    not freed) so signals connected in their `_ready()` keep firing while a
    child scene is on top.
 
-## Mission loop (not reachable from the hub since 2026-10-26)
+## Mission loop
 
-The steps below still work when the mission board scene is opened directly;
-the hub button was removed in commit 68c41c3. Phase 3 links missions to the
-dungeon world.
+The mission board has no hub button: open it directly until the walkable 3D
+hub opens it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
 
 1. **Main Menu** — New Game / Continue / Load Game / Settings.
 2. **Hub** — a `Control` menu scene (`scenes/hub/hub.tscn`); see
    [hub-and-missions.md](hub-and-missions.md) for its buttons.
 3. **Mission Board** — list of missions, click → briefing.
-4. **Mission Briefing** — preview enemies + rewards → Start.
-5. **Battle** — turn-based ATB combat against the mission's encounter, with
-   the VoxelGen hall (`VoxelGenHall`, `scripts/utils/voxelgen_hall.gd`) as
-   the visual backdrop.
-6. **Loot** — post-battle Tetris-grid loot pickup.
-7. **Pop back to hub** — mission marked complete, gold/xp recorded, next mission available.
+4. **Mission Briefing** — preview boss + rewards → Start.
+5. **Mission dungeon** — a procedural dungeon from the mission's template,
+   explored room by room; combat rooms fight in place (turn-based ATB) with
+   loot after each victory.
+6. **Boss** — the last room fights the mission's encounter; beating it
+   unseals the exit.
+7. **Leave** — mission marked complete, gold paid and XP recorded once, back
+   to the mission board.
 
 The hub also has a Guild Board (quests and repeatable tasks), a Travel Map
 and a Journal; accepted quests and tasks are entered from the Travel Map,
@@ -190,24 +191,23 @@ graph TD
     HUB --> GB["Guild Board"]
     HUB --> MAP["Travel Map"]
     MAP --> DW["Dungeon World"]
-    DW --> B
+    DW --> B["Battle (in the room)"]
+    B --> LOOT["Loot Screen"]
+    LOOT --> DW
     MB["Mission Board (no hub button)"]
     HUB --> CS["Party (Character Stats)"]
     HUB --> SHOP["Shop (Merchant)"]
     HUB --> CRAFT["Crafting (Blacksmith)"]
     HUB --> MM
     MB --> MBR["Mission Briefing"]
-    MBR --> B["Battle"]
-    B --> LOOT["Loot Screen"]
-    LOOT --> MBR
+    MBR -->|replaced by| DW
     CS --> PT["Passive Tree"]
     CS --> SKILL["Skill Tree"]
 ```
 
 **Stashing model:** `push_scene` keeps the previous scene alive (detached).
-When a battle ends, the mission board's `_on_combat_ended` handler still fires
-because the scene was stashed. `pop_scene` re-adds it to the tree without
-re-running `_ready()`.
+`pop_scene` re-adds it to the tree without re-running `_ready()` and calls its
+`receive_data()`; the mission board refreshes its `[Done]` marks there.
 
 ## Data flow examples
 

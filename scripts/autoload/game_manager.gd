@@ -5,7 +5,8 @@ extends Node
 var party: Party
 var gold: int = 0
 var story_flags: Dictionary = {}
-## Mission ids the player has completed (set by mission_board on victory).
+## Mission ids the player has completed (set by MissionLauncher.finish_mission
+## when the party leaves a mission dungeon after its boss).
 ## Used by Mission Board to filter / mark missions and by save system.
 var completed_missions: Array[String] = []
 var is_game_started: bool = false
