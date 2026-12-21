@@ -45,8 +45,6 @@ func _refresh() -> void:
 	var reward_lines: Array[String] = []
 	if _mission.gold_reward > 0:
 		reward_lines.append("• %d gold" % _mission.gold_reward)
-	if _mission.xp_reward > 0:
-		reward_lines.append("• %d xp" % _mission.xp_reward)
 	if reward_lines.is_empty():
 		reward_lines.append("• (no rewards)")
 	elif GameManager.is_mission_complete(_mission.id):
@@ -60,7 +58,7 @@ func _refresh() -> void:
 func _format_enemy_roster(mission: MissionData) -> String:
 	## Returns a multi-line "Enemy x N" preview of the mission's encounter.
 	if mission.encounter_path == "" or not ResourceLoader.exists(mission.encounter_path):
-		return "Random %d-%d enemies" % [mission.enemy_count_min, mission.enemy_count_max]
+		return "(no boss set)"
 	var enc: Resource = load(mission.encounter_path)
 	if not (enc is EncounterData):
 		return "Unknown encounter"

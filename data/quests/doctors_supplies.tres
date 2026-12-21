@@ -17,7 +17,6 @@ display_name = "Doctor's Supplies"
 description = "Doctor Maris needs medical supplies from the Blacksmith. Pick them up and bring them back to her."
 objectives = [SubResource("obj_talk_blacksmith")]
 reward_gold = 30
-reward_xp = 10
 quest_giver_npc_id = "doctor"
 turn_in_npc_id = "doctor"
 is_repeatable = false

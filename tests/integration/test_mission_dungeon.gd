@@ -87,18 +87,16 @@ func test_exit_stays_sealed_until_the_mission_boss_is_cleared() -> void:
 
 # === Outcome ===
 
-func test_outcome_first_clear_pays_gold_and_xp() -> void:
+func test_outcome_first_clear_pays_gold() -> void:
 	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, true, [])
 	assert_true(outcome.complete)
 	assert_eq(outcome.gold_awarded, _mission.gold_reward)
-	assert_eq(outcome.xp_awarded, _mission.xp_reward)
 
 
 func test_outcome_without_boss_pays_nothing() -> void:
 	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, false, [])
 	assert_false(outcome.complete)
 	assert_eq(outcome.gold_awarded, 0)
-	assert_eq(outcome.xp_awarded, 0)
 
 
 func test_outcome_replay_pays_nothing() -> void:
@@ -120,7 +118,7 @@ func test_finish_mission_applies_rewards_once() -> void:
 	_MissionLauncher.finish_mission(_mission.id, true)
 	assert_true(GameManager.is_mission_complete(_mission.id))
 	assert_eq(GameManager.gold, gold_before + _mission.gold_reward)
-	assert_eq(GameManager.get_flag("mission_%s_xp_awarded" % _mission.id, 0), _mission.xp_reward)
+	assert_false(GameManager.has_flag("mission_%s_xp_awarded" % _mission.id), "no XP any more")
 	_MissionLauncher.finish_mission(_mission.id, true)
 	assert_eq(GameManager.gold, gold_before + _mission.gold_reward, "replay pays no gold")
 
@@ -169,3 +167,9 @@ func test_leaving_without_the_boss_pays_nothing() -> void:
 	dw.receive_data(_MissionLauncher.build_dungeon_scene_data(_mission, "run_wire2"))
 	dw._do_exit_leave()
 	assert_false(GameManager.is_mission_complete(_mission.id))
+
+
+func test_has_boss_room() -> void:
+	var dungeon: DungeonData = _MissionLauncher.build_dungeon(_mission, "run_g", 2)
+	assert_true(_DungeonWorld.has_boss_room(dungeon.rooms))
+	assert_false(_DungeonWorld.has_boss_room([]), "no data: no boss, no pay")

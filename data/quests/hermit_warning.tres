@@ -17,7 +17,6 @@ display_name = "The Hermit's Warning"
 description = "Something drove a hermit into the sewers beneath the old district. The guild wants to know what they saw."
 objectives = [SubResource("obj_talk_hermit")]
 reward_gold = 25
-reward_xp = 20
 quest_giver_npc_id = ""
 turn_in_npc_id = ""
 is_main_quest = false

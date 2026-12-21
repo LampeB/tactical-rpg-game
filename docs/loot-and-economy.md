@@ -4,8 +4,11 @@
 
 ## Overview
 
-The economy revolves around gold earned from mission battles and spent on
-backpack upgrades, crafting and shops. Loot is generated from weighted tables
+The economy revolves around gold earned in dungeon fights, as quest rewards
+and as mission rewards (`gold_reward`, paid once,
+[mission loop](hub-and-missions.md#rewards)), and spent on backpack
+upgrades, passive-tree nodes, crafting and shops. There is no XP: gold buys
+all progression ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)). Loot is generated from weighted tables
 after each battle and displayed on a Tetris-style loot grid.
 
 **Key files:**

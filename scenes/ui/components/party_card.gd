@@ -1,6 +1,6 @@
 class_name PartyCard
 extends Button
-## A single party member's card: monogram tile + name + role/level + HP/MP bars.
+## A single party member's card: monogram tile + name + role + HP/MP bars.
 ## Use as a toggle button — active state gets paper bg + ink border + offset shadow.
 ##
 ## Build via `setup(char_id, char_data, hp_cur, mp_cur)` from a parent component.
@@ -46,7 +46,7 @@ func setup(char_id: String, char_data: CharacterData, hp_cur: int = -1, mp_cur: 
 	var role: String = char_data.character_class.to_upper()
 	if role.is_empty():
 		role = "—"
-	_role_lbl.text = "%s · LV 1" % role
+	_role_lbl.text = role
 	_hp_max = max(1, char_data.max_hp)
 	_mp_max = max(1, char_data.max_mp)
 	set_hp(hp_cur if hp_cur >= 0 else char_data.max_hp)

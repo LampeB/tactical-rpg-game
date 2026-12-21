@@ -17,7 +17,6 @@ display_name = "The Collapsed Tenement"
 description = "The official story blames poor construction — but the tenants' records tell a different tale. Someone paid to have this building cleared and sealed. Find the evidence."
 objectives = [SubResource("obj_collect_receipt")]
 reward_gold = 50
-reward_xp = 80
 quest_giver_npc_id = ""
 turn_in_npc_id = ""
 is_main_quest = true

@@ -28,8 +28,6 @@ extends Resource
 
 @export_group("Rewards")
 ## Gold given once, when the mission is first completed (on top of the gold
-## the dungeon's fights drop).
+## the dungeon's fights drop). There is no XP: progression is bought with
+## gold (docs/decisions/2026-12-21-no-xp-progression-by-gold.md).
 @export var gold_reward: int = 0
-## XP given once, when the mission is first completed. Stored as the story
-## flag "mission_<id>_xp_awarded" until XP and levels exist (alpha Phase 3).
-@export var xp_reward: int = 0

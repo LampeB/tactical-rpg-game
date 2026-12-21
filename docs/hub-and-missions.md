@@ -160,7 +160,6 @@ No actions — quests are accepted via the Guild Board.
 | objectives | Array[QuestObjective] | Used only when phases is empty |
 | prerequisite_quest_ids | Array[String] | Must all be completed before the quest is available |
 | reward_gold | int | |
-| reward_xp | int | |
 | reward_items | Array[ItemData] | |
 | is_main_quest | bool | Shows the `[M]` badge |
 | is_repeatable | bool | Shows the `[T]` badge (repeatable task) |
@@ -216,7 +215,7 @@ mission board → briefing → Start → mission dungeon → boss room → exit 
 ```
 
 1. The mission board (`scenes/hub/mission_board.gd`) lists every
-   `MissionData` in `data/missions/`, sorted by recommended level, with
+   `MissionData` from `MissionDatabase` (indexed from `data/missions/`), sorted by recommended level, with
    `[Done]` on completed ones. Completed missions stay listed and can be
    replayed. No unlock conditions yet (alpha Phase 3).
 2. Clicking a mission pushes the briefing with `{"mission": mission}`.
@@ -236,7 +235,8 @@ mission board → briefing → Start → mission dungeon → boss room → exit 
 4. In the dungeon, the exit stays sealed until the boss room is cleared
    (`DungeonWorld.is_boss_defeated`).
 5. Leave at the exit → `_do_exit_leave()` calls
-   `MissionLauncher.finish_mission(mission_id, boss_defeated)` before popping
+   `MissionLauncher.finish_mission(mission_id, boss_beaten)` (true only when
+   the dungeon has a BOSS room and it is cleared) before popping
    back to the board, which refreshes in `receive_data`.
 
 Leaving any other way (game menu, party wipe) pays nothing.
@@ -244,18 +244,19 @@ Leaving any other way (game menu, party wipe) pays nothing.
 ### Rewards
 
 `MissionLauncher.compute_outcome(mission, boss_defeated, already_completed)`
-(pure) returns `{complete, gold_awarded, xp_awarded}`. `finish_mission`
-applies it: `GameManager.mark_mission_complete(id)`,
-`GameManager.add_gold(gold_reward)`, and the XP as the story flag
-`mission_<id>_xp_awarded` (XP and levels are not wired yet). Rewards are paid
-once: replaying a completed mission pays nothing beyond the gold its fights
+(pure) returns `{complete, gold_awarded}`. `finish_mission` applies it:
+`GameManager.mark_mission_complete(id)` and
+`GameManager.add_gold(gold_reward)`. There is no XP
+([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)). Rewards are
+paid once: replaying a completed mission pays nothing beyond the gold its fights
 drop.
 
 ## Mission briefing
 
 Receives `{"mission": MissionData}` via `receive_data`. Shows the mission
 name and recommended level, summary, the boss roster (from `encounter_path`),
-rewards (gold + xp), Start / Back.
+rewards (gold, or "Already claimed"), Start / Back. A mission with no
+boss shows "(no boss set)" and cannot start.
 
 ## MissionData resource
 
@@ -269,7 +270,6 @@ rewards (gold + xp), Start / Back.
 @export var enemy_count_max: int = 5
 @export var dungeon_template: String   # DungeonGenTemplate id in data/dungeon_templates/
 @export var gold_reward: int           # paid once, on first completion
-@export var xp_reward: int             # recorded once, on first completion
 ```
 
 **Current missions:**
@@ -306,9 +306,9 @@ Constants: `DUNGEON_WORLD_SCENE`, `BATTLE_MAP_ID = "forest_clearing"`,
 `GameManager.completed_missions: Array[String]` — mutated by
 `mark_mission_complete(id)` (idempotent). Serialized in the save file under
 `completed_missions`; older saves load with an empty list. When a mission
-completes, `story_flags["mission_<id>_xp_awarded"]` records the XP awarded
-and the mission's `gold_reward` is added.
-XP is not actually granted yet (alpha Phase 3: progression).
+completes, the mission's `gold_reward` is added. Older saves may still carry
+`mission_<id>_xp_awarded` / `quest_<id>_xp_*` story flags from before XP was
+dropped; nothing reads them.
 
 ## Save & quit
 
@@ -348,3 +348,4 @@ hall.
 - **2026-12-19** — Accept flow corrected: the guild board only accepts; the Travel Map generates the run and pushes `dungeon_world.tscn`.
 - **2026-12-20** — Battle background: VoxelGen hall instead of the forest clearing.
 - **2026-12-21** — Mission loop: a mission generates its own dungeon (`dungeon_template`) with its encounter as the boss, and pays gold and XP once when the party leaves after the boss. No mission board button in the menu hub: the walkable 3D hub will open it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
+- **2026-12-21** — No XP: `reward_xp` / `xp_reward` removed from quests, quest phases and missions; rewards are gold and items ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)). The mission board reads `MissionDatabase`.

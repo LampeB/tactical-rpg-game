@@ -103,7 +103,6 @@ func test_resolve_encounter_falls_back_to_random_when_path_empty() -> void:
 	m.enemy_count_min = 2
 	m.enemy_count_max = 2
 	m.gold_reward = 0
-	m.xp_reward = 0
 	var enc: EncounterData = _MissionLauncher.resolve_encounter(m)
 	assert_not_null(enc, "Random fallback should produce an encounter")
 	assert_eq(enc.enemies.size(), 2,

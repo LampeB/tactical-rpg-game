@@ -6,8 +6,6 @@ extends Control
 ## Not reachable from the menu hub: the 3D hub will open it
 ## (docs/decisions/2026-12-21-3d-hub-in-alpha.md).
 
-const MISSIONS_DIR := "res://data/missions/"
-
 @onready var _mission_list: VBoxContainer = $VBox/Scroll/MissionList
 @onready var _back_button: Button = $VBox/BackButton
 
@@ -51,7 +49,7 @@ func _build_mission_button(mission: MissionData) -> Button:
 	var completed: bool = GameManager.is_mission_complete(mission.id)
 	# Rewards are paid once (MissionLauncher.compute_outcome).
 	var reward: String = "already claimed" if completed \
-		else "%d gold, %d xp" % [mission.gold_reward, mission.xp_reward]
+		else "%d gold" % mission.gold_reward
 	button.text = "%s%s    [Lv %d  %d-%d enemies]\n  Reward: %s\n  %s" % [
 		mission.display_name,
 		"    [Done]" if completed else "",
@@ -76,18 +74,10 @@ func _on_back_pressed() -> void:
 
 
 func _load_all_missions() -> Array[MissionData]:
+	## MissionDatabase indexes data/missions/ at startup (exported builds too).
 	var result: Array[MissionData] = []
-	var dir := DirAccess.open(MISSIONS_DIR)
-	if not dir:
-		push_error("[MissionBoard] Cannot open %s" % MISSIONS_DIR)
-		return result
-	dir.list_dir_begin()
-	var file_name := dir.get_next()
-	while file_name != "":
-		if not dir.current_is_dir() and file_name.ends_with(".tres"):
-			var resource: Resource = load(MISSIONS_DIR + file_name)
-			if resource is MissionData:
-				result.append(resource)
-		file_name = dir.get_next()
-	dir.list_dir_end()
+	var all_missions: Array = MissionDatabase.get_all()
+	for i in range(all_missions.size()):
+		var mission: MissionData = all_missions[i]
+		result.append(mission)
 	return result

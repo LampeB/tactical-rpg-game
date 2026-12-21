@@ -37,7 +37,7 @@ New ideas go to the "After the alpha" list in
 | Dungeon | Yes | Fix known bugs, link to missions, add bosses |
 | Turn-based combat, 4 heroes | Yes | Camera shots during attacks, target choice |
 | Grid inventory and gems | Yes | Finish INV-1 to INV-9 only if a bug hurts the player |
-| Progression (XP, levels) | Yes | XP is shown but never given: to do |
+| Progression (XP, levels) | No | No XP: progression is bought with gold, through the backpack ([2026-12-21](2026-12-21-no-xp-progression-by-gold.md)) |
 | Passive tree | Yes, reduced | Keep the current tree, not the 1,000-node extension |
 | Shop, blacksmith, crafting | Yes | As is, content tuned to the 5 missions |
 | Save | Yes | Test with a dungeon in progress |
@@ -90,7 +90,8 @@ Thomas's available time.
    retouching that survives regeneration. Exit: one hero, two wolves and one
    room from VoxelGen in the real combat scene at 60 fps.
 3. **Playable loop end to end** with placeholder assets: mission → dungeon →
-   boss → hub, save and load, XP and levels, combat camera shots. Exit: one
+   boss → hub, save and load, combat camera shots (XP and levels dropped on
+   2026-12-21, see [the decision](2026-12-21-no-xp-progression-by-gold.md)). Exit: one
    mission goes from the board to the boss and back, with GUT tests.
 4. **Content and assets**: 4+ heroes (6 playable), 8 enemies + 2 bosses, 4–5
    hub NPCs, 2 dungeon kit themes, ~25 props, ~12 weapon silhouettes, 5

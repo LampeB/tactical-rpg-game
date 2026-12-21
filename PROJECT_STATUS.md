@@ -75,7 +75,7 @@ started on 2026-12-21 with the mission loop.
   blacksmith, shop, crafting, passive tree, NPC dialogue, travel map, journal.
 - Mission loop: the mission board (3 placeholder missions, opened directly
   until the 3D hub opens it) → briefing → the mission's own procedural
-  dungeon → its boss → exit → gold and XP paid once
+  dungeon → its boss → exit → gold paid once
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
   rooms, in-room combat, minimap, quest tracker. Explored in first person
@@ -91,7 +91,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 449 tests, all passing (2026-12-21).
+- GUT: the runner reports 450 tests, all passing (2026-12-21).
 
 ## Next (Phase 3)
 
@@ -100,7 +100,9 @@ Order agreed on 2026-12-21
 
 - [x] Mission loop: a mission launches its own dungeon, ends with its boss and
       pays its rewards when the party leaves (2026-12-21).
-- [ ] XP and levels: give the XP of fights and missions, level-ups.
+- [x] No XP: everything is bought with gold, heroes grow through their
+      backpack; XP removed from missions and quests (2026-12-21,
+      [decision](docs/decisions/2026-12-21-no-xp-progression-by-gold.md)).
 - [ ] Save and load with a dungeon in progress (GUT test).
 - [ ] Mission unlock conditions.
 - [ ] Third-person camera and movement in the 3D dungeon, replacing the first
@@ -112,8 +114,6 @@ Order agreed on 2026-12-21
 
 ## Known gaps
 
-- XP is shown but never given; no levels. Mission XP is only recorded as the
-  story flag `mission_<id>_xp_awarded`.
 - The mission board has no button in the menu hub: open
   `scenes/hub/mission_board.tscn` directly until the 3D hub.
 - No mission unlock conditions; the 3 missions are placeholders.
@@ -126,6 +126,10 @@ Order agreed on 2026-12-21
 - Debug buttons are visible in the menus.
 
 ## Open questions
+
+- Which item unlocks a backpack tier: the generic Spatial Rune, or one item
+  per tier (for example dropped by a mission boss).
+- Does the gold-bought passive tree stay in the alpha, next to the backpack?
 
 - Character density (1/128 or 1/64 m per voxel): to measure in combat
   (decision 3). Kael ships at 1/128 until then.
@@ -144,5 +148,6 @@ Order agreed on 2026-12-21
 ## After the alpha
 
 Ideas kept out of scope until the alpha ships: investigation between
-dungeons, multi-hub (the alpha has one walkable 3D hub), chapters, multiple endings, cutscenes, full gamepad and
+dungeons, multi-hub (the alpha has one walkable 3D hub), backpacks as items
+any hero can equip, chapters, multiple endings, cutscenes, full gamepad and
 Steam Deck, the 1,000-node passive tree.

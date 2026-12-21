@@ -471,7 +471,7 @@ background for all missions. It replaced the forest clearing on 2026-12-20
 
 ### Pre-load flow
 
-1. Mission briefing (and the capture tool) call
+1. The VoxelGen combat test scene and the capture tool call
    `VoxelGenHall.preload_as_battle_background()`
 2. It builds the hall and stashes it on `GameManager.preloaded_battle_bg`,
    with the arena centre and rotation

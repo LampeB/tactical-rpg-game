@@ -12,5 +12,4 @@ encounter_path = "res://data/encounters/encounter_wolves.tres"
 enemy_count_min = 1
 enemy_count_max = 2
 gold_reward = 20
-xp_reward = 50
 dungeon_template = "basement"

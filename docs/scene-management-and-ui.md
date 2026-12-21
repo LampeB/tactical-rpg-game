@@ -48,8 +48,8 @@ On `pop_scene`, the stashed scene is **restored instantly** (no `_ready()`, no r
    `guild_board.gd` calls `_refresh_quest_list()` after returning from a dungeon.
 5. Fade in
 
-Stashing keeps the mission board alive while a battle is on top, so its
-`EventBus.combat_ended` handler still fires.
+Stashing keeps the mission board alive while its mission dungeon is on top;
+its `receive_data()` refreshes the `[Done]` marks when the dungeon pops.
 
 **Known bug (alpha Phase 1):** the dungeon receives an empty `receive_data`
 when returning from the ESC menu (Settings or Save), which breaks the dungeon.
@@ -147,14 +147,14 @@ Centralized scene background colors: `BG_MAIN_MENU`, `BG_CHARACTER_HUB`,
 | --- | --- | --- |
 | Main Menu | Entry point | — |
 | Hub | replace from main menu (New Game / Continue / Load) | — |
-| Mission Board | no entry point since 2026-10-26 (hub button removed) | — |
+| Mission Board | opened directly until the walkable 3D hub opens it | — |
 | Guild Board | push from hub (Guild button) | — |
-| Dungeon world | push from the travel map (after accepting on the guild board) | `{dungeon_id, quest_id}` |
+| Dungeon world | push from the travel map (after accepting on the guild board), or replaces the mission briefing | `{dungeon_id, quest_id}`, plus `mission_id` from a briefing |
 | Travel Map | push from hub (Map button) | — |
 | Journal | push from hub (Quest Log button) | — |
 | Mission Briefing | push from mission board | `{mission}` |
-| Battle | push from mission briefing | `{encounter, map_id, fight_position, grid_inventories}` |
-| Loot | push from battle | `{loot_items, grid_template}` |
+| Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |
+| Loot | push from battle or from the dungeon world after a victory | `{loot_items, grid_template}` |
 | Character Stats / Party | push from hub (Party button) | — |
 | Shop | push from hub (Merchant button) | `{shop_id}` |
 | Crafting | push from hub (Blacksmith button) | `{station_id}` |
@@ -192,7 +192,8 @@ persistent CanvasLayer (layer 100), not pushed on the SceneManager stack.
 
 ## Battle background pre-load
 
-The mission briefing calls `VoxelGenHall.preload_as_battle_background()`
+The VoxelGen combat test scene and the battle capture tool call
+`VoxelGenHall.preload_as_battle_background()`
 (`scripts/utils/voxelgen_hall.gd`) before pushing the battle. It builds the
 VoxelGen hall and stashes it on `GameManager.preloaded_battle_bg` (read by
 `battle.gd`'s `_sync_viewport_size`). The hall has no colliders, so nothing

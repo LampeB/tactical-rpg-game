@@ -15,7 +15,6 @@ extends Resource
 @export_group("Rewards")
 @export var reward_gold: int = 0
 @export var reward_items: Array[ItemData] = []
-@export var reward_xp: int = 0
 
 @export_group("World")
 ## Authored dungeon ID (.tres filename without extension) or procedural template key.
