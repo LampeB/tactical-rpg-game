@@ -88,7 +88,9 @@ short:
   the head commit, without asking Thomas for a go
   ([decision](docs/decisions/2026-12-21-merge-without-asking.md)), unless he
   asked to hold that PR. Claude never merges a PR whose conditions are not
-  met.
+  met, even if asked. Until the `main` ruleset exists, the merging session
+  checks right before the merge that, on the head SHA, the `PR / Review
+  report` status is `success` and the `PR / Tests` check passed.
 
 ## Tasks (Notion)
 
@@ -128,8 +130,6 @@ Carried over from the former `tools/workflow.yaml` (2026-12-19):
 ## Never without being asked
 
 - Commit, push or open a PR unless Thomas explicitly asks for it.
-- Merge a PR whose merge conditions do not hold on the head commit, or one
-  Thomas asked to hold.
 - Rewrite Git history, force-push, or delete a branch.
 - Create or change a commit status or check run by hand (`gh api
   .../statuses`, `.../check-runs`): only CI sets them.

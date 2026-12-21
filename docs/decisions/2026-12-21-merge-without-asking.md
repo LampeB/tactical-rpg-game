@@ -23,11 +23,16 @@ Once a PR meets the merge conditions on its head commit (two clean review
 passes in a row, CI green, conversations resolved), the session that prepared
 it merges it without asking Thomas. As workflow conventions (not Thomas's
 words), the merge conditions themselves are unchanged, Claude still never
-merges a PR that does not meet them, and merging still uses a merge commit.
+merges a PR that does not meet them, even if asked, and merging still uses
+a merge commit.
 
 ## Consequences
 
 - `AGENTS.md` and `docs/pr-validation.md` drop the go.
-- Thomas can still ask Claude to hold a given PR; then Claude waits.
+- As a workflow convention (not Thomas's words), Thomas can still ask Claude
+  to hold a given PR; then Claude waits until he releases it.
+- As a workflow convention (not Thomas's words), with the per-PR go gone and
+  no `main` ruleset yet, the merging session checks the `PR / Review report`
+  status and the `PR / Tests` check on the head SHA right before merging.
 - Opening a PR still needs Thomas to ask for the work, as before
   (`AGENTS.md`, "Never without being asked").

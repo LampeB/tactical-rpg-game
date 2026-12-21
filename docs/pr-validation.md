@@ -156,7 +156,10 @@ and without asking him for a go
 ([decision](decisions/2026-12-21-merge-without-asking.md)): once the
 conditions above hold on the head commit, the session that prepared the PR
 merges it with a merge commit, unless Thomas asked to hold that PR. Claude
-never merges a PR whose conditions are not met.
+never merges a PR whose conditions are not met, even if asked. Until the
+ruleset exists, the merging session checks right before the merge that, on
+the head SHA, the `PR / Review report` status is `success` and the
+`PR / Tests` check passed.
 
 ## Executable safeguards
 
