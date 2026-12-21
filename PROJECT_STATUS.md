@@ -50,7 +50,9 @@ parallel with **Phase 2 — VoxelGen for the game**.
       mage, slime, bat, spider, wraith, forest elemental, troll, minotaur) and
       the nine special-room props (lectern, counter, bedroll, basin, altar,
       item table, banner, rune disc, campfire); the wolf is animated
-      (2026-12-20).
+      (2026-12-20). Troll, orc, wolf, forest elemental and wraith rebuilt with
+      flat planes and points instead of rounded blobs, after Thomas found them
+      "un peu trop ronds" (2026-12-21).
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
 - [ ] Dead code: `DayNightCycle` autoload, dead EventBus
