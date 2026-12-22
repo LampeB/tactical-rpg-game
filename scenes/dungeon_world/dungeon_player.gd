@@ -1,13 +1,13 @@
 extends CharacterBody3D
 ## Party leader representation in the 3D dungeon world.
-## First-person: the mouse turns the body (yaw) and tips the view (pitch), and
-## movement follows the body's own basis, so forward is wherever you look.
+## Third person: the mouse turns the body (yaw) and tips the view (pitch);
+## dungeon_world places the follow camera behind the leader from both.
+## Movement follows the body's own basis, so forward is where the camera looks.
 ## Displays all squad members as CSG models: the leader on the CharacterBody3D
 ## and up to two followers trailing behind via a position-history buffer.
-## The models are HIDDEN in first person but the nodes keep tracking, because
-## all three use the same CSGCharacterFactory models as BattleSprite: the combat
-## transition spawns BattleSprites at follower world positions and they continue
-## walking to their combat slots without a visible swap.
+## All three use the same CSGCharacterFactory models as BattleSprite: the
+## combat transition spawns BattleSprites at the party's world positions and
+## they walk to their combat slots without a visible swap.
 
 const SPEED    := 6.0
 const GRAVITY  := 20.0
@@ -16,9 +16,16 @@ const CAP_R    := 0.3
 
 ## Radians of look per pixel of mouse movement.
 const MOUSE_SENS:  float = 0.0022
-## How far the view may tip before it would roll past vertical.
-const PITCH_LIMIT: float = 1.45
+## View pitch range, in radians: down to PITCH_MIN (camera high above the
+## party), up to PITCH_MAX (camera low behind it, still above the floor).
+const PITCH_MIN:   float = -1.2
+const PITCH_MAX:   float = 0.2
+## Starting pitch: looking a little down, so the camera clears the 3 m walls.
+const PITCH_DEFAULT: float = -0.35
 
+## Sideways step of the followers off the leader's track (slot 1 right, slot 2
+## left), so the third-person camera behind the party sees all three.
+const FOLLOWER_SIDE_OFFSET: float = 0.9
 ## Seconds each follower lags behind the character ahead of it.
 const FOLLOW_DELAY_STEP:  float = 0.3
 ## How many seconds of position history to retain (must cover all follower delays).
@@ -36,10 +43,10 @@ var _accum_time:          float        = 0.0
 var _history_times:       Array[float]   = []
 var _history_positions:   Array[Vector3] = []
 
-## Pitch of the first-person view, in radians. Yaw lives on the body itself so
-## movement and the model face where the player looks; pitch is read by
-## dungeon_world when it places the camera.
-var look_pitch:           float        = 0.0
+## Pitch of the view, in radians. Yaw lives on the body itself so movement
+## and the model face where the camera looks; pitch is read by dungeon_world
+## when it places the camera.
+var look_pitch:           float        = PITCH_DEFAULT
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -47,7 +54,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var motion: InputEventMouseMotion = event
 		rotate_y(-motion.relative.x * MOUSE_SENS)
 		look_pitch = clampf(look_pitch - motion.relative.y * MOUSE_SENS,
-							-PITCH_LIMIT, PITCH_LIMIT)
+							PITCH_MIN, PITCH_MAX)
 
 
 func _ready() -> void:
@@ -98,19 +105,27 @@ func _physics_process(delta: float) -> void:
 	_update_followers()
 
 
-## Hides the party's own models for the first-person view.
-##
-## The follower NODES keep existing and keep tracking — only their visuals go.
-## That matters: get_party_world_positions() reads node positions, and the
-## combat bridge spawns BattleSprites there so entering a fight has no visible
-## pop. Hiding the meshes leaves that mechanism intact.
-func _apply_first_person_visibility() -> void:
+## Hides each party model standing within `radius` (on the ground plane) of
+## the camera, and shows the others: a wall can push the follow camera into a
+## model. Combat hides the whole body instead.
+func hide_models_near(camera_pos: Vector3, radius: float) -> void:
+	var cam := Vector2(camera_pos.x, camera_pos.z)
 	if _visual_model and is_instance_valid(_visual_model):
-		_visual_model.visible = false
+		_visual_model.visible = Vector2(global_position.x, global_position.z).distance_to(cam) > radius
 	for i in range(_follower_nodes.size()):
 		var node: Node3D = _follower_nodes[i]
 		if is_instance_valid(node):
-			node.visible = false
+			node.visible = Vector2(node.global_position.x, node.global_position.z).distance_to(cam) > radius
+
+
+## Turns a party model for exploration: the character models face +Z, the
+## body walks toward -Z, so the third-person camera would see their faces.
+## Their name labels are hidden: the player knows their own party.
+func _prepare_exploration_model(model: Node3D) -> void:
+	model.rotation.y = PI
+	var label: Node = model.get_node_or_null("NameLabel")
+	if label is Node3D:
+		(label as Node3D).visible = false
 
 
 ## Returns world positions of all visible party members (leader first, then followers).
@@ -181,7 +196,6 @@ func _build_visuals() -> void:
 
 	if not GameManager.party or GameManager.party.squad.is_empty():
 		_build_fallback_capsule()
-		_apply_first_person_visibility()
 		return
 
 	var squad: Array    = GameManager.party.squad
@@ -191,6 +205,7 @@ func _build_visuals() -> void:
 	var char_data_0: CharacterData = roster.get(squad[0])
 	if char_data_0:
 		_visual_model = CSGCharacterFactory.create_from_character(char_data_0)
+		_prepare_exploration_model(_visual_model)
 		add_child(_visual_model)
 		_lead_animator = ModelAnimator.new()
 		add_child(_lead_animator)
@@ -211,14 +226,13 @@ func _build_visuals() -> void:
 			model = CSGCharacterFactory.create_from_character(char_data)
 		else:
 			model = _make_fallback_model()
+		_prepare_exploration_model(model)
 		follower.add_child(model)
 
 		var anim: ModelAnimator = ModelAnimator.new()
 		follower.add_child(anim)
 		anim.setup(model)
 		_follower_animators.append(anim)
-
-	_apply_first_person_visibility()
 
 
 func _build_fallback_capsule() -> void:
@@ -256,7 +270,8 @@ func _update_followers() -> void:
 		if not is_instance_valid(follower):
 			continue
 		var delay: float   = (i + 1) * FOLLOW_DELAY_STEP
-		var past_pos: Vector3 = _world_pos_at_delay(delay)
+		var side: float = FOLLOWER_SIDE_OFFSET if i % 2 == 0 else -FOLLOWER_SIDE_OFFSET
+		var past_pos: Vector3 = _world_pos_at_delay(delay) + global_transform.basis.x * side
 		var prev_pos: Vector3 = follower.global_position
 		follower.global_position = past_pos
 		var follower_moving: bool = past_pos.distance_to(prev_pos) > 0.001

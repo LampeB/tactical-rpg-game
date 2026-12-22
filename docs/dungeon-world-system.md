@@ -3,11 +3,11 @@
 > Migrated from Notion on 2026-12-19. Earlier history is in the Notion page and in Git.
 > The isometric navigation design (June 2026) was replaced by first-person
 > navigation on 2026-10-26; the superseded parts are summarised, not kept in full.
-> **Decided 2026-12-19: third person everywhere**
-> ([decision](decisions/2026-12-19-third-person-everywhere.md)). The
-> first-person camera described below is the current code and will be
-> replaced by a third-person camera following the party leader (alpha
-> Phase 3).
+> **Third person since 2026-12-22**
+> ([decision](decisions/2026-12-19-third-person-everywhere.md)): the camera
+> follows the party from behind; see
+> [Third-person navigation](#third-person-navigation-2026-12-22). The
+> first-person navigation (2026-10-26) is gone.
 
 ## Overview
 
@@ -19,7 +19,7 @@ the battle arena is the room itself. Room structure inspired by The Binding of
 Isaac, with the existing turn-based combat.
 
 **Status:** milestones 1–3 shipped; navigation switched to first person on
-2026-10-26 (commit `0d516f4`, 395/395 GUT tests green).
+2026-10-26 (commit `0d516f4`), then to third person on 2026-12-22.
 
 ## Core architecture
 
@@ -89,8 +89,8 @@ and framed by two `pillar`s), a `pillar` at each outer corner, and two
 `MultiMeshInstance3D` per room, so a room costs a handful of draw calls.
 Collision stays as plain boxes under the room's `StaticBody3D`; each wall box
 runs from the edge to `WALL_COLLISION_DEPTH` (0.7 m) inside, deeper than the
-deepest kit piece (torch tip, about 0.64 m), so the first-person camera never
-enters a wall mesh. Door and corner pillars get small per-side offsets so the
+deepest kit piece (torch tip, about 0.64 m), so the camera, pulled in front of the
+collision, never enters a wall mesh. Door and corner pillars get small per-side offsets so the
 pillars of two neighbouring rooms never share a face (no z-fighting). Every
 special room shows a VoxelGen prop from the same folder, placed at the room
 centre: event `lectern`, shop `counter`, rest `bedroll`, cure `basin`, shrine
@@ -140,21 +140,31 @@ combat bridge passes them to `CombatOrchestrator.party_start_world_positions`
 so BattleSprites spawn where each member stood and walk to their slots.
 `refresh_visuals()` rebuilds the models; a gold capsule is the fallback.
 
-### First-person navigation (2026-10-26)
+### Third-person navigation (2026-12-22)
 
 | | |
 | --- | --- |
 | Projection | `PROJECTION_PERSPECTIVE`, fov 75, near 0.05 |
-| Height | `EYE_HEIGHT = 1.7` above the feet (capsule `CAP_H = 1.8`) |
-| Driven by | `_sync_fps_camera()` in `dungeon_world.gd`, every frame |
+| Pivot | `CAM_PIVOT_HEIGHT = 1.6` above the leader's feet (capsule `CAP_H = 1.8`) |
+| Distance | `CAM_DISTANCE = 5.0` behind the pivot, along the view's yaw and pitch |
+| Driven by | `_sync_follow_camera()` in `dungeon_world.gd`, every frame |
 | Parenting | **Sibling** of the player, not a child |
-| Smoothing | None — snapped |
+| Smoothing | None: the leader stays at the same place on screen |
 
 - The camera is a sibling because `dungeon_combat_bridge.gd` holds it and tweens it for the combat transition.
-- No interpolation: in first person the camera is the head; lag reads as motion sickness.
+- `follow_camera_offset(yaw, pitch, distance)` (static) gives the camera's offset from the pivot.
+- Walls: a ray from the pivot to the camera (the player excluded) pulls the
+  camera in front of the first hit, `CAM_WALL_MARGIN = 0.3` short of it, never
+  closer than `CAM_MIN_DISTANCE = 0.8`. Rooms have no ceiling and walls are
+  3 m high, so the default pitch looks over them.
+- Party models within `CAM_HIDE_MODEL_RADIUS = 1.0` of the camera (ground
+  plane) are hidden, so a wall behind the party never puts the camera inside
+  a model (`dungeon_player.hide_models_near`).
 - `_setup_camera()` captures the mouse; `_process()` re-captures it once play resumes; ESC releases it before opening the menu.
-- Yaw on the body (`rotate_y`), pitch on `dungeon_player.look_pitch` clamped to ±1.45 rad. `MOUSE_SENS = 0.0022` rad/px.
-- Movement derives from the body basis:
+- Yaw on the body (`rotate_y`), pitch on `dungeon_player.look_pitch`,
+  starting at `PITCH_DEFAULT = -0.35` (looking a little down) and clamped to
+  `[PITCH_MIN = -1.2, PITCH_MAX = 0.2]` rad. `MOUSE_SENS = 0.0022` rad/px.
+- Movement derives from the body basis, so forward is where the camera looks:
 
 ```gdscript
 var fwd: Vector3 = -global_transform.basis.z
@@ -164,8 +174,13 @@ rgt.y = 0.0
 var dir := fwd.normalized() * (-raw.y) + rgt.normalized() * raw.x
 ```
 
-- `_apply_first_person_visibility()` hides the party **meshes** only; follower
-  nodes keep tracking, so the seamless combat spawn still works.
+- Party models are shown. Character models face +Z, so the player turns each
+  one by PI to show its back to the camera, and hides its name label.
+- Followers trail the leader's path and step `FOLLOWER_SIDE_OFFSET = 0.9` m
+  to its right (slot 1) or left (slot 2), so the camera sees all three.
+  `_place_party()` lines them up behind the leader after a spawn, a passage
+  jump or a resumed save.
+- Combat still hides the whole player body while BattleSprites stand in.
 - Actions `move_up/down/left/right`, moderate walking speed, no sprint.
 
 ### Door threshold detection
@@ -325,8 +340,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 ## Known gaps (2026-10-26)
 
 1. **No ceilings.** Rooms are built open-top for the overhead camera; the VoxelGen `ceiling_tile` kit piece can close them once the camera allows it.
-2. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is no longer applied since the walls became VoxelGen kit pieces (2026-12-20). Keep the file: the third-person camera of Phase 3
-   may need a fade again ([decision](decisions/2026-12-19-third-person-everywhere.md)).
+2. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is no longer applied since the walls became VoxelGen kit pieces (2026-12-20). The third-person camera (2026-12-22) pulls in front of walls instead; keep the file in case a fade is wanted later.
 3. **ZQSD does not work on AZERTY.** The `move_*` actions are bound by `keycode`, not `physical_keycode`. Arrow keys work.
 4. **Minimap carries no heading.** It is a room graph, not a spatial map.
 5. **Room tints.** The per-dungeon wall colour (`wall_color`) and per-room floor tints are not shown on the kit pieces.
@@ -347,3 +361,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-20** — Rooms drawn with VoxelGen kit pieces (floor, walls, pillars, torches, chests, barrels) in MultiMeshes; softer ceiling light.
 - **2026-12-21** — Mission runs: `mission_id` in the scene data; leaving at the exit after the boss pays the mission rewards.
 - **2026-12-22** — Save and resume: `snapshot_run()` / `{resume_run}`; procedural dungeons keep their generator recipe (template, seed, boss).
+- **2026-12-22** — Third-person navigation: follow camera behind the party leader, pulled in front of walls; party models shown, followers spread sideways.

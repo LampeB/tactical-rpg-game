@@ -18,15 +18,15 @@ Where this page and those two disagree, they win.
   mission board is not linked from the hub (no button since 2026-10-26).
 - **Exploration**: `scenes/dungeon_world/` is a persistent 3D dungeon with
   procedural generation, room instancing, special rooms, in-room combat, a
-  minimap and a quest tracker; navigation is first person since 2026-10-26
+  minimap and a quest tracker; navigation is third person since 2026-12-22
   ([dungeon-world-system.md](dungeon-world-system.md)). Dungeons launch from
-  guild board tasks and the travel map, not yet from missions (alpha Phase 3).
+  mission briefings, guild board tasks and the travel map.
   The older 2D grid dungeon (`scenes/dungeon/`,
   [dungeon-exploration-system.md](dungeon-exploration-system.md)) still exists.
 - **Camera**: combat uses a framed third-person camera with cinematic shots
   during attacks ([combat-system.md](combat-system.md#cinematic-melee-rush)).
-  Dungeon exploration is first person in the current code; it moves to third
-  person in Phase 3 ([decision](decisions/2026-12-19-third-person-everywhere.md)).
+  Dungeon exploration uses a third-person follow camera behind the party
+  since 2026-12-22 ([decision](decisions/2026-12-19-third-person-everywhere.md)).
 - **Art**: all models come from VoxelGen, a separate Python tool
   (`LampeB/voxelgen`), exported as `.glb` with a single palette. Voxels are an
   authoring format only: the engine never parses a voxel grid at runtime.

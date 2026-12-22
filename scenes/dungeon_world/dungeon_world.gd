@@ -16,9 +16,17 @@ const _CACHE_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_cache.
 const _VAULT_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_vault.tres")
 
 const ROOM_SIZE       := 24.0
-## Camera height above the player's feet. The capsule is 1.8 m (CAP_H in
-## dungeon_player.gd); the eyes sit a little below the crown.
-const EYE_HEIGHT      := 1.7
+## Third-person follow camera (decision 2026-12-19-third-person-everywhere):
+## it orbits a pivot at the leader's shoulders, CAM_DISTANCE behind, at the
+## view's yaw and pitch, and is pulled in front of any wall between them.
+const CAM_PIVOT_HEIGHT := 1.6
+const CAM_DISTANCE     := 5.0
+## Closest the camera comes to the pivot when a wall is right behind.
+const CAM_MIN_DISTANCE := 0.8
+## Gap kept between the camera and the wall it was pulled in front of.
+const CAM_WALL_MARGIN  := 0.3
+## Party models closer than this to the camera (ground plane) are hidden.
+const CAM_HIDE_MODEL_RADIUS := 1.0
 const INTERACT_RADIUS := 5.0
 
 ## Shrine blessing pool. Each entry: {key, value, text}.
@@ -185,7 +193,7 @@ func receive_data(data: Dictionary) -> void:
 		# Returning from a pushed scene (loot, shop, blacksmith, dialogue…).
 		if _in_loot_transition:
 			_in_loot_transition = false
-			_sync_fps_camera()
+			_sync_follow_camera()
 		# Re-enable player input regardless of what we returned from.
 		if _player:
 			_player.set_process_input(true)
@@ -203,9 +211,8 @@ func receive_data(data: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	if not _combat_bridge and not _in_loot_transition and not _room_panel:
-		# Snapped, not lerped: in first person the camera IS the head, and any
-		# smoothing between it and the body reads as motion sickness.
-		_sync_fps_camera()
+		# Snapped to the pivot: the leader stays at the same place on screen.
+		_sync_follow_camera()
 		# Self-healing mouse capture. The game menu pauses the tree, so this
 		# only runs once normal play has resumed — whatever released the
 		# cursor, it comes back here rather than needing every caller to
@@ -322,11 +329,11 @@ func _setup_camera() -> void:
 	_camera.near = 0.05
 	_camera.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_sync_fps_camera()
+	_sync_follow_camera()
 
 
-func _sync_fps_camera() -> void:
-	## Put the camera at the player's eyes.
+func _sync_follow_camera() -> void:
+	## Put the camera behind the party leader (third person).
 	##
 	## The camera stays a sibling of the player rather than becoming its child:
 	## dungeon_combat_bridge holds a reference to this node and tweens it for
@@ -334,8 +341,43 @@ func _sync_fps_camera() -> void:
 	## and rotation each frame keeps that contract.
 	if not _player:
 		return
-	_camera.global_position = _player.global_position + Vector3(0.0, EYE_HEIGHT, 0.0)
-	_camera.global_rotation = Vector3(_player.look_pitch, _player.global_rotation.y, 0.0)
+	var yaw: float = _player.global_rotation.y
+	var pitch: float = _player.look_pitch
+	var pivot: Vector3 = _player.global_position + Vector3(0.0, CAM_PIVOT_HEIGHT, 0.0)
+	var distance: float = _camera_distance_to_wall(pivot, follow_camera_offset(yaw, pitch, CAM_DISTANCE))
+	_camera.global_position = pivot + follow_camera_offset(yaw, pitch, distance)
+	_camera.global_rotation = Vector3(pitch, yaw, 0.0)
+	# Backed against a wall the camera can sit inside a party model: hide it.
+	_player.hide_models_near(_camera.global_position, CAM_HIDE_MODEL_RADIUS)
+
+
+## Moves the leader to pos and lines the followers up behind it, so the
+## party does not stand stacked on one spot after a spawn or a jump.
+func _place_party(pos: Vector3) -> void:
+	_player.position = pos
+	_player.teleport_party(pos, -_player.global_transform.basis.z)
+
+
+## Offset from the pivot to the camera: `distance` behind the view direction
+## given by yaw and pitch (a negative pitch looks down, so the camera rises).
+static func follow_camera_offset(yaw: float, pitch: float, distance: float) -> Vector3:
+	return Basis.from_euler(Vector3(pitch, yaw, 0.0)) * Vector3(0.0, 0.0, distance)
+
+
+## How far behind the pivot the camera can sit before a wall: CAM_DISTANCE
+## when the line is clear, otherwise just in front of the hit, never closer
+## than CAM_MIN_DISTANCE.
+func _camera_distance_to_wall(pivot: Vector3, full_offset: Vector3) -> float:
+	var world: World3D = get_world_3d()
+	if world == null:
+		return CAM_DISTANCE
+	var query := PhysicsRayQueryParameters3D.create(pivot, pivot + full_offset)
+	query.exclude = [_player.get_rid()]
+	var hit: Dictionary = world.direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return CAM_DISTANCE
+	var hit_pos: Vector3 = hit["position"]
+	return clampf(pivot.distance_to(hit_pos) - CAM_WALL_MARGIN, CAM_MIN_DISTANCE, CAM_DISTANCE)
 
 
 var _environment: Environment = null
@@ -384,8 +426,8 @@ func _load_dungeon(dungeon_id: String) -> void:
 	var entry_pos: Vector3 = _room_world_pos(_dungeon_data.entry_room_id)
 	_current_room_id = _dungeon_data.entry_room_id
 	_reveal_room(_dungeon_data.entry_room_id)
-	_player.position = entry_pos + Vector3(0.0, 1.0, 0.0)
-	_sync_fps_camera()
+	_place_party(entry_pos + Vector3(0.0, 1.0, 0.0))
+	_sync_follow_camera()
 	_minimap.setup(_dungeon_data)
 	_minimap.reveal_room(_dungeon_data.entry_room_id)
 	_minimap.set_current_room(_dungeon_data.entry_room_id)
@@ -651,7 +693,7 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 	_combat_bridge = null
 
 	if not victory:
-		_sync_fps_camera()
+		_sync_follow_camera()
 		return
 
 	# Restore the camera size + rotation once the loot screen signals it is fully visible.
@@ -1126,10 +1168,10 @@ func _do_passage_travel() -> void:
 		return
 	_reveal_room(_passage_target_id)
 	_minimap.reveal_room(_passage_target_id)
-	_player.position = target_pos + Vector3(0.0, 1.0, 0.0)
+	_place_party(target_pos + Vector3(0.0, 1.0, 0.0))
 	_current_room_id = _passage_target_id
 	_minimap.set_current_room(_passage_target_id)
-	_sync_fps_camera()
+	_sync_follow_camera()
 	_passage_target_id = ""
 
 
@@ -1568,10 +1610,11 @@ func apply_run_state(run: Dictionary) -> void:
 		# saved room rather than outside every floor.
 		_player.position = _room_world_pos(room_id) + Vector3(0.0, 1.0, 0.0)
 		_current_cell = room_cell_at(rd.grid_position, rd.footprint, _player.position.x, _player.position.z)
+	_place_party(_player.position)
 	_reveal_room(room_id)
 	_minimap.reveal_room(room_id)
 	_minimap.set_current_room(room_id)
-	_sync_fps_camera()
+	_sync_follow_camera()
 
 
 func _clear_rooms() -> void:
