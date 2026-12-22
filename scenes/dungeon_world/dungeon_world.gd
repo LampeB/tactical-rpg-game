@@ -352,7 +352,8 @@ func _sync_follow_camera() -> void:
 ## Moves the leader to pos and lines the followers up behind it, so the
 ## party does not stand stacked on one spot after a spawn or a jump.
 func _place_party(pos: Vector3) -> void:
-	_player.position = pos
+	_player.position = pos  # teleport_party keeps the current height
+
 	_player.teleport_party(pos, -_player.global_transform.basis.z)
 
 
@@ -385,8 +386,6 @@ func _camera_distance_to_wall(pivot: Vector3, full_offset: Vector3) -> float:
 
 ## Reused every frame by _camera_distance_to_wall.
 var _camera_ray: PhysicsRayQueryParameters3D = null
-
-
 var _environment: Environment = null
 
 func _setup_environment() -> void:

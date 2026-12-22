@@ -59,8 +59,9 @@ func test_wall_pulls_the_camera_in_and_hides_the_leader() -> void:
 	var centre: Vector3 = _dw._room_world_pos(_dw._current_room_id)
 	_dw._player.rotation.y = 0.0
 	_dw._player.look_pitch = -0.2
-	# Back near the room's +Z wall: the camera behind would be outside.
-	_dw._player.global_position = centre + Vector3(0.0, 0.1, 10.5)
+	# Back near the room's +Z wall, off the door column (x = 0): the camera
+	# behind would be outside.
+	_dw._player.global_position = centre + Vector3(-8.0, 0.1, 10.5)
 	await get_tree().physics_frame
 	_dw._sync_follow_camera()
 	var dist: float = _dw._camera.global_position.distance_to(_pivot())
@@ -75,7 +76,7 @@ func test_camera_stays_out_of_the_wall_with_the_party_flat_against_it() -> void:
 	for pitch in [0.2, -0.35, -1.2]:
 		_dw._player.rotation.y = 0.0
 		_dw._player.look_pitch = pitch
-		_dw._player.global_position = centre + Vector3(0.0, 0.1, _wall_face() - cap_r)
+		_dw._player.global_position = centre + Vector3(-8.0, 0.1, _wall_face() - cap_r)
 		await get_tree().physics_frame
 		_dw._sync_follow_camera()
 		var cam: Vector3 = _dw._camera.global_position
@@ -107,3 +108,14 @@ func test_party_models_are_shown_and_spread() -> void:
 		assert_gt(Vector2(positions[i].x - positions[0].x, positions[i].z - positions[0].z).length(), 0.5,
 			"follower %d is not stacked on the leader" % i)
 	assert_gt(positions[1].distance_to(positions[2]), 0.5, "followers on both sides")
+
+
+func test_steep_pitch_in_open_space_hides_no_one() -> void:
+	# Looking straight down from high above the party: everyone stays shown.
+	var p: CharacterBody3D = _dw._player
+	p.look_pitch = p.PITCH_MIN
+	p.teleport_party(p.global_position, -p.global_transform.basis.z)
+	_dw._sync_follow_camera()
+	assert_true(p._visual_model.visible)
+	for i in range(p._follower_nodes.size()):
+		assert_true(p._follower_nodes[i].visible, "follower %d shown" % (i + 1))

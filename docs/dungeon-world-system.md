@@ -158,9 +158,11 @@ so BattleSprites spawn where each member stood and walk to their slots.
   0.3` short of it, and never past it: with the party flat against a wall
   the camera comes to the leader's head. Rooms have no ceiling and walls are
   3 m high, so the default pitch looks over them.
-- Party models within `CAM_HIDE_MODEL_RADIUS = 1.0` of the camera (ground
-  plane) are hidden, so a wall behind the party never puts the camera inside
-  a model (`dungeon_player.hide_models_near`).
+- Party models the camera is inside of (within `CAM_HIDE_MODEL_RADIUS = 1.0`
+  on the ground plane and below the model's top) are hidden, so a wall
+  behind the party never puts the camera inside a model
+  (`dungeon_player.hide_models_near`). A camera high above the party hides
+  no one.
 - `_setup_camera()` captures the mouse; `_process()` re-captures it once play resumes; ESC releases it before opening the menu.
 - Yaw on the body (`rotate_y`), pitch on `dungeon_player.look_pitch`,
   starting at `PITCH_DEFAULT = -0.35` (looking a little down) and clamped to
@@ -181,7 +183,10 @@ var dir := fwd.normalized() * (-raw.y) + rgt.normalized() * raw.x
   to its right (slot 1) or left (slot 2), so the camera sees all three. A
   ray shortens the step in front of a wall (`_side_step`), so followers and
   the BattleSprites spawned where they stand stay out of walls. Turning in
-  place swings them around without a walk cycle.
+  place swings them around without a walk cycle. Known limit: after a jump
+  (`teleport_party`) the trail points behind the leader are not checked, so
+  for under a second the followers can stand beyond a wall at the party's
+  back.
   `_place_party()` lines them up behind the leader after a spawn, a passage
   jump or a resumed save.
 - Combat still hides the whole player body while BattleSprites stand in.

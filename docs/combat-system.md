@@ -384,7 +384,7 @@ hosts use it:
 - the classic battle scene (`scenes/battle/battle.gd`) on its own
   `BattleCamera`;
 - the dungeon combat (`scenes/dungeon_world/dungeon_combat_bridge.gd`) on the
-  dungeon camera: it orbits the short way from the player's eyes (rising
+  dungeon camera: it orbits the short way from the follow camera behind the party (rising
   above the heads first, 2.2 s) to the home shot during the walk-in. The bridge retunes a
   copy of the config for the wider dungeon slots: higher home and player-turn
   shots (`DUNGEON_HOME_OFFSET`, `DUNGEON_TURN_OFFSET`) and menu shots raised by

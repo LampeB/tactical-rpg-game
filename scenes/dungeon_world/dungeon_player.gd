@@ -43,6 +43,8 @@ var _follower_animators:  Array        = []
 ## from turning.
 var _follower_trail:      Array[Vector3] = []
 var _accum_time:          float        = 0.0
+## Reused by _side_step for every follower and tick.
+var _side_ray:            PhysicsRayQueryParameters3D = null
 var _history_times:       Array[float]   = []
 var _history_positions:   Array[Vector3] = []
 
@@ -116,8 +118,13 @@ func _side_step(trail_pos: Vector3, step: Vector3) -> Vector3:
 		return step
 	var from: Vector3 = trail_pos + Vector3(0.0, CAP_H / 2.0, 0.0)
 	var reach: Vector3 = step * (1.0 + CAP_R / FOLLOWER_SIDE_OFFSET)
-	var query := PhysicsRayQueryParameters3D.create(from, from + reach, 1, [get_rid()])
-	var hit: Dictionary = world.direct_space_state.intersect_ray(query)
+	if _side_ray == null:
+		_side_ray = PhysicsRayQueryParameters3D.new()
+		_side_ray.collision_mask = 1  # "world"
+		_side_ray.exclude = [get_rid()]
+	_side_ray.from = from
+	_side_ray.to = from + reach
+	var hit: Dictionary = world.direct_space_state.intersect_ray(_side_ray)
 	if hit.is_empty():
 		return step
 	var hit_pos: Vector3 = hit["position"]
@@ -125,17 +132,23 @@ func _side_step(trail_pos: Vector3, step: Vector3) -> Vector3:
 	return step.normalized() * minf(room, step.length())
 
 
-## Hides each party model standing within `radius` (on the ground plane) of
-## the camera, and shows the others: a wall can push the follow camera into a
-## model. Combat hides the whole body instead.
+## Hides each party model the camera is inside of, and shows the others: a
+## wall can push the follow camera into a model. "Inside" is within `radius`
+## on the ground plane and below the model's top; a camera high above the
+## party (steep pitch) hides nothing. Combat hides the whole body instead.
 func hide_models_near(camera_pos: Vector3, radius: float) -> void:
-	var cam := Vector2(camera_pos.x, camera_pos.z)
 	if _visual_model and is_instance_valid(_visual_model):
-		_visual_model.visible = Vector2(global_position.x, global_position.z).distance_to(cam) > radius
+		_visual_model.visible = not _camera_inside(camera_pos, global_position, radius)
 	for i in range(_follower_nodes.size()):
 		var node: Node3D = _follower_nodes[i]
 		if is_instance_valid(node):
-			node.visible = Vector2(node.global_position.x, node.global_position.z).distance_to(cam) > radius
+			node.visible = not _camera_inside(camera_pos, node.global_position, radius)
+
+
+static func _camera_inside(camera_pos: Vector3, feet: Vector3, radius: float) -> bool:
+	if camera_pos.y > feet.y + CAP_H + 0.2:
+		return false
+	return Vector2(feet.x - camera_pos.x, feet.z - camera_pos.z).length() <= radius
 
 
 ## Turns a party model for exploration: the character models face +Z, the
