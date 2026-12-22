@@ -23,7 +23,7 @@ const DUNGEON_MENU_LIFT:   float   = 1.0
 
 ## Exploration camera size handed back to dungeon_world in the combat result.
 const NAV_CAM_SIZE:       float = 24.0
-## Camera orbit duration from the player's eyes to the combat home shot.
+## Camera orbit duration from the follow camera to the combat home shot.
 const WALK_IN_DURATION:   float = 2.2
 ## Character walk-in duration — slightly longer so characters finish after the camera settles.
 const CHAR_WALK_DURATION: float = 2.4
@@ -166,7 +166,7 @@ func start(encounter_id: String) -> void:
 	if GameManager.party:
 		grid_invs = GameManager.party.grid_inventories
 
-	# Camera orbit from the player's eyes and walk-in run together.
+	# Camera orbit from the follow camera and walk-in run together.
 	# Camera settles at WALK_IN_DURATION; characters keep walking until CHAR_WALK_DURATION.
 	_cam_director.intro_orbit(WALK_IN_DURATION, true)
 	_orchestrator.start(encounter_data, grid_invs, CHAR_WALK_DURATION, dungeon_modifiers)

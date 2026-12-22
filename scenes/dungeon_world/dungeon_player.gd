@@ -39,6 +39,9 @@ var _follower_nodes:      Array        = []
 ## ModelAnimator for each follower, parallel array to _follower_nodes.
 var _follower_animators:  Array        = []
 
+## Last trail point of each follower (before its side step), to tell walking
+## from turning.
+var _follower_trail:      Array[Vector3] = []
 var _accum_time:          float        = 0.0
 var _history_times:       Array[float]   = []
 var _history_positions:   Array[Vector3] = []
@@ -105,6 +108,23 @@ func _physics_process(delta: float) -> void:
 	_update_followers()
 
 
+## Sideways step from the trail, shortened in front of a wall so a follower
+## (and the BattleSprite spawned where it stands) never ends up inside one.
+func _side_step(trail_pos: Vector3, step: Vector3) -> Vector3:
+	var world: World3D = get_world_3d() if is_inside_tree() else null
+	if world == null:
+		return step
+	var from: Vector3 = trail_pos + Vector3(0.0, CAP_H / 2.0, 0.0)
+	var reach: Vector3 = step * (1.0 + CAP_R / FOLLOWER_SIDE_OFFSET)
+	var query := PhysicsRayQueryParameters3D.create(from, from + reach, 1, [get_rid()])
+	var hit: Dictionary = world.direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return step
+	var hit_pos: Vector3 = hit["position"]
+	var room: float = maxf(from.distance_to(hit_pos) - CAP_R, 0.0)
+	return step.normalized() * minf(room, step.length())
+
+
 ## Hides each party model standing within `radius` (on the ground plane) of
 ## the camera, and shows the others: a wall can push the follow camera into a
 ## model. Combat hides the whole body instead.
@@ -128,7 +148,8 @@ func _prepare_exploration_model(model: Node3D) -> void:
 		(label as Node3D).visible = false
 
 
-## Returns world positions of all visible party members (leader first, then followers).
+## Returns world positions of all party members (leader first, then
+## followers), hidden models included: the combat bridge spawns there.
 ## Call BEFORE hiding or disabling the player so positions are current.
 func get_party_world_positions() -> Array[Vector3]:
 	var positions: Array[Vector3] = [global_position]
@@ -192,6 +213,7 @@ func _build_visuals() -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 	_follower_nodes.clear()
+	_follower_trail.clear()
 	_follower_animators.clear()
 
 	if not GameManager.party or GameManager.party.squad.is_empty():
@@ -220,6 +242,7 @@ func _build_visuals() -> void:
 		var follower: Node3D = Node3D.new()
 		add_child(follower)
 		_follower_nodes.append(follower)
+		_follower_trail.append(global_position)
 
 		var model: Node3D
 		if char_data:
@@ -270,11 +293,16 @@ func _update_followers() -> void:
 		if not is_instance_valid(follower):
 			continue
 		var delay: float   = (i + 1) * FOLLOW_DELAY_STEP
+		var trail_pos: Vector3 = _world_pos_at_delay(delay)
 		var side: float = FOLLOWER_SIDE_OFFSET if i % 2 == 0 else -FOLLOWER_SIDE_OFFSET
-		var past_pos: Vector3 = _world_pos_at_delay(delay) + global_transform.basis.x * side
-		var prev_pos: Vector3 = follower.global_position
+		var past_pos: Vector3 = trail_pos + _side_step(trail_pos, global_transform.basis.x * side)
 		follower.global_position = past_pos
-		var follower_moving: bool = past_pos.distance_to(prev_pos) > 0.001
+		# Walking follows the trail, not the side step: turning in place
+		# swings the followers around without a walk cycle.
+		var follower_moving: bool = trail_pos.distance_to(_follower_trail[i]) > 0.001 \
+			if i < _follower_trail.size() else false
+		if i < _follower_trail.size():
+			_follower_trail[i] = trail_pos
 		if i < _follower_animators.size():
 			var anim: ModelAnimator = _follower_animators[i]
 			if anim:

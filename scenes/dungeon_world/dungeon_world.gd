@@ -21,8 +21,6 @@ const ROOM_SIZE       := 24.0
 ## view's yaw and pitch, and is pulled in front of any wall between them.
 const CAM_PIVOT_HEIGHT := 1.6
 const CAM_DISTANCE     := 5.0
-## Closest the camera comes to the pivot when a wall is right behind.
-const CAM_MIN_DISTANCE := 0.8
 ## Gap kept between the camera and the wall it was pulled in front of.
 const CAM_WALL_MARGIN  := 0.3
 ## Party models closer than this to the camera (ground plane) are hidden.
@@ -365,19 +363,28 @@ static func follow_camera_offset(yaw: float, pitch: float, distance: float) -> V
 
 
 ## How far behind the pivot the camera can sit before a wall: CAM_DISTANCE
-## when the line is clear, otherwise just in front of the hit, never closer
-## than CAM_MIN_DISTANCE.
+## when the line is clear, otherwise CAM_WALL_MARGIN short of the hit. It
+## never goes past the hit: with the party flat against a wall the camera
+## comes to the leader's head (its model is then hidden).
 func _camera_distance_to_wall(pivot: Vector3, full_offset: Vector3) -> float:
 	var world: World3D = get_world_3d()
 	if world == null:
 		return CAM_DISTANCE
-	var query := PhysicsRayQueryParameters3D.create(pivot, pivot + full_offset)
-	query.exclude = [_player.get_rid()]
-	var hit: Dictionary = world.direct_space_state.intersect_ray(query)
+	if _camera_ray == null:
+		_camera_ray = PhysicsRayQueryParameters3D.new()
+		_camera_ray.collision_mask = 1  # "world": room bodies and door barriers
+		_camera_ray.exclude = [_player.get_rid()]
+	_camera_ray.from = pivot
+	_camera_ray.to = pivot + full_offset
+	var hit: Dictionary = world.direct_space_state.intersect_ray(_camera_ray)
 	if hit.is_empty():
 		return CAM_DISTANCE
 	var hit_pos: Vector3 = hit["position"]
-	return clampf(pivot.distance_to(hit_pos) - CAM_WALL_MARGIN, CAM_MIN_DISTANCE, CAM_DISTANCE)
+	return clampf(pivot.distance_to(hit_pos) - CAM_WALL_MARGIN, 0.0, CAM_DISTANCE)
+
+
+## Reused every frame by _camera_distance_to_wall.
+var _camera_ray: PhysicsRayQueryParameters3D = null
 
 
 var _environment: Environment = null

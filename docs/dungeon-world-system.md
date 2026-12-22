@@ -153,9 +153,10 @@ so BattleSprites spawn where each member stood and walk to their slots.
 
 - The camera is a sibling because `dungeon_combat_bridge.gd` holds it and tweens it for the combat transition.
 - `follow_camera_offset(yaw, pitch, distance)` (static) gives the camera's offset from the pivot.
-- Walls: a ray from the pivot to the camera (the player excluded) pulls the
-  camera in front of the first hit, `CAM_WALL_MARGIN = 0.3` short of it, never
-  closer than `CAM_MIN_DISTANCE = 0.8`. Rooms have no ceiling and walls are
+- Walls: a ray from the pivot to the camera (layer 1 "world", the player
+  excluded) pulls the camera in front of the first hit, `CAM_WALL_MARGIN =
+  0.3` short of it, and never past it: with the party flat against a wall
+  the camera comes to the leader's head. Rooms have no ceiling and walls are
   3 m high, so the default pitch looks over them.
 - Party models within `CAM_HIDE_MODEL_RADIUS = 1.0` of the camera (ground
   plane) are hidden, so a wall behind the party never puts the camera inside
@@ -177,7 +178,10 @@ var dir := fwd.normalized() * (-raw.y) + rgt.normalized() * raw.x
 - Party models are shown. Character models face +Z, so the player turns each
   one by PI to show its back to the camera, and hides its name label.
 - Followers trail the leader's path and step `FOLLOWER_SIDE_OFFSET = 0.9` m
-  to its right (slot 1) or left (slot 2), so the camera sees all three.
+  to its right (slot 1) or left (slot 2), so the camera sees all three. A
+  ray shortens the step in front of a wall (`_side_step`), so followers and
+  the BattleSprites spawned where they stand stay out of walls. Turning in
+  place swings them around without a walk cycle.
   `_place_party()` lines them up behind the leader after a spawn, a passage
   jump or a resumed save.
 - Combat still hides the whole player body while BattleSprites stand in.
@@ -220,10 +224,10 @@ controller re-enabled, room → `CLEARED`, minimap border turns white.
 The bridge hands the dungeon camera to a `BattleCameraDirector`, the same
 one as the classic battle scene
 ([combat-system.md](combat-system.md#dynamic-combat-camera)): orbit from the
-player's eyes to the home shot during the walk-in, then the menu, target and
+follow camera to the home shot during the walk-in, then the menu, target and
 action shots, all rotated with the room's entry side. When the fight ends the
 bridge gives back the exploration fov and clears the shake offsets;
-`dungeon_world` puts the camera back at the player's eyes. The cinematic
+`dungeon_world` puts the camera back behind the party. The cinematic
 melee rush ([combat-system.md](combat-system.md#cinematic-melee-rush)) uses
 the same camera when the model supports it.
 
