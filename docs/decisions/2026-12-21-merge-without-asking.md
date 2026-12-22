@@ -1,5 +1,7 @@
 # Claude merges without asking for a go
 
+> Amended by [2026-12-22-fail-fast-no-held-pr.md](2026-12-22-fail-fast-no-held-pr.md): no PR is put on hold.
+
 - **Date**: 2026-12-21
 - **Decided by**: Thomas ("Arrête de me demander si tu dois merger des PR.
   Je veux que tu merges les PR tout seul, donc si tu me demandes à chaque
