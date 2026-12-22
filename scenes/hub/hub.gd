@@ -154,8 +154,8 @@ func _is_live() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# The menu frees the cursor itself and ignores the release of this Esc.
 	if event.is_action_pressed("escape") and _is_live():
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		if _game_menu:
 			_game_menu.toggle()
 		return

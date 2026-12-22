@@ -181,9 +181,12 @@ persistent CanvasLayer (layer 100), not pushed on the SceneManager stack.
 
 ### Input handling
 
-- `hub.gd` `_unhandled_input`: catches `ui_cancel` (ESC) when the menu is **closed** → `toggle()`
-- `game_menu.gd` `_shortcut_input`: catches ESC when the menu is **open** →
-  `_close()` and consumes the event; does not consume ESC when closed
+- `hub.gd` and `dungeon_world.gd` `_unhandled_input`: catch the `escape`
+  press when the menu is **closed** → `toggle()`
+- `game_menu.gd` `_shortcut_input`: acts on ESC **releases**. The release of
+  the Esc press that opened the menu is swallowed (`_swallow_esc_release`),
+  so one tap opens it and keeps it open; the next release while **open** →
+  `_close()` and consumes the event; ESC is not consumed when closed
 - Tab shortcut keys (open_inventory, open_skills, …) open the matching tab
 
 ### Toast notifications

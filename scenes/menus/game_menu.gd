@@ -53,6 +53,8 @@ var _gold_label: Label
 var _bg: ColorRect
 var _menu_ui: Control
 var _is_open: bool = false
+## True between an Esc press that opened the menu and that key's release.
+var _swallow_esc_release: bool = false
 var _toast_bg: ColorRect
 var _toast_label: Label
 var _toast_timer: Timer
@@ -225,6 +227,9 @@ func _open() -> void:
 	# The menu is mouse-driven, whichever key opened it (Esc or a tab
 	# shortcut); the hub and the dungeon capture the cursor again once closed.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Opened by an Esc press (hub, dungeon): the menu closes on an Esc
+	# release, so that same key's release must not close it at once.
+	_swallow_esc_release = Input.is_key_pressed(KEY_ESCAPE)
 	_bg.visible = true
 	_menu_ui.visible = true
 	get_tree().paused = true
@@ -480,6 +485,10 @@ func _shortcut_input(event: InputEvent) -> void:
 		return
 
 	if event.keycode == KEY_ESCAPE:
+		if _swallow_esc_release:
+			_swallow_esc_release = false
+			get_viewport().set_input_as_handled()
+			return
 		if _is_open:
 			_close()
 			get_viewport().set_input_as_handled()

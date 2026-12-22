@@ -109,6 +109,27 @@ func test_game_menu_shortcut_releases_the_cursor() -> void:
 	assert_true(_hub.wants_captured_cursor(), "back to walking")
 
 
+func test_esc_press_and_release_leaves_the_menu_open() -> void:
+	var down := InputEventKey.new()
+	down.keycode = KEY_ESCAPE
+	down.pressed = true
+	Input.parse_input_event(down)
+	await get_tree().process_frame
+	var up := InputEventKey.new()
+	up.keycode = KEY_ESCAPE
+	up.pressed = false
+	Input.parse_input_event(up)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(_hub._game_menu.is_open(), "one Esc tap opens the menu and keeps it open")
+	Input.parse_input_event(down)
+	await get_tree().process_frame
+	Input.parse_input_event(up)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_false(_hub._game_menu.is_open(), "a second tap closes it")
+
+
 func test_e_at_a_station_opens_it() -> void:
 	var st: Dictionary = HubScript.STATIONS[0]
 	_hub._near_station = str(st["id"])
