@@ -6,7 +6,7 @@
 
 Crafting uses ingredient-family matching (not exact items) with optional
 rarity minimums. Recipes can be locked behind blueprints. The crafting UI is
-reached from the hub's Blacksmith button (pushes `crafting_ui` with
+reached from the hub's forge station (it pushes `crafting_ui` with
 `station_id: "blacksmith"`), from a dungeon craftsman, or through a craftsman
 NPC's dialogue.
 
@@ -102,9 +102,9 @@ when switching recipes.
 
 ## Entry flows
 
-**Hub button:**
+**Hub station:**
 
-1. Hub Blacksmith button pressed
+1. The player presses E at the hub's forge (`use_station("blacksmith")`)
 2. `SceneManager.push_scene("crafting_ui", {station_id: "blacksmith"})`
 3. CraftingUI loads `data/crafting/<station_id>.tres`
 4. On close: `SceneManager.pop_scene()` → back to the hub

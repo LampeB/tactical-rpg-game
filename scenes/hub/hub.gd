@@ -123,6 +123,13 @@ func receive_data(_data: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	_follow_cam.sync(_camera, _player)
+	# Only while the hub is the live scene: during the fade to a pushed screen
+	# (a station, or the Esc menu's save/load/settings) the hub is still in
+	# the tree and must not grab the cursor back.
+	if not _is_live():
+		if _prompt:
+			_prompt.visible = false
+		return
 	# Same self-healing capture as the dungeon: the game menu pauses the tree,
 	# so this only runs once play has resumed.
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -130,8 +137,14 @@ func _process(_delta: float) -> void:
 	_near_station = nearest_station(_player.global_position)
 	if _prompt:
 		_prompt.visible = not _near_station.is_empty()
-		if _prompt.visible:
+		if _prompt.visible and _prompt.get_meta("station", "") != _near_station:
+			_prompt.set_meta("station", _near_station)
 			_prompt.text = "[ E ]  %s" % station_label(_near_station)
+
+
+## True while the hub is the current scene and no transition runs.
+func _is_live() -> bool:
+	return get_tree().current_scene == self and not SceneManager._is_transitioning
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -141,7 +154,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_game_menu.toggle()
 		return
 	if event is InputEventKey and event.pressed and not event.echo \
-			and event.keycode == KEY_E and not _near_station.is_empty():
+			and event.keycode == KEY_E and not _near_station.is_empty() and _is_live():
 		use_station(_near_station)
 
 
@@ -177,6 +190,10 @@ func nearest_station(pos: Vector3) -> String:
 
 ## Opens a station's service.
 func use_station(id: String) -> void:
+	if id != "doctor":
+		# The pushed screens are mouse-driven; _process captures it again
+		# once the hub is back.
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	match id:
 		"mission_board":
 			SceneManager.push_scene("res://scenes/hub/mission_board.tscn")

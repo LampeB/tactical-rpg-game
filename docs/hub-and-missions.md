@@ -18,7 +18,7 @@ outdoor village ([decision](decisions/2026-12-21-3d-hub-in-alpha.md),
 - `scenes/hub/mission_board.gd` / `.tscn` — lists the missions, marks the completed ones
 - `scenes/hub/guild_board.gd` / `.tscn` — Quests/Tasks board (story quests + repeatable task dungeons)
 - `scenes/hub/travel_map.gd` / `.tscn` — map pin UI driven by MapLocationData resources
-- `scenes/hub/journal.gd` / `.tscn` — quest log (active + completed quests, phase-aware detail view)
+- `scenes/hub/journal.gd` / `.tscn` — old quest log, unused since the 3D hub (dead code; the quest log is the Esc menu's Quests tab)
 - `scenes/hub/mission_briefing.gd` / `.tscn` — mission preview; Start generates and enters the mission dungeon
 - `scripts/utils/mission_launcher.gd` — mission dungeon building, outcome rules and rewards
 - `scripts/resources/mission_data.gd` — MissionData
@@ -152,7 +152,7 @@ confirm: `_enter_dungeon(loc)` pushes `dungeon_world.tscn` with
 
 ## Journal (quest log)
 
-`scenes/hub/journal.gd` — read-only quest log.
+`scenes/hub/journal.gd` — read-only quest log. No entry point since the 3D hub (dead code, listed in PROJECT_STATUS).
 
 - **Left panel**: scrollable list of quests grouped by status (Active / Completed). `[M]` badge for main quests, `[T]` for tasks.
 - **Right panel**: detail view — quest name, description and objectives. For

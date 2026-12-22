@@ -81,5 +81,30 @@ func test_party_lands_on_the_ground_and_stays_inside() -> void:
 
 func test_unknown_station_does_nothing() -> void:
 	_hub.use_station("nope")
-	await get_tree().process_frame
+	assert_false(SceneManager._is_transitioning, "no push may start")
+	assert_false(SceneManager.can_go_back())
 	assert_eq(get_tree().current_scene, _hub)
+
+
+func test_station_frees_the_cursor_for_its_screen() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_hub.use_station("mission_board")
+	assert_ne(Input.mouse_mode, Input.MOUSE_MODE_CAPTURED,
+		"the pushed screen is mouse-driven")
+	await get_tree().process_frame
+	assert_ne(Input.mouse_mode, Input.MOUSE_MODE_CAPTURED,
+		"the hub must not grab the cursor back during the fade")
+	while SceneManager._is_transitioning:
+		await get_tree().process_frame
+	assert_ne(get_tree().current_scene, _hub, "the mission board replaced the hub")
+	get_tree().current_scene.queue_free()
+
+
+func test_doctor_heals_the_squad_in_place() -> void:
+	var party = GameManager.party
+	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
+	var id: String = party.squad[0]
+	party.set_current_hp(id, 1, tree)
+	_hub.use_station("doctor")
+	assert_eq(party.get_current_hp(id), party.get_max_hp(id, tree))
+	assert_false(SceneManager._is_transitioning, "the doctor opens no screen")

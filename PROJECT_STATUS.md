@@ -59,7 +59,8 @@ started on 2026-12-21 with the mission loop.
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
 - [ ] Dead code: `DayNightCycle` autoload, dead EventBus
-      signals, `_auto_equip_starter_weapons`, old test files.
+      signals, `scenes/hub/journal.tscn` (no entry since the 3D hub; the
+      quest log is the Esc menu's Quests tab), old test files.
 - [ ] Debug buttons behind a build flag.
 - [ ] Known bugs: stop at the first uncleared combat room, combat log `[INIT]` /
       `[TURN]` / `[STATUS]` lines, missing `data/chests/`.
@@ -92,7 +93,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 487 tests, all passing (2026-12-22).
+- GUT: the runner reports 489 tests, all passing (2026-12-22).
 
 ## Next (Phase 3)
 
