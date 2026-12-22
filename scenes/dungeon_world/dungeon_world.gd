@@ -1509,6 +1509,8 @@ func _resume_run(run: Dictionary) -> void:
 	_clear_rooms()
 	_load_dungeon(str(run.get("dungeon_id", "")))
 	if not _dungeon_data:
+		push_error("[DungeonWorld] Cannot load resumed dungeon '%s'" % str(run.get("dungeon_id", "")))
+		SceneManager.pop_scene()
 		return
 	apply_run_state(run)
 	if _quest_tracker:

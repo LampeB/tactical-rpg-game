@@ -147,6 +147,11 @@ dungeon, in the same room
   dungeon cannot be rebuilt, it pops back to the hub.
 - Story flags (vault keys, secret rooms, events) and `dungeon_states`
   (one-shot events, visits) are saved as before.
+- Known limits (alpha): a fight in progress cannot be saved (the Esc menu is
+  closed during combat); unopened vault and cache loot is re-rolled; an NPC
+  deal offered but not settled is dropped; a dungeon template edited after
+  the save can rebuild a different layout, and the party then starts at the
+  entry room. Secret rooms already open show their "new path" toast again.
 
 ## Auto-save triggers
 

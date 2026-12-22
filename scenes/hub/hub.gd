@@ -41,9 +41,9 @@ func _ready() -> void:
 	_resume_saved_dungeon()
 
 
+## A save made inside a dungeon reopens it on load, at the same place
+## (docs/save-system.md, "Dungeon run"). Leaving it returns here.
 func _resume_saved_dungeon() -> void:
-	## A save made inside a dungeon reopens it on load, at the same place
-	## (docs/save-system.md, "Dungeon run"). Leaving it returns here.
 	var run: Dictionary = DungeonManager.take_pending_run()
 	if run.is_empty():
 		return

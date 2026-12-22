@@ -314,20 +314,20 @@ func check_dungeon_completion(dungeon_id: String) -> void:
 
 # === Dungeon run in progress (save / resume) ===
 
-## dungeon_world registers itself while it shows a dungeon. `owner` must have
+## dungeon_world registers itself while it shows a dungeon. `run_owner` must have
 ## snapshot_run() -> Dictionary.
-func set_run_owner(owner: Object) -> void:
-	_run_owner = weakref(owner) if owner else null
+func set_run_owner(run_owner: Object) -> void:
+	_run_owner = weakref(run_owner) if run_owner else null
 
 
 ## Snapshot of the dungeon run in progress, or {} when no dungeon is open.
 func snapshot_active_run() -> Dictionary:
 	if _run_owner == null:
 		return {}
-	var owner: Object = _run_owner.get_ref()
-	if owner == null or not owner.has_method("snapshot_run"):
+	var run_owner: Object = _run_owner.get_ref()
+	if run_owner == null or not run_owner.has_method("snapshot_run"):
 		return {}
-	return owner.snapshot_run()
+	return run_owner.snapshot_run()
 
 
 ## A loaded save carries this run; the hub reopens it (take_pending_run).

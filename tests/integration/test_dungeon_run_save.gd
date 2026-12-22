@@ -162,6 +162,21 @@ func test_save_in_the_hub_has_no_run() -> void:
 	assert_eq(DungeonManager.take_pending_run(), {})
 
 
+func test_v11_save_without_run_loads_in_the_hub() -> void:
+	var data: Dictionary = SaveManager._serialize()
+	data.erase("dungeon_run")
+	data["version"] = 11
+	SaveManager._deserialize(JSON.parse_string(JSON.stringify(data)))
+	assert_eq(DungeonManager.take_pending_run(), {})
+
+
+func test_corrupt_run_is_ignored() -> void:
+	var data: Dictionary = SaveManager._serialize()
+	data["dungeon_run"] = null
+	SaveManager._deserialize(data)
+	assert_eq(DungeonManager.take_pending_run(), {})
+
+
 func test_new_game_drops_a_pending_run() -> void:
 	DungeonManager.set_pending_run({"dungeon_id": "run_x"})
 	GameManager.new_game()

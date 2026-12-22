@@ -486,7 +486,8 @@ func _deserialize(data: Dictionary) -> void:
 
 	DungeonManager.deserialize(data.get("dungeon_states", {}))
 	# Dungeon run in progress (added in SAVE_VERSION 12; older saves have none).
-	DungeonManager.set_pending_run(data.get("dungeon_run", {}))
+	var dungeon_run = data.get("dungeon_run", {})
+	DungeonManager.set_pending_run(dungeon_run if dungeon_run is Dictionary else {})
 
 	# Restore quest items (added in SAVE_VERSION 11; default to empty for older saves).
 	var saved_quest_items: Dictionary = data.get("quest_items", {})
