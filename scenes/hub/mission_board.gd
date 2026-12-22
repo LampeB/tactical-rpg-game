@@ -4,7 +4,7 @@ extends Control
 ## party leaves after the boss (MissionLauncher.finish_mission).
 ## Locked missions stay listed, greyed, with what unlocks them
 ## (MissionDatabase.is_unlocked).
-## Not reachable from the menu hub: the 3D hub will open it
+## Opened from the hub's notice board station
 ## (docs/decisions/2026-12-21-3d-hub-in-alpha.md).
 
 @onready var _mission_list: VBoxContainer = $VBox/Scroll/MissionList
@@ -13,7 +13,7 @@ extends Control
 
 func _ready() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
-	# Opened alone with F6 (no hub button until the 3D hub): start a game so
+	# Opened alone with F6: start a game so
 	# the mission dungeon has a party.
 	if GameManager.party == null or GameManager.party.roster.is_empty():
 		GameManager.new_game()

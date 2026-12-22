@@ -4,20 +4,21 @@
 
 ## Overview
 
-Out of battle, the player navigates a set of menus from a single hub scene.
+Out of battle, the player walks a single hub scene and opens its services.
 Missions and quests launch battles or dungeons, then return to the hub. The
 hub fronts the existing systems (combat, grid inventory, shops, crafting,
-passive tree, save/load). It becomes a walkable third-person 3D hub in the
-alpha, after the dungeon's third-person camera
-([decision](decisions/2026-12-21-3d-hub-in-alpha.md)); until then it is a menu.
+passive tree, save/load). Since 2026-12-22 it is a walkable third-person
+outdoor village ([decision](decisions/2026-12-21-3d-hub-in-alpha.md),
+[village](decisions/2026-12-22-hub-outdoor-village.md)).
 
 **Key files:**
 
-- `scenes/hub/hub.gd` / `hub.tscn` — hub controller (button wiring, party auto-init, doctor heal) and layout
+- `scenes/hub/hub.gd` / `hub.tscn` — the village hub: layout (stations, scenery, ground), station use, party auto-init, doctor heal
+- `assets/voxelgen/village/` — the village assets, built by VoxelGen (`library/village.py`)
 - `scenes/hub/mission_board.gd` / `.tscn` — lists the missions, marks the completed ones
 - `scenes/hub/guild_board.gd` / `.tscn` — Quests/Tasks board (story quests + repeatable task dungeons)
 - `scenes/hub/travel_map.gd` / `.tscn` — map pin UI driven by MapLocationData resources
-- `scenes/hub/journal.gd` / `.tscn` — quest log (active + completed quests, phase-aware detail view)
+- `scenes/hub/journal.gd` / `.tscn` — old quest log, unused since the 3D hub (dead code; the quest log is the Esc menu's Quests tab)
 - `scenes/hub/mission_briefing.gd` / `.tscn` — mission preview; Start generates and enters the mission dungeon
 - `scripts/utils/mission_launcher.gd` — mission dungeon building, outcome rules and rewards
 - `scripts/resources/mission_data.gd` — MissionData
@@ -27,37 +28,50 @@ alpha, after the dungeon's third-person camera
 - `scripts/autoload/quest_manager.gd` — phase-aware quest tracking and objective completion
 - `data/missions/*.tres`, `data/quests/*.tres`, `data/map_locations/*.tres`, `data/encounters/*.tres`
 
-## Hub scene
+## 3D hub
 
-Single root scene at `res://scenes/hub/hub.tscn`. Buttons in a vertical stack.
+`res://scenes/hub/hub.tscn` is an outdoor village of 48 × 48 m around the
+origin, walked in third person exactly like the dungeon: the same player body
+(`dungeon_player.gd`, leader and followers) and the same follow camera
+(`scenes/dungeon_world/follow_camera.gd`). Everything is laid out in
+`hub.gd` constants:
 
-**The Mission Board has no button in the menu hub** (removed on 2026-10-26,
-commit 68c41c3). It stays that way: the walkable 3D hub will open it
-([decision](decisions/2026-12-21-3d-hub-in-alpha.md)). Until then, open
-`scenes/hub/mission_board.tscn` directly (F6); it starts a new game when no
-party exists. Every fight comes from a dungeon room: mission dungeons (board
-→ briefing) or quest and task dungeons (Guild Board → Travel Map).
+- `STATIONS`: one per service, each a VoxelGen asset facing the square (the
+  asset's front is +Z, turned by `yaw`) with a collision box.
+- `SCENERY`: the well, six houses and trees, with collision boxes.
+- Ground: 2 m tiles in one MultiMesh per kind over one flat collision slab;
+  `ground_kind(x, z)` puts cobbles on the square (`PLAZA_HALF`), dirt on the
+  west road (the spawn, `SPAWN`) and the north road, grass elsewhere.
+- Fences all round with invisible walls behind them (`HALF_SIZE`).
+- Daylight: a warm sun with shadows and a sky-blue background.
 
-| Button | Target | Notes |
+Walk up to a station: within `INTERACT_RADIUS` (2.6 m, ground plane) the
+prompt `[E] <label>` shows, and E calls `use_station(id)`. Esc opens the game
+menu (inventory, skills, passives, stats, quests, glossary, options: save,
+load, settings, quit).
+
+| Station | Asset | Target |
 | --- | --- | --- |
-| Guild Board | `push` guild_board.tscn | Accept story quests and repeatable tasks |
-| Party | `push` character_hub.tscn | Stats, equipped gear, grid inventory, stash, passive tree access |
-| Merchant | `push` shop_ui.tscn with `{shop_id: "merchant_general"}` | Buy/sell items |
-| Blacksmith | `push` crafting_ui.tscn with `{station_id: "blacksmith"}` | Crafting station |
-| Doctor | In-place HP/MP restore | No UI — heals the active squad to full, shows a status label |
-| Weaver | `push` dialogue_ui.tscn with `{npc_id: "weaver"}` | Weaver NPC (backpack upgrades) |
-| Quest Log | `push` journal.tscn | Read-only active/completed quest log |
-| Map | `push` travel_map.tscn | Travel to quest locations (dungeons / towns) |
-| Glossary | none yet | Shows "Glossary — coming soon." in the status label |
-| Settings | `push` settings_menu.tscn | Audio, display, accessibility settings |
-| Load / Save to Slot | `push` save_load_menu.tscn with `{mode: "load"/"save"}` | Manual save slots |
-| Quit | `auto_save()` + `replace` main_menu.tscn | Auto-save and exit to title |
+| `mission_board` | `notice_board` | `push` mission_board.tscn |
+| `guild_board` | `guild_board` | `push` guild_board.tscn (story quests and repeatable tasks) |
+| `travel_map` | `signpost` | `push` travel_map.tscn |
+| `merchant` | `market_stall` | `push` shop_ui.tscn with `{shop_id: "merchant_general"}` |
+| `weaver` | `tailor_stall` | `push` dialogue_ui.tscn with `{npc_id: "weaver"}` (backpack upgrades) |
+| `doctor` | `herb_stall` | In place: heals the active squad to full, shows a toast |
+| `blacksmith` | `forge` | `push` crafting_ui.tscn with `{station_id: "blacksmith"}` |
+| `party` | `campfire` (dungeon kit) | `push` character_hub.tscn |
 
-On `_ready()` the hub calls `_ensure_party_initialized()` — if
+Tests drive the hub through `use_station(id)`; `nearest_station(pos)`,
+`station_world_position(id)` and `station_label(id)` expose the layout
+(`tests/integration/test_hub_village.gd`).
+
+On `_ready()` the hub calls `_ensure_party_initialized()`: if
 `GameManager.party` is null (scene launched directly with F6), it calls
-`GameManager.new_game()` so the hub remains testable in isolation.
-(`_auto_equip_starter_weapons()` in `hub.gd` has no caller: Phase 1 dead
-code.)
+`GameManager.new_game()` so the hub remains testable in isolation. A pending
+dungeon run from a loaded save is reopened at once
+([decision](decisions/2026-12-22-load-resumes-dungeon.md)). Every fight comes
+from a dungeon room: mission dungeons (board → briefing) or quest and task
+dungeons (guild board → travel map).
 
 ## Guild board
 
@@ -138,7 +152,7 @@ confirm: `_enter_dungeon(loc)` pushes `dungeon_world.tscn` with
 
 ## Journal (quest log)
 
-`scenes/hub/journal.gd` — read-only quest log.
+`scenes/hub/journal.gd` — read-only quest log. No entry point since the 3D hub (dead code, listed in PROJECT_STATUS).
 
 - **Left panel**: scrollable list of quests grouped by status (Active / Completed). `[M]` badge for main quests, `[T]` for tasks.
 - **Right panel**: detail view — quest name, description and objectives. For
@@ -377,3 +391,4 @@ hall.
 - **2026-12-21** — Mission loop: a mission generates its own dungeon (`dungeon_template`) with its encounter as the boss, and pays gold and XP once when the party leaves after the boss. No mission board button in the menu hub: the walkable 3D hub will open it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
 - **2026-12-21** — No XP: `reward_xp` / `xp_reward` removed from quests, quest phases and missions; rewards are gold and items ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)). The mission board reads `MissionDatabase`.
 - **2026-12-22** — Mission unlock conditions: `required_missions`, `unlock_conditions`; the 3 missions form a chain.
+- **2026-12-22** — The hub is a walkable outdoor village of VoxelGen assets; each service is a station, opened with E ([decision](decisions/2026-12-22-hub-outdoor-village.md)). The mission board is reachable from the hub again.

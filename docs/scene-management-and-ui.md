@@ -150,20 +150,20 @@ Centralized scene background colors: `BG_MAIN_MENU`, `BG_CHARACTER_HUB`,
 | --- | --- | --- |
 | Main Menu | Entry point | — |
 | Hub | replace from main menu (New Game / Continue / Load) | — |
-| Mission Board | no in-game entry yet: run `mission_board.tscn` with F6 until the walkable 3D hub opens it | — |
-| Guild Board | push from hub (Guild button) | — |
+| Mission Board | push from hub (notice board station) | — |
+| Guild Board | push from hub (guild board station) | — |
 | Dungeon world | push from the travel map (after accepting on the guild board), or replaces the mission briefing | `{dungeon_id, quest_id}`, plus `mission_id` from a briefing |
-| Travel Map | push from hub (Map button) | — |
-| Journal | push from hub (Quest Log button) | — |
+| Travel Map | push from hub (signpost station) | — |
+| Journal | no in-game entry (the quest log is the Quests tab of the Esc menu) | — |
 | Mission Briefing | push from mission board | `{mission}` |
 | Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |
 | Loot | push from battle or from the dungeon world after a victory | `{loot_items, grid_template}` |
-| Character Stats / Party | push from hub (Party button) | — |
-| Shop | push from hub (Merchant button) | `{shop_id}` |
-| Crafting | push from hub (Blacksmith button) | `{station_id}` |
-| Save/Load | push from main menu | `{mode: "save"/"load"}` |
+| Character Stats / Party | push from hub (campfire station) | — |
+| Shop | push from hub (market stall station) | `{shop_id}` |
+| Crafting | push from hub (forge station) | `{station_id}` |
+| Save/Load | push from main menu, or from the Esc game menu (Options) | `{mode: "save"/"load"}` |
 | Passive Tree / Skill Tree | push from character stats | — |
-| Settings | push from main menu | — |
+| Settings | push from main menu, or from the Esc game menu (Options) | — |
 
 ## Game menu overlay (ESC)
 
@@ -175,15 +175,18 @@ persistent CanvasLayer (layer 100), not pushed on the SceneManager stack.
 
 - Instantiated **once** in `hub.gd:_ready()` and kept alive until the hub is freed
 - `toggle()` — opens if closed, closes if open
-- `_open()` — shows the background and UI, `get_tree().paused = true`, opens the Inventory tab on first open
+- `_open()` — shows the background and UI, frees the cursor (`MOUSE_MODE_VISIBLE`, whatever key opened it: Esc or a tab shortcut), `get_tree().paused = true`, opens the Inventory tab on first open
 - `_close()` — hides, unpauses, emits `closed`; does **not** `queue_free`
 - `process_mode = PROCESS_MODE_ALWAYS` so the menu and its toast timer run while paused
 
 ### Input handling
 
-- `hub.gd` `_unhandled_input`: catches `ui_cancel` (ESC) when the menu is **closed** → `toggle()`
-- `game_menu.gd` `_shortcut_input`: catches ESC when the menu is **open** →
-  `_close()` and consumes the event; does not consume ESC when closed
+- `hub.gd` and `dungeon_world.gd` `_unhandled_input`: catch the `escape`
+  press when the menu is **closed** → `toggle()`
+- `game_menu.gd` `_shortcut_input`: acts on ESC **releases**. The release of
+  the Esc press that opened the menu is swallowed (`_swallow_esc_release`),
+  so one tap opens it and keeps it open; the next release while **open** →
+  `_close()` and consumes the event; ESC is not consumed when closed
 - Tab shortcut keys (open_inventory, open_skills, …) open the matching tab
 
 ### Toast notifications

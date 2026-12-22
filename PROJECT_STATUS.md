@@ -59,7 +59,8 @@ started on 2026-12-21 with the mission loop.
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
 - [ ] Dead code: `DayNightCycle` autoload, dead EventBus
-      signals, `_auto_equip_starter_weapons`, old test files.
+      signals, `scenes/hub/journal.tscn` (no entry since the 3D hub; the
+      quest log is the Esc menu's Quests tab), old test files.
 - [ ] Debug buttons behind a build flag.
 - [ ] Known bugs: stop at the first uncleared combat room, combat log `[INIT]` /
       `[TURN]` / `[STATUS]` lines, missing `data/chests/`.
@@ -71,10 +72,11 @@ started on 2026-12-21 with the mission loop.
 
 - Main menu, new game, save and load; a save made in a dungeon reopens it
   at the same place.
-- Hub (menu scene, until the 3D hub): guild board, party, inventory,
-  blacksmith, shop, crafting, passive tree, NPC dialogue, travel map, journal.
-- Mission loop: the mission board (3 placeholder missions, opened directly
-  until the 3D hub opens it) → briefing → the mission's own procedural
+- Walkable 3D hub: an outdoor village of VoxelGen assets, walked in third
+  person; stations for the mission board, guild board, travel map, merchant,
+  weaver, doctor, blacksmith and party camp
+  ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).
+- Mission loop: the mission board (3 placeholder missions, a hub station) → briefing → the mission's own procedural
   dungeon → its boss → exit → gold paid once
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
@@ -91,7 +93,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 480 tests, all passing (2026-12-22).
+- GUT: the runner reports 492 tests, all passing (2026-12-22).
 
 ## Next (Phase 3)
 
@@ -116,13 +118,14 @@ Order agreed on 2026-12-21
       [dungeon-world-system.md](docs/dungeon-world-system.md#third-person-navigation-2026-12-22)):
       follow camera pulled in front of walls, party shown. Not yet checked in
       the editor by Thomas. The wall proximity shader stays unused for now.
-- [ ] Walkable third-person 3D hub, reusing the dungeon movement and camera;
-      it opens the mission board, shops and NPCs.
+- [x] Walkable third-person 3D hub, reusing the dungeon movement and camera
+      (2026-12-22, outdoor village,
+      [decision](docs/decisions/2026-12-22-hub-outdoor-village.md)): it opens
+      the mission board, shops and NPCs. Not yet checked in the editor by
+      Thomas.
 
 ## Known gaps
 
-- The mission board has no button in the menu hub: open
-  `scenes/hub/mission_board.tscn` directly until the 3D hub.
 - The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and

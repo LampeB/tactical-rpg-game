@@ -96,7 +96,7 @@ func _wait_for_scene_manager() -> void:
 ## -> back to Hub -> Travel Map -> click the auto-synthesized Task pin ->
 ## confirm Travel. Returns the real dungeon_world instance now current_scene.
 func _accept_task_and_travel(quest_id: String) -> Node:
-	_hub._guild_board_button.pressed.emit()
+	_hub.use_station("guild_board")
 	await _wait_for_scene_manager()
 	var guild_board: Node = get_tree().current_scene
 
@@ -117,7 +117,7 @@ func _accept_task_and_travel(quest_id: String) -> Node:
 	back_btn.pressed.emit()
 	await _wait_for_scene_manager()
 
-	_hub._map_button.pressed.emit()
+	_hub.use_station("travel_map")
 	await _wait_for_scene_manager()
 	var travel_map: Node = get_tree().current_scene
 	await get_tree().process_frame  # travel_map's _refresh_pins awaits a frame for canvas size

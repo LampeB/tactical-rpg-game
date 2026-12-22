@@ -9,13 +9,14 @@ The target is the alpha described in [PROJECT_STATUS.md](../PROJECT_STATUS.md)
 and decided in [decisions/2026-12-19-alpha-plan.md](decisions/2026-12-19-alpha-plan.md).
 Where this page and those two disagree, they win.
 
-- **Loop (alpha target)**: main menu → hub (menu scene) → mission board →
+- **Loop (alpha target)**: main menu → hub (walkable village) → mission board →
   briefing → 3D dungeon world → turn-based combat, 4 heroes against N →
   loot, gold → back to the hub, save. No XP: progression is bought with gold
   ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)).
-- **Loop (today)**: main menu → hub → guild board (accept a quest or task) →
-  travel map → 3D dungeon world → combat in rooms → back to the hub. The
-  mission board is not linked from the hub (no button since 2026-10-26).
+- **Loop (today)**: main menu → hub (walkable outdoor village) → a station:
+  the mission board (→ briefing → the mission's dungeon) or the guild board
+  (accept a quest or task) → travel map → 3D dungeon world → combat in rooms
+  → back to the hub.
 - **Exploration**: `scenes/dungeon_world/` is a persistent 3D dungeon with
   procedural generation, room instancing, special rooms, in-room combat, a
   minimap and a quest tracker; navigation is third person since 2026-12-22
@@ -34,7 +35,7 @@ Where this page and those two disagree, they win.
   ([decision](decisions/2026-12-20-voxelgen-only.md)): the old `.vox`
   pipeline, the vendor 3D packs and the forest battle background are gone.
   VoxelGen models live in `assets/voxelgen/` (`characters/`, `enemies/`,
-  `kit/`) and are loaded by `scripts/utils/voxelgen_model.gd`
+  `kit/`, `village/` for the hub) and are loaded by `scripts/utils/voxelgen_model.gd`
   (`VoxelGenModel`), which renames the parts to the battle names and flags the
   model as a pose rig. `CSGCharacterFactory` maps heroes and enemies to their
   glb (all 13 enemies have one; a future enemy without one shows a grey
@@ -66,12 +67,12 @@ The game is a turn-based, hub-based RPG. Three architectural principles run thro
 
 ## Mission loop
 
-The mission board has no hub button: open it directly until the walkable 3D
-hub opens it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
+The mission board is a station of the walkable 3D hub
+([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
 
 1. **Main Menu** — New Game / Continue / Load Game / Settings.
-2. **Hub** — a `Control` menu scene (`scenes/hub/hub.tscn`); see
-   [hub-and-missions.md](hub-and-missions.md) for its buttons.
+2. **Hub** — a walkable outdoor village (`scenes/hub/hub.tscn`, Node3D); see
+   [hub-and-missions.md](hub-and-missions.md#3d-hub) for its stations.
 3. **Mission Board** — list of missions, click → briefing.
 4. **Mission Briefing** — preview boss + rewards → Start.
 5. **Mission dungeon** — a procedural dungeon from the mission's template,
@@ -122,7 +123,7 @@ Registered in `project.godot`, always available globally. 23 in total (order mat
 ```text
 res://
 ├── assets/                        # Visual + audio assets
-│   ├── voxelgen/                  # .glb exported by VoxelGen: characters/, enemies/, kit/ (the only 3D art)
+│   ├── voxelgen/                  # .glb exported by VoxelGen: characters/, enemies/, kit/, village/ (the only 3D art)
 │   ├── sprites/                   # Item icons, UI icons, status effect icons
 │   └── audio/                     # Music + SFX
 ├── data/                          # All game data (.tres resources)
@@ -195,7 +196,7 @@ graph TD
     DW --> B["Battle (in the room)"]
     B --> LOOT["Loot Screen"]
     LOOT --> DW
-    MB["Mission Board (no hub button)"]
+    HUB --> MB["Mission Board"]
     HUB --> CS["Party (Character Stats)"]
     HUB --> SHOP["Shop (Merchant)"]
     HUB --> CRAFT["Crafting (Blacksmith)"]
@@ -219,11 +220,11 @@ graph TD
 3. Adds starter items to stash, sets starting gold (`Constants.STARTING_GOLD`)
 4. Resets `completed_missions` to empty
 5. `SceneManager.clear_stack()` + `SceneManager.replace_scene("res://scenes/hub/hub.tscn")`
-6. No starter weapon is auto-equipped (the hub helper for it is dead code)
+6. Starter loadouts are equipped by `_auto_equip_starter_loadouts()`
 
 ### Launching a mission
 
-1. Mission Board (opened directly; no hub button until the 3D hub) → click mission → push briefing
+1. Mission Board (hub notice board station) → click mission → push briefing
 2. Briefing Start → `MissionLauncher.build_dungeon(mission, run_id)` generates the mission's dungeon (template rooms, mission encounter as the boss)
 3. `DungeonManager.register_generated_dungeon(dungeon)`
 4. `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id, quest_id: "", mission_id})`
@@ -234,9 +235,9 @@ See [hub-and-missions.md](hub-and-missions.md#mission-loop).
 
 ### NPC interaction (in-hub)
 
-The hub uses direct button → scene push for shops/crafting (no intermediate
-dialogue scene). The dialogue system is still in place for NPCs that need
-conversation trees but isn't used by the current hub.
+The hub's stations push shops and crafting directly (no intermediate dialogue
+scene); only the weaver's tailor stall opens the dialogue scene. See
+[hub-and-missions.md](hub-and-missions.md#3d-hub).
 
 ## Related documentation
 

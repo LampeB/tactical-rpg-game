@@ -8,10 +8,10 @@ NPCs are data-driven entities. Each NPC has a role and a dialogue tree with
 condition-based branching. Dialogue can trigger actions like opening shops or
 crafting stations.
 
-**Hub usage today:** the hub does not spawn NPC entities. Merchant and
-Blacksmith are direct hub buttons that push the shop / crafting scenes; the
-Doctor button restores HP/MP in place; the Weaver button pushes the dialogue
-scene. The dialogue system also serves future hub NPCs (tavern keeper, quest
+**Hub usage today:** the hub does not spawn NPC entities. Its stations (used
+with E) stand in for them: the market stall and the forge push the shop /
+crafting scenes, the herb stall (doctor) restores HP/MP in place, the tailor
+stall (weaver) pushes the dialogue scene. The dialogue system also serves future hub NPCs (tavern keeper, quest
 giver, hunter), post-battle interjections and story handoffs.
 
 **Dungeon usage:** `DungeonScene` (`dungeon_scene.gd`) has its own inline
@@ -160,6 +160,6 @@ Wandering Merchant", `role=SHOPKEEPER`, `shop_id="travelling_merchant"`.
 
 - [Shop System](shop-system.md) — shopkeeper NPCs open shops
 - [Crafting System](crafting-system.md) — craftsman NPCs open crafting stations
-- [Hub & Missions](hub-and-missions.md) — hub buttons that bypass the dialogue scene
+- [Hub & Missions](hub-and-missions.md) — hub stations that bypass the dialogue scene
 - [Scene Management & UI](scene-management-and-ui.md) — the `replace_scene` pattern
 - [Backpack Tier System](backpack-tier-system.md) — Weaver upgrades

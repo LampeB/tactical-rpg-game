@@ -1,43 +1,100 @@
-extends Control
-## Hub scene — main out-of-battle area.
+extends Node3D
+## Walkable 3D hub (decision 2026-12-21-3d-hub-in-alpha): an outdoor village
+## (Thomas, 2026-12-22) built from VoxelGen assets (assets/voxelgen/village/),
+## walked in third person like the dungeon (same player body and follow
+## camera). Each service is a station on the square: walk up to it and press
+## E. Esc opens the game menu (party, inventory, save, load, settings, quit).
+## See docs/hub-and-missions.md, "3D hub".
 
+const _FollowCamera   = preload("res://scenes/dungeon_world/follow_camera.gd")
+const _GameMenuScene  = preload("res://scenes/menus/game_menu.tscn")
+
+const VILLAGE_DIR := "res://assets/voxelgen/village/"
+const KIT_DIR := "res://assets/voxelgen/kit/"
 const SHOP_ID := "merchant_general"
 const STATION_ID := "blacksmith"
+## How close the leader must stand to a station to use it.
+const INTERACT_RADIUS := 2.6
+## The village is a square of HALF_SIZE metres around the origin, walled in
+## by fences; the square (cobbles) is PLAZA_HALF around the origin.
+const HALF_SIZE := 24.0
+const PLAZA_HALF := 8.0
+const TILE := 2.0
+## Where the party starts: on the west road, facing the square (+X).
+const SPAWN := Vector3(-19.0, 0.0, 0.0)
 
-@onready var _guild_board_button: Button = $CenterPanel/VBox/GuildBoardButton
-@onready var _party_button: Button = $CenterPanel/VBox/PartyButton
-@onready var _merchant_button: Button = $CenterPanel/VBox/MerchantButton
-@onready var _blacksmith_button: Button = $CenterPanel/VBox/BlacksmithButton
-@onready var _doctor_button: Button = $CenterPanel/VBox/DoctorButton
-@onready var _weaver_button: Button  = $CenterPanel/VBox/WeaverButton
-@onready var _quest_log_button: Button = $CenterPanel/VBox/QuestLogButton
-@onready var _map_button: Button = $CenterPanel/VBox/MapButton
-@onready var _glossary_button: Button = $CenterPanel/VBox/GlossaryButton
-@onready var _settings_button: Button = $CenterPanel/VBox/SettingsButton
-@onready var _load_button: Button = $CenterPanel/VBox/LoadButton
-@onready var _save_to_slot_button: Button = $CenterPanel/VBox/SaveToSlotButton
-@onready var _quit_button: Button = $CenterPanel/VBox/QuitButton
-@onready var _gold_label: Label = $TopBar/GoldLabel
-@onready var _status_label: Label = $StatusLabel
+## Stations: id, label shown in the prompt, VoxelGen asset, position, yaw
+## (the asset's front is +Z; yaw turns it towards the square) and collision
+## box (asset-local width, height, depth).
+const STATIONS: Array = [
+	{"id": "mission_board", "label": "Mission board", "asset": "notice_board",
+		"pos": Vector3(-4.0, 0.0, -7.0), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
+	{"id": "guild_board", "label": "Guild board (tasks)", "asset": "guild_board",
+		"pos": Vector3(2.0, 0.0, -7.0), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
+	{"id": "merchant", "label": "Merchant", "asset": "market_stall",
+		"pos": Vector3(7.0, 0.0, -3.0), "yaw": -PI / 2.0, "box": Vector3(2.5, 1.0, 1.3)},
+	{"id": "weaver", "label": "Weaver (backpacks)", "asset": "tailor_stall",
+		"pos": Vector3(7.0, 0.0, 3.0), "yaw": -PI / 2.0, "box": Vector3(2.5, 1.0, 1.3)},
+	{"id": "doctor", "label": "Doctor (heal the party)", "asset": "herb_stall",
+		"pos": Vector3(3.0, 0.0, 7.0), "yaw": PI, "box": Vector3(2.5, 1.0, 1.3)},
+	{"id": "blacksmith", "label": "Blacksmith", "asset": "forge",
+		"pos": Vector3(-4.0, 0.0, 7.0), "yaw": PI, "box": Vector3(2.7, 1.0, 1.6)},
+	{"id": "travel_map", "label": "Travel map", "asset": "signpost",
+		"pos": Vector3(-7.0, 0.0, -2.5), "yaw": PI / 2.0, "box": Vector3(0.6, 2.4, 0.6)},
+	{"id": "party", "label": "Party camp", "asset": "campfire",
+		"pos": Vector3(-3.0, 0.0, 2.5), "yaw": 0.0, "box": Vector3(1.2, 0.5, 1.2)},
+]
+
+## Scenery: asset, position, yaw, collision box (width, height, depth).
+const SCENERY: Array = [
+	{"asset": "well", "pos": Vector3(1.0, 0.0, 0.0), "yaw": 0.0, "box": Vector3(1.8, 1.0, 1.8)},
+	{"asset": "house_small", "pos": Vector3(-11.0, 0.0, -14.0), "yaw": 0.0, "box": Vector3(6.0, 6.0, 5.0)},
+	{"asset": "house_large", "pos": Vector3(3.0, 0.0, -15.0), "yaw": 0.0, "box": Vector3(8.0, 9.0, 6.0)},
+	{"asset": "house_large", "pos": Vector3(-7.0, 0.0, 15.0), "yaw": PI, "box": Vector3(8.0, 9.0, 6.0)},
+	{"asset": "house_small", "pos": Vector3(8.0, 0.0, 14.0), "yaw": PI, "box": Vector3(6.0, 6.0, 5.0)},
+	{"asset": "house_small", "pos": Vector3(15.0, 0.0, -6.0), "yaw": -PI / 2.0, "box": Vector3(6.0, 6.0, 5.0)},
+	{"asset": "house_small", "pos": Vector3(15.0, 0.0, 6.0), "yaw": -PI / 2.0, "box": Vector3(6.0, 6.0, 5.0)},
+	{"asset": "tree", "pos": Vector3(-17.0, 0.0, -9.0), "yaw": 0.4, "box": Vector3(0.7, 3.0, 0.7)},
+	{"asset": "tree", "pos": Vector3(-16.0, 0.0, 10.0), "yaw": 2.1, "box": Vector3(0.7, 3.0, 0.7)},
+	{"asset": "tree", "pos": Vector3(18.0, 0.0, -17.0), "yaw": 1.2, "box": Vector3(0.7, 3.0, 0.7)},
+	{"asset": "tree", "pos": Vector3(19.0, 0.0, 17.0), "yaw": 3.0, "box": Vector3(0.7, 3.0, 0.7)},
+	{"asset": "tree", "pos": Vector3(-19.0, 0.0, 18.0), "yaw": 5.0, "box": Vector3(0.7, 3.0, 0.7)},
+]
+
+@onready var _camera: Camera3D = $Camera3D
+@onready var _player: CharacterBody3D = $HubPlayer
+
+var _follow_cam = _FollowCamera.new()
+## Collision of the whole village (ground, walls, buildings), layer 1.
+var _body: StaticBody3D = null
+## Loaded village assets by name.
+var _scenes: Dictionary = {}
+var _game_menu: CanvasLayer = null
+var _prompt: Label = null
+var _gold_label: Label = null
+var _toast: Label = null
+var _toast_timer: Timer = null
+## Station id the leader stands at, "" when none.
+var _near_station: String = ""
 
 
 func _ready() -> void:
-	_guild_board_button.pressed.connect(_on_guild_board_pressed)
-	_party_button.pressed.connect(_on_party_pressed)
-	_merchant_button.pressed.connect(_on_merchant_pressed)
-	_blacksmith_button.pressed.connect(_on_blacksmith_pressed)
-	_doctor_button.pressed.connect(_on_doctor_pressed)
-	_weaver_button.pressed.connect(_on_weaver_pressed)
-	_quest_log_button.pressed.connect(_on_quest_log_pressed)
-	_map_button.pressed.connect(_on_map_pressed)
-	_glossary_button.pressed.connect(_on_glossary_pressed)
-	_settings_button.pressed.connect(_on_settings_pressed)
-	_load_button.pressed.connect(_on_load_pressed)
-	_save_to_slot_button.pressed.connect(_on_save_to_slot_pressed)
-	_quit_button.pressed.connect(_on_quit_pressed)
 	_ensure_party_initialized()
+	_setup_environment()
+	_build_village()
+	_setup_ui()
+	_game_menu = _GameMenuScene.instantiate()
+	add_child(_game_menu)
+	_player.refresh_visuals()
+	_player.rotation.y = -PI / 2.0
+	_player.position = SPAWN + Vector3(0.0, 1.0, 0.0)
+	_player.teleport_party(_player.position, -_player.global_transform.basis.z)
+	_camera.fov = 75.0
+	_camera.near = 0.05
+	_camera.make_current()
+	_follow_cam.sync(_camera, _player)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_gold()
-	_status_label.text = ""
 	_resume_saved_dungeon()
 
 
@@ -50,130 +107,324 @@ func _resume_saved_dungeon() -> void:
 	SceneManager.push_scene("res://scenes/dungeon_world/dungeon_world.tscn", {"resume_run": run})
 
 
+## When hub.tscn runs alone (F6, no main-menu New Game), start a game.
 func _ensure_party_initialized() -> void:
-	## When running hub.tscn directly via F6 (no main-menu New Game flow),
-	## GameManager.party is null. Auto-init so the MVP loop works standalone.
 	if GameManager.party == null or GameManager.party.roster.is_empty():
 		GameManager.new_game()
-		DebugLogger.log_info("[Hub] Auto-initialized new game (no party found)", "Hub")
+		DebugLogger.log_info("Auto-initialized new game (no party found)", "Hub")
 
 
-func _auto_equip_starter_weapons() -> void:
-	# Each character starts with a different gear load to test inventory UI at
-	# various fill levels: warrior=low, mage=mid, rogue=high.
-	const STARTER_LOADOUTS := {
-		"warrior": ["sword_common"],
-		"mage":    ["staff_common", "cloth_helmet_common", "mystic_gem_common",
-		            "cloth_boots_common"],
-		"rogue":   ["dagger_common", "dagger_lshaped", "leather_chestplate_common",
-		            "leather_legs_common", "swift_gem_common", "poison_gem_common",
-		            "precision_gem_common"],
-	}
-	var party = GameManager.party
-	if not party:
-		return
-	for char_id in party.roster.keys():
-		var inv: GridInventory = party.grid_inventories.get(char_id)
-		if not inv:
-			DebugLogger.log_warn("[Hub] No grid inventory for %s" % char_id, "Hub")
-			continue
-		var loadout: Array = STARTER_LOADOUTS.get(char_id, ["sword_common"])
-		for item_id in loadout:
-			var item: ItemData = ItemDatabase.get_item(item_id)
-			if not item:
-				DebugLogger.log_warn("[Hub] Starter item %s not found" % item_id, "Hub")
-				continue
-			if _try_place_anywhere(inv, item):
-				party.remove_from_stash(item)
-				DebugLogger.log_info("[Hub] Equipped %s on %s" % [item_id, char_id], "Hub")
-			else:
-				DebugLogger.log_warn("[Hub] Could not place %s on %s" % [item_id, char_id], "Hub")
-
-
-func _try_place_anywhere(inv: GridInventory, item: ItemData) -> bool:
-	var rotations := [0, 1] if (item.shape and (item.shape.get_width() != item.shape.get_height())) else [0]
-	for y in range(20):
-		for x in range(20):
-			for rot in rotations:
-				if inv.can_place(item, Vector2i(x, y), rot):
-					return inv.place_item(item, Vector2i(x, y), rot) != null
-	return false
-
-
+## Back from a pushed screen (shop, board, dungeon...): refresh and resume.
 func receive_data(_data: Dictionary) -> void:
 	_refresh_gold()
-	_status_label.text = ""
+	_player.refresh_visuals()
+	_player.set_physics_process(true)
 
 
-func _refresh_gold() -> void:
-	if GameManager:
-		_gold_label.text = "Gold: %d" % GameManager.gold
+func _process(_delta: float) -> void:
+	_follow_cam.sync(_camera, _player)
+	# Only while the hub is the live scene: during the fade to a pushed screen
+	# (a station, or the Esc menu's save/load/settings) the hub is still in
+	# the tree and must not grab the cursor back.
+	if not wants_captured_cursor():
+		if _prompt:
+			_prompt.visible = false
+		return
+	# Same self-healing capture as the dungeon: the game menu pauses the tree,
+	# so this only runs once play has resumed.
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_near_station = nearest_station(_player.global_position)
+	if _prompt:
+		_prompt.visible = not _near_station.is_empty()
+		if _prompt.visible and _prompt.get_meta("station", "") != _near_station:
+			_prompt.set_meta("station", _near_station)
+			_prompt.text = "[ E ]  %s" % station_label(_near_station)
 
 
-# === Navigation ===
-
-func _on_guild_board_pressed() -> void:
-	SceneManager.push_scene("res://scenes/hub/guild_board.tscn")
-
-
-func _on_party_pressed() -> void:
-	SceneManager.push_scene("res://scenes/character_hub/character_hub.tscn")
+## The hub holds the cursor only while it is the current scene and no
+## transition runs (not during the fade to a station's screen).
+func wants_captured_cursor() -> bool:
+	return _is_live() and not (_game_menu and _game_menu.is_open())
 
 
-func _on_merchant_pressed() -> void:
-	SceneManager.push_scene("res://scenes/shop/shop_ui.tscn", {"shop_id": SHOP_ID})
+## True while the hub is the current scene and no transition runs.
+func _is_live() -> bool:
+	return get_tree().current_scene == self and not SceneManager._is_transitioning
 
 
-func _on_blacksmith_pressed() -> void:
-	SceneManager.push_scene("res://scenes/crafting/crafting_ui.tscn", {"station_id": STATION_ID})
+func _unhandled_input(event: InputEvent) -> void:
+	# The menu frees the cursor itself and ignores the release of this Esc.
+	if event.is_action_pressed("escape") and _is_live():
+		if _game_menu:
+			_game_menu.toggle()
+		return
+	if event is InputEventKey and event.pressed and not event.echo \
+			and event.keycode == KEY_E and not _near_station.is_empty() and _is_live():
+		use_station(_near_station)
 
 
-func _on_weaver_pressed() -> void:
-	SceneManager.push_scene("res://scenes/dialogue/dialogue_ui.tscn", {"npc_id": "weaver"})
+# =============================================================
+# Stations
+# =============================================================
+
+func station_world_position(id: String) -> Vector3:
+	var st: Dictionary = _station(id)
+	if st.is_empty():
+		return Vector3(99999.0, 0.0, 99999.0)
+	return st["pos"]
 
 
-func _on_doctor_pressed() -> void:
+func station_label(id: String) -> String:
+	return str(_station(id).get("label", ""))
+
+
+## Id of the station within INTERACT_RADIUS of pos (ground plane), the
+## nearest one if several, "" when none.
+func nearest_station(pos: Vector3) -> String:
+	var best: String = ""
+	var best_dist: float = INTERACT_RADIUS
+	for i in range(STATIONS.size()):
+		var st: Dictionary = STATIONS[i]
+		var at: Vector3 = st["pos"]
+		var dist: float = Vector2(at.x - pos.x, at.z - pos.z).length()
+		if dist <= best_dist:
+			best_dist = dist
+			best = str(st["id"])
+	return best
+
+
+## Opens a station's service.
+func use_station(id: String) -> void:
+	if id != "doctor":
+		# The pushed screens are mouse-driven; _process captures it again
+		# once the hub is back.
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	match id:
+		"mission_board":
+			SceneManager.push_scene("res://scenes/hub/mission_board.tscn")
+		"guild_board":
+			SceneManager.push_scene("res://scenes/hub/guild_board.tscn")
+		"travel_map":
+			SceneManager.push_scene("res://scenes/hub/travel_map.tscn")
+		"merchant":
+			SceneManager.push_scene("res://scenes/shop/shop_ui.tscn", {"shop_id": SHOP_ID})
+		"blacksmith":
+			SceneManager.push_scene("res://scenes/crafting/crafting_ui.tscn", {"station_id": STATION_ID})
+		"weaver":
+			SceneManager.push_scene("res://scenes/dialogue/dialogue_ui.tscn", {"npc_id": "weaver"})
+		"party":
+			SceneManager.push_scene("res://scenes/character_hub/character_hub.tscn")
+		"doctor":
+			_heal_party()
+		_:
+			push_warning("[Hub] Unknown station '%s'" % id)
+
+
+func _heal_party() -> void:
 	if not GameManager.party:
 		return
 	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
-	var healed_count: int = 0
-	for character_id in GameManager.party.squad:
-		var max_hp: int = GameManager.party.get_max_hp(character_id, tree)
-		var max_mp: int = GameManager.party.get_max_mp(character_id, tree)
-		GameManager.party.set_current_hp(character_id, max_hp, tree)
-		GameManager.party.set_current_mp(character_id, max_mp, tree)
-		healed_count += 1
-	_status_label.text = "Doctor: %d party members fully restored." % healed_count
-	DebugLogger.log_info("[Hub] Doctor healed %d squad members" % healed_count, "Hub")
+	var squad: Array = GameManager.party.squad
+	for i in range(squad.size()):
+		var character_id: String = squad[i]
+		GameManager.party.set_current_hp(character_id, GameManager.party.get_max_hp(character_id, tree), tree)
+		GameManager.party.set_current_mp(character_id, GameManager.party.get_max_mp(character_id, tree), tree)
+	show_toast("Doctor: %d party members fully restored." % squad.size())
 
 
-func _on_quest_log_pressed() -> void:
-	SceneManager.push_scene("res://scenes/hub/journal.tscn")
+func _station(id: String) -> Dictionary:
+	for i in range(STATIONS.size()):
+		var st: Dictionary = STATIONS[i]
+		if st["id"] == id:
+			return st
+	return {}
 
 
-func _on_map_pressed() -> void:
-	SceneManager.push_scene("res://scenes/hub/travel_map.tscn")
+# =============================================================
+# Building
+# =============================================================
+
+func _build_village() -> void:
+	_body = StaticBody3D.new()
+	add_child(_body)
+	_build_ground()
+	# Fences all round, with invisible walls behind them.
+	var fence_pos: Array[Transform3D] = []
+	var steps: int = int(HALF_SIZE * 2.0 / TILE)
+	for i in range(steps):
+		var t: float = -HALF_SIZE + TILE * (i + 0.5)
+		fence_pos.append(Transform3D(Basis(), Vector3(t, 0.0, -HALF_SIZE + 0.5)))
+		fence_pos.append(Transform3D(Basis(), Vector3(t, 0.0, HALF_SIZE - 0.5)))
+		fence_pos.append(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-HALF_SIZE + 0.5, 0.0, t)))
+		fence_pos.append(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(HALF_SIZE - 0.5, 0.0, t)))
+	_multimesh("fence", fence_pos)
+	for side in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		var along_x: bool = side.z != 0.0
+		var size := Vector3(HALF_SIZE * 2.0, 4.0, 1.0) if along_x else Vector3(1.0, 4.0, HALF_SIZE * 2.0)
+		_add_box(side * (HALF_SIZE - 0.2) + Vector3(0.0, 2.0, 0.0), size, 0.0)
+	for i in range(SCENERY.size()):
+		var it: Dictionary = SCENERY[i]
+		_place(str(it["asset"]), it["pos"], float(it["yaw"]), it["box"])
+	for i in range(STATIONS.size()):
+		var st: Dictionary = STATIONS[i]
+		_place(str(st["asset"]), st["pos"], float(st["yaw"]), st["box"])
 
 
-func _on_glossary_pressed() -> void:
-	_status_label.text = "Glossary — coming soon."
+## Ground tiles (one MultiMesh per kind) over one flat collision slab:
+## cobbles on the square, dirt on the roads, grass elsewhere.
+func _build_ground() -> void:
+	var by_kind: Dictionary = {"cobble_tile": [], "path_tile": [], "grass_tile": []}
+	var steps: int = int(HALF_SIZE * 2.0 / TILE)
+	for ix in range(steps):
+		for iz in range(steps):
+			var x: float = -HALF_SIZE + TILE * (ix + 0.5)
+			var z: float = -HALF_SIZE + TILE * (iz + 0.5)
+			var kind: String = ground_kind(x, z)
+			(by_kind[kind] as Array).append(Transform3D(Basis(), Vector3(x, -0.25, z)))
+	for kind in by_kind:
+		var xforms: Array[Transform3D] = []
+		xforms.assign(by_kind[kind])
+		_multimesh(str(kind), xforms)
+	_add_box(Vector3(0.0, -0.5, 0.0), Vector3(HALF_SIZE * 2.0, 1.0, HALF_SIZE * 2.0), 0.0)
 
 
-func _on_settings_pressed() -> void:
-	SceneManager.push_scene("res://scenes/settings/settings_menu.tscn")
+## Ground tile at (x, z): cobbles on the square, a dirt road from the west
+## gate and another to the north, grass elsewhere.
+static func ground_kind(x: float, z: float) -> String:
+	if absf(x) < PLAZA_HALF and absf(z) < PLAZA_HALF:
+		return "cobble_tile"
+	if (absf(z) < 2.0 and x < 0.0) or (absf(x + 4.0) < 2.0 and z < 0.0 and z > -HALF_SIZE + 2.0):
+		return "path_tile"
+	return "grass_tile"
 
 
-func _on_load_pressed() -> void:
-	SceneManager.push_scene("res://scenes/menus/save_load_menu.tscn", {"mode": "load"})
+## One instance of a village (or kit) asset, with a collision box.
+func _place(asset: String, pos: Vector3, yaw: float, box: Vector3) -> void:
+	var packed: PackedScene = _scene(asset)
+	if packed:
+		var node: Node3D = packed.instantiate() as Node3D
+		node.position = pos
+		node.rotation.y = yaw
+		add_child(node)
+	_add_box(pos + Vector3(0.0, box.y / 2.0, 0.0), box, yaw)
 
 
-func _on_save_to_slot_pressed() -> void:
-	SceneManager.push_scene("res://scenes/menus/save_load_menu.tscn", {"mode": "save"})
+func _add_box(pos: Vector3, size: Vector3, yaw: float) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	col.position = pos
+	col.rotation.y = yaw
+	_body.add_child(col)
 
 
-func _on_quit_pressed() -> void:
-	SaveManager.auto_save()
-	GameManager.is_game_started = false
-	SceneManager.replace_scene("res://scenes/main_menu/main_menu.tscn")
+func _multimesh(asset: String, xforms: Array[Transform3D]) -> void:
+	var mesh: Mesh = _mesh(asset)
+	if mesh == null or xforms.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in range(xforms.size()):
+		mm.set_instance_transform(i, xforms[i])
+	var inst := MultiMeshInstance3D.new()
+	inst.name = "Village_" + asset
+	inst.multimesh = mm
+	add_child(inst)
 
 
+func _mesh(asset: String) -> Mesh:
+	var packed: PackedScene = _scene(asset)
+	if packed == null:
+		return null
+	var node: Node = packed.instantiate()
+	var found: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
+	var mesh: Mesh = (found[0] as MeshInstance3D).mesh if not found.is_empty() else null
+	node.free()
+	return mesh
+
+
+## Village assets first, then the dungeon kit (the campfire).
+func _scene(asset: String) -> PackedScene:
+	if _scenes.has(asset):
+		return _scenes[asset]
+	var packed: PackedScene = null
+	for dir in [VILLAGE_DIR, KIT_DIR]:
+		var path: String = str(dir) + asset + ".glb"
+		if ResourceLoader.exists(path):
+			packed = load(path) as PackedScene
+			break
+	if packed == null:
+		DebugLogger.log_warn("missing village asset: %s" % asset, "Hub")
+	_scenes[asset] = packed
+	return packed
+
+
+## Late-afternoon daylight: a warm sun with shadows, a sky-blue background.
+func _setup_environment() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.55, 0.68, 0.82)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.62, 0.66, 0.74)
+	env.ambient_light_energy = 0.9
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation = Vector3(deg_to_rad(-50.0), deg_to_rad(35.0), 0.0)
+	sun.light_color = Color(1.0, 0.9, 0.75)
+	sun.light_energy = 1.3
+	sun.shadow_enabled = true
+	add_child(sun)
+
+
+func _setup_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	_gold_label = Label.new()
+	_gold_label.position = Vector2(16.0, 16.0)
+	_gold_label.add_theme_font_size_override("font_size", 20)
+	_gold_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	layer.add_child(_gold_label)
+	_prompt = _bottom_label(-70.0, Color(1.0, 1.0, 0.85))
+	_prompt.visible = false
+	layer.add_child(_prompt)
+	_toast = _bottom_label(-110.0, Color(1.0, 0.92, 0.7))
+	layer.add_child(_toast)
+	_toast_timer = Timer.new()
+	_toast_timer.one_shot = true
+	_toast_timer.wait_time = 3.0
+	_toast_timer.timeout.connect(func() -> void: _toast.text = "")
+	add_child(_toast_timer)
+
+
+func _bottom_label(top: float, color: Color) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_color_override("font_color", color)
+	label.set_anchor(SIDE_LEFT, 0.5)
+	label.set_anchor(SIDE_RIGHT, 0.5)
+	label.set_anchor(SIDE_TOP, 1.0)
+	label.set_anchor(SIDE_BOTTOM, 1.0)
+	label.set_offset(SIDE_LEFT, -260.0)
+	label.set_offset(SIDE_RIGHT, 260.0)
+	label.set_offset(SIDE_TOP, top)
+	label.set_offset(SIDE_BOTTOM, top + 30.0)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
+
+
+func show_toast(text: String) -> void:
+	_toast.text = text
+	_toast_timer.start()
+
+
+func _refresh_gold() -> void:
+	if _gold_label:
+		_gold_label.text = "Gold: %d" % GameManager.gold

@@ -10,21 +10,13 @@ const _RoomInstance        = preload("res://scenes/dungeon_world/room_instance.t
 const _DungeonCombatBridge = preload("res://scenes/dungeon_world/dungeon_combat_bridge.gd")
 const _QuestTracker        = preload("res://scenes/dungeon_world/dungeon_quest_tracker.gd")
 const _GameMenuScene       = preload("res://scenes/menus/game_menu.tscn")
+const _FollowCamera        = preload("res://scenes/dungeon_world/follow_camera.gd")
 const _LootGen             = preload("res://scripts/systems/loot/loot_generator.gd")
 const _RoomPanel           = preload("res://scenes/dungeon_world/dungeon_room_panel.gd")
 const _CACHE_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_cache.tres")
 const _VAULT_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_vault.tres")
 
 const ROOM_SIZE       := 24.0
-## Third-person follow camera (decision 2026-12-19-third-person-everywhere):
-## it orbits a pivot at the leader's shoulders, CAM_DISTANCE behind, at the
-## view's yaw and pitch, and is pulled in front of any wall between them.
-const CAM_PIVOT_HEIGHT := 1.6
-const CAM_DISTANCE     := 5.0
-## Gap kept between the camera and the wall it was pulled in front of.
-const CAM_WALL_MARGIN  := 0.3
-## Party models closer than this to the camera (ground plane) are hidden.
-const CAM_HIDE_MODEL_RADIUS := 1.0
 const INTERACT_RADIUS := 5.0
 
 ## Shrine blessing pool. Each entry: {key, value, text}.
@@ -96,6 +88,8 @@ var _quest_id:           String      = ""
 var _mission_id:         String      = ""
 var _quest_tracker:      Control     = null
 var _game_menu:          CanvasLayer = null
+## Third-person camera placement (follow_camera.gd).
+var _follow_cam = _FollowCamera.new()
 ## Shrine modifiers active for this dungeon run. Passed to every combat via the bridge.
 var _dungeon_modifiers: Dictionary  = {
 	"atk_mult":     1.0,
@@ -331,61 +325,20 @@ func _setup_camera() -> void:
 
 
 func _sync_follow_camera() -> void:
-	## Put the camera behind the party leader (third person).
-	##
-	## The camera stays a sibling of the player rather than becoming its child:
-	## dungeon_combat_bridge holds a reference to this node and tweens it for
-	## the combat transition, which reparenting would break. Driving position
-	## and rotation each frame keeps that contract.
+	## Put the camera behind the party leader (third person, follow_camera.gd).
 	if not _player:
 		return
-	var yaw: float = _player.global_rotation.y
-	var pitch: float = _player.look_pitch
-	var pivot: Vector3 = _player.global_position + Vector3(0.0, CAM_PIVOT_HEIGHT, 0.0)
-	var distance: float = _camera_distance_to_wall(pivot, follow_camera_offset(yaw, pitch, CAM_DISTANCE))
-	_camera.global_position = pivot + follow_camera_offset(yaw, pitch, distance)
-	_camera.global_rotation = Vector3(pitch, yaw, 0.0)
-	# Backed against a wall the camera can sit inside a party model: hide it.
-	_player.hide_models_near(_camera.global_position, CAM_HIDE_MODEL_RADIUS)
+	_follow_cam.sync(_camera, _player)
 
 
 ## Moves the leader to pos and lines the followers up behind it, so the
 ## party does not stand stacked on one spot after a spawn or a jump.
 func _place_party(pos: Vector3) -> void:
-	_player.position = pos  # teleport_party keeps the current height
-
+	# Set the height first: teleport_party keeps the current Y.
+	_player.position = pos
 	_player.teleport_party(pos, -_player.global_transform.basis.z)
 
 
-## Offset from the pivot to the camera: `distance` behind the view direction
-## given by yaw and pitch (a negative pitch looks down, so the camera rises).
-static func follow_camera_offset(yaw: float, pitch: float, distance: float) -> Vector3:
-	return Basis.from_euler(Vector3(pitch, yaw, 0.0)) * Vector3(0.0, 0.0, distance)
-
-
-## How far behind the pivot the camera can sit before a wall: CAM_DISTANCE
-## when the line is clear, otherwise CAM_WALL_MARGIN short of the hit. It
-## never goes past the hit: with the party flat against a wall the camera
-## comes to the leader's head (its model is then hidden).
-func _camera_distance_to_wall(pivot: Vector3, full_offset: Vector3) -> float:
-	var world: World3D = get_world_3d()
-	if world == null:
-		return CAM_DISTANCE
-	if _camera_ray == null:
-		_camera_ray = PhysicsRayQueryParameters3D.new()
-		_camera_ray.collision_mask = 1  # "world": room bodies and door barriers
-		_camera_ray.exclude = [_player.get_rid()]
-	_camera_ray.from = pivot
-	_camera_ray.to = pivot + full_offset
-	var hit: Dictionary = world.direct_space_state.intersect_ray(_camera_ray)
-	if hit.is_empty():
-		return CAM_DISTANCE
-	var hit_pos: Vector3 = hit["position"]
-	return clampf(pivot.distance_to(hit_pos) - CAM_WALL_MARGIN, 0.0, CAM_DISTANCE)
-
-
-## Reused every frame by _camera_distance_to_wall.
-var _camera_ray: PhysicsRayQueryParameters3D = null
 var _environment: Environment = null
 
 func _setup_environment() -> void:
