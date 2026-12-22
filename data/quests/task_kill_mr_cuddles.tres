@@ -17,7 +17,6 @@ display_name = "Kill Mr. Cuddles"
 description = "A minotaur — inexplicably named Mr. Cuddles by the stable hands — has taken up residence in the manor gardens. It is not cuddly. Remove it."
 objectives = [SubResource("obj_boss")]
 reward_gold = 40
-reward_xp = 30
 quest_giver_npc_id = ""
 turn_in_npc_id = ""
 is_main_quest = false

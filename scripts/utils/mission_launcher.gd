@@ -122,7 +122,6 @@ static func build_dungeon_scene_data(mission: MissionData, run_id: String) -> Di
 ## What changes when the party leaves a mission dungeon. Returns:
 ##   - "complete": bool     mark the mission complete now
 ##   - "gold_awarded": int  gold to add
-##   - "xp_awarded": int    XP to record
 ## Rewards are paid once: a mission already in `already_completed` (replayed)
 ## gives nothing. Pure, so it is unit-testable.
 static func compute_outcome(
@@ -130,7 +129,7 @@ static func compute_outcome(
 	boss_defeated: bool,
 	already_completed: Array,
 ) -> Dictionary:
-	var none: Dictionary = {"complete": false, "gold_awarded": 0, "xp_awarded": 0}
+	var none: Dictionary = {"complete": false, "gold_awarded": 0}
 	if mission == null or not boss_defeated:
 		return none
 	if mission.id in already_completed:
@@ -138,12 +137,11 @@ static func compute_outcome(
 	return {
 		"complete": true,
 		"gold_awarded": maxi(mission.gold_reward, 0),
-		"xp_awarded": maxi(mission.xp_reward, 0),
 	}
 
 
-## Applies compute_outcome() to GameManager: completion, gold, and the XP as
-## the story flag "mission_<id>_xp_awarded" (XP and levels are not wired yet).
+## Applies compute_outcome() to GameManager: completion and gold. There is no
+## XP (docs/decisions/2026-12-21-no-xp-progression-by-gold.md).
 ## Returns the outcome it applied.
 static func finish_mission(mission_id: String, boss_defeated: bool) -> Dictionary:
 	var mission: MissionData = MissionDatabase.get_mission(mission_id)
@@ -154,8 +152,6 @@ static func finish_mission(mission_id: String, boss_defeated: bool) -> Dictionar
 	GameManager.mark_mission_complete(mission.id)
 	if outcome.gold_awarded > 0:
 		GameManager.add_gold(outcome.gold_awarded)
-	if outcome.xp_awarded > 0:
-		GameManager.set_flag("mission_%s_xp_awarded" % mission.id, outcome.xp_awarded)
-	DebugLogger.log_info("[MissionLauncher] Mission '%s' complete (gold=%d, xp=%d)" % [
-		mission.id, outcome.gold_awarded, outcome.xp_awarded], "MissionLauncher")
+	DebugLogger.log_info("[MissionLauncher] Mission '%s' complete (gold=%d)" % [
+		mission.id, outcome.gold_awarded], "MissionLauncher")
 	return outcome

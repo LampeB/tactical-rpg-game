@@ -995,6 +995,15 @@ static func is_boss_defeated(rooms: Array, cleared: Dictionary) -> bool:
 	return true
 
 
+## True when `rooms` holds at least one BOSS room. Static for unit testing.
+static func has_boss_room(rooms: Array) -> bool:
+	for i in range(rooms.size()):
+		var rd: RoomData = rooms[i]
+		if rd.room_type == Enums.RoomType.BOSS:
+			return true
+	return false
+
+
 ## True when every COMBAT/BOSS room and every embedded combat cell (in ANY
 ## room) is in `cleared` — drives KILL_ALL quest objectives via
 ## EventBus.dungeon_completed. A dungeon with no combat content is trivially
@@ -1025,8 +1034,10 @@ func _open_exit_panel() -> void:
 
 func _do_exit_leave() -> void:
 	if not _mission_id.is_empty():
+		# A mission pays only for a beaten boss: no data or no BOSS room pays nothing.
 		var rooms: Array = _dungeon_data.rooms if _dungeon_data else []
-		MissionLauncher.finish_mission(_mission_id, is_boss_defeated(rooms, _cleared_rooms))
+		var boss_beaten: bool = has_boss_room(rooms) and is_boss_defeated(rooms, _cleared_rooms)
+		MissionLauncher.finish_mission(_mission_id, boss_beaten)
 		_mission_id = ""
 	SceneManager.pop_scene()
 

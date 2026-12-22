@@ -84,12 +84,10 @@ func _build_view() -> void:
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	left.add_child(name_lbl)
 
-	# Class + Level
-	var unlocked_count: int = GameManager.party.get_unlocked_passives(_current_character_id).size() if GameManager.party else 0
-	var level: int = unlocked_count + 1
+	# Class (no hero level: docs/decisions/2026-12-21-no-xp-progression-by-gold.md)
 	var char_class: String = char_data.character_class if not char_data.character_class.is_empty() else "Adventurer"
 	var class_lbl := Label.new()
-	class_lbl.text = "%s  —  Level %d" % [char_class, level]
+	class_lbl.text = char_class
 	class_lbl.add_theme_font_size_override("font_size", 15)
 	class_lbl.add_theme_color_override("font_color", DesignTokens.INK_3)
 	class_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

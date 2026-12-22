@@ -187,7 +187,6 @@ func complete_quest(quest_id: String) -> void:
 	# Determine rewards from current phase or root
 	var phase: QuestPhaseData = _get_current_phase(quest)
 	var gold: int  = phase.reward_gold  if phase else quest.reward_gold
-	var xp: int    = phase.reward_xp    if phase else quest.reward_xp
 	var items: Array = phase.reward_items if phase else quest.reward_items
 
 	if gold > 0:
@@ -196,10 +195,6 @@ func complete_quest(quest_id: String) -> void:
 		var item: ItemData = items[i]
 		if not GameManager.party.add_to_stash(item):
 			DebugLogger.log_warn("Stash full, quest reward lost: %s" % item.display_name, "QuestManager")
-	if xp > 0:
-		var phase_idx: int = _get_current_phase_idx(quest_id)
-		var xp_key: String = "quest_%s_xp_%d" % [quest_id, phase_idx] if phase else "quest_%s_xp_awarded" % quest_id
-		GameManager.set_flag(xp_key, xp)
 
 	# Consume quest items for COLLECT objectives
 	if GameManager.party:

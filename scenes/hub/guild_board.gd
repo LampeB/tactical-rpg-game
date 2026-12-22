@@ -338,7 +338,7 @@ func _refresh_detail() -> void:
 		UIThemes.style_label(obj_lbl, Constants.FONT_SIZE_SMALL, Constants.COLOR_TEXT_PRIMARY)
 		row.add_child(obj_lbl)
 
-	if quest.reward_gold > 0 or quest.reward_xp > 0 or not quest.reward_items.is_empty():
+	if quest.reward_gold > 0 or not quest.reward_items.is_empty():
 		_detail_panel.add_child(HSeparator.new())
 		var rew_header := Label.new()
 		rew_header.text = "Rewards"
@@ -350,12 +350,6 @@ func _refresh_detail() -> void:
 			gold_lbl.text = "%d Gold" % quest.reward_gold
 			UIThemes.style_label(gold_lbl, Constants.FONT_SIZE_SMALL, Constants.COLOR_TEXT_IMPORTANT)
 			_detail_panel.add_child(gold_lbl)
-
-		if quest.reward_xp > 0:
-			var xp_lbl := Label.new()
-			xp_lbl.text = "%d XP" % quest.reward_xp
-			UIThemes.style_label(xp_lbl, Constants.FONT_SIZE_SMALL, Constants.COLOR_TEXT_EMPHASIS)
-			_detail_panel.add_child(xp_lbl)
 
 		for i in range(quest.reward_items.size()):
 			var item: ItemData = quest.reward_items[i]

@@ -12,5 +12,4 @@ encounter_path = "res://data/encounters/encounter_bandits.tres"
 enemy_count_min = 2
 enemy_count_max = 4
 gold_reward = 50
-xp_reward = 100
 dungeon_template = "bandit_toll"

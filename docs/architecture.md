@@ -11,7 +11,8 @@ Where this page and those two disagree, they win.
 
 - **Loop (alpha target)**: main menu → hub (menu scene) → mission board →
   briefing → 3D dungeon world → turn-based combat, 4 heroes against N →
-  loot, XP → back to the hub, save.
+  loot, gold → back to the hub, save. No XP: progression is bought with gold
+  ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)).
 - **Loop (today)**: main menu → hub → guild board (accept a quest or task) →
   travel map → 3D dungeon world → combat in rooms → back to the hub. The
   mission board is not linked from the hub (no button since 2026-10-26).
@@ -78,7 +79,7 @@ hub opens it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
    loot after each victory.
 6. **Boss** — the last room fights the mission's encounter; beating it
    unseals the exit.
-7. **Leave** — mission marked complete, gold paid and XP recorded once, back
+7. **Leave** — mission marked complete, gold paid once, back
    to the mission board.
 
 The hub also has a Guild Board (quests and repeatable tasks), a Travel Map
@@ -226,7 +227,7 @@ graph TD
 2. Briefing Start → `MissionLauncher.build_dungeon(mission, run_id)` generates the mission's dungeon (template rooms, mission encounter as the boss)
 3. `DungeonManager.register_generated_dungeon(dungeon)`
 4. `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id, quest_id: "", mission_id})`
-5. Boss cleared → exit opens → Leave → `MissionLauncher.finish_mission(mission_id, true)` (completion, gold, XP flag)
+5. Boss cleared → exit opens → Leave → `MissionLauncher.finish_mission(mission_id, true)` (completion, gold)
 6. Pop: dungeon → mission board (refreshed) → hub
 
 See [hub-and-missions.md](hub-and-missions.md#mission-loop).

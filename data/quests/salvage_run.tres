@@ -24,7 +24,6 @@ display_name = "Salvage Run"
 description = "Old ruins hold scrap metal the smiths can reuse — but something still guards the site. Clear it out and bring back what you can carry."
 objectives = [SubResource("obj_collect_scrap"), SubResource("obj_kill_all_guards")]
 reward_gold = 45
-reward_xp = 30
 quest_giver_npc_id = ""
 turn_in_npc_id = ""
 is_main_quest = false

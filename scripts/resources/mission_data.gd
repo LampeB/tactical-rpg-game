@@ -11,7 +11,8 @@ extends Resource
 @export_multiline var summary: String = ""
 
 @export_group("Difficulty")
-## Hint shown to the player; doesn't directly affect generation yet.
+## Difficulty hint shown as "Difficulty N" (there are no hero levels).
+## Does not affect generation.
 @export_range(1, 20) var recommended_level: int = 1
 ## Boss encounter: an EncounterData .tres under res://data/encounters/. It
 ## becomes the BOSS room of the mission's dungeon; beating it opens the exit.
@@ -28,8 +29,6 @@ extends Resource
 
 @export_group("Rewards")
 ## Gold given once, when the mission is first completed (on top of the gold
-## the dungeon's fights drop).
+## the dungeon's fights drop). There is no XP: progression is bought with
+## gold (docs/decisions/2026-12-21-no-xp-progression-by-gold.md).
 @export var gold_reward: int = 0
-## XP given once, when the mission is first completed. Stored as the story
-## flag "mission_<id>_xp_awarded" until XP and levels exist (alpha Phase 3).
-@export var xp_reward: int = 0

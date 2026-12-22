@@ -17,7 +17,6 @@ display_name = "Gather Moonberries"
 description = "The herbalists' guild needs moonberries — pale, luminescent berries that grow deep in the forest undergrowth. Bring back five and they'll make it worth your while."
 objectives = [SubResource("obj_collect_moonberries")]
 reward_gold = 30
-reward_xp = 20
 quest_giver_npc_id = ""
 turn_in_npc_id = ""
 is_main_quest = false

@@ -1,6 +1,6 @@
 extends Control
 ## Mission briefing — shown after selecting a mission on the Mission Board.
-## Displays full description, recommended level, enemy roster, and rewards.
+## Displays full description, difficulty, boss roster, and rewards.
 ## "Start Mission" generates the mission's dungeon and enters it (this screen
 ## is replaced, so leaving the dungeon returns to the Mission Board); "Back"
 ## returns to the Mission Board.
@@ -36,7 +36,7 @@ func _refresh() -> void:
 		return
 
 	_title.text = _mission.display_name
-	_level_label.text = "Recommended level: %d" % _mission.recommended_level
+	_level_label.text = "Difficulty: %d" % _mission.recommended_level
 	_summary_label.text = _mission.summary if _mission.summary != "" else "(No briefing text)"
 
 	# Enemy roster preview — counts duplicates so "wolf, wolf" reads "Wolf x2"
@@ -45,8 +45,6 @@ func _refresh() -> void:
 	var reward_lines: Array[String] = []
 	if _mission.gold_reward > 0:
 		reward_lines.append("• %d gold" % _mission.gold_reward)
-	if _mission.xp_reward > 0:
-		reward_lines.append("• %d xp" % _mission.xp_reward)
 	if reward_lines.is_empty():
 		reward_lines.append("• (no rewards)")
 	elif GameManager.is_mission_complete(_mission.id):
@@ -59,8 +57,10 @@ func _refresh() -> void:
 
 func _format_enemy_roster(mission: MissionData) -> String:
 	## Returns a multi-line "Enemy x N" preview of the mission's encounter.
-	if mission.encounter_path == "" or not ResourceLoader.exists(mission.encounter_path):
-		return "Random %d-%d enemies" % [mission.enemy_count_min, mission.enemy_count_max]
+	if mission.encounter_path == "":
+		return "(no boss set)"
+	if not ResourceLoader.exists(mission.encounter_path):
+		return "(boss file missing)"
 	var enc: Resource = load(mission.encounter_path)
 	if not (enc is EncounterData):
 		return "Unknown encounter"

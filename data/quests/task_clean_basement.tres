@@ -17,7 +17,6 @@ display_name = "Clean the Basement"
 description = "The guild needs someone to clear out the vermin — slimes and wolves have overrun the storage basement. No survivors."
 objectives = [SubResource("obj_kill_all")]
 reward_gold = 20
-reward_xp = 15
 quest_giver_npc_id = ""
 turn_in_npc_id = ""
 is_main_quest = false

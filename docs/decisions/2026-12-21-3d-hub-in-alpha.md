@@ -1,5 +1,8 @@
 # Walkable 3D hub in the alpha; missions launch their dungeon
 
+> The "XP and levels" step of the Phase 3 order below was dropped the same
+> day: [2026-12-21-no-xp-progression-by-gold.md](2026-12-21-no-xp-progression-by-gold.md).
+
 - **Date**: 2026-12-21
 - **Decided by**: Thomas, in the Phase 3 thread: "le hub en texte c'était un
   truc en attendant d'avoir de quoi faire un vrai hub 3D dans lequel on se
