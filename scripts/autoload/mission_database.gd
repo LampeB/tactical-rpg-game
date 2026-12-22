@@ -30,6 +30,7 @@ func get_all() -> Array:
 
 
 ## Missions the board offers to start: unlocked and not completed yet.
+## Unlocks read GameManager.completed_missions; pass that same list.
 func get_available(completed_ids: Array[String]) -> Array:
 	var result: Array = []
 	var all_missions: Array = _missions.values()
@@ -41,8 +42,11 @@ func get_available(completed_ids: Array[String]) -> Array:
 
 
 ## True when every required mission is completed and every unlock condition
-## passes (docs/hub-and-missions.md, "Unlock conditions").
+## passes (docs/hub-and-missions.md, "Unlock conditions"). A completed
+## mission stays unlocked, so it can always be replayed.
 func is_unlocked(mission: MissionData) -> bool:
+	if GameManager.is_mission_complete(mission.id):
+		return true
 	return get_missing_requirements(mission).is_empty() \
 		and DungeonManager.check_all_conditions(mission.unlock_conditions)
 

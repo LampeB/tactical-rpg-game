@@ -32,7 +32,8 @@ extends Resource
 ## board. Empty = available from the start. See docs/hub-and-missions.md.
 @export var required_missions: Array[String] = []
 ## Extra gates (story flags, clues), all required. Checked with
-## DungeonManager.check_condition, like dungeon events.
+## DungeonManager.check_condition, like dungeon events. Use STORY_FLAG or
+## HAS_CLUE: ROOM_VISITED needs an open dungeon, so it never passes in the hub.
 @export var unlock_conditions: Array[UnlockCondition] = []
 
 @export_group("Rewards")

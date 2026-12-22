@@ -43,6 +43,13 @@ func test_required_mission_locks_until_completed() -> void:
 	assert_eq(MissionDatabase.get_lock_reason(m), "")
 
 
+func test_completed_mission_stays_unlocked() -> void:
+	# Older saves could finish a later mission first: it stays replayable.
+	var hard: MissionData = MissionDatabase.get_mission("mission_hard_01")
+	GameManager.mark_mission_complete("mission_hard_01")
+	assert_true(MissionDatabase.is_unlocked(hard))
+
+
 func test_unknown_required_mission_shows_its_id() -> void:
 	var m: MissionData = _mission("x", ["no_such_mission"] as Array[String])
 	assert_eq(MissionDatabase.get_missing_requirements(m), ["no_such_mission"] as Array[String])

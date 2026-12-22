@@ -254,7 +254,6 @@ Leaving any other way (game menu, party wipe) pays nothing.
 paid once: replaying a completed mission pays nothing beyond the gold its fights
 drop.
 
-
 ## Unlock conditions
 
 A mission is unlocked when both hold (`MissionDatabase.is_unlocked`):
@@ -263,7 +262,11 @@ A mission is unlocked when both hold (`MissionDatabase.is_unlocked`):
   `GameManager.completed_missions`;
 - every `UnlockCondition` in `MissionData.unlock_conditions` passes
   (`DungeonManager.check_all_conditions`, the same story-flag / clue checks
-  as dungeon events).
+  as dungeon events). Use `STORY_FLAG` or `HAS_CLUE`; `ROOM_VISITED` needs an
+  open dungeon and never passes in the hub.
+
+A completed mission always counts as unlocked, so it stays replayable (and
+older saves where a later mission was done first keep it open).
 
 The board shows a locked mission greyed with "Complete first: <names>" or
 "Not available yet"; the briefing's Start stays disabled for a locked

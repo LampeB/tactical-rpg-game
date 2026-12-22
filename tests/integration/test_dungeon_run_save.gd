@@ -113,6 +113,20 @@ func test_resume_puts_the_party_back_with_its_progress() -> void:
 	assert_eq(GameManager.gold, gold_before + _mission.gold_reward)
 
 
+func test_resume_outside_the_saved_room_falls_back_to_its_centre() -> void:
+	# An edited template can move the saved room: the party must not stand
+	# outside every floor.
+	var dw: Node3D = await _open_world("run_moved", 8)
+	var junction: RoomData = _room_of_type(dw._dungeon_data, Enums.RoomType.JUNCTION)
+	var run: Dictionary = dw.snapshot_run()
+	run["current_room_id"] = junction.id
+	run["player_position"] = [9999.0, 1.0, 9999.0]
+	dw.apply_run_state(run)
+	assert_eq(dw._current_room_id, junction.id)
+	assert_true(dw._current_cell.x >= 0, "inside the saved room")
+	assert_almost_eq(dw._player.position.x, dw._room_world_pos(junction.id).x, 0.01)
+
+
 func test_authored_dungeon_resumes_without_a_recipe() -> void:
 	var dw: Node3D = DungeonWorldScene.instantiate()
 	add_child_autofree(dw)

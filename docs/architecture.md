@@ -105,7 +105,7 @@ Registered in `project.godot`, always available globally. 23 in total (order mat
 | InputManager | `scripts/autoload/input_manager.gd` | Custom keybinding persistence |
 | UIColors | `scripts/autoload/ui_colors.gd` | Centralized UI color palette |
 | NpcDatabase | `scripts/autoload/npc_database.gd` | Scans `data/npcs/` |
-| MissionDatabase | `scripts/autoload/mission_database.gd` | Scans `data/missions/` — index by ID, filter by completed missions |
+| MissionDatabase | `scripts/autoload/mission_database.gd` | Scans `data/missions/` — index by ID; unlocks (`is_unlocked`) and available missions |
 | ShopDatabase | `scripts/autoload/shop_database.gd` | Scans `data/shops/` |
 | ChestDatabase | `scripts/autoload/chest_database.gd` | Scans `data/chests/` |
 | QuestManager | `scripts/autoload/quest_manager.gd` | Scans `data/quests/`, tracks quest state via story flags, auto-updates objectives |
