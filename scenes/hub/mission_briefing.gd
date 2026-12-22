@@ -52,7 +52,9 @@ func _refresh() -> void:
 		reward_lines = ["• Already claimed"]
 	_rewards_label.text = "\n".join(reward_lines)
 
-	_start_button.disabled = not MissionLauncher.can_launch(_mission)
+	# Locked missions are disabled on the board; this guards other callers.
+	_start_button.disabled = not MissionLauncher.can_launch(_mission) \
+		or not MissionDatabase.is_unlocked(_mission)
 
 
 func _format_enemy_roster(mission: MissionData) -> String:

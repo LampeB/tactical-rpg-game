@@ -217,7 +217,8 @@ mission board → briefing → Start → mission dungeon → boss room → exit 
 1. The mission board (`scenes/hub/mission_board.gd`) lists every
    `MissionData` from `MissionDatabase` (indexed from `data/missions/`), sorted by `recommended_level` (shown as "Difficulty"), with
    `[Done]` on completed ones. Completed missions stay listed and can be
-   replayed. No unlock conditions yet (alpha Phase 3).
+   replayed. Locked missions stay listed, disabled, as `[Locked]` with what
+   unlocks them (see [Unlock conditions](#unlock-conditions)).
 2. Clicking a mission pushes the briefing with `{"mission": mission}`.
 3. Briefing Start (disabled when `MissionLauncher.can_launch(mission)` is
    false):
@@ -252,6 +253,27 @@ Leaving any other way (game menu, party wipe) pays nothing.
 ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)). Rewards are
 paid once: replaying a completed mission pays nothing beyond the gold its fights
 drop.
+
+
+## Unlock conditions
+
+A mission is unlocked when both hold (`MissionDatabase.is_unlocked`):
+
+- every id in `MissionData.required_missions` is in
+  `GameManager.completed_missions`;
+- every `UnlockCondition` in `MissionData.unlock_conditions` passes
+  (`DungeonManager.check_all_conditions`, the same story-flag / clue checks
+  as dungeon events).
+
+The board shows a locked mission greyed with "Complete first: <names>" or
+"Not available yet"; the briefing's Start stays disabled for a locked
+mission. `MissionDatabase.get_available(completed)` returns the unlocked,
+not yet completed missions. Unlocks are derived from `completed_missions`
+and story flags, so the save format does not change.
+
+Alpha data (placeholder chain, 2026-12-22): Wolves at the Edge is open from
+the start, Bandit Camp Raid needs it, The Beast in the Woods needs Bandit
+Camp Raid.
 
 ## Mission briefing
 
@@ -351,3 +373,4 @@ hall.
 - **2026-12-20** — Battle background: VoxelGen hall instead of the forest clearing.
 - **2026-12-21** — Mission loop: a mission generates its own dungeon (`dungeon_template`) with its encounter as the boss, and pays gold and XP once when the party leaves after the boss. No mission board button in the menu hub: the walkable 3D hub will open it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
 - **2026-12-21** — No XP: `reward_xp` / `xp_reward` removed from quests, quest phases and missions; rewards are gold and items ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)). The mission board reads `MissionDatabase`.
+- **2026-12-22** — Mission unlock conditions: `required_missions`, `unlock_conditions`; the 3 missions form a chain.

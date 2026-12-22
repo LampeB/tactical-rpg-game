@@ -1563,6 +1563,11 @@ func apply_run_state(run: Dictionary) -> void:
 	_prev_room_id = ""
 	var rd: RoomData = _find_room(room_id)
 	_current_cell = room_cell_at(rd.grid_position, rd.footprint, _player.position.x, _player.position.z)
+	if _current_cell.x < 0:
+		# The layout changed since the save (edited template): stand in the
+		# saved room rather than outside every floor.
+		_player.position = _room_world_pos(room_id) + Vector3(0.0, 1.0, 0.0)
+		_current_cell = room_cell_at(rd.grid_position, rd.footprint, _player.position.x, _player.position.z)
 	_reveal_room(room_id)
 	_minimap.reveal_room(room_id)
 	_minimap.set_current_room(room_id)

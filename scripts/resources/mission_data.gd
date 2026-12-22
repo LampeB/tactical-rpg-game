@@ -27,6 +27,14 @@ extends Resource
 ## without .tres). Each run generates a fresh dungeon from it.
 @export var dungeon_template: String = ""
 
+@export_group("Unlock")
+## Missions that must be completed before this one shows as available on the
+## board. Empty = available from the start. See docs/hub-and-missions.md.
+@export var required_missions: Array[String] = []
+## Extra gates (story flags, clues), all required. Checked with
+## DungeonManager.check_condition, like dungeon events.
+@export var unlock_conditions: Array[UnlockCondition] = []
+
 @export_group("Rewards")
 ## Gold given once, when the mission is first completed (on top of the gold
 ## the dungeon's fights drop). There is no XP: progression is bought with
