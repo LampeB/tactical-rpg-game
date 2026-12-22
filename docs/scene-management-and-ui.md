@@ -150,17 +150,17 @@ Centralized scene background colors: `BG_MAIN_MENU`, `BG_CHARACTER_HUB`,
 | --- | --- | --- |
 | Main Menu | Entry point | — |
 | Hub | replace from main menu (New Game / Continue / Load) | — |
-| Mission Board | no in-game entry yet: run `mission_board.tscn` with F6 until the walkable 3D hub opens it | — |
-| Guild Board | push from hub (Guild button) | — |
+| Mission Board | push from hub (notice board station) | — |
+| Guild Board | push from hub (guild board station) | — |
 | Dungeon world | push from the travel map (after accepting on the guild board), or replaces the mission briefing | `{dungeon_id, quest_id}`, plus `mission_id` from a briefing |
-| Travel Map | push from hub (Map button) | — |
-| Journal | push from hub (Quest Log button) | — |
+| Travel Map | push from hub (signpost station) | — |
+| Journal | no in-game entry (the quest log is the Quests tab of the Esc menu) | — |
 | Mission Briefing | push from mission board | `{mission}` |
 | Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |
 | Loot | push from battle or from the dungeon world after a victory | `{loot_items, grid_template}` |
-| Character Stats / Party | push from hub (Party button) | — |
-| Shop | push from hub (Merchant button) | `{shop_id}` |
-| Crafting | push from hub (Blacksmith button) | `{station_id}` |
+| Character Stats / Party | push from hub (campfire station) | — |
+| Shop | push from hub (market stall station) | `{shop_id}` |
+| Crafting | push from hub (forge station) | `{station_id}` |
 | Save/Load | push from main menu | `{mode: "save"/"load"}` |
 | Passive Tree / Skill Tree | push from character stats | — |
 | Settings | push from main menu | — |

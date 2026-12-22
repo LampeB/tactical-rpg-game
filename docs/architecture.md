@@ -34,7 +34,7 @@ Where this page and those two disagree, they win.
   ([decision](decisions/2026-12-20-voxelgen-only.md)): the old `.vox`
   pipeline, the vendor 3D packs and the forest battle background are gone.
   VoxelGen models live in `assets/voxelgen/` (`characters/`, `enemies/`,
-  `kit/`) and are loaded by `scripts/utils/voxelgen_model.gd`
+  `kit/`, `village/` for the hub) and are loaded by `scripts/utils/voxelgen_model.gd`
   (`VoxelGenModel`), which renames the parts to the battle names and flags the
   model as a pose rig. `CSGCharacterFactory` maps heroes and enemies to their
   glb (all 13 enemies have one; a future enemy without one shows a grey
@@ -66,12 +66,12 @@ The game is a turn-based, hub-based RPG. Three architectural principles run thro
 
 ## Mission loop
 
-The mission board has no hub button: open it directly until the walkable 3D
-hub opens it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
+The mission board is a station of the walkable 3D hub
+([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
 
 1. **Main Menu** — New Game / Continue / Load Game / Settings.
-2. **Hub** — a `Control` menu scene (`scenes/hub/hub.tscn`); see
-   [hub-and-missions.md](hub-and-missions.md) for its buttons.
+2. **Hub** — a walkable outdoor village (`scenes/hub/hub.tscn`, Node3D); see
+   [hub-and-missions.md](hub-and-missions.md#3d-hub) for its stations.
 3. **Mission Board** — list of missions, click → briefing.
 4. **Mission Briefing** — preview boss + rewards → Start.
 5. **Mission dungeon** — a procedural dungeon from the mission's template,
@@ -122,7 +122,7 @@ Registered in `project.godot`, always available globally. 23 in total (order mat
 ```text
 res://
 ├── assets/                        # Visual + audio assets
-│   ├── voxelgen/                  # .glb exported by VoxelGen: characters/, enemies/, kit/ (the only 3D art)
+│   ├── voxelgen/                  # .glb exported by VoxelGen: characters/, enemies/, kit/, village/ (the only 3D art)
 │   ├── sprites/                   # Item icons, UI icons, status effect icons
 │   └── audio/                     # Music + SFX
 ├── data/                          # All game data (.tres resources)
@@ -219,11 +219,11 @@ graph TD
 3. Adds starter items to stash, sets starting gold (`Constants.STARTING_GOLD`)
 4. Resets `completed_missions` to empty
 5. `SceneManager.clear_stack()` + `SceneManager.replace_scene("res://scenes/hub/hub.tscn")`
-6. No starter weapon is auto-equipped (the hub helper for it is dead code)
+6. No starter weapon is auto-equipped
 
 ### Launching a mission
 
-1. Mission Board (opened directly; no hub button until the 3D hub) → click mission → push briefing
+1. Mission Board (hub notice board station) → click mission → push briefing
 2. Briefing Start → `MissionLauncher.build_dungeon(mission, run_id)` generates the mission's dungeon (template rooms, mission encounter as the boss)
 3. `DungeonManager.register_generated_dungeon(dungeon)`
 4. `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id, quest_id: "", mission_id})`

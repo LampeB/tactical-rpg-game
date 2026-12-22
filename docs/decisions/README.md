@@ -20,3 +20,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-21 | [No XP: everything is bought with gold, heroes grow through their backpack](2026-12-21-no-xp-progression-by-gold.md) |
 | 2026-12-22 | [Fail fast: no PR on hold, fix forward](2026-12-22-fail-fast-no-held-pr.md) |
 | 2026-12-22 | [Loading a save made in a dungeon resumes it, in the same room](2026-12-22-load-resumes-dungeon.md) |
+| 2026-12-22 | [The 3D hub is an outdoor village](2026-12-22-hub-outdoor-village.md) |

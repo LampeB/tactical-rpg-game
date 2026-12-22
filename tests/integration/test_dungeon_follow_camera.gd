@@ -3,7 +3,7 @@ extends GutTest
 ## (docs/dungeon-world-system.md, "Third-person navigation").
 
 const DungeonWorldScene = preload("res://scenes/dungeon_world/dungeon_world.tscn")
-const _DungeonWorld = preload("res://scenes/dungeon_world/dungeon_world.gd")
+const _FollowCamera = preload("res://scenes/dungeon_world/follow_camera.gd")
 const _MissionLauncher = preload("res://scripts/utils/mission_launcher.gd")
 const RoomInstance = preload("res://scenes/dungeon_world/room_instance.gd")
 
@@ -27,23 +27,23 @@ func after_each() -> void:
 
 
 func _pivot() -> Vector3:
-	return _dw._player.global_position + Vector3(0.0, _DungeonWorld.CAM_PIVOT_HEIGHT, 0.0)
+	return _dw._player.global_position + Vector3(0.0, _FollowCamera.PIVOT_HEIGHT, 0.0)
 
 
 func test_offset_is_behind_and_above_when_looking_down() -> void:
-	var flat: Vector3 = _DungeonWorld.follow_camera_offset(0.0, 0.0, 5.0)
+	var flat: Vector3 = _FollowCamera.offset(0.0, 0.0, 5.0)
 	assert_almost_eq(flat, Vector3(0.0, 0.0, 5.0), Vector3.ONE * 0.001, "behind = +Z at yaw 0")
-	var down: Vector3 = _DungeonWorld.follow_camera_offset(0.0, -0.35, 5.0)
+	var down: Vector3 = _FollowCamera.offset(0.0, -0.35, 5.0)
 	assert_gt(down.y, 0.0, "looking down raises the camera")
 	assert_almost_eq(down.length(), 5.0, 0.001)
-	var turned: Vector3 = _DungeonWorld.follow_camera_offset(PI / 2.0, 0.0, 5.0)
+	var turned: Vector3 = _FollowCamera.offset(PI / 2.0, 0.0, 5.0)
 	assert_almost_eq(turned.x, 5.0, 0.001, "the camera turns with the view")
 
 
 func test_camera_follows_behind_the_leader_in_open_space() -> void:
 	_dw._sync_follow_camera()
 	var cam: Camera3D = _dw._camera
-	assert_almost_eq(cam.global_position.distance_to(_pivot()), _DungeonWorld.CAM_DISTANCE, 0.01)
+	assert_almost_eq(cam.global_position.distance_to(_pivot()), _FollowCamera.DISTANCE, 0.01)
 	# Looking where the party faces: the camera's forward matches the body's.
 	var cam_fwd: Vector3 = -cam.global_transform.basis.z
 	var body_fwd: Vector3 = -_dw._player.global_transform.basis.z
@@ -65,7 +65,7 @@ func test_wall_pulls_the_camera_in_and_hides_the_leader() -> void:
 	await get_tree().physics_frame
 	_dw._sync_follow_camera()
 	var dist: float = _dw._camera.global_position.distance_to(_pivot())
-	assert_lt(dist, _DungeonWorld.CAM_DISTANCE - 1.0, "pulled in front of the wall")
+	assert_lt(dist, _FollowCamera.DISTANCE - 1.0, "pulled in front of the wall")
 	assert_lt(_dw._camera.global_position.z, centre.z + _wall_face(), "room side of the wall")
 	assert_false(_dw._player._visual_model.visible, "camera inside the leader: hidden")
 

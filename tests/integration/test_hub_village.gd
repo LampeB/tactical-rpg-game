@@ -1,0 +1,85 @@
+extends GutTest
+## The walkable village hub (docs/hub-and-missions.md, "3D hub"): layout,
+## stations reachable from the square, ground and collision.
+
+const HubScene = preload("res://scenes/hub/hub.tscn")
+const HubScript = preload("res://scenes/hub/hub.gd")
+
+var _hub: Node
+
+
+func before_each() -> void:
+	GameManager.new_game()
+	SceneManager.clear_stack()
+	_hub = HubScene.instantiate()
+	get_tree().root.add_child(_hub)
+	get_tree().current_scene = _hub
+	await get_tree().process_frame
+
+
+func after_each() -> void:
+	if is_instance_valid(_hub):
+		_hub.queue_free()
+	SceneManager.clear_stack()
+	get_tree().current_scene = null
+
+
+## Point standing `dist` metres in front of a station (assets face +Z).
+func _in_front(st: Dictionary, dist: float) -> Vector3:
+	var front: Vector3 = Basis(Vector3.UP, float(st["yaw"])) * Vector3(0.0, 0.0, 1.0)
+	return (st["pos"] as Vector3) + front * dist
+
+
+func test_every_station_is_usable_from_its_front() -> void:
+	for st in HubScript.STATIONS:
+		var at: Vector3 = _in_front(st, 1.6)
+		assert_eq(_hub.nearest_station(at), str(st["id"]),
+			"standing in front of %s must offer it" % st["id"])
+
+
+func test_station_fronts_face_the_square() -> void:
+	# The front stays closer to the centre than the asset. The party camp is
+	# a round campfire, usable from any side.
+	for st in HubScript.STATIONS:
+		if st["id"] == "party":
+			continue
+		var pos: Vector3 = st["pos"]
+		var front: Vector3 = _in_front(st, 1.6)
+		assert_lt(Vector2(front.x, front.z).length(), Vector2(pos.x, pos.z).length(),
+			"%s must face the square" % st["id"])
+
+
+func test_spawn_is_on_the_road_away_from_stations() -> void:
+	assert_eq(_hub.nearest_station(HubScript.SPAWN), "")
+	assert_eq(HubScript.ground_kind(HubScript.SPAWN.x, HubScript.SPAWN.z), "path_tile")
+
+
+func test_ground_kinds() -> void:
+	assert_eq(HubScript.ground_kind(0.0, 0.0), "cobble_tile")
+	assert_eq(HubScript.ground_kind(-15.0, 1.0), "path_tile")
+	assert_eq(HubScript.ground_kind(15.0, 15.0), "grass_tile")
+
+
+func test_village_assets_are_all_loaded() -> void:
+	var assets: Array = []
+	for st in HubScript.STATIONS:
+		assets.append(st["asset"])
+	for it in HubScript.SCENERY:
+		assets.append(it["asset"])
+	assets.append_array(["fence", "grass_tile", "path_tile", "cobble_tile"])
+	for a in assets:
+		assert_not_null(_hub._scene(str(a)), "asset %s must load" % a)
+
+
+func test_party_lands_on_the_ground_and_stays_inside() -> void:
+	for i in range(40):
+		await get_tree().physics_frame
+	var p: Node3D = _hub._player
+	assert_almost_eq(p.global_position.y, 0.0, 0.3, "the leader stands on the ground")
+	assert_lt(absf(p.global_position.x), HubScript.HALF_SIZE)
+
+
+func test_unknown_station_does_nothing() -> void:
+	_hub.use_station("nope")
+	await get_tree().process_frame
+	assert_eq(get_tree().current_scene, _hub)

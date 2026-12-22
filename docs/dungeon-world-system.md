@@ -145,20 +145,20 @@ so BattleSprites spawn where each member stood and walk to their slots.
 | | |
 | --- | --- |
 | Projection | `PROJECTION_PERSPECTIVE`, fov 75, near 0.05 |
-| Pivot | `CAM_PIVOT_HEIGHT = 1.6` above the leader's feet (capsule `CAP_H = 1.8`) |
-| Distance | `CAM_DISTANCE = 5.0` behind the pivot, along the view's yaw and pitch |
-| Driven by | `_sync_follow_camera()` in `dungeon_world.gd`, every frame |
+| Pivot | `PIVOT_HEIGHT = 1.6` above the leader's feet (capsule `CAP_H = 1.8`) |
+| Distance | `DISTANCE = 5.0` behind the pivot, along the view's yaw and pitch |
+| Driven by | `scenes/dungeon_world/follow_camera.gd` (`sync()`), called every frame by `_sync_follow_camera()`; the 3D hub uses it too |
 | Parenting | **Sibling** of the player, not a child |
 | Smoothing | None: the leader stays at the same place on screen |
 
 - The camera is a sibling because `dungeon_combat_bridge.gd` holds it and tweens it for the combat transition.
-- `follow_camera_offset(yaw, pitch, distance)` (static) gives the camera's offset from the pivot.
+- `follow_camera.gd` `offset(yaw, pitch, distance)` (static) gives the camera's offset from the pivot.
 - Walls: a ray from the pivot to the camera (layer 1 "world", the player
-  excluded) pulls the camera in front of the first hit, `CAM_WALL_MARGIN =
+  excluded) pulls the camera in front of the first hit, `WALL_MARGIN =
   0.3` short of it, and never past it: with the party flat against a wall
   the camera comes to the leader's head. Rooms have no ceiling and walls are
   3 m high, so the default pitch looks over them.
-- Party models the camera is inside of (within `CAM_HIDE_MODEL_RADIUS = 1.0`
+- Party models the camera is inside of (within `HIDE_MODEL_RADIUS = 1.0`
   on the ground plane and below the model's top) are hidden, so a wall
   behind the party never puts the camera inside a model
   (`dungeon_player.hide_models_near`). A camera high above the party hides

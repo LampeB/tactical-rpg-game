@@ -110,7 +110,7 @@ func _wait_for_scene_manager() -> void:
 
 func test_full_atalake_playthrough_hub_to_sealed_room() -> void:
 	# --- Hub -> Guild Board ---
-	_hub._guild_board_button.pressed.emit()
+	_hub.use_station("guild_board")
 	await _wait_for_scene_manager()
 	var guild_board: Node = get_tree().current_scene
 	assert_ne(guild_board, _hub, "Guild Board must have replaced Hub as current_scene")
@@ -145,7 +145,7 @@ func test_full_atalake_playthrough_hub_to_sealed_room() -> void:
 	await _wait_for_scene_manager()
 	assert_eq(get_tree().current_scene, _hub, "popping Guild Board must restore the SAME Hub instance")
 
-	_hub._map_button.pressed.emit()
+	_hub.use_station("travel_map")
 	await _wait_for_scene_manager()
 	var travel_map: Node = get_tree().current_scene
 	await get_tree().process_frame  # travel_map's own _refresh_pins awaits one frame for canvas size
