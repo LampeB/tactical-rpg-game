@@ -231,7 +231,9 @@ mission board → briefing → Start → mission dungeon → boss room → exit 
    - `DungeonManager.register_generated_dungeon(dungeon)`;
    - `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id: run_id,
      quest_id: "", mission_id})`. The briefing is replaced, so leaving the
-     dungeon returns to the mission board.
+     dungeon returns to the mission board. A run reopened from a save
+     ([save system](save-system.md#dungeon-run)) returns to the hub instead;
+     the mission still pays.
 4. In the dungeon, the exit stays sealed until the boss room is cleared
    (`DungeonWorld.is_boss_defeated`).
 5. Leave at the exit → `_do_exit_leave()` calls

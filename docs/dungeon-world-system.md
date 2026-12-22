@@ -33,7 +33,8 @@ combat. Two subsystems toggle:
 
 The travel map launches it with
 `SceneManager.push_scene("res://scenes/dungeon_world/dungeon_world.tscn", {dungeon_id, quest_id})`,
-the same data contract as the old `dungeon.tscn`. A mission briefing replaces
+the same data contract as the old `dungeon.tscn`. The hub reopens a saved run
+with `{resume_run}` ([save system](save-system.md#dungeon-run)). A mission briefing replaces
 itself with it and adds `mission_id`; leaving at the exit then calls
 `MissionLauncher.finish_mission` ([mission loop](hub-and-missions.md#mission-loop)).
 
@@ -345,3 +346,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-20** — Quaternius placeholders gone: models come from VoxelGen, grey silhouette for enemies not generated yet.
 - **2026-12-20** — Rooms drawn with VoxelGen kit pieces (floor, walls, pillars, torches, chests, barrels) in MultiMeshes; softer ceiling light.
 - **2026-12-21** — Mission runs: `mission_id` in the scene data; leaving at the exit after the boss pays the mission rewards.
+- **2026-12-22** — Save and resume: `snapshot_run()` / `{resume_run}`; procedural dungeons keep their generator recipe (template, seed, boss).

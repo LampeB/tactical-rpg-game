@@ -13,7 +13,9 @@ extends RefCounted
 ## looked up by filename (the "basement"/"forest"/"garden"/... id used by
 ## QuestData.dungeon_template and MapLocationData.dungeon_id).
 ##
-## Pass rng_seed >= 0 for deterministic output (tests); -1 randomizes.
+## Pass rng_seed >= 0 for deterministic output (tests, save resume); -1 draws
+## a random seed. The seed used is stored on the DungeonData (generator_seed),
+## so generate(template, id, seed, boss) rebuilds the same layout.
 ## A non-empty boss_encounter replaces the template's boss_encounter (mission
 ## dungeons: the mission picks the boss, the template the rooms).
 
@@ -43,11 +45,9 @@ static func generate(template_id: String, dungeon_id: String, rng_seed: int = -1
 	if not cfg:
 		push_error("DungeonGenerator: unknown template '%s'" % template_id)
 		return null
+	var used_seed: int = rng_seed if rng_seed >= 0 else randi()
 	var rng := RandomNumberGenerator.new()
-	if rng_seed >= 0:
-		rng.seed = rng_seed
-	else:
-		rng.randomize()
+	rng.seed = used_seed
 
 	var ctx: Dictionary = {
 		"rng": rng,
@@ -161,6 +161,9 @@ static func generate(template_id: String, dungeon_id: String, rng_seed: int = -1
 	dd.grid_width = extent.x
 	dd.grid_height = extent.y
 	dd.rooms.assign(ctx["rooms"])
+	dd.generator_template = template_id
+	dd.generator_seed = used_seed
+	dd.generator_boss = boss_encounter
 	return dd
 
 

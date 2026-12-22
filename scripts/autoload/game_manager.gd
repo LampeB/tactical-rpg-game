@@ -38,6 +38,8 @@ func _on_inventory_changed(character_id: String) -> void:
 	party.character_vitals[character_id]["current_mp"] = clampi(old_mp, 0, new_max_mp)
 
 func new_game() -> void:
+	# A run read from an earlier load must not reopen in the new game.
+	DungeonManager.take_pending_run()
 	party = Party.new()
 	gold = Constants.STARTING_GOLD
 	story_flags.clear()

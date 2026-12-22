@@ -25,6 +25,15 @@ extends Resource
 ## Leave empty for dungeons that are always available (e.g. starting mission dungeons).
 @export var unlock_conditions: Array[UnlockCondition] = []
 
+@export_group("Generator")
+## Set by DungeonGenerator on procedural runs (empty for authored dungeons):
+## template id, seed and boss override. DungeonGenerator.generate() with the
+## same three values rebuilds the same layout, so a save stores these
+## instead of the rooms (docs/save-system.md, "Dungeon run").
+@export var generator_template: String = ""
+@export var generator_seed: int = -1
+@export var generator_boss: String = ""
+
 @export_group("Audio")
 ## AudioManager key for the dungeon's ambient music track.
 @export var ambient_music_key: String = ""

@@ -51,8 +51,11 @@ On `pop_scene`, the stashed scene is **restored instantly** (no `_ready()`, no r
 Stashing keeps the mission board alive while its mission dungeon is on top;
 its `receive_data()` refreshes the `[Done]` marks when the dungeon pops.
 
-**Known bug (alpha Phase 1):** the dungeon receives an empty `receive_data`
-when returning from the ESC menu (Settings or Save), which breaks the dungeon.
+Returning to the dungeon from the Esc menu's Settings or Save screens passes
+an empty `receive_data`; `dungeon_world` keeps its run (GUT
+`test_empty_receive_data_keeps_the_dungeon`). The bug noted on 2026-12-19
+was in the legacy `scripts/systems/dungeon/dungeon_scene.gd`, which no scene
+reaches any more.
 
 ### replace_scene (full change)
 
