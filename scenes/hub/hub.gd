@@ -126,7 +126,7 @@ func _process(_delta: float) -> void:
 	# Only while the hub is the live scene: during the fade to a pushed screen
 	# (a station, or the Esc menu's save/load/settings) the hub is still in
 	# the tree and must not grab the cursor back.
-	if not _is_live():
+	if not wants_captured_cursor():
 		if _prompt:
 			_prompt.visible = false
 		return
@@ -140,6 +140,12 @@ func _process(_delta: float) -> void:
 		if _prompt.visible and _prompt.get_meta("station", "") != _near_station:
 			_prompt.set_meta("station", _near_station)
 			_prompt.text = "[ E ]  %s" % station_label(_near_station)
+
+
+## The hub holds the cursor only while it is the current scene and no
+## transition runs (not during the fade to a station's screen).
+func wants_captured_cursor() -> bool:
+	return _is_live()
 
 
 ## True while the hub is the current scene and no transition runs.

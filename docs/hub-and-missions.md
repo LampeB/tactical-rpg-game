@@ -4,7 +4,7 @@
 
 ## Overview
 
-Out of battle, the player navigates a set of menus from a single hub scene.
+Out of battle, the player walks a single hub scene and opens its services.
 Missions and quests launch battles or dungeons, then return to the hub. The
 hub fronts the existing systems (combat, grid inventory, shops, crafting,
 passive tree, save/load). Since 2026-12-22 it is a walkable third-person

@@ -9,13 +9,14 @@ The target is the alpha described in [PROJECT_STATUS.md](../PROJECT_STATUS.md)
 and decided in [decisions/2026-12-19-alpha-plan.md](decisions/2026-12-19-alpha-plan.md).
 Where this page and those two disagree, they win.
 
-- **Loop (alpha target)**: main menu → hub (menu scene) → mission board →
+- **Loop (alpha target)**: main menu → hub (walkable village) → mission board →
   briefing → 3D dungeon world → turn-based combat, 4 heroes against N →
   loot, gold → back to the hub, save. No XP: progression is bought with gold
   ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)).
-- **Loop (today)**: main menu → hub → guild board (accept a quest or task) →
-  travel map → 3D dungeon world → combat in rooms → back to the hub. The
-  mission board is not linked from the hub (no button since 2026-10-26).
+- **Loop (today)**: main menu → hub (walkable outdoor village) → a station:
+  the mission board (→ briefing → the mission's dungeon) or the guild board
+  (accept a quest or task) → travel map → 3D dungeon world → combat in rooms
+  → back to the hub.
 - **Exploration**: `scenes/dungeon_world/` is a persistent 3D dungeon with
   procedural generation, room instancing, special rooms, in-room combat, a
   minimap and a quest tracker; navigation is third person since 2026-12-22
@@ -219,7 +220,7 @@ graph TD
 3. Adds starter items to stash, sets starting gold (`Constants.STARTING_GOLD`)
 4. Resets `completed_missions` to empty
 5. `SceneManager.clear_stack()` + `SceneManager.replace_scene("res://scenes/hub/hub.tscn")`
-6. No starter weapon is auto-equipped
+6. Starter loadouts are equipped by `_auto_equip_starter_loadouts()`
 
 ### Launching a mission
 
@@ -234,9 +235,9 @@ See [hub-and-missions.md](hub-and-missions.md#mission-loop).
 
 ### NPC interaction (in-hub)
 
-The hub uses direct button → scene push for shops/crafting (no intermediate
-dialogue scene). The dialogue system is still in place for NPCs that need
-conversation trees but isn't used by the current hub.
+The hub's stations push shops and crafting directly (no intermediate dialogue
+scene); only the weaver's tailor stall opens the dialogue scene. See
+[hub-and-missions.md](hub-and-missions.md#3d-hub).
 
 ## Related documentation
 

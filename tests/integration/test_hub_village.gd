@@ -87,16 +87,31 @@ func test_unknown_station_does_nothing() -> void:
 
 
 func test_station_frees_the_cursor_for_its_screen() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Input.mouse_mode always reads VISIBLE headless, so check the hub's own
+	# cursor policy instead.
+	assert_true(_hub.wants_captured_cursor(), "the live hub holds the cursor")
 	_hub.use_station("mission_board")
-	assert_ne(Input.mouse_mode, Input.MOUSE_MODE_CAPTURED,
-		"the pushed screen is mouse-driven")
+	assert_false(_hub.wants_captured_cursor(), "the pushed screen is mouse-driven")
 	await get_tree().process_frame
-	assert_ne(Input.mouse_mode, Input.MOUSE_MODE_CAPTURED,
-		"the hub must not grab the cursor back during the fade")
+	assert_false(_hub.wants_captured_cursor(), "not during the fade either")
+	assert_false(_hub._prompt.visible, "no prompt during the fade")
 	while SceneManager._is_transitioning:
 		await get_tree().process_frame
 	assert_ne(get_tree().current_scene, _hub, "the mission board replaced the hub")
+	get_tree().current_scene.queue_free()
+
+
+func test_e_at_a_station_opens_it() -> void:
+	var st: Dictionary = HubScript.STATIONS[0]
+	_hub._near_station = str(st["id"])
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_E
+	ev.pressed = true
+	_hub._unhandled_input(ev)
+	assert_true(SceneManager._is_transitioning, "E starts the push")
+	while SceneManager._is_transitioning:
+		await get_tree().process_frame
+	assert_ne(get_tree().current_scene, _hub)
 	get_tree().current_scene.queue_free()
 
 

@@ -4,7 +4,7 @@
 
 ## Overview
 
-Shops are reached from the hubs market stall station (it pushes `shop_ui` with
+Shops are reached from the hub's market stall station (it pushes `shop_ui` with
 `shop_id: "merchant_general"`), from a dungeon NPC room, or through a
 shopkeeper NPC's dialogue. The shop UI supports drag-and-drop buy/sell with
 session tracking and buy-back.
