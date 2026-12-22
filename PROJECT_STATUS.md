@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-21.
+Last updated: 2026-12-22.
 
 This file says what is actually delivered, what is being worked on and what is
 open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
@@ -61,8 +61,7 @@ started on 2026-12-21 with the mission loop.
 - [ ] Dead code: `DayNightCycle` autoload, dead EventBus
       signals, `_auto_equip_starter_weapons`, old test files.
 - [ ] Debug buttons behind a build flag.
-- [ ] Known bugs: empty `receive_data` after the Esc menu in the dungeon,
-      stop at the first uncleared combat room, combat log `[INIT]` /
+- [ ] Known bugs: stop at the first uncleared combat room, combat log `[INIT]` /
       `[TURN]` / `[STATUS]` lines, missing `data/chests/`.
 - [ ] Out-of-scope Notion tasks set to Canceled.
 - [ ] Music in OGG, Git LFS, one history rewrite (needs Thomas's go at that
@@ -70,7 +69,8 @@ started on 2026-12-21 with the mission loop.
 
 ## What works today
 
-- Main menu, new game, save and load.
+- Main menu, new game, save and load; a save made in a dungeon reopens it
+  at the same place.
 - Hub (menu scene, until the 3D hub): guild board, party, inventory,
   blacksmith, shop, crafting, passive tree, NPC dialogue, travel map, journal.
 - Mission loop: the mission board (3 placeholder missions, opened directly
@@ -91,7 +91,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 451 tests, all passing (2026-12-21).
+- GUT: the runner reports 461 tests, all passing (2026-12-22).
 
 ## Next (Phase 3)
 
@@ -103,7 +103,12 @@ Order agreed on 2026-12-21
 - [x] No XP: everything is bought with gold, heroes grow through their
       backpack; XP removed from missions and quests (2026-12-21,
       [decision](docs/decisions/2026-12-21-no-xp-progression-by-gold.md)).
-- [ ] Save and load with a dungeon in progress (GUT test).
+- [x] Save and load with a dungeon in progress: a load brings the party back
+      into the dungeon, same room (2026-12-22,
+      [decision](docs/decisions/2026-12-22-load-resumes-dungeon.md),
+      [save-system.md](docs/save-system.md#dungeon-run)). The Esc-menu
+      `receive_data` bug was in the legacy dungeon scene; `dungeon_world` has
+      a GUT test for it.
 - [ ] Mission unlock conditions.
 - [ ] Third-person camera and movement in the 3D dungeon, replacing the first
       person view ([decision](docs/decisions/2026-12-19-third-person-everywhere.md)).

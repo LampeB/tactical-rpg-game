@@ -2,7 +2,8 @@ extends Node3D
 ## Root scene for the 3D isometric dungeon world.
 ## Loads DungeonData, spawns RoomInstance nodes on a grid, reveals rooms as the player enters.
 ## The travel map pushes it with {dungeon_id, quest_id}; a mission briefing
-## opens it with {dungeon_id, quest_id: "", mission_id} (MissionLauncher).
+## opens it with {dungeon_id, quest_id: "", mission_id} (MissionLauncher); the
+## hub reopens a saved run with {resume_run} (snapshot_run / _resume_run).
 ## For F6 testing: set debug_dungeon_id in the editor and run the scene directly.
 
 const _RoomInstance        = preload("res://scenes/dungeon_world/room_instance.tscn")
@@ -117,6 +118,8 @@ func _ready() -> void:
 	_setup_game_menu()
 	_setup_toast()
 	EventBus.story_flag_set.connect(_on_secret_room_flag_changed)
+	# A save made while this scene exists stores the run (snapshot_run).
+	DungeonManager.set_run_owner(self)
 	if not debug_dungeon_id.is_empty():
 		if not GameManager.party:
 			GameManager.new_game()
@@ -174,6 +177,9 @@ func _show_toast(text: String) -> void:
 
 
 func receive_data(data: Dictionary) -> void:
+	if data.has("resume_run"):
+		_resume_run(data["resume_run"])
+		return
 	var dungeon_id: String = str(data.get("dungeon_id", ""))
 	if dungeon_id.is_empty():
 		# Returning from a pushed scene (loot, shop, blacksmith, dialogue…).
@@ -601,6 +607,17 @@ static func combat_cell_key(room_id: String, cell: Vector2i) -> String:
 	return "%s#%d_%d" % [room_id, cell.x, cell.y]
 
 
+## Drops the danger marker of the embedded combat cell named by `key`
+## (combat_cell_key format). No-op for a plain room id.
+func _clear_cell_marker_for_key(key: String) -> void:
+	if not key.contains("#"):
+		return
+	var parts: PackedStringArray = key.get_slice("#", 1).split("_")
+	var room_node: Node = _room_nodes.get(key.get_slice("#", 0))
+	if room_node and parts.size() == 2:
+		room_node.clear_cell_marker(Vector2i(int(parts[0]), int(parts[1])))
+
+
 func _all_combat_cells_cleared(rd: RoomData) -> bool:
 	for i in range(rd.combat_cells.size()):
 		var cc: DungeonCombatCellData = rd.combat_cells[i]
@@ -622,10 +639,7 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 		else:
 			# Embedded combat cell: drop its danger marker; grey the room on
 			# the minimap only once every cell in it is cleared.
-			var parts: PackedStringArray = room_id.get_slice("#", 1).split("_")
-			var room_node: Node = _room_nodes.get(base_id)
-			if room_node and parts.size() == 2:
-				room_node.clear_cell_marker(Vector2i(int(parts[0]), int(parts[1])))
+			_clear_cell_marker_for_key(room_id)
 			var cell_rd: RoomData = _find_room(base_id)
 			if cell_rd and _all_combat_cells_cleared(cell_rd):
 				_minimap.set_room_used(base_id)
@@ -1437,6 +1451,120 @@ func _get_entry_rotation_y(from_id: String, to_id: String) -> float:
 		return 0.0 if dx > 0 else PI
 	else:
 		return PI / 2.0 if dz > 0 else -PI / 2.0
+
+
+# --- SAVE / RESUME A RUN ---
+
+## Everything needed to reopen this run at the same place: the dungeon (or the
+## generator recipe of a procedural one), the quest or mission, the player's
+## position, cleared fights, spent rooms, loot left in rooms and shrine
+## modifiers. {} when no dungeon is loaded. Read by SaveManager through
+## DungeonManager.snapshot_active_run(); see docs/save-system.md.
+func snapshot_run() -> Dictionary:
+	if not _dungeon_data or _dungeon_id.is_empty():
+		return {}
+	var generator: Dictionary = {}
+	if not _dungeon_data.generator_template.is_empty():
+		generator = {
+			"template": _dungeon_data.generator_template,
+			"seed": _dungeon_data.generator_seed,
+			"boss": _dungeon_data.generator_boss,
+		}
+	var loot: Dictionary = {}
+	var loot_rooms: Array = _room_loot.keys()
+	for i in range(loot_rooms.size()):
+		var items: Array = _room_loot[loot_rooms[i]]
+		var ids: Array = []
+		for j in range(items.size()):
+			var item: ItemData = items[j]
+			if item:
+				ids.append(item.id)
+		loot[str(loot_rooms[i])] = ids
+	return {
+		"dungeon_id": _dungeon_id,
+		"generator": generator,
+		"quest_id": _quest_id,
+		"mission_id": _mission_id,
+		"current_room_id": _current_room_id,
+		"player_position": [_player.position.x, _player.position.y, _player.position.z],
+		"player_yaw": _player.rotation.y,
+		"cleared": _cleared_rooms.keys(),
+		"revealed": _minimap.get_revealed_ids(),
+		"used": _minimap.get_used_ids(),
+		"room_loot": loot,
+		"modifiers": _dungeon_modifiers.duplicate(),
+		"cleared_fired": _dungeon_cleared_fired,
+	}
+
+
+## Reopens a run saved by snapshot_run(). Falls back to leaving the dungeon
+## when its data cannot be rebuilt.
+func _resume_run(run: Dictionary) -> void:
+	if not DungeonManager.restore_run_dungeon(run):
+		push_error("[DungeonWorld] Cannot resume dungeon run '%s'" % str(run.get("dungeon_id", "")))
+		SceneManager.pop_scene()
+		return
+	_quest_id = str(run.get("quest_id", ""))
+	_mission_id = str(run.get("mission_id", ""))
+	_clear_rooms()
+	_load_dungeon(str(run.get("dungeon_id", "")))
+	if not _dungeon_data:
+		return
+	apply_run_state(run)
+	if _quest_tracker:
+		_quest_tracker.setup(_quest_id)
+
+
+## Applies the saved progress of a run on top of a freshly loaded dungeon.
+## Split from _resume_run so GUT can call it on a loaded scene.
+func apply_run_state(run: Dictionary) -> void:
+	var revealed: Array = run.get("revealed", [])
+	for i in range(revealed.size()):
+		var rid: String = str(revealed[i])
+		_reveal_room(rid)
+		_minimap.reveal_room(rid)
+	var used: Array = run.get("used", [])
+	for i in range(used.size()):
+		_minimap.set_room_used(str(used[i]))
+	var cleared: Array = run.get("cleared", [])
+	for i in range(cleared.size()):
+		var key: String = str(cleared[i])
+		_cleared_rooms[key] = true
+		_clear_cell_marker_for_key(key)
+	var loot: Dictionary = run.get("room_loot", {})
+	var loot_rooms: Array = loot.keys()
+	for i in range(loot_rooms.size()):
+		var items: Array = []
+		var ids: Array = loot[loot_rooms[i]]
+		for j in range(ids.size()):
+			var item: ItemData = ItemDatabase.get_item(str(ids[j]))
+			if item:
+				items.append(item)
+		_room_loot[str(loot_rooms[i])] = items
+	var mods: Dictionary = run.get("modifiers", {})
+	var mod_keys: Array = mods.keys()
+	for i in range(mod_keys.size()):
+		_dungeon_modifiers[str(mod_keys[i])] = float(mods[mod_keys[i]])
+	_dungeon_cleared_fired = bool(run.get("cleared_fired", false))
+	# Put the party back where it stood; the room is already entered, so
+	# nothing re-triggers.
+	var room_id: String = str(run.get("current_room_id", ""))
+	if room_id.is_empty() or not _find_room(room_id):
+		return
+	var pos: Array = run.get("player_position", [])
+	if pos.size() == 3:
+		_player.position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+	else:
+		_player.position = _room_world_pos(room_id) + Vector3(0.0, 1.0, 0.0)
+	_player.rotation.y = float(run.get("player_yaw", 0.0))
+	_current_room_id = room_id
+	_prev_room_id = ""
+	var rd: RoomData = _find_room(room_id)
+	_current_cell = room_cell_at(rd.grid_position, rd.footprint, _player.position.x, _player.position.z)
+	_reveal_room(room_id)
+	_minimap.reveal_room(room_id)
+	_minimap.set_current_room(room_id)
+	_sync_fps_camera()
 
 
 func _clear_rooms() -> void:

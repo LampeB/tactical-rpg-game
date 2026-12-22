@@ -6,6 +6,7 @@ const _UnlockCondition = preload("res://scripts/resources/dungeon/unlock_conditi
 const _ClueData = preload("res://scripts/resources/dungeon/clue_data.gd")
 const _DungeonData = preload("res://scripts/resources/dungeon/dungeon_data.gd")
 const _RoomData = preload("res://scripts/resources/dungeon/room_data.gd")
+const _DungeonGenerator = preload("res://scripts/systems/dungeon/dungeon_generator.gd")
 
 ## Emitted when a clue is collected. Passes the full ClueData resource.
 signal clue_collected(clue: Resource)
@@ -37,6 +38,12 @@ var active_states: Dictionary = {}       # dungeon_id (String) -> DungeonState
 var collected_clue_ids: Array[String] = []
 var _current_dungeon_id: String = ""
 var _generated_dungeons: Dictionary = {}  # dungeon_id (String) -> DungeonData (in-memory procedural)
+## The live dungeon_world scene, which snapshots the run in progress for a
+## save. Weak on purpose: once the scene is freed (dungeon left, game
+## loaded) there is no run to save.
+var _run_owner: WeakRef = null
+## Run read from a save, waiting for the hub to reopen the dungeon.
+var _pending_run: Dictionary = {}
 
 
 func _ready() -> void:
@@ -303,6 +310,54 @@ func check_dungeon_completion(dungeon_id: String) -> void:
 		dungeon_completed.emit(dungeon_id)
 		EventBus.dungeon_completed.emit(dungeon_id)
 		DebugLogger.log_info("Dungeon completed: %s" % dungeon_id, "DungeonManager")
+
+
+# === Dungeon run in progress (save / resume) ===
+
+## dungeon_world registers itself while it shows a dungeon. `owner` must have
+## snapshot_run() -> Dictionary.
+func set_run_owner(owner: Object) -> void:
+	_run_owner = weakref(owner) if owner else null
+
+
+## Snapshot of the dungeon run in progress, or {} when no dungeon is open.
+func snapshot_active_run() -> Dictionary:
+	if _run_owner == null:
+		return {}
+	var owner: Object = _run_owner.get_ref()
+	if owner == null or not owner.has_method("snapshot_run"):
+		return {}
+	return owner.snapshot_run()
+
+
+## A loaded save carries this run; the hub reopens it (take_pending_run).
+func set_pending_run(run: Dictionary) -> void:
+	_pending_run = run.duplicate(true)
+
+
+## Returns the run waiting to be resumed and forgets it ({} when none).
+func take_pending_run() -> Dictionary:
+	var run: Dictionary = _pending_run
+	_pending_run = {}
+	return run
+
+
+## Makes the dungeon of a saved run available again: an authored dungeon is
+## already on disk; a generated one is rebuilt from its recipe and
+## registered under its run id. Returns false when the run cannot be rebuilt.
+func restore_run_dungeon(run: Dictionary) -> bool:
+	var dungeon_id: String = str(run.get("dungeon_id", ""))
+	if dungeon_id.is_empty():
+		return false
+	var gen: Dictionary = run.get("generator", {})
+	if gen.is_empty():
+		return ResourceLoader.exists("res://data/dungeons/%s.tres" % dungeon_id)
+	var dd: Resource = _DungeonGenerator.generate(str(gen.get("template", "")), dungeon_id,
+		int(gen.get("seed", 0)), str(gen.get("boss", "")))
+	if dd == null:
+		return false
+	register_generated_dungeon(dd)
+	return true
 
 
 # === Serialization ===

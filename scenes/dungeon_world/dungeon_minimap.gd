@@ -79,6 +79,16 @@ func is_room_used(room_id: String) -> bool:
 	return _used.has(room_id)
 
 
+## Room ids revealed so far (dungeon run save).
+func get_revealed_ids() -> Array:
+	return _revealed.keys()
+
+
+## Room ids whose content is spent (dungeon run save).
+func get_used_ids() -> Array:
+	return _used.keys()
+
+
 func set_current_room(room_id: String) -> void:
 	_current_room_id = room_id
 	queue_redraw()
