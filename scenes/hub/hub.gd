@@ -145,7 +145,7 @@ func _process(_delta: float) -> void:
 ## The hub holds the cursor only while it is the current scene and no
 ## transition runs (not during the fade to a station's screen).
 func wants_captured_cursor() -> bool:
-	return _is_live()
+	return _is_live() and not (_game_menu and _game_menu.is_open())
 
 
 ## True while the hub is the current scene and no transition runs.
@@ -154,7 +154,7 @@ func _is_live() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("escape"):
+	if event.is_action_pressed("escape") and _is_live():
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		if _game_menu:
 			_game_menu.toggle()

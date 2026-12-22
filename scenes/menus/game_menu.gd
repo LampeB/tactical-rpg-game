@@ -209,6 +209,10 @@ func _build_ui() -> void:
 # Open / Close / Toggle
 # ---------------------------------------------------------------------------
 
+func is_open() -> bool:
+	return _is_open
+
+
 func toggle() -> void:
 	if _is_open:
 		_close()
@@ -218,6 +222,9 @@ func toggle() -> void:
 
 func _open() -> void:
 	_is_open = true
+	# The menu is mouse-driven, whichever key opened it (Esc or a tab
+	# shortcut); the hub and the dungeon capture the cursor again once closed.
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_bg.visible = true
 	_menu_ui.visible = true
 	get_tree().paused = true

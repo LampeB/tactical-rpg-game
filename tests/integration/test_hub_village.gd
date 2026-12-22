@@ -101,6 +101,14 @@ func test_station_frees_the_cursor_for_its_screen() -> void:
 	get_tree().current_scene.queue_free()
 
 
+func test_game_menu_shortcut_releases_the_cursor() -> void:
+	_hub._game_menu.open_tab(0)
+	_hub._game_menu._open()
+	assert_false(_hub.wants_captured_cursor(), "the open menu is mouse-driven")
+	_hub._game_menu._close()
+	assert_true(_hub.wants_captured_cursor(), "back to walking")
+
+
 func test_e_at_a_station_opens_it() -> void:
 	var st: Dictionary = HubScript.STATIONS[0]
 	_hub._near_station = str(st["id"])

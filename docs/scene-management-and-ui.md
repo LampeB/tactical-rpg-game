@@ -161,9 +161,9 @@ Centralized scene background colors: `BG_MAIN_MENU`, `BG_CHARACTER_HUB`,
 | Character Stats / Party | push from hub (campfire station) | — |
 | Shop | push from hub (market stall station) | `{shop_id}` |
 | Crafting | push from hub (forge station) | `{station_id}` |
-| Save/Load | push from main menu | `{mode: "save"/"load"}` |
+| Save/Load | push from main menu, or from the Esc game menu (Options) | `{mode: "save"/"load"}` |
 | Passive Tree / Skill Tree | push from character stats | — |
-| Settings | push from main menu | — |
+| Settings | push from main menu, or from the Esc game menu (Options) | — |
 
 ## Game menu overlay (ESC)
 
@@ -175,7 +175,7 @@ persistent CanvasLayer (layer 100), not pushed on the SceneManager stack.
 
 - Instantiated **once** in `hub.gd:_ready()` and kept alive until the hub is freed
 - `toggle()` — opens if closed, closes if open
-- `_open()` — shows the background and UI, `get_tree().paused = true`, opens the Inventory tab on first open
+- `_open()` — shows the background and UI, frees the cursor (`MOUSE_MODE_VISIBLE`, whatever key opened it: Esc or a tab shortcut), `get_tree().paused = true`, opens the Inventory tab on first open
 - `_close()` — hides, unpauses, emits `closed`; does **not** `queue_free`
 - `process_mode = PROCESS_MODE_ALWAYS` so the menu and its toast timer run while paused
 
