@@ -100,12 +100,12 @@ Registered in `project.godot`, always available globally. 23 in total (order mat
 | PassiveTreeDatabase | `scripts/autoload/passive_tree_database.gd` | Loads the unified skill tree from `data/passive_trees/tree_unified.json` (JSON, not .tres); builds PassiveTreeData in code with O(1) lookup caches |
 | GameManager | `scripts/autoload/game_manager.gd` | Global state: party, gold, story flags, completed missions, quest items, pre-loaded battle BG |
 | DungeonManager | `scripts/autoload/dungeon_manager.gd` | Dungeon run state: current dungeon, path, cleared rooms |
-| SaveManager | `scripts/autoload/save_manager.gd` | Multi-slot ring buffer save/load (v11) |
+| SaveManager | `scripts/autoload/save_manager.gd` | Multi-slot ring buffer save/load (v12) |
 | SceneManager | `scripts/autoload/scene_manager.gd` | Scene transitions with fade + stack navigation (push/pop/replace + stash) |
 | InputManager | `scripts/autoload/input_manager.gd` | Custom keybinding persistence |
 | UIColors | `scripts/autoload/ui_colors.gd` | Centralized UI color palette |
 | NpcDatabase | `scripts/autoload/npc_database.gd` | Scans `data/npcs/` |
-| MissionDatabase | `scripts/autoload/mission_database.gd` | Scans `data/missions/` — index by ID, filter by completed missions |
+| MissionDatabase | `scripts/autoload/mission_database.gd` | Scans `data/missions/` — index by ID; unlocks (`is_unlocked`) and available missions |
 | ShopDatabase | `scripts/autoload/shop_database.gd` | Scans `data/shops/` |
 | ChestDatabase | `scripts/autoload/chest_database.gd` | Scans `data/chests/` |
 | QuestManager | `scripts/autoload/quest_manager.gd` | Scans `data/quests/`, tracks quest state via story flags, auto-updates objectives |

@@ -150,13 +150,18 @@ dungeon, in the same room
 - Known limits (alpha): a fight in progress cannot be saved (the Esc menu is
   closed during combat); unopened vault and cache loot is re-rolled; an NPC
   deal offered but not settled is dropped; a dungeon template edited after
-  the save can rebuild a different layout, and the party then starts at the
-  entry room. Secret rooms already open show their "new path" toast again.
+  the save can rebuild a different layout: the party stands in the room with
+  the saved id (or the entry room if there is none), and progress may not
+  match. Secret rooms already open show their "new path" toast again. A run
+  saved in the exit room does not reopen the exit panel: step out and back
+  in. The hub shows for one fade before the dungeon reopens.
 
 ## Auto-save triggers
 
 - `GameManager.new_game()` — after initial setup
 - Hub Save & Quit button — explicit save then `replace_scene` to the main menu
+- Esc menu Quick Save and Quit to Menu — `SaveManager.auto_save()`; inside a
+  dungeon they keep the open run, so Continue goes back into it
 - (Planned) after mission completion — currently the player saves manually on returning to the hub
 
 Saving and resuming in the middle of a dungeon is covered by

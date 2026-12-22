@@ -2,7 +2,8 @@ extends Control
 ## Mission Board — lists the missions; clicking one opens its briefing, which
 ## starts the mission's dungeon. Rewards are paid by dungeon_world when the
 ## party leaves after the boss (MissionLauncher.finish_mission).
-## No unlock conditions yet (alpha Phase 3), all missions shown.
+## Locked missions stay listed, greyed, with what unlocks them
+## (MissionDatabase.is_unlocked).
 ## Not reachable from the menu hub: the 3D hub will open it
 ## (docs/decisions/2026-12-21-3d-hub-in-alpha.md).
 
@@ -47,6 +48,10 @@ func _build_mission_button(mission: MissionData) -> Button:
 	button.custom_minimum_size = Vector2(0, 96)
 	button.add_theme_font_size_override("font_size", 16)
 	var completed: bool = GameManager.is_mission_complete(mission.id)
+	if not MissionDatabase.is_unlocked(mission):
+		button.text = "%s    [Locked]\n  %s" % [mission.display_name, MissionDatabase.get_lock_reason(mission)]
+		button.disabled = true
+		return button
 	# Rewards are paid once (MissionLauncher.compute_outcome).
 	var reward: String = "already claimed" if completed \
 		else "%d gold" % mission.gold_reward

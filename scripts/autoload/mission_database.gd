@@ -29,16 +29,49 @@ func get_all() -> Array:
 	return _missions.values()
 
 
-# NOTE: Full unlock-condition filtering (chapter gates, story flags) is a separate task.
-# This only excludes missions already completed by the player.
+## Missions the board offers to start: unlocked and not completed yet.
+## Unlocks read GameManager.completed_missions; pass that same list.
 func get_available(completed_ids: Array[String]) -> Array:
 	var result: Array = []
 	var all_missions: Array = _missions.values()
 	for i: int in range(all_missions.size()):
 		var mission: MissionData = all_missions[i]
-		if not completed_ids.has(mission.id):
+		if not completed_ids.has(mission.id) and is_unlocked(mission):
 			result.append(mission)
 	return result
+
+
+## True when every required mission is completed and every unlock condition
+## passes (docs/hub-and-missions.md, "Unlock conditions"). A completed
+## mission stays unlocked, so it can always be replayed.
+func is_unlocked(mission: MissionData) -> bool:
+	if GameManager.is_mission_complete(mission.id):
+		return true
+	return get_missing_requirements(mission).is_empty() \
+		and DungeonManager.check_all_conditions(mission.unlock_conditions)
+
+
+## Display names of the required missions not completed yet (the id when the
+## mission is unknown), for the board's "Locked" line.
+func get_missing_requirements(mission: MissionData) -> Array[String]:
+	var missing: Array[String] = []
+	for i in range(mission.required_missions.size()):
+		var req_id: String = mission.required_missions[i]
+		if GameManager.is_mission_complete(req_id):
+			continue
+		var req: MissionData = _missions.get(req_id)
+		missing.append(req.display_name if req else req_id)
+	return missing
+
+
+## Board text for a locked mission: what is still missing.
+func get_lock_reason(mission: MissionData) -> String:
+	var missing: Array[String] = get_missing_requirements(mission)
+	if not missing.is_empty():
+		return "Complete first: %s" % ", ".join(missing)
+	if not DungeonManager.check_all_conditions(mission.unlock_conditions):
+		return "Not available yet"
+	return ""
 
 
 func has_mission(id: String) -> bool:

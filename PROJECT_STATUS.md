@@ -91,7 +91,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 463 tests, all passing (2026-12-22).
+- GUT: the runner reports 473 tests, all passing (2026-12-22).
 
 ## Next (Phase 3)
 
@@ -109,7 +109,9 @@ Order agreed on 2026-12-21
       [save-system.md](docs/save-system.md#dungeon-run)). The Esc-menu
       `receive_data` bug was in the legacy dungeon scene; `dungeon_world` has
       a GUT test for it.
-- [ ] Mission unlock conditions.
+- [x] Mission unlock conditions: required missions and story-flag gates;
+      the 3 missions unlock in a chain (2026-12-22,
+      [hub-and-missions.md](docs/hub-and-missions.md#unlock-conditions)).
 - [ ] Third-person camera and movement in the 3D dungeon, replacing the first
       person view ([decision](docs/decisions/2026-12-19-third-person-everywhere.md)).
       Keep the wall proximity shader (`assets/shaders/dungeon_wall.gdshader`)
@@ -121,7 +123,7 @@ Order agreed on 2026-12-21
 
 - The mission board has no button in the menu hub: open
   `scenes/hub/mission_board.tscn` directly until the 3D hub.
-- No mission unlock conditions; the 3 missions are placeholders.
+- The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
   slime have no clips yet (no wing, eight-leg or blob rig): they attack with the
