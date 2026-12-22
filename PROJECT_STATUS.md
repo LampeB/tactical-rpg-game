@@ -78,8 +78,8 @@ started on 2026-12-21 with the mission loop.
   dungeon → its boss → exit → gold paid once
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
-  rooms, in-room combat, minimap, quest tracker. Explored in first person
-  today; reached from a mission briefing, or from the travel map after
+  rooms, in-room combat, minimap, quest tracker. Explored in third person
+  (camera behind the party, 2026-12-22); reached from a mission briefing, or from the travel map after
   accepting a quest or task on the guild board.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for VoxelGen rigs;
@@ -91,7 +91,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 473 tests, all passing (2026-12-22).
+- GUT: the runner reports 480 tests, all passing (2026-12-22).
 
 ## Next (Phase 3)
 
@@ -112,10 +112,10 @@ Order agreed on 2026-12-21
 - [x] Mission unlock conditions: required missions and story-flag gates;
       the 3 missions unlock in a chain (2026-12-22,
       [hub-and-missions.md](docs/hub-and-missions.md#unlock-conditions)).
-- [ ] Third-person camera and movement in the 3D dungeon, replacing the first
-      person view ([decision](docs/decisions/2026-12-19-third-person-everywhere.md)).
-      Keep the wall proximity shader (`assets/shaders/dungeon_wall.gdshader`)
-      for it: do not delete it in the Phase 1 cleanup.
+- [x] Third-person camera and movement in the 3D dungeon (2026-12-22,
+      [dungeon-world-system.md](docs/dungeon-world-system.md#third-person-navigation-2026-12-22)):
+      follow camera pulled in front of walls, party shown. Not yet checked in
+      the editor by Thomas. The wall proximity shader stays unused for now.
 - [ ] Walkable third-person 3D hub, reusing the dungeon movement and camera;
       it opens the mission board, shops and NPCs.
 

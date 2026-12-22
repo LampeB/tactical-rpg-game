@@ -125,7 +125,7 @@ func _start_dungeon_combat() -> void:
 	var player: Node3D = world.get("_player")
 	player.global_position = world.call("_room_world_pos", room.id) + Vector3(-6.0, 0.0, 0.0)
 	world.set("_prev_room_id", room.id)
-	world.call("_sync_fps_camera")  # camera at the eyes, as when walking in
+	world.call("_sync_follow_camera")  # camera behind the party, as when walking in
 	world.call("_reveal_room", room.id)
 	world.call("_start_dungeon_combat", room)
 

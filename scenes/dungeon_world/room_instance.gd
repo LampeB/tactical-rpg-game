@@ -27,7 +27,8 @@ const KIT_WALL_HALF := 0.25
 const KIT_PILLAR_HALF := 0.3125
 ## Wall collision depth, measured inward from the room edge. It covers the kit
 ## row (0.5 m), the pillars (0.5625 m) and the torches (about 0.64 m), so the
-## first-person camera on the capsule axis never ends up inside a wall mesh.
+## follow camera, kept on the room side of this collision, never ends up
+## inside a wall mesh.
 const WALL_COLLISION_DEPTH := 0.7
 
 ## Mesh of each kit piece, loaded once and shared by every room.
