@@ -309,6 +309,7 @@ static func keeper_position(st: Dictionary) -> Vector3:
 static func house_specs() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ring_c: float = PLAZA_HALF + RING_DEPTH / 2.0
+	var depth: int = _HouseBuilder.DEPTH_CELLS
 	# widths in cells along each half side: 16 m on N/S (corners included), 10 m on W/E
 	var long_side: Array = [[-15.0, 3], [-10.0, 2], [-5.0, 3], [5.0, 3], [10.0, 2], [15.0, 3]]
 	var short_side: Array = [[-9.0, 3], [-4.0, 2], [4.0, 2], [9.0, 3]]
@@ -316,13 +317,13 @@ static func house_specs() -> Array[Dictionary]:
 	for e in long_side:
 		var floors: int = 1 + (n % 3 + 1) % 2
 		var door: bool = absf(e[0]) < PLAZA_HALF
-		out.append(_spec(Vector3(e[0], 0.0, -ring_c), 0.0, Vector2i(e[1], 3), floors, n, door))
-		out.append(_spec(Vector3(-e[0], 0.0, ring_c), PI, Vector2i(e[1], 3), 3 - floors, n + 1, door))
+		out.append(_spec(Vector3(e[0], 0.0, -ring_c), 0.0, Vector2i(e[1], depth), floors, n, door))
+		out.append(_spec(Vector3(-e[0], 0.0, ring_c), PI, Vector2i(e[1], depth), 3 - floors, n + 1, door))
 		n += 2
 	for e in short_side:
 		var floors: int = 1 + n % 2
-		out.append(_spec(Vector3(-ring_c, 0.0, -e[0]), PI / 2.0, Vector2i(e[1], 3), floors, n, true))
-		out.append(_spec(Vector3(ring_c, 0.0, e[0]), -PI / 2.0, Vector2i(e[1], 3), 3 - floors, n + 1, true))
+		out.append(_spec(Vector3(-ring_c, 0.0, -e[0]), PI / 2.0, Vector2i(e[1], depth), floors, n, true))
+		out.append(_spec(Vector3(ring_c, 0.0, e[0]), -PI / 2.0, Vector2i(e[1], depth), 3 - floors, n + 1, true))
 		n += 2
 	# streets: flanking houses face the street, the end house faces the square
 	var flank_c: float = PLAZA_HALF + RING_DEPTH + 4.0
@@ -331,9 +332,9 @@ static func house_specs() -> Array[Dictionary]:
 		var yaw: float = k * PI / 2.0
 		var rot := Basis(Vector3.UP, yaw)
 		# in this street's frame the street runs towards -Z, the square is +Z
-		out.append(_spec(rot * Vector3(-5.0, 0.0, -flank_c), yaw + PI / 2.0, Vector2i(4, 3), 2, n, false))
-		out.append(_spec(rot * Vector3(5.0, 0.0, -flank_c), yaw - PI / 2.0, Vector2i(4, 3), 1 + k % 2, n + 1, false))
-		out.append(_spec(rot * Vector3(0.0, 0.0, -end_c), yaw, Vector2i(4, 3), 2, n + 2, false))
+		out.append(_spec(rot * Vector3(-5.0, 0.0, -flank_c), yaw + PI / 2.0, Vector2i(4, depth), 2, n, false))
+		out.append(_spec(rot * Vector3(5.0, 0.0, -flank_c), yaw - PI / 2.0, Vector2i(4, depth), 1 + k % 2, n + 1, false))
+		out.append(_spec(rot * Vector3(0.0, 0.0, -end_c), yaw, Vector2i(4, depth), 2, n + 2, false))
 		n += 3
 	return out
 

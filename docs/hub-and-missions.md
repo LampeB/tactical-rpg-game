@@ -47,7 +47,7 @@ service stall has its keeper standing behind it. Everything is laid out in
   house kit (`hk_*` pieces, VoxelGen `library/house_kit.py`) on a 2 m grid,
   the way `RoomInstance` assembles a dungeon room: half-timbered walls with
   windows, an open doorway in the middle of the front, 1 or 2 storeys of 3 m,
-  a thatched gable roof (every house is 6 m deep, `DEPTH_CELLS`), plank floor, two or three dungeon kit
+  a thatched gable roof (every house is 6 m deep: `DEPTH_CELLS`, asserted by the builder), plank floor, two or three dungeon kit
   props inside (with collision). The 16 ring houses whose front opens on the
   square have an open doorway and can be entered; the four corner houses
   (their front is against the next house) and the 12 street houses (beyond

@@ -4,7 +4,8 @@ extends RefCounted
 ## RoomInstance assembles a dungeon room from the dungeon kit.
 ##
 ## A house is a footprint of `cells` (2 m cells: x = width along the front,
-## y = depth, 3 cells: the kit ships 6 m roof and gable pieces only), `floors` storeys of 3 m, windows, a thatched gable roof.
+## y = depth, always DEPTH_CELLS: the kit has 6 m roofs only), `floors`
+## storeys of 3 m, windows, a thatched gable roof.
 ## With `door` it has an open doorway in front (+Z, turned by `yaw`) in cell
 ## cells.x / 2 (the middle cell, or the one right of the middle on an even
 ## width) and its ground storey can be entered: plank floor, a few props.
@@ -95,19 +96,17 @@ static func build(parent: Node3D, body: StaticBody3D, spec: Dictionary) -> Dicti
 
 	# roof: one slope piece per cell on each side, gables on the two ends
 	var top: float = floors * STOREY
-	if cells.y != DEPTH_CELLS:
-		push_error("[HouseBuilder] houses are %d cells deep, got %d" % [DEPTH_CELLS, cells.y])
-	var depth_class: String = "d6"
+	assert(cells.y == DEPTH_CELLS, "[HouseBuilder] houses are %d cells deep" % DEPTH_CELLS)
 	var run: float = hd + OVER
 	var roof_y: float = top - SLOPE * OVER
 	for i in range(cells.x):
 		var x: float = -hw + CELL * (i + 0.5)
-		_add(up, "hk_roof_" + depth_class, Transform3D(Basis(), Vector3(x, roof_y, run / 2.0)))
-		_add(up, "hk_roof_" + depth_class,
+		_add(up, "hk_roof_d6", Transform3D(Basis(), Vector3(x, roof_y, run / 2.0)))
+		_add(up, "hk_roof_d6",
 			Transform3D(Basis(Vector3.UP, PI), Vector3(x, roof_y, -run / 2.0)))
-	_add(up, "hk_gable_" + depth_class,
+	_add(up, "hk_gable_d6",
 		Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(hw - THICK / 2.0, top, 0.0)))
-	_add(up, "hk_gable_" + depth_class,
+	_add(up, "hk_gable_d6",
 		Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(-hw + THICK / 2.0, top, 0.0)))
 
 	_emit(root, lower)

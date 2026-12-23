@@ -252,8 +252,11 @@ func test_streets_are_closed_at_the_blockers() -> void:
 
 func test_no_station_through_a_wall() -> void:
 	# inside the east house at z = 9, a step from the weaver's stall
-	_hub._player.global_position = Vector3(12.55, 0.1, 6.55)
+	var pos := Vector3(12.55, 0.1, 6.55)
+	assert_eq(_hub.nearest_station(pos), "weaver", "without the rule this spot offers the weaver")
+	_hub._player.global_position = pos
 	_hub._update_houses()
 	assert_true(_hub._in_house)
+	_hub._near_station = "stale"
 	_hub._process(0.0)
 	assert_eq(_hub._near_station, "", "no prompt from inside a house")
