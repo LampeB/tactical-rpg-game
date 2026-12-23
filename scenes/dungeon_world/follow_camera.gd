@@ -27,12 +27,14 @@ static func offset(yaw: float, pitch: float, distance: float) -> Vector3:
 
 
 ## Puts `camera` behind `player` (a dungeon_player.gd body) and hides the
-## party models it would be inside of.
-func sync(camera: Camera3D, player: CharacterBody3D) -> void:
+## party models it would be inside of. `max_distance` brings it closer than
+## DISTANCE (the hub inside a house); the wall pull-in still applies.
+func sync(camera: Camera3D, player: CharacterBody3D, max_distance: float = DISTANCE) -> void:
 	var yaw: float = player.global_rotation.y
 	var pitch: float = player.look_pitch
 	var pivot: Vector3 = player.global_position + Vector3(0.0, PIVOT_HEIGHT, 0.0)
-	var distance: float = distance_to_wall(player, pivot, offset(yaw, pitch, DISTANCE))
+	var reach: float = minf(max_distance, DISTANCE)
+	var distance: float = minf(reach, distance_to_wall(player, pivot, offset(yaw, pitch, reach)))
 	camera.global_position = pivot + offset(yaw, pitch, distance)
 	camera.global_rotation = Vector3(pitch, yaw, 0.0)
 	player.hide_models_near(camera.global_position, HIDE_MODEL_RADIUS)

@@ -124,8 +124,9 @@ Order agreed on 2026-12-21
       (2026-12-22, outdoor village; 2026-12-23, market square with walk-in
       houses and stall keepers,
       [decision](docs/decisions/2026-12-22-hub-outdoor-village.md)): it opens
-      the mission board, shops and NPCs. Not yet checked in the editor by
-      Thomas (interiors, camera in small rooms).
+      the mission board, shops and NPCs. Checked in the editor by Thomas on
+      2026-12-23: roofs now stay inside houses and the camera comes closer
+      there; that change is not yet re-checked.
 
 ## Known gaps
 

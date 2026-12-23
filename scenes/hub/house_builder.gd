@@ -9,8 +9,11 @@ extends RefCounted
 ## With `door` it has an open doorway in front (+Z, turned by `yaw`) in cell
 ## cells.x / 2 (the middle cell, or the one right of the middle on an even
 ## width) and its ground storey can be entered: plank floor, a few props.
-## Without, it is a closed facade. Its walls always collide. Everything above it (upper storey, ceiling, roof, gables)
-## sits under one `upper` node that the hub hides while the party is inside.
+## Without, it is a closed facade. Its walls always collide, and an open
+## house's ceiling too, so the follow camera stays in the room. Everything
+## above the ground storey (upper storey, ceiling, roof, gables) sits under
+## one `upper` node; it stays visible while the party is inside (Thomas,
+## 2026-12-23: the roof does not vanish, the camera comes closer instead).
 ## See docs/hub-and-missions.md, "3D hub".
 
 const VILLAGE_DIR := "res://assets/voxelgen/village/"
@@ -28,6 +31,8 @@ const FLOOR_TOP := 0.08
 ## Doorway half width and lintel height (hk_wall_door).
 const DOOR_HALF := 0.6
 const LINTEL_Y := 2.25
+## Thickness of an open house's ceiling collision, under the upper floor.
+const CEILING_T := 0.2
 ## Collision box of an interior prop.
 const PROP_BOX := Vector3(0.8, 1.0, 0.8)
 ## Wall collision is taller than the ground storey so the follow camera
@@ -206,6 +211,9 @@ static func _add_collision(body: StaticBody3D, xf: Transform3D, door_cell: int,
 	if right_w > 0.0:
 		_box(body, xf, Vector3(hw - right_w / 2.0, h / 2.0, fz), Vector3(right_w, h, THICK))
 	_box(body, xf, Vector3(door_x, (LINTEL_Y + h) / 2.0, fz), Vector3(gap * 2.0, h - LINTEL_Y, THICK))
+	# the ceiling (underside of the upper storey's floor), for the camera ray
+	var ceil_y: float = STOREY - FLOOR_TOP - CEILING_T / 2.0
+	_box(body, xf, Vector3(0.0, ceil_y, 0.0), Vector3(w - THICK * 2.0, CEILING_T, hd * 2.0 - THICK * 2.0))
 	# the floor step
 	_box(body, xf, Vector3(0.0, FLOOR_TOP / 2.0, 0.0), Vector3(w - THICK * 2.0, FLOOR_TOP, hd * 2.0 - THICK * 2.0))
 

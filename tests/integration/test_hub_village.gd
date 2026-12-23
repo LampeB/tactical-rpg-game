@@ -3,6 +3,7 @@ extends GutTest
 ## stations reachable from the square, ground and collision.
 
 const HubScene = preload("res://scenes/hub/hub.tscn")
+const _FollowCamera = preload("res://scenes/dungeon_world/follow_camera.gd")
 const HubScript = preload("res://scenes/hub/hub.gd")
 const _HouseBuilder = preload("res://scenes/hub/house_builder.gd")
 
@@ -186,18 +187,29 @@ func test_stalls_have_their_keeper_behind_them() -> void:
 			assert_false(_HouseBuilder.inside(h, k), "%s's keeper is not inside a house" % st["id"])
 
 
-func test_entering_a_house_hides_its_roof() -> void:
+func test_entering_a_house_keeps_its_roof_and_brings_the_camera_in() -> void:
 	var house: Dictionary = {}
 	for h in _hub._houses:
 		if h["door"]:
 			house = h
 			break
 	var root: Node3D = house["root"]
+	await get_tree().physics_frame
 	_hub._player.global_position = root.global_position + Vector3(0.0, 0.1, 0.0)
-	_hub._update_houses()
-	assert_false((house["upper"] as Node3D).visible, "inside: roof and upper storey hidden")
+	_hub._player.look_pitch = -1.0  # camera ray goes up: only the ceiling stops it
+	_hub._process(0.0)
+	assert_true(_hub._in_house)
+	assert_true((house["upper"] as Node3D).visible, "inside: the roof and upper storey stay")
+	var pivot: Vector3 = _hub._player.global_position + Vector3(0.0, _FollowCamera.PIVOT_HEIGHT, 0.0)
+	var cam: Vector3 = _hub._camera.global_position
+	assert_lt(cam.distance_to(pivot), HubScript.INDOOR_CAMERA_DISTANCE + 0.01, "the camera comes closer")
+	assert_lt(cam.y, _HouseBuilder.STOREY - _HouseBuilder.FLOOR_TOP - _HouseBuilder.CEILING_T,
+		"the camera stays under the ceiling")
+	assert_true(_HouseBuilder.inside(house, cam), "the camera stays in the room")
+	_hub._player.look_pitch = 0.0
 	_hub._player.global_position = HubScript.SPAWN
-	_hub._update_houses()
+	_hub._process(0.0)
+	assert_false(_hub._in_house)
 	assert_true((house["upper"] as Node3D).visible, "outside: the house is whole")
 
 

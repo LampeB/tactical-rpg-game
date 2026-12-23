@@ -32,6 +32,9 @@ const HALF_SIZE := 32.0
 const TILE := 2.0
 ## Where the party starts: in the west street, facing the square (+X).
 const SPAWN := Vector3(-15.0, 0.0, 0.0)
+## Follow camera distance while the leader is inside a house (rooms are
+## about 5.5 m deep, the outdoor distance is 5 m).
+const INDOOR_CAMERA_DISTANCE := 2.5
 
 ## Stations: id, label shown in the prompt, VoxelGen asset, position, yaw
 ## (the asset's front is +Z; yaw turns it towards the square), collision box
@@ -149,7 +152,8 @@ func receive_data(_data: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	_update_houses()
-	_follow_cam.sync(_camera, _player)
+	_follow_cam.sync(_camera, _player,
+		INDOOR_CAMERA_DISTANCE if _in_house else _FollowCamera.DISTANCE)
 	# Only while the hub is the live scene: during the fade to a pushed screen
 	# (a station, or the Esc menu's save/load/settings) the hub is still in
 	# the tree and must not grab the cursor back.
@@ -345,17 +349,16 @@ static func _spec(pos: Vector3, yaw: float, cells: Vector2i, floors: int, house_
 		"door": door}
 
 
-## Hides the roof and upper storey of the house the party is in, so the
-## follow camera sees the room from above.
+## Whether the leader is inside a house. Houses stay whole (roof and upper
+## storey visible, Thomas 2026-12-23); inside, the camera comes in to
+## INDOOR_CAMERA_DISTANCE and the ceiling collision keeps it in the room.
 func _update_houses() -> void:
 	var at: Vector3 = _player.global_position
 	_in_house = false
 	for i in range(_houses.size()):
-		var h: Dictionary = _houses[i]
-		var up: Node3D = h["upper"]
-		var inside: bool = _HouseBuilder.inside(h, at)
-		up.visible = not inside
-		_in_house = _in_house or inside
+		if _HouseBuilder.inside(_houses[i], at):
+			_in_house = true
+			return
 
 
 ## Ground tiles (one MultiMesh per kind) over one flat collision slab:
