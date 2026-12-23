@@ -111,12 +111,18 @@ func test_item_details_come_back_after_a_tab_shortcut() -> void:
 	assert_true(header.visible)
 
 
-func test_summary_follows_the_backpack() -> void:
+func test_summary_follows_an_item_put_back_in_the_stash() -> void:
+	var panel: Control = _menu._views[Menu.Tab.INVENTORY]
 	var hero_id: String = _menu._current_character_id
 	var inventory: GridInventory = GameManager.party.grid_inventories[hero_id]
+	var attack: String = str(int(CombatEntity.from_character(GameManager.party.roster[hero_id],
+		inventory).get_effective_stat(Enums.Stat.PHYSICAL_ATTACK)))
+	assert_has(_texts_in(_menu._summary), attack)
 	for placed in inventory.get_all_placed_items().duplicate():
-		inventory.remove_item(placed)
-	EventBus.inventory_changed.emit(hero_id)
+		panel._start_drag_from_grid(placed)
+		panel._return_to_stash()
+	await get_tree().process_frame  # the old rows are freed
 	var base: int = GameManager.party.roster[hero_id].get_base_stat(Enums.Stat.PHYSICAL_ATTACK)
+	assert_ne(str(base), attack, "the starting gear gives attack")
 	assert_has(_texts_in(_menu._summary), str(base))
-	assert_does_not_have(_texts_in(_menu._summary), "+11")
+	assert_does_not_have(_texts_in(_menu._summary), attack)

@@ -78,7 +78,8 @@ static func stat_row(text: String, value: String, bonus: String = "") -> HBoxCon
 	row.add_child(name_label)
 	if not bonus.is_empty():
 		var bonus_label: Label = label(bonus, 16, &"BoldLabel")
-		bonus_label.add_theme_color_override("font_color", DesignTokens.MOSS)
+		bonus_label.add_theme_color_override("font_color",
+			DesignTokens.EMBER if bonus.begins_with("-") else DesignTokens.MOSS)
 		row.add_child(bonus_label)
 	row.add_child(label(value, 17, &"BoldLabel"))
 	return row

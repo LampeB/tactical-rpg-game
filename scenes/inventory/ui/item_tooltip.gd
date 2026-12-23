@@ -85,6 +85,7 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 	if item.item_type == Enums.ItemType.ACTIVE_TOOL and item.hand_slots_required > 0:
 		type_text += "  ·  %s" % ("1 Hand" if item.hand_slots_required == 1 else "2 Hands")
 	_type_label.text = type_text
+	_type_label.remove_theme_color_override("font_color")  # set by a cell for sale
 
 	# Price (shown only when explicitly provided, e.g. in the shop)
 	if price > 0:

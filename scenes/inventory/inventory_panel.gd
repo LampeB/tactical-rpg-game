@@ -425,9 +425,7 @@ func _perform_stash_upgrade(target_item: ItemData, target_index: int) -> void:
 	if not GameManager.party.add_to_stash(upgraded_item):
 		GameManager.party.force_add_to_stash(upgraded_item)
 	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, target_item.rarity, target_item.item_type)
-	_end_drag()
-	_stash_panel.refresh(GameManager.party.stash)
-	EventBus.stash_changed.emit()
+	_finish_drag_to_stash()
 
 
 func _return_to_stash() -> void:
@@ -436,8 +434,16 @@ func _return_to_stash() -> void:
 	if not GameManager.party.add_to_stash(_drag.item):
 		EventBus.show_message.emit("Stash is full!")
 		return
+	_finish_drag_to_stash()
+
+
+## The dragged item is now in the stash: it may have left the backpack.
+func _finish_drag_to_stash() -> void:
+	var from_backpack: bool = _drag.source == InventoryDragState.Source.GRID
 	_end_drag()
 	_stash_panel.refresh(GameManager.party.stash)
+	if from_backpack:
+		EventBus.inventory_changed.emit(_current_character_id)
 	EventBus.stash_changed.emit()
 
 
