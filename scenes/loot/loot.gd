@@ -37,6 +37,7 @@ var _drag_state: DragState = DragState.IDLE
 var _dragged_item: ItemData = null
 var _drag_source: DragSource = DragSource.NONE
 var _drag_source_pos: Vector2i = Vector2i.ZERO
+var _drag_source_placed: GridInventory.PlacedItem = null
 var _drag_rotation: int = 0
 var _drag_hover_pos: Vector2i = Vector2i(-1, -1)  ## Last grid cell hovered during drag
 var _drag_hover_panel: Control = null  ## Which grid panel is being hovered during drag
@@ -359,6 +360,7 @@ func _start_drag_from_loot_grid(placed: GridInventory.PlacedItem, clicked_pos: V
 	_dragged_item = placed.item_data
 	_drag_source = DragSource.LOOT_GRID
 	_drag_source_pos = placed.grid_position
+	_drag_source_placed = placed
 	_drag_rotation = placed.rotation
 	_drag_state = DragState.DRAGGING
 
@@ -383,6 +385,7 @@ func _start_drag_from_player_grid(placed: GridInventory.PlacedItem, clicked_pos:
 	_dragged_item = placed.item_data
 	_drag_source = DragSource.PLAYER_GRID
 	_drag_source_pos = placed.grid_position
+	_drag_source_placed = placed
 	_drag_rotation = placed.rotation
 	_drag_state = DragState.DRAGGING
 
@@ -554,11 +557,12 @@ func _cancel_drag() -> void:
 	if _drag_source == DragSource.PLAYER_GRID:
 		var inv: GridInventory = _grid_inventories.get(_current_character_id)
 		if inv:
-			inv.place_item(_dragged_item, _drag_source_pos, _drag_rotation)
+			inv.restore_item(_drag_source_placed)
 			_grid_panel.refresh()
 	elif _drag_source == DragSource.LOOT_GRID:
-		var restored: GridInventory.PlacedItem = _loot_inventory.place_item(_dragged_item, _drag_source_pos, _drag_rotation)
-		if restored and _dragged_was_inventory_item:
+		var restored: GridInventory.PlacedItem = _drag_source_placed
+		_loot_inventory.restore_item(restored)
+		if _dragged_was_inventory_item:
 			_inventory_items_on_loot_grid[restored] = true
 		_loot_grid_panel.refresh()
 	elif _drag_source == DragSource.STASH:

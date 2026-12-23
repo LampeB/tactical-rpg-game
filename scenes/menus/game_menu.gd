@@ -79,6 +79,7 @@ var _root: Control
 var _stage: CampStage = null  ## built the first time the menu opens
 var _shade_left: TextureRect
 var _shade_right: TextureRect
+var _shade_tween: Tween = null
 var _home: Control  # camp_home.gd
 var _page: Control  ## everything a page shows
 var _hero_tabs: HBoxContainer  # hero_tabs.gd
@@ -369,7 +370,10 @@ func _lay_out_page(tab: int) -> void:
 
 
 func _shade(left: float, right: float) -> void:
-	var tween: Tween = create_tween().set_parallel()
+	if _shade_tween:
+		_shade_tween.kill()
+	_shade_tween = create_tween()
+	var tween: Tween = _shade_tween.set_parallel()
 	tween.tween_property(_shade_left, "modulate:a", left, 0.4)
 	tween.tween_property(_shade_right, "modulate:a", right, 0.4)
 

@@ -12,6 +12,16 @@ func before_each() -> void:
 	add_child_autofree(_loot)
 
 
+func test_an_item_turned_in_hand_goes_back_as_it_was() -> void:
+	var inv: GridInventory = _loot._grid_inventories[_loot._current_character_id]
+	var placed: GridInventory.PlacedItem = inv.get_all_placed_items()[0]
+	_loot._start_drag_from_player_grid(placed)
+	_loot._rotate_dragged_item()
+	_loot._cancel_drag()
+	assert_has(inv.get_all_placed_items(), placed)
+	assert_eq(placed.rotation, 0)
+
+
 func test_with_an_item_in_hand_it_turns_and_uses_nothing() -> void:
 	var blueprint := ItemData.new()
 	blueprint.id = "test_blueprint"

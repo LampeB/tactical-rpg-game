@@ -269,6 +269,14 @@ func test_all_combat_cells_cleared_gates_minimap_greying() -> void:
 		"room greys once its last combat cell is cleared")
 
 
+func test_the_cursor_stays_free_while_another_screen_opens() -> void:
+	SceneManager._is_transitioning = false  # an earlier test may still be fading
+	assert_true(_dw._is_walking(), "walking holds the cursor")
+	SceneManager._is_transitioning = true
+	assert_false(_dw._is_walking())
+	SceneManager._is_transitioning = false
+
+
 func test_esc_during_a_screen_change_does_not_open_the_menu() -> void:
 	var esc := InputEventKey.new()
 	esc.keycode = KEY_ESCAPE

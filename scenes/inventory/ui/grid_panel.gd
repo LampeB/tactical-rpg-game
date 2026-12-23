@@ -31,6 +31,7 @@ var last_failure_reason: String = ""
 var _grid_inventory: GridInventory
 ## Called with an ItemData: false dims the item. See set_filter().
 var _filter := Callable()
+var _wave_tween: Tween = null
 var _cells_material := ShaderMaterial.new()
 var _cells: Dictionary = {}          ## Vector2i -> GridCell
 var _item_visuals: Dictionary = {}   ## PlacedItem -> Control (container)
@@ -76,7 +77,10 @@ func play_entrance() -> void:
 		return
 	var middle: Vector2 = get_global_transform().origin + size / 2.0
 	_cells_material.set_shader_parameter("wave_from", middle)
-	var tween: Tween = create_tween()
+	if _wave_tween:
+		_wave_tween.kill()
+	_wave_tween = create_tween()
+	var tween: Tween = _wave_tween
 	tween.tween_method(_set_wave, 0.0, size.length() * 0.5 + 200.0, _WAVE_TIME)
 	tween.tween_callback(_set_wave.bind(10000.0))
 	var reach: float = maxf(size.length() * 0.5, 1.0)

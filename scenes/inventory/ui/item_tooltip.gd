@@ -447,6 +447,8 @@ func _hide_merge() -> void:
 
 ## Says why the dragged item cannot go where the cursor is.
 func show_refusal(item: ItemData, reason: String) -> void:
+	if locked or (_refusing and _current_item == item and _description_label.text == reason):
+		return
 	show_for_item(item)
 	_refusing = true
 	_description_label.text = reason

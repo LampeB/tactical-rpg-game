@@ -139,8 +139,8 @@ All helpers take `item_type` as their second parameter:
 - `consume_catalyst(items: Array, from_rarity, item_type) → bool` — removes one catalyst
 
 Callers pass the appropriate item array (`GameManager.party.stash` at
-hub/loot screens; active grid items during a dungeon). The loot screen,
-inventory page and crafting screen check for the catalyst before a
+hub/loot screens; active grid items during a dungeon). The loot screen
+and the inventory page check for the catalyst before a
 gated merge, show a message on failure and consume one on success. Hovering a
 matching item during drag shows a merge preview tooltip ("Stat: 15 (+5)",
 rarity-tinted frame).

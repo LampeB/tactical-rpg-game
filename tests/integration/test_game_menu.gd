@@ -50,6 +50,16 @@ func test_the_camp_comes_back_on_the_page_just_left() -> void:
 	assert_eq(_menu._home.selected_entry(), Menu.Tab.QUESTS)
 
 
+func test_only_the_selected_entry_keeps_its_subtitle() -> void:
+	for i in range(4):
+		_menu._home.move_selection(1)
+		await get_tree().create_timer(0.03).timeout
+	await get_tree().create_timer(0.4).timeout
+	for i in range(_menu._home._rows.size()):
+		assert_almost_eq(_menu._home._rows[i].subtitle.modulate.a,
+			0.95 if i == _menu._home._selected else 0.0, 0.01)
+
+
 func test_every_page_opens_and_leaves_the_others_hidden() -> void:
 	for tab in [Menu.Tab.INVENTORY, Menu.Tab.SKILLS, Menu.Tab.STATS, Menu.Tab.QUESTS,
 			Menu.Tab.GLOSSARY, Menu.Tab.OPTIONS]:
@@ -224,6 +234,18 @@ func test_plate_follows_the_hp_of_gear_put_back_in_the_stash() -> void:
 	assert_has(_texts_in(_menu._plate), "HP %d / %d" % [before - 30, before - 30])
 
 
+func test_a_click_elsewhere_leaves_the_search_field() -> void:
+	var stash: PanelContainer = _inventory_page()._stash_panel
+	stash.focus_search()
+	assert_true(stash._find.has_focus())
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = stash._find.get_global_rect().position - Vector2(50, 50)
+	stash._input(click)
+	assert_false(stash._find.has_focus())
+
+
 func test_double_click_equips_and_puts_back() -> void:
 	var panel: Control = _inventory_page()
 	var party: Party = GameManager.party
@@ -375,6 +397,11 @@ func test_a_long_twin_merges_on_each_of_its_cells_only() -> void:
 		panel._drop_on_cell(worn.get_occupied_cells()[row])
 		assert_eq(worn.item_data.rarity, long_item.rarity + 1, "on cell %d" % row)
 		assert_eq(GameManager.party.stash.size(), 0)
+	var last: GridInventory.PlacedItem = _backpack().get_all_placed_items()[0]
+	last.item_data = long_item
+	panel._start_drag_from_grid(_wear(ItemDatabase.get_item("gold_medallion_uncommon")))
+	assert_null(panel._twin_at(last.get_occupied_cells()[0]), "another item is no twin")
+	panel._cancel_drag()
 
 
 func test_twins_merge_in_the_stash() -> void:

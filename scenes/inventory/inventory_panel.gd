@@ -192,7 +192,6 @@ func _on_grid_cell_clicked(grid_pos: Vector2i, button: int) -> void:
 
 
 func _on_grid_cell_pressed(grid_pos: Vector2i, button: int) -> void:
-	_stash_panel.release_search()
 	_stash_panel.clear_displaced_highlights()
 	if button != MOUSE_BUTTON_LEFT or _drag.is_dragging():
 		return

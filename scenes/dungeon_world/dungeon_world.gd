@@ -142,7 +142,8 @@ func _setup_game_menu() -> void:
 	_game_menu.can_open = _is_walking
 
 
-## False during a fight, in a room's panel and while another screen opens.
+## False during a fight, in a room's panel and while another screen opens: the
+## menu stays shut and the cursor free.
 func _is_walking() -> bool:
 	return not (_combat_bridge or _room_panel or _in_loot_transition \
 		or SceneManager._is_transitioning)
@@ -216,7 +217,7 @@ func _process(delta: float) -> void:
 		# only runs once normal play has resumed — whatever released the
 		# cursor, it comes back here rather than needing every caller to
 		# remember.
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if _is_walking() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_check_room_entry()
 	_check_interact_prompt()

@@ -108,9 +108,11 @@ func focus_search() -> void:
 	_find.select_all()
 
 
-## Gives the keys back to the page, and keeps what was searched.
-func release_search() -> void:
-	_find.release_focus()
+## A click elsewhere gives the keys back to the screen, and keeps the search.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and _find.has_focus() \
+			and not _find.get_global_rect().has_point(event.position):
+		_find.release_focus()
 
 
 ## Leaves the search, and empties it. False when there was nothing to leave.
@@ -229,7 +231,6 @@ func get_item_at_global_pos(pos: Vector2) -> Dictionary:
 
 
 func _on_slot_clicked(index: int, item: ItemData) -> void:
-	release_search()
 	item_clicked.emit(item, index)
 
 

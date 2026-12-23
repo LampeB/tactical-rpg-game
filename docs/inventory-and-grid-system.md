@@ -128,6 +128,9 @@ Example: L-shape = `[(0,0), (0,1), (0,2), (1,2)]`
 
 ### Single-item swap
 
+Loot, shop and crafting screens. The inventory page instead sends every item
+in the way to the stash, however many they are.
+
 When placement fails because **exactly one item** blocks the target cells:
 
 - `get_blocking_items()` identifies the single blocker

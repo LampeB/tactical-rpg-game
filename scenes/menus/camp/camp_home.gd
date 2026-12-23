@@ -24,6 +24,8 @@ class Row:
 	var brush: CubeBrush
 	var title: Label
 	var subtitle: Label
+	var tween: Tween  ## selected or not
+	var move: Tween  ## up or down
 
 
 var _rows: Array[Row] = []
@@ -112,8 +114,11 @@ func _select(index: int) -> void:
 	for i in range(_rows.size()):
 		_show_selected(_rows[i], i == index)
 		var top: float = _LIST_AT.y + i * _ROW_HEIGHT + (_SUBTITLE_ROOM if i > index else 0.0)
-		_rows[i].node.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT) \
-			.tween_property(_rows[i].node, "position:y", top, 0.24)
+		if _rows[i].move:
+			_rows[i].move.kill()
+		_rows[i].move = _rows[i].node.create_tween()
+		_rows[i].move.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_rows[i].move.tween_property(_rows[i].node, "position:y", top, 0.24)
 	if not first:
 		AudioManager.play_sfx("button_click")
 	selection_changed.emit(Vector2(700, _LIST_AT.y + index * _ROW_HEIGHT + 50))
@@ -124,7 +129,10 @@ func _show_selected(row: Row, on: bool) -> void:
 		row.brush.paint()
 	else:
 		row.brush.wipe()
-	var tween: Tween = row.node.create_tween().set_parallel().set_ease(Tween.EASE_OUT)
+	if row.tween:
+		row.tween.kill()
+	row.tween = row.node.create_tween()
+	var tween: Tween = row.tween.set_parallel().set_ease(Tween.EASE_OUT)
 	tween.set_trans(Tween.TRANS_BACK if on else Tween.TRANS_CUBIC)
 	tween.tween_property(row.title, "scale",
 		Vector2.ONE * (_SELECTED_SCALE if on else _RESTING_SCALE), 0.24)
