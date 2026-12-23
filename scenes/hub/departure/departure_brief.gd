@@ -1,24 +1,31 @@
 extends VBoxContainer
-## What is known about the selected departure, on the right of the map.
+## What is known about the selected departure, on the right of the map, or about
+## the selected quest in the game menu.
 
-const WIDTH := 440.0
-const _ROOM := 810.0  ## height above the main action
 const _TITLE_SIZE := 52
 const _TEXT_SIZE := 25
 const _MAX_DIFFICULTY := 5
 const _PIP := 20.0
+const _REWARD_TILE := 48.0
+
+## Set before the first show_departure().
+var width: float = 440.0
+## Height above the main action.
+var room: float = 810.0:
+	set(value):
+		room = value
+		_fit()
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size.x = WIDTH
 	add_theme_constant_override("separation", DesignTokens.GAP_S)
 	minimum_size_changed.connect(_fit)
 
 
 ## A long text in the largest font size shrinks rather than reach the action.
 func _fit() -> void:
-	scale = Vector2.ONE * minf(1.0, _ROOM / maxf(1.0, get_combined_minimum_size().y))
+	scale = Vector2.ONE * minf(1.0, room / maxf(1.0, get_combined_minimum_size().y))
 
 
 func show_departure(departure: Departures.Departure) -> void:
@@ -27,6 +34,7 @@ func show_departure(departure: Departures.Departure) -> void:
 		child.queue_free()
 	if departure == null:
 		return
+	custom_minimum_size.x = width
 	var where: String = departure.place.display_name if departure.place else "Place unknown"
 	add_child(CampKit.label(where, _TEXT_SIZE, DesignTokens.FLAME_PALE))
 	add_child(_wrapped(CampKit.title(departure.title, _TITLE_SIZE)))
@@ -42,8 +50,8 @@ func show_departure(departure: Departures.Departure) -> void:
 	if departure.mission:
 		_add_section("Boss", format_enemies(departure.enemies))
 	else:
-		_add_section("Goal", "\n".join(departure.goals))
-	_add_section("Reward", _format_reward(departure))
+		_add_goals(departure)
+	_add_reward(departure)
 
 
 ## One line per kind of enemy: "Timber Wolf ×2".
@@ -58,15 +66,43 @@ static func format_enemies(enemies: Array[EnemyData]) -> String:
 	return "\n".join(lines) if not lines.is_empty() else "Unknown"
 
 
-static func _format_reward(departure: Departures.Departure) -> String:
+## A box for each goal, painted when it is reached, then who waits for the news.
+func _add_goals(departure: Departures.Departure) -> void:
+	if departure.goals.is_empty():
+		return
+	_add_heading("Goal" if departure.goals.size() == 1 else "Goals")
+	for i in range(departure.goals.size()):
+		var done: bool = departure.goals_done[i]
+		var row: HBoxContainer = UiKit.hbox(DesignTokens.GAP_M)
+		var box: ColorRect = _make_pip(DesignTokens.GAIN if done else Color(DesignTokens.BONE, 0.35))
+		box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(_pad_top(box, 7))
+		var goal: Label = _wrapped(CampKit.label(departure.goals[i], _TEXT_SIZE,
+			DesignTokens.BONE_DIM if done else DesignTokens.BONE))
+		goal.custom_minimum_size.x = width - _PIP - DesignTokens.GAP_M
+		row.add_child(goal)
+		add_child(row)
+	var keeper_id: String = departure.quest.turn_in_npc_id
+	var keeper: NpcData = null if keeper_id.is_empty() else NpcDatabase.get_npc(keeper_id)
+	if keeper and departure.state != Departures.State.DONE:
+		add_child(_wrapped(CampKit.label("Then go back to: %s" % keeper.display_name, _TEXT_SIZE,
+			DesignTokens.FLAME_PALE)))
+
+
+func _add_reward(departure: Departures.Departure) -> void:
 	if departure.state == Departures.State.DONE:
-		return "Already claimed"
-	var lines: Array[String] = []
+		_add_section("Reward", "Already claimed")
+		return
+	if departure.gold == 0 and departure.items.is_empty():
+		return
+	_add_heading("Reward")
 	if departure.gold > 0:
-		lines.append("%d gold" % departure.gold)
+		add_child(CampKit.label("%d gold" % departure.gold, _TEXT_SIZE))
 	for item in departure.items:
-		lines.append(item.display_name)
-	return "\n".join(lines)
+		var row: HBoxContainer = UiKit.hbox(DesignTokens.GAP_M)
+		row.add_child(RecipeTile.new(item, true, _REWARD_TILE))
+		row.add_child(CampKit.label(item.display_name, _TEXT_SIZE))
+		add_child(row)
 
 
 func _add_section(heading: String, text: String) -> void:
@@ -86,16 +122,29 @@ func _add_heading(text: String) -> void:
 
 func _wrapped(label: Label) -> Label:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = WIDTH
+	label.custom_minimum_size.x = width
 	return label
 
 
 func _make_pips(value: int) -> HBoxContainer:
 	var row: HBoxContainer = UiKit.hbox(DesignTokens.GAP_S)
 	for i in range(maxi(value, _MAX_DIFFICULTY)):
-		var pip := ColorRect.new()
-		pip.color = DesignTokens.FLAME if i < value else Color(DesignTokens.BONE, 0.2)
-		pip.custom_minimum_size = Vector2(_PIP, _PIP)
-		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(pip)
+		row.add_child(_make_pip(DesignTokens.FLAME if i < value else Color(DesignTokens.BONE, 0.2)))
 	return row
+
+
+func _make_pip(color: Color) -> ColorRect:
+	var pip := ColorRect.new()
+	pip.color = color
+	pip.custom_minimum_size = Vector2(_PIP, _PIP)
+	pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pip
+
+
+## Lines a box up with the first line of the text beside it.
+func _pad_top(control: Control, top: int) -> MarginContainer:
+	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_top", top)
+	margin.add_child(control)
+	return margin

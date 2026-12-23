@@ -62,38 +62,7 @@ Vertical stack: top bar, turn order, 3D viewport with overlays, bottom action ba
 
 ## 6. Passive Skill Tree
 
-2-column layout. Large tree graph on left, info panel on right.
-
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│ [< Back]           Skill Tree               Gold: 0                  │
-├──────────────────────────────────────────────────────────────────────┤
-│ [Kael] [Lyra] [Vex]                                                  │
-├──────────────────────────────────────────┬───────────────────────────┤
-│  TREE PANEL (3.0)                        │  INFO PANEL (1.0)         │
-│                                          │                           │
-│                                          │  Unlocked Passives        │
-│       ┌───┐                              │  ─────────────            │
-│       │ A │──────┐                       │  +2 STR                   │
-│       └───┘      │                       │  +5% Crit                 │
-│          ┌───┐ ┌─┴─┐                     │                           │
-│          │ B │ │ C │                     │  ─────────────            │
-│          └───┘ └───┘                     │  Node: Power Strike       │
-│            │                             │  Desc: +10% phys dmg      │
-│          ┌─┴─┐                           │  Cost: 100 Gold           │
-│          │ D │                           │  Prereqs: Node A          │
-│          └───┘                           │                           │
-│                                          │  ─────────────            │
-│  (pan & zoom interactive tree)           │  Pending Unlocks          │
-│                                          │  - Power Strike           │
-│                                          │  Total: 100 Gold          │
-│                                          │  [Confirm] [Cancel]       │
-└──────────────────────────────────────────┴───────────────────────────┘
-```
-
-**Scene**: `scenes/passive_tree/passive_tree.tscn`
-**Components**: character_tabs, tree_view
-
+A page of the camp: see [passive-skill-tree.md](passive-skill-tree.md#the-page).
 
 ---
 
@@ -162,32 +131,7 @@ Bottom-anchored overlay (320px tall). Not full-screen — overlays the current s
 
 ## 9. Quest Log
 
-2-column split. Tab bar for filtering.
-
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│ [Active] [Completed] [Available]                                     │
-├───────────────────────┬──────────────────────────────────────────────┤
-│  QUEST LIST (280px)   │  DETAIL PANEL (expand)                       │
-│                       │                                              │
-│  > Main Quest 1       │  Main Quest 1                                │
-│    Main Quest 2       │  ─────────────                               │
-│    Side Quest A       │  Description text here...                    │
-│    Side Quest B       │                                              │
-│                       │  Objectives:                                 │
-│                       │  [x] Talk to the blacksmith                  │
-│                       │  [ ] Collect 5 iron bars                     │
-│                       │  [ ] Return to quest giver                   │
-│                       │                                              │
-│                       │  Rewards:                                    │
-│                       │  - 200 Gold                                  │
-│                       │  - Iron Sword                                │
-└───────────────────────┴──────────────────────────────────────────────┘
-```
-
-**Scene**: `scenes/menus/quest_log_ui.tscn`
-**Components**: none (all inline)
-
+A page of the camp: see [scene-management-and-ui.md](scene-management-and-ui.md#game-menu-esc-the-camp).
 
 ---
 

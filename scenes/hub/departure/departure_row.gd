@@ -65,7 +65,9 @@ func _get_note() -> String:
 		Departures.State.DONE:
 			return "Done"
 		Departures.State.ACTIVE:
-			return "In progress"
+			var done: int = departure.goals_done.count(true)
+			var total: int = departure.goals_done.size()
+			return "In progress" if total < 2 else "%d / %d goals" % [done, total]
 	return "%d gold" % departure.gold if departure.gold > 0 else ""
 
 

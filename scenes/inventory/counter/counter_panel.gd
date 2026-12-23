@@ -1,5 +1,5 @@
 extends "res://scenes/inventory/inventory_panel.gd"
-## The inventory page in front of someone (merchant, smith): the same backpack
+## The inventory page at a counter (merchant, smith, spoils): the same backpack
 ## at the same place, and a counter that shares the place of the stash. Two
 ## words above it choose the one to show; an item held over a word opens it.
 

@@ -198,12 +198,13 @@ func get_unlocked_passives(character_id: String) -> Array:
 
 ## Compute passive bonuses for a character. Requires a PassiveTreeData
 ## (caller must look it up since Party can't reference autoloads).
-func get_passive_bonuses(character_id: String, tree: PassiveTreeData) -> Dictionary:
+## `extra`: ids counted as if they were unlocked too.
+func get_passive_bonuses(character_id: String, tree: PassiveTreeData, extra: Array = []) -> Dictionary:
 	var stat_mods: Array = []
 	var effects: Array = []
 	if not tree:
 		return {"stat_modifiers": stat_mods, "special_effects": effects}
-	var unlocked: Array = get_unlocked_passives(character_id)
+	var unlocked: Array = get_unlocked_passives(character_id) + extra
 	for i in range(tree.nodes.size()):
 		var node: PassiveNodeData = tree.nodes[i]
 		if node and unlocked.has(node.id):

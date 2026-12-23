@@ -28,6 +28,7 @@ class Departure:
 	var difficulty: int = 0  ## 0: unknown
 	var enemies: Array[EnemyData] = []  ## the boss fight, or who is hunted
 	var goals: Array[String] = []
+	var goals_done: Array[bool] = []  ## one per goal
 	var gold: int = 0
 	var items: Array[ItemData] = []
 	var mission: MissionData = null
@@ -190,10 +191,12 @@ static func _describe_objectives(departure: Departure, objectives: Array) -> voi
 	for i in range(objectives.size()):
 		var objective: QuestObjective = objectives[i]
 		var goal: String = objective.description
+		var progress: int = QuestManager.get_objective_progress(departure.quest.id, i)
 		if departure.state == State.ACTIVE and objective.target_count > 1:
-			goal += " (%d / %d)" % [QuestManager.get_objective_progress(departure.quest.id, i),
-				objective.target_count]
+			goal += " (%d / %d)" % [progress, objective.target_count]
 		departure.goals.append(goal)
+		departure.goals_done.append(departure.state == State.DONE
+			or (departure.state == State.ACTIVE and progress >= objective.target_count))
 		var hunted: bool = objective.objective_type in [
 			QuestObjective.ObjectiveType.KILL, QuestObjective.ObjectiveType.DEFEAT_BOSS]
 		# The story keeps its monsters for later.
