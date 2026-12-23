@@ -27,7 +27,7 @@ func show_departure(departure: Departures.Departure) -> void:
 		child.queue_free()
 	if departure == null:
 		return
-	var where: String = departure.place.display_name if departure.place else "In the village"
+	var where: String = departure.place.display_name if departure.place else "Place unknown"
 	add_child(CampKit.label(where, _TEXT_SIZE, DesignTokens.FLAME_PALE))
 	add_child(_wrapped(CampKit.title(departure.title, _TITLE_SIZE)))
 	if not departure.part.is_empty():

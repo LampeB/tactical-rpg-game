@@ -17,7 +17,7 @@ extends Resource
 ## Boss encounter: an EncounterData .tres under res://data/encounters/. It
 ## becomes the BOSS room of the mission's dungeon; beating it opens the exit.
 @export_file("*.tres") var encounter_path: String = ""
-## Enemy-count range shown on the board as a difficulty hint, and the random
+## Enemy-count range shown as a difficulty hint, and the random
 ## fallback range of MissionLauncher.resolve_encounter(). Inclusive.
 @export_range(1, 10) var enemy_count_min: int = 1
 @export_range(1, 10) var enemy_count_max: int = 5
@@ -32,7 +32,7 @@ extends Resource
 
 @export_group("Unlock")
 ## Missions that must be completed before this one shows as available on the
-## board. Empty = available from the start. See docs/hub-and-missions.md.
+## departure table. Empty = available from the start. See docs/hub-and-missions.md.
 @export var required_missions: Array[String] = []
 ## Extra gates (story flags, clues), all required. Checked with
 ## DungeonManager.check_condition, like dungeon events. Use STORY_FLAG or

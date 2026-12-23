@@ -133,10 +133,10 @@ func _is_to_do(departure: Departures.Departure) -> bool:
 ## the next one to do.
 func open_group(group: Departures.Group, departure_id: String = "") -> void:
 	if _leaving:
+		_light_groups()
 		return
 	_group = group
-	for key in _group_buttons:
-		_group_buttons[key].light(key == group)
+	_light_groups()
 	for row in _rows:
 		row.queue_free()
 	_rows.clear()
@@ -154,6 +154,11 @@ func open_group(group: Departures.Group, departure_id: String = "") -> void:
 		_rows.append(row)
 	_make_tags(departures)
 	_select(_find_next(departures, departure_id))
+
+
+func _light_groups() -> void:
+	for key in _group_buttons:
+		_group_buttons[key].light(key == _group)
 
 
 func _find_next(departures: Array[Departures.Departure], departure_id: String) -> int:
@@ -227,6 +232,8 @@ func _make_tags(departures: Array[Departures.Departure]) -> void:
 
 
 func _on_tag_pressed(place: MapLocationData, index: int) -> void:
+	if _leaving:
+		return
 	_select(index)
 	_light_tags(place)
 

@@ -111,6 +111,8 @@ func matches(item: ItemData) -> bool:
 ## Lists only what takes one of these slots; empty lists everything again.
 func show_fitting(categories: Array) -> void:
 	_fitting = categories
+	_find.clear()
+	_search = ""
 	for type in _filter_active:
 		_filter_active[type] = true
 	_apply_filters()

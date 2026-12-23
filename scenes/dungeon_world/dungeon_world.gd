@@ -209,16 +209,19 @@ func receive_data(data: Dictionary) -> void:
 		_quest_tracker.setup(_quest_id)
 
 
+## Held while walking, free for a fight, a room's panel and the next screen.
+func get_wanted_cursor() -> Input.MouseMode:
+	return Input.MOUSE_MODE_CAPTURED if _is_walking() else Input.MOUSE_MODE_VISIBLE
+
+
 func _process(delta: float) -> void:
+	# Checked here rather than by every caller. The game menu pauses the tree
+	# and frees the cursor itself.
+	if Input.mouse_mode != get_wanted_cursor():
+		Input.mouse_mode = get_wanted_cursor()
 	if not _combat_bridge and not _in_loot_transition and not _room_panel:
 		# Snapped to the pivot: the leader stays at the same place on screen.
 		_sync_follow_camera()
-		# Self-healing mouse capture. The game menu pauses the tree, so this
-		# only runs once normal play has resumed — whatever released the
-		# cursor, it comes back here rather than needing every caller to
-		# remember.
-		if _is_walking() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_check_room_entry()
 	_check_interact_prompt()
 	# No material reads this since the kit walls (PR 7); it stays for the

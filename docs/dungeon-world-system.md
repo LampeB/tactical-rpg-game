@@ -163,7 +163,7 @@ so BattleSprites spawn where each member stood and walk to their slots.
   behind the party never puts the camera inside a model
   (`dungeon_player.hide_models_near`). A camera high above the party hides
   no one.
-- `_setup_camera()` captures the mouse; `_process()` re-captures it once play resumes; ESC releases it before opening the menu.
+- `_setup_camera()` captures the mouse; `_process()` keeps it as `get_wanted_cursor()` says: held while walking, free in a fight, in a room's panel and while another screen opens; ESC releases it before opening the menu.
 - Yaw on the body (`rotate_y`), pitch on `dungeon_player.look_pitch`,
   starting at `PITCH_DEFAULT = -0.35` (looking a little down) and clamped to
   `[PITCH_MIN = -1.2, PITCH_MAX = 0.2]` rad. `MOUSE_SENS = 0.0022` rad/px.
@@ -363,6 +363,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Changelog
 
+- **2026-12-23** — The cursor is free in fights, room panels and on the way out; it stayed captured before.
 - **2026-12-20** — Special-room props are VoxelGen models (lectern, counter, bedroll, basin, altar, item table, banner, rune disc, campfire); every enemy has its own VoxelGen model.
 
 - **2026-12-20** — Dungeon combat uses the dynamic combat camera (`BattleCameraDirector`).
