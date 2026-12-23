@@ -48,6 +48,7 @@ var _world := Node3D.new()
 var _camera := Camera3D.new()
 var _fire_light := OmniLight3D.new()
 var _key_light := SpotLight3D.new()
+var _key_tween: Tween = null
 var _sword: Node3D = null
 var _heroes: Dictionary = {}  ## character id -> camp hero
 var _look: Vector3 = Vector3.ZERO
@@ -159,6 +160,8 @@ func cut(shot: String) -> void:
 func go(shot: String, time: float) -> void:
 	if _camera_tween:
 		_camera_tween.kill()
+	if _key_tween:
+		_key_tween.kill()
 	var to: Array = _shot(shot)
 	_focus(shot)
 	_camera_tween = create_tween().set_parallel()
@@ -190,6 +193,8 @@ func _focus(shot: String) -> void:
 ## The key light on the hero of a close shot. Seen from the mage's seat, the
 ## rogue stands in front of the lens: hide them.
 func _light_hero(shot: String) -> void:
+	if _key_tween:
+		_key_tween.kill()
 	if _heroes.has("rogue"):
 		_heroes["rogue"].visible = shot != "mage"
 	if not _heroes.has(shot):
@@ -198,7 +203,8 @@ func _light_hero(shot: String) -> void:
 	var place: Array = _place(shot)
 	var chest: Vector3 = Vector3(0, 1.0 if place[2] > 0.0 else 1.25, 0)
 	_key_light.look_at_from_position(_shot(shot)[0] + Vector3(1.3, 0.1, 0), place[0] + chest)
-	create_tween().tween_property(_key_light, "light_energy", place[3], 0.4)
+	_key_tween = create_tween()
+	_key_tween.tween_property(_key_light, "light_energy", place[3], 0.4)
 
 
 func _process(delta: float) -> void:

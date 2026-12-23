@@ -119,6 +119,9 @@ Example: L-shape = `[(0,0), (0,1), (0,2), (1,2)]`
   normalize as `ItemShape.get_rotated_cells()`. `get_center_cell_offset()`
   returns `_anchor_cell` so all grid handlers use the anchor for
   placement/hover checks.
+- **Using an item** (right click): a potion heals the hero on screen and is
+  kept when they are not hurt; a blueprint is learned once. The loot screen
+  asks which hero to heal.
 - **Item details**: at the top right of the page (fixed). While dragging they
   tell why the item cannot go where the cursor is, and the hero's stats show
   what it would change (computed on a copy of the backpack).

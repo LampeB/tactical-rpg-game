@@ -15,7 +15,7 @@ enum Tab {
 	OPTIONS,
 }
 
-## Pages about one hero, chosen with Q and E.
+## Pages about one hero, chosen with Q and E (by position: A and E on AZERTY).
 const CHARACTER_TABS: Array[int] = [Tab.INVENTORY, Tab.SKILLS, Tab.STATS]
 
 ## Entries of the camp, in order. STATS has none: it opens from the hero's
@@ -56,8 +56,8 @@ const _FIRE_AT := Vector2(0.6, 0.62)
 const _HINT_BACK := "Esc  back to the fire"
 const _HINTS := {
 	HOME: "Esc  back to the game",
-	Tab.INVENTORY: "Drag  move     R  turn     F  find     Double click  best place     " \
-		+ "Right click  use     Delete  discard     Tab  skills     " + _HINT_BACK,
+	Tab.INVENTORY: "Drag  move (R  turn, Delete  discard)     Double click  best place     " \
+		+ "Right click  use     F  find     Tab  skills     " + _HINT_BACK,
 	Tab.SKILLS: "Tab  inventory     " + _HINT_BACK,
 }
 
@@ -222,6 +222,7 @@ func _show_menu() -> void:
 		get_tree().paused = true
 		_show_world(false)
 		_build_stage()
+		_stage.process_mode = Node.PROCESS_MODE_INHERIT
 		_stage.cut(CampStage.FAR)
 		_stage.flare()
 		_burn.reveal(_BURN_TIME, _FIRE_AT)
@@ -254,7 +255,10 @@ func _close() -> void:
 	if not _is_open:
 		return
 	_is_open = false
+	_hide_view(_current_tab)
+	_current_tab = HOME
 	_root.visible = false
+	_stage.process_mode = Node.PROCESS_MODE_DISABLED
 	_show_world(true)
 	get_tree().paused = false
 	AudioManager.play_sfx("menu_close")
@@ -614,8 +618,6 @@ func _use_shortcut(tab: int) -> void:
 	if _is_open and _current_tab == tab:
 		_close()
 	elif _is_open or not can_open.is_valid() or can_open.call():
-		if not _is_open:
-			_current_tab = HOME
 		open_tab(tab)
 
 

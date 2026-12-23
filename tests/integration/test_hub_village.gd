@@ -109,6 +109,12 @@ func test_station_frees_the_cursor_for_its_screen() -> void:
 	get_tree().current_scene.queue_free()
 
 
+func test_party_camp_opens_the_game_menu() -> void:
+	_hub.use_station("party")
+	assert_true(_hub._game_menu.is_open())
+	_hub._game_menu._close()
+
+
 func test_game_menu_shortcut_releases_the_cursor() -> void:
 	_hub._game_menu.open_tab(0)
 	_hub._game_menu._open()

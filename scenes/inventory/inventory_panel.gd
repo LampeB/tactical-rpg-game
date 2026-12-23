@@ -21,7 +21,11 @@ var _drag := InventoryDragState.new()
 var _discard_dialog: ConfirmationDialog
 ## Why the dragged item cannot go under the cursor, "" when it can.
 var _refusal: String = ""
-var _pending_discard_item: ItemData = null
+## The item to discard: the same item can be both in the backpack and in the stash.
+var _pending_discard_placed: GridInventory.PlacedItem = null
+var _pending_discard_index: int = -1
+## The Esc that closed the discard dialog is still down.
+var _dialog_esc: bool = false
 
 
 func _ready() -> void:
@@ -52,6 +56,7 @@ func _ready() -> void:
 	_discard_dialog = ConfirmationDialog.new()
 	_discard_dialog.title = "Discard Item"
 	_discard_dialog.confirmed.connect(_on_discard_confirmed)
+	_discard_dialog.canceled.connect(func() -> void: _dialog_esc = Input.is_key_pressed(KEY_ESCAPE))
 	add_child(_discard_dialog)
 
 	EventBus.inventory_changed.connect(_on_inventory_changed)
@@ -89,6 +94,9 @@ func play_entrance() -> void:
 
 ## Esc: puts down the item in hand, or leaves the search. False: nothing to undo.
 func handle_back() -> bool:
+	if _dialog_esc:
+		_dialog_esc = false
+		return true
 	if _drag.is_dragging():
 		_cancel_drag()
 		return true
@@ -178,6 +186,7 @@ func _on_grid_cell_clicked(grid_pos: Vector2i, button: int) -> void:
 
 
 func _on_grid_cell_pressed(grid_pos: Vector2i, button: int) -> void:
+	_stash_panel.release_search()
 	_stash_panel.clear_displaced_highlights()
 	if button != MOUSE_BUTTON_LEFT or _drag.is_dragging():
 		return
@@ -261,26 +270,25 @@ func _on_stash_background_clicked() -> void:
 		_return_to_stash()
 
 
-func _on_stash_discard_requested(item: ItemData, _index: int) -> void:
-	_pending_discard_item = item
+func _on_stash_discard_requested(item: ItemData, index: int) -> void:
+	_ask_to_discard(item, null, index)
+
+
+## Asks before discarding `placed`, or the item at `index` of the stash when null.
+func _ask_to_discard(item: ItemData, placed: GridInventory.PlacedItem, index: int) -> void:
+	_pending_discard_placed = placed
+	_pending_discard_index = index
 	_discard_dialog.dialog_text = "Discard %s? This cannot be undone." % item.display_name
 	_discard_dialog.popup_centered()
 
 
 func _on_discard_confirmed() -> void:
-	var item: ItemData = _pending_discard_item
-	_pending_discard_item = null
-	if item == null:
-		return
-	if item in GameManager.party.stash:
-		GameManager.party.stash.erase(item)
+	if _pending_discard_placed:
+		_inventory().remove_item(_pending_discard_placed)
+		EventBus.inventory_changed.emit(_current_character_id)
+	else:
+		GameManager.party.stash.remove_at(_pending_discard_index)
 		EventBus.stash_changed.emit()
-		return
-	for placed in _inventory().get_all_placed_items():
-		if placed.item_data == item:
-			_inventory().remove_item(placed)
-			EventBus.inventory_changed.emit(_current_character_id)
-			return
 
 
 func _on_stash_changed() -> void:
@@ -319,7 +327,7 @@ func _on_stash_item_double_clicked(item: ItemData, index: int) -> void:
 		return
 	_start_drag_from_stash(item, index)
 	_drag.rotation = place["rotation"]
-	_try_place_item(place["pos"])
+	_put_down(inv, place["pos"])
 
 
 func _use_from_backpack(grid_pos: Vector2i) -> void:
@@ -349,10 +357,13 @@ func _use(item: ItemData) -> bool:
 ## The item goes back to its place first: "Cancel" then has nothing to undo.
 func _ask_to_discard_dragged() -> void:
 	var item: ItemData = _drag.item
+	var from_backpack: bool = _drag.source == InventoryDragState.Source.GRID
+	var index: int = _drag.source_stash_index
 	_cancel_drag()
-	_pending_discard_item = item
-	_discard_dialog.dialog_text = "Discard %s? This cannot be undone." % item.display_name
-	_discard_dialog.popup_centered()
+	var placed: GridInventory.PlacedItem = null
+	if from_backpack:  # put back last
+		placed = _inventory().get_all_placed_items().back()
+	_ask_to_discard(item, placed, index)
 
 
 # ---------------------------------------------------------------------------
@@ -402,21 +413,7 @@ func _try_place_item(grid_pos: Vector2i) -> void:
 		return
 
 	if inv.can_place(_drag.item, grid_pos, _drag.rotation):
-		var item: ItemData = _drag.item
-		var was_from_stash: bool = (_drag.source == InventoryDragState.Source.STASH)
-		var moved: bool = was_from_stash or grid_pos != _drag.source_pos \
-			or _drag.rotation != _drag.source_rotation
-		var placed: GridInventory.PlacedItem = inv.place_item(item, grid_pos, _drag.rotation)
-		if not placed:
-			return
-		_end_drag()
-		_grid_panel.refresh()
-		if moved:
-			_announce_landing(placed)
-		EventBus.item_placed.emit(_current_character_id, item, grid_pos)
-		EventBus.inventory_changed.emit(_current_character_id)
-		if was_from_stash:
-			EventBus.stash_changed.emit()
+		_put_down(inv, grid_pos)
 		return
 
 	# Displacement
@@ -458,6 +455,25 @@ func _try_place_item(grid_pos: Vector2i) -> void:
 	EventBus.item_placed.emit(_current_character_id, item, grid_pos)
 	EventBus.inventory_changed.emit(_current_character_id)
 	EventBus.stash_changed.emit()
+
+
+## Places the item in hand on free cells.
+func _put_down(inv: GridInventory, grid_pos: Vector2i) -> void:
+	var item: ItemData = _drag.item
+	var was_from_stash: bool = (_drag.source == InventoryDragState.Source.STASH)
+	var moved: bool = was_from_stash or grid_pos != _drag.source_pos \
+		or _drag.rotation != _drag.source_rotation
+	var placed: GridInventory.PlacedItem = inv.place_item(item, grid_pos, _drag.rotation)
+	if not placed:
+		return
+	_end_drag()
+	_grid_panel.refresh()
+	if moved:
+		_announce_landing(placed)
+	EventBus.item_placed.emit(_current_character_id, item, grid_pos)
+	EventBus.inventory_changed.emit(_current_character_id)
+	if was_from_stash:
+		EventBus.stash_changed.emit()
 
 
 func _announce_landing(placed: GridInventory.PlacedItem) -> void:
@@ -605,9 +621,14 @@ func _preview_at(inv: GridInventory, target: Vector2i) -> void:
 func _entity_with(inv: GridInventory, target: Vector2i) -> CombatEntity:
 	var blockers: Array = inv.get_blocking_items(_drag.item, target, _drag.rotation)
 	var trial := GridInventory.new(inv.grid_template)
-	for placed in inv.get_all_placed_items():
-		if not placed in blockers:
-			trial.place_item(placed.item_data, placed.grid_position, placed.rotation)
+	var waiting: Array = inv.get_all_placed_items().filter(
+		func(placed: GridInventory.PlacedItem) -> bool: return not placed in blockers)
+	# A weapon may need the hand that a later item gives: try again until none fits.
+	var count: int = -1
+	while count != waiting.size():
+		count = waiting.size()
+		waiting = waiting.filter(func(placed: GridInventory.PlacedItem) -> bool:
+			return trial.place_item(placed.item_data, placed.grid_position, placed.rotation) == null)
 	if trial.place_item(_drag.item, target, _drag.rotation) == null:
 		return null
 	return HeroStats.entity_of(_current_character_id, trial)

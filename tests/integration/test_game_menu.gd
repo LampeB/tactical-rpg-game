@@ -81,6 +81,16 @@ func test_page_key_opens_its_page_and_closes_the_menu_again() -> void:
 	assert_false(_menu.is_open())
 
 
+func test_only_the_new_page_shows_after_closing_on_another_one() -> void:
+	_menu.open_tab(Menu.Tab.OPTIONS)
+	_menu._close()
+	_menu._use_shortcut(Menu.Tab.INVENTORY)
+	_menu._use_shortcut(Menu.Tab.INVENTORY)
+	_menu._use_shortcut(Menu.Tab.SKILLS)
+	for tab in _menu._views:
+		assert_eq(_menu._views[tab].visible, tab == Menu.Tab.SKILLS)
+
+
 func test_page_key_is_refused_when_the_scene_says_so() -> void:
 	_menu._close()
 	_menu.can_open = func() -> bool: return false
@@ -246,6 +256,74 @@ func test_stats_preview_leaves_the_backpack_alone() -> void:
 	panel._preview_at(_backpack(), place["pos"])
 	assert_signal_emitted(panel, "stats_previewed")
 	assert_eq(_backpack().get_all_placed_items(), before)
+
+
+func test_double_click_never_merges_two_items() -> void:
+	var panel: Control = _inventory_page()
+	for placed in _backpack().get_all_placed_items().duplicate():
+		_backpack().remove_item(placed)
+	var gem: ItemData = ItemDatabase.get_item("fire_gem_common")
+	_backpack().place_item(gem, Vector2i(10, 11), 0)
+	var dagger: ItemData = ItemDatabase.get_item("dagger_lshaped_common")
+	GameManager.party.stash.append_array([dagger, dagger])
+	for i in range(2):
+		panel._on_stash_item_double_clicked(dagger, GameManager.party.stash.size() - 1)
+	var worn: int = _backpack().get_all_placed_items().filter(
+		func(placed: GridInventory.PlacedItem) -> bool: return placed.item_data == dagger).size()
+	assert_eq(worn, 2)
+
+
+func test_discard_from_the_backpack_keeps_the_same_item_of_the_stash() -> void:
+	var panel: Control = _inventory_page()
+	var worn: GridInventory.PlacedItem = _backpack().get_all_placed_items()[0]
+	var item: ItemData = worn.item_data
+	GameManager.party.stash.append(item)
+	var stash: int = GameManager.party.stash.size()
+	var count: int = _backpack().get_all_placed_items().size()
+	panel._start_drag_from_grid(worn)
+	panel._ask_to_discard_dragged()
+	panel._on_discard_confirmed()
+	assert_eq(GameManager.party.stash.size(), stash)
+	assert_eq(_backpack().get_all_placed_items().size(), count - 1)
+
+
+func test_discard_from_the_stash_keeps_the_same_item_of_the_backpack() -> void:
+	var panel: Control = _inventory_page()
+	var item: ItemData = _backpack().get_all_placed_items()[0].item_data
+	GameManager.party.stash.append(item)
+	var stash: int = GameManager.party.stash.size()
+	var count: int = _backpack().get_all_placed_items().size()
+	panel._start_drag_from_stash(item, stash - 1)
+	panel._ask_to_discard_dragged()
+	panel._on_discard_confirmed()
+	assert_eq(GameManager.party.stash.size(), stash - 1)
+	assert_eq(_backpack().get_all_placed_items().size(), count)
+
+
+func test_esc_that_closes_the_discard_dialog_stays_on_the_page() -> void:
+	var panel: Control = _inventory_page()
+	panel._dialog_esc = true
+	_tap(KEY_ESCAPE)
+	assert_eq(_menu._current_tab, Menu.Tab.INVENTORY)
+	_tap(KEY_ESCAPE)
+	assert_eq(_menu._current_tab, Menu.HOME)
+
+
+func test_right_click_learns_a_blueprint_once() -> void:
+	var item := ItemData.new()
+	item.id = "test_blueprint"
+	item.item_type = Enums.ItemType.BLUEPRINT
+	assert_true(ItemUse.use_on(item, _menu._current_character_id)["used"])
+	assert_false(ItemUse.use_on(item, _menu._current_character_id)["used"])
+
+
+func test_search_hides_the_other_items_until_esc() -> void:
+	var stash: PanelContainer = _inventory_page()._stash_panel
+	stash._on_search_changed("sword")
+	assert_true(stash.matches(ItemDatabase.get_item("sword_common")))
+	assert_false(stash.matches(ItemDatabase.get_item("potion_common")))
+	assert_true(stash.leave_search())
+	assert_true(stash.matches(ItemDatabase.get_item("potion_common")))
 
 
 func test_right_click_drinks_a_potion_only_when_hurt() -> void:

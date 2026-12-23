@@ -917,6 +917,9 @@ func _on_loot_consumable_use(placed: GridInventory.PlacedItem) -> void:
 
 
 func _on_stash_item_use_requested(item: ItemData, index: int) -> void:
+	if _drag_state == DragState.DRAGGING:  # right click turns the item in hand
+		_rotate_dragged_item()
+		return
 	# Blueprints are used instantly
 	if item.item_type == Enums.ItemType.BLUEPRINT:
 		_use_blueprint(item)
@@ -981,6 +984,8 @@ func _show_target_selection_popup() -> void:
 		if current_hp <= 0:
 			btn.disabled = true
 			btn.text += " [DEAD]"
+		elif current_hp >= max_hp:
+			btn.disabled = true
 		btn.pressed.connect(_on_target_selected.bind(char_id))
 		vbox.add_child(btn)
 
@@ -1017,29 +1022,22 @@ func _on_target_selected(character_id: String) -> void:
 	if not item or not item.use_skill:
 		return
 
-	var skill: SkillData = item.use_skill
-	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
-	var target_max_hp: int = GameManager.party.get_max_hp(character_id, tree)
-
-	var heal: int = DamageCalculator.calculate_healing(
-		skill.heal_amount,
-		skill.heal_percent,
-		target_max_hp
-	)
-
-	GameManager.party.heal_character(character_id, heal, 0, tree)
+	var result: Dictionary = ItemUse.use_on(item, character_id)
+	if not result["used"]:
+		EventBus.show_message.emit(result["message"])
+		return
 
 	if is_stash_consumable:
 		GameManager.party.stash.remove_at(stash_index)
 		_stash_panel.refresh(GameManager.party.stash)
 		EventBus.stash_changed.emit()
-		DebugLogger.log_info("Used %s on %s from stash, healed %d HP" % [item.display_name, character_id, heal], "Loot")
+		DebugLogger.log_info("Used %s from stash: %s" % [item.display_name, result["message"]], "Loot")
 	else:
 		_inventory_items_on_loot_grid.erase(placed)
 		_loot_inventory.remove_item(placed)
 		_loot_grid_panel.refresh()
 		_update_loot_count()
-		DebugLogger.log_info("Used %s on %s, healed %d HP" % [item.display_name, character_id, heal], "Loot")
+		DebugLogger.log_info("Used %s: %s" % [item.display_name, result["message"]], "Loot")
 
 
 func _on_target_popup_hidden() -> void:

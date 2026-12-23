@@ -39,9 +39,10 @@ func set_hot(hot: bool) -> void:
 ## Falls in place, `delay` seconds from now.
 func drop_in(delay: float) -> void:
 	scale = Vector2.ONE * 1.9
+	var resting_alpha: float = modulate.a
 	modulate.a = 0.0
 	_animate_scale(1.0, 0.22, delay)
-	create_tween().tween_property(self, "modulate:a", 1.0, 0.12).set_delay(delay)
+	create_tween().tween_property(self, "modulate:a", resting_alpha, 0.12).set_delay(delay)
 
 
 func _animate_scale(to: float, time: float, delay: float = 0.0) -> void:

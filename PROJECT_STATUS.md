@@ -92,14 +92,13 @@ started on 2026-12-21 with the mission loop.
   combat: the shot changes while browsing the menu, choosing a target and
   during attacks; heroes take a ready stance for the hovered action
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera.
-- One interface style, dark oak, on every screen
-  ([ui-style.md](docs/ui-style.md)): the Esc menu (stats inside the
-  inventory) and the mission board (briefing included) have their new layout;
-  the other screens have the new colours and frames only.
+- Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
+  camp, with a new inventory page; the mission board (briefing included) has
+  its dark oak layout; the other screens have the dark oak colours and frames.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 530 tests, all passing (2026-12-23).
+- GUT: the runner reports 539 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 

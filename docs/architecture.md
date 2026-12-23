@@ -196,7 +196,7 @@ graph TD
     B --> LOOT["Loot Screen"]
     LOOT --> DW
     HUB --> MB["Mission Board"]
-    HUB --> CS["Party (Character Stats)"]
+    HUB --> CS["Game menu (party camp)"]
     HUB --> SHOP["Shop (Merchant)"]
     HUB --> CRAFT["Crafting (Blacksmith)"]
     HUB --> MM

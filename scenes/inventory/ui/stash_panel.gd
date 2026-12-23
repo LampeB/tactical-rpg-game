@@ -109,6 +109,11 @@ func focus_search() -> void:
 
 
 ## Leaves the search, and empties it. False when there was nothing to leave.
+## Gives the keys back to the page, and keeps what was searched.
+func release_search() -> void:
+	_find.release_focus()
+
+
 func leave_search() -> bool:
 	if not _find.has_focus() and _search.is_empty():
 		return false
@@ -224,6 +229,7 @@ func get_item_at_global_pos(pos: Vector2) -> Dictionary:
 
 
 func _on_slot_clicked(index: int, item: ItemData) -> void:
+	release_search()
 	item_clicked.emit(item, index)
 
 

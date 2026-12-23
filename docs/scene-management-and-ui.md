@@ -160,14 +160,13 @@ is active; `clear_stack` drops it. `ScreenFrame` shows it behind its window.
 | Guild Board | push from hub (guild board station) | — |
 | Dungeon world | push from the travel map (after accepting on the guild board), or from the mission board | `{dungeon_id, quest_id}`, plus `mission_id` from the mission board |
 | Travel Map | push from hub (signpost station) | — |
-| Journal | no in-game entry (the quest log is the Quests tab of the Esc menu) | — |
+| Journal | no in-game entry (the quest log is the Quests page of the Esc menu) | — |
 | Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |
 | Loot | push from battle or from the dungeon world after a victory | `{loot_items, grid_template}` |
-| Character Stats / Party | push from hub (campfire station) | — |
 | Shop | push from hub (market stall station) | `{shop_id}` |
 | Crafting | push from hub (forge station) | `{station_id}` |
 | Save/Load | push from main menu, or from the Esc game menu (Options) | `{mode: "save"/"load"}` |
-| Passive Tree / Skill Tree | push from character stats | — |
+| Passive Tree / Skill Tree | push from the Esc game menu (Passives) | `{character_id}` |
 | Settings | push from main menu, or from the Esc game menu (Options) | — |
 
 ## Game menu (ESC): the camp
@@ -185,7 +184,7 @@ squad around the fire (`CampStage`) and the list of pages (`camp/camp_home.gd`).
 | Quests, Glossary, Options | `quest_log_ui.tscn`; an empty note; save, load, settings, quit | J, G, O |
 
 Inventory, Skills and All stats are about one hero: the camera goes to them,
-their names are at the top left (Q and E), their stats at the bottom left
+their names are at the top left (Q and E by position, so A and E on AZERTY), their stats at the bottom left
 (`camp/hero_plate.gd`), which also shows what a dragged item would change.
 
 The "Party camp" station of the village opens the same menu.

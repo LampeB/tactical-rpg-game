@@ -1,5 +1,5 @@
 extends HBoxContainer
-## Names of the squad at the top of a hero page, between the Q and E keys.
+## Names of the squad at the top of a hero page, between the keys that change hero.
 
 signal hero_selected(character_id: String)
 
@@ -15,12 +15,12 @@ func setup(squad: Array, roster: Dictionary) -> void:
 		child.queue_free()
 	_names.clear()
 	add_theme_constant_override("separation", 20)
-	add_child(CampKit.label("Q", _KEY_SIZE, DesignTokens.FLAME_SOFT))
+	add_child(CampKit.label(_key_name(KEY_Q), _KEY_SIZE, DesignTokens.FLAME_SOFT))
 	for i in range(squad.size()):
 		var hero: CharacterData = roster.get(squad[i])
 		if hero:
 			_add_name(hero)
-	add_child(CampKit.label("E", _KEY_SIZE, DesignTokens.FLAME_SOFT))
+	add_child(CampKit.label(_key_name(KEY_E), _KEY_SIZE, DesignTokens.FLAME_SOFT))
 
 
 func select(character_id: String) -> void:
@@ -28,6 +28,12 @@ func select(character_id: String) -> void:
 		_names[id].modulate = Color.WHITE if id == character_id else _RESTING
 		_names[id].add_theme_color_override("font_color",
 			DesignTokens.FLAME_SOFT if id == character_id else DesignTokens.BONE)
+
+
+## What is printed on the key at this position of a QWERTY keyboard.
+func _key_name(key: Key) -> String:
+	var label: Key = DisplayServer.keyboard_get_keycode_from_physical(key)
+	return OS.get_keycode_string(label if label != KEY_NONE else key)
 
 
 func _add_name(hero: CharacterData) -> void:

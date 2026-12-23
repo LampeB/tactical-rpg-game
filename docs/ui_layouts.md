@@ -265,7 +265,7 @@ Bottom-anchored overlay (320px tall). Not full-screen — overlays the current s
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ [Active] [Completed] [Available]     Quest Log              [X]      │
+│ [Active] [Completed] [Available]                                     │
 ├───────────────────────┬──────────────────────────────────────────────┤
 │  QUEST LIST (280px)   │  DETAIL PANEL (expand)                       │
 │                       │                                              │
