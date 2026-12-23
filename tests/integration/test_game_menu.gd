@@ -370,6 +370,73 @@ func test_moving_an_arm_announces_no_loss() -> void:
 	panel._cancel_drag()
 
 
+func test_slots_show_what_is_taken_and_what_is_free() -> void:
+	var panel: Control = _inventory_page()
+	for placed in _backpack().get_all_placed_items().duplicate():
+		_backpack().remove_item(placed)
+	EventBus.inventory_changed.emit(_menu._current_character_id)
+	assert_has(_texts_in(panel._hero_slots), "Hands 0 / 2")
+	assert_has(_texts_in(panel._hero_slots), "Rings 0 / 10")
+	assert_eq(_taken_slots(panel).size(), 0)
+	_wear(ItemDatabase.get_item("sword_common"))
+	_wear(ItemDatabase.get_item("cloth_gloves_common"))
+	_wear(ItemDatabase.get_item("diamond_ring_common"))
+	_wear(ItemDatabase.get_item("fire_gem_common"))
+	EventBus.inventory_changed.emit(_menu._current_character_id)
+	assert_has(_texts_in(panel._hero_slots), "Hands 1 / 2")
+	assert_has(_texts_in(panel._hero_slots), "Rings 1 / 10")
+	assert_eq(_taken_slots(panel).size(), 3, "a gem takes no slot")
+
+
+func test_an_extra_arm_and_a_two_handed_weapon_show_in_the_hands() -> void:
+	var panel: Control = _inventory_page()
+	for placed in _backpack().get_all_placed_items().duplicate():
+		_backpack().remove_item(placed)
+	_wear(ItemDatabase.get_item("skeleton_arm_common"))
+	var heavy: ItemData = ItemDatabase.get_item("sword_common").duplicate()
+	heavy.hand_slots_required = 2
+	_wear(heavy)
+	EventBus.inventory_changed.emit(_menu._current_character_id)
+	assert_has(_texts_in(panel._hero_slots), "Hands 2 / 3")
+	assert_eq(_taken_slots(panel).size(), 2, "it fills both hands")
+
+
+func test_slots_that_take_the_item_in_hand_light_up() -> void:
+	var panel: Control = _inventory_page()
+	assert_eq(_lit_slots(panel).size(), 0)
+	panel._start_drag_from_stash(ItemDatabase.get_item("cloth_gloves_common"), 0)
+	assert_eq(_lit_slots(panel).size(), 1)
+	panel._cancel_drag()
+	assert_eq(_lit_slots(panel).size(), 0)
+
+
+func test_a_click_on_a_slot_lists_what_fits_it() -> void:
+	var panel: Control = _inventory_page()
+	for id in ["cloth_gloves_common", "gold_medallion_common", "fire_gem_common"]:
+		GameManager.party.add_to_stash(ItemDatabase.get_item(id))
+	panel._stash_panel.refresh(GameManager.party.stash)
+	var all: int = panel._stash_panel._slots.size()
+	panel._hero_slots._on_tile_clicked([Enums.EquipmentCategory.NECKLACE])
+	assert_eq(panel._stash_panel._slots.size(), 1)
+	assert_eq(_lit_slots(panel).size(), 1, "the slot asked for stays lit")
+	panel._hero_slots._on_tile_clicked([Enums.EquipmentCategory.NECKLACE])
+	assert_eq(panel._stash_panel._slots.size(), all, "a second click shows everything")
+	panel._hero_slots._on_tile_clicked([Enums.EquipmentCategory.NECKLACE])
+	_tap(KEY_ESCAPE)
+	assert_eq(_menu._current_tab, Menu.Tab.INVENTORY, "Esc first leaves the list")
+	assert_eq(panel._stash_panel._slots.size(), all)
+	assert_eq(_lit_slots(panel).size(), 0)
+
+
+func test_pointing_at_a_taken_slot_lights_its_item() -> void:
+	var panel: Control = _inventory_page()
+	var worn: GridInventory.PlacedItem = _backpack().get_all_placed_items()[0]
+	panel._hero_slots.item_pointed.emit(worn)
+	assert_eq(panel._item_tooltip._current_placed, worn)
+	panel._hero_slots.item_pointed.emit(null)
+	assert_null(panel._item_tooltip._current_placed)
+
+
 func test_a_refused_swap_gives_everything_back() -> void:
 	var panel: Control = _inventory_page()
 	for placed in _backpack().get_all_placed_items().duplicate():
@@ -483,6 +550,18 @@ func _close_tutorials() -> void:
 func _inventory_page() -> Control:
 	_menu.open_tab(Menu.Tab.INVENTORY)
 	return _menu._views[Menu.Tab.INVENTORY]
+
+
+func _taken_slots(panel: Control) -> Array:
+	return _slot_tiles(panel).filter(func(tile: Control) -> bool: return tile.taken)
+
+
+func _lit_slots(panel: Control) -> Array:
+	return _slot_tiles(panel).filter(func(tile: Control) -> bool: return tile.outline.a > 0.0)
+
+
+func _slot_tiles(panel: Control) -> Array:
+	return panel._hero_slots.get_children().filter(func(node: Node) -> bool: return not node is Label)
 
 
 func _hero() -> CharacterData:

@@ -8,6 +8,7 @@ signal preview_ended()
 ## An item landed in the backpack, at this point of the screen.
 signal item_landed(at: Vector2)
 
+const _HeroSlots := preload("res://scenes/inventory/ui/hero_slots.gd")
 const _NO_CELL := Vector2i(-999, -999)
 ## Pixels to travel before a drop in the stash can merge: once an item is
 ## lifted, its twin may slide under the cursor.
@@ -20,6 +21,7 @@ const _MERGE_TRAVEL := 40.0
 @onready var _drag_preview: Control = $DragLayer/DragPreview
 
 var _current_character_id: String = ""
+var _hero_slots: Control = _HeroSlots.new()
 var _drag := InventoryDragState.new()
 var _discard_dialog: ConfirmationDialog
 ## Why the dragged item cannot go under the cursor, "" when it can.
@@ -38,6 +40,10 @@ func _ready() -> void:
 	_item_tooltip.embedded = true
 	_item_tooltip.bare = true
 
+	add_child(_hero_slots)
+	_hero_slots.item_pointed.connect(_on_slot_pointed)
+	_hero_slots.fitting_requested.connect(_stash_panel.show_fitting)
+
 	# Grid interaction
 	_grid_panel.cell_clicked.connect(_on_grid_cell_clicked)
 	_grid_panel.cell_pressed.connect(_on_grid_cell_pressed)
@@ -49,7 +55,7 @@ func _ready() -> void:
 	# Stash interaction
 	_stash_panel.item_double_clicked.connect(_on_stash_item_double_clicked)
 	_stash_panel.item_use_requested.connect(_on_stash_item_use_requested)
-	_stash_panel.filter_changed.connect(func() -> void: _grid_panel.set_filter(_stash_panel.matches))
+	_stash_panel.filter_changed.connect(_on_filter_changed)
 	if GameManager.party:
 		_stash_panel.refresh(GameManager.party.stash)
 	_stash_panel.item_clicked.connect(_on_stash_item_clicked)
@@ -88,8 +94,15 @@ func _refresh_all() -> void:
 	var inv: GridInventory = _inventory()
 	if inv:
 		_grid_panel.setup(inv)
+		_refresh_slots()
 	if GameManager.party:
 		_stash_panel.refresh(GameManager.party.stash)
+
+
+func _refresh_slots() -> void:
+	var inv: GridInventory = _inventory()
+	if inv:
+		_hero_slots.show_slots(inv, _drag.item)
 
 
 ## The backpack opens: cells, then items.
@@ -135,7 +148,7 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	if not _drag.is_dragging():
-		if event is InputEventKey and event.is_pressed() and event.keycode == KEY_F \
+		if event is InputEventKey and event.is_pressed() and not event.echo and event.keycode == KEY_F \
 				and not TutorialManager.is_showing() and not get_viewport().gui_get_focus_owner() is LineEdit:
 			_stash_panel.focus_search()
 			get_viewport().set_input_as_handled()
@@ -263,6 +276,23 @@ func _on_grid_cell_hovered(grid_pos: Vector2i) -> void:
 		_clear_hover()
 
 
+func _on_slot_pointed(placed: GridInventory.PlacedItem) -> void:
+	if _drag.is_dragging():
+		return
+	if placed:
+		_grid_panel.show_hover_feedback(placed)
+		_item_tooltip.show_for_item(placed.item_data, placed, _inventory(), get_global_mouse_position())
+	else:
+		_clear_hover()
+
+
+func _on_filter_changed() -> void:
+	_grid_panel.set_filter(_stash_panel.matches)
+	if not _stash_panel.is_showing_fitting():
+		_hero_slots.forget_listed()
+	_refresh_slots()
+
+
 func _on_hover_exited() -> void:
 	if not _drag.is_dragging():
 		_clear_hover()
@@ -325,6 +355,7 @@ func _on_stash_changed() -> void:
 
 func _on_inventory_changed(_char_id: String) -> void:
 	_grid_panel.refresh()
+	_refresh_slots()
 
 
 # ---------------------------------------------------------------------------
@@ -402,6 +433,7 @@ func _start_drag_from_grid(placed: GridInventory.PlacedItem, clicked_pos: Vector
 	_start_travel()
 	inv.remove_item(placed)
 	_grid_panel.refresh()
+	_refresh_slots()
 
 	var anchor: Vector2i = Vector2i(-1, -1)
 	if clicked_pos != Vector2i(-1, -1):
@@ -421,6 +453,7 @@ func _start_drag_from_stash(item: ItemData, index: int) -> void:
 
 	_drag_preview.cell_size = _grid_panel.cell_size
 	_drag_preview.setup(_drag.item, _drag.rotation)
+	_refresh_slots()
 
 	AudioManager.play_sfx("item_pickup")
 
@@ -660,3 +693,4 @@ func _end_drag() -> void:
 	_stash_panel.clear_upgradeable_highlights()
 	_grid_panel.clear_upgradeable_highlights()
 	_grid_panel.clear_placement_preview()
+	_refresh_slots()

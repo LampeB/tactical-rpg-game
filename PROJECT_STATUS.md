@@ -59,8 +59,7 @@ started on 2026-12-21 with the mission loop.
 - [ ] Repo hygiene: untrack `/src` and `/sprites`, empty `tools/` of
       open-world leftovers, move the PoE PDF and `Zentharos.jpg` out.
 - [ ] Dead code: `DayNightCycle` autoload, dead EventBus
-      signals, `scenes/hub/journal.tscn` (no entry since the 3D hub; the
-      quest log is the Esc menu's Quests tab), old test files.
+      signals, old test files.
 - [ ] Debug buttons behind a build flag.
 - [ ] Known bugs: stop at the first uncleared combat room, combat log `[INIT]` /
       `[TURN]` / `[STATUS]` lines, missing `data/chests/`.
@@ -75,16 +74,18 @@ started on 2026-12-21 with the mission loop.
 - Walkable 3D hub: a market square closed by 32 houses built from a VoxelGen
   house kit (the 16 opening on the square can be entered), streets blocked
   by carts, walked in third person; stations for
-  the mission board, guild board, travel map, merchant, weaver, doctor,
+  the departure table, merchant, weaver, doctor,
   blacksmith and party camp, a keeper behind each service stall
   ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).
-- Mission loop: the mission board (3 placeholder missions, a hub station) → the mission's own procedural
+- Departure table: missions (3 placeholders), story and contracts on a relief map, one action to leave
+  ([hub-and-missions.md](docs/hub-and-missions.md#departure-table)). Two quests cannot be finished yet:
+  `act1_investigation` (its receipt is nowhere) and `doctors_supplies` (no dialogue ends it).
+- Mission loop: departure table → the mission's own procedural
   dungeon → its boss → exit → gold paid once
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
   rooms, in-room combat, minimap, quest tracker. Explored in third person
-  (camera behind the party, 2026-12-22); reached from the mission board, or from the travel map after
-  accepting a quest or task on the guild board.
+  (camera behind the party, 2026-12-22); reached from the departure table.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for VoxelGen rigs;
   in real battles this now includes Kael.
@@ -93,15 +94,15 @@ started on 2026-12-21 with the mission loop.
   during attacks; heroes take a ready stance for the hovered action
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera.
 - Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
-  camp, with a new inventory page and a spells page; the mission board (briefing included) has
-  its dark oak layout; the other screens have the dark oak colours and frames.
+  camp, with a new inventory page and a spells page; the inventory shows the
+  hero's slots, taken and free; the departure table has the same style; the other screens have the dark oak colours and frames.
 - Spells ([spell-recipes.md](docs/spell-recipes.md)): 28 recipes, an item and the
   gems linked to it in the backpack; each hero learns one by assembling it. The
   amounts are a first draft, to balance by playing; bows have no recipe yet.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 574 tests, all passing (2026-12-23).
+- GUT: the runner reports 588 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
@@ -130,13 +131,13 @@ Order agreed on 2026-12-21
       (2026-12-22, outdoor village; 2026-12-23, market square with walk-in
       houses and stall keepers,
       [decision](docs/decisions/2026-12-22-hub-outdoor-village.md)): it opens
-      the mission board, shops and NPCs. Checked in the editor by Thomas on
+      the departure table, shops and NPCs. Checked in the editor by Thomas on
       2026-12-23: roofs now stay inside houses and the camera comes closer
       there; that change is not yet re-checked.
 - [ ] Interfaces redone as the party's camp
       ([decision](docs/decisions/2026-12-23-camp-ui.md)): Esc menu and
-      inventory done (2026-12-23); then spells and their recipes; missions,
-      contracts and map; shop and forge; loot; the other pages; the combat and
+      inventory, spells, departure table done
+      (2026-12-23); then shop and forge; loot; the other pages; the combat and
       dungeon HUD. The others keep the dark oak style meanwhile.
 
 ## Known gaps

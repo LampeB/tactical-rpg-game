@@ -36,7 +36,6 @@ const INDIGO := Color("86a6de")         ## MP, magic
 
 # === Behind the windows ===
 const SCREEN_BG := Color("17110d")
-const BACKDROP_DIM := Color(0.05, 0.03, 0.02, 0.55)
 const MODAL_DIM := Color(0.05, 0.03, 0.02, 0.7)
 
 # === Camp menus: night, fire, and bone-white lettering ===

@@ -13,6 +13,8 @@ const _HouseBuilder   = preload("res://scenes/hub/house_builder.gd")
 
 const VILLAGE_DIR := "res://assets/voxelgen/village/"
 const KIT_DIR := "res://assets/voxelgen/kit/"
+## Things of the square that are scenes of the game, by asset name.
+const OWN_SCENES := {"map_table": "res://scenes/hub/departure/map_table.tscn"}
 const SHOP_ID := "merchant_general"
 const STATION_ID := "blacksmith"
 ## How close the leader must stand to a station to use it.
@@ -41,10 +43,8 @@ const INDOOR_CAMERA_DISTANCE := 2.5
 ## (asset-local width, height, depth) and, for a stall, its keeper (a VoxelGen
 ## NPC standing behind it).
 const STATIONS: Array = [
-	{"id": "mission_board", "label": "Mission board", "asset": "notice_board",
-		"pos": Vector3(-7.0, 0.0, -10.5), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
-	{"id": "guild_board", "label": "Guild board (tasks)", "asset": "guild_board",
-		"pos": Vector3(7.0, 0.0, -10.5), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
+	{"id": "departure", "label": "Departure table", "asset": "map_table",
+		"pos": Vector3(-7.0, 0.0, -9.0), "yaw": 0.0, "box": Vector3(2.3, 1.0, 1.45)},
 	{"id": "merchant", "label": "Merchant", "asset": "market_stall",
 		"pos": Vector3(10.0, 0.0, -6.0), "yaw": -PI / 2.0, "box": Vector3(2.5, 1.0, 1.3),
 		"keeper": "keeper_merchant"},
@@ -57,8 +57,6 @@ const STATIONS: Array = [
 	{"id": "blacksmith", "label": "Blacksmith", "asset": "forge",
 		"pos": Vector3(-7.5, 0.0, 10.0), "yaw": PI, "box": Vector3(2.7, 1.0, 1.6),
 		"keeper": "keeper_smith"},
-	{"id": "travel_map", "label": "Travel map", "asset": "signpost",
-		"pos": Vector3(-10.0, 0.0, -3.0), "yaw": PI / 2.0, "box": Vector3(0.6, 2.4, 0.6)},
 	{"id": "party", "label": "Party camp", "asset": "campfire",
 		"pos": Vector3(-5.0, 0.0, 3.0), "yaw": 0.0, "box": Vector3(1.2, 0.5, 1.2)},
 ]
@@ -70,6 +68,9 @@ const KEEPER_BOX := Vector3(0.6, 1.8, 0.6)
 ## Market life on the square (kept clear of the doors), and the carts and
 ## crates that block the streets.
 const SCENERY: Array = [
+	{"asset": "notice_board", "pos": Vector3(-7.0, 0.0, -10.7), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
+	{"asset": "signpost", "pos": Vector3(-10.0, 0.0, -3.0), "yaw": PI / 2.0, "box": Vector3(0.6, 2.4, 0.6)},
+	{"asset": "crates", "pos": Vector3(7.0, 0.0, -10.9), "yaw": 0.0, "box": Vector3(1.8, 1.3, 1.2)},
 	{"asset": "well", "pos": Vector3(0.0, 0.0, 0.0), "yaw": 0.0, "box": Vector3(1.8, 1.0, 1.8)},
 	{"asset": "crates", "pos": Vector3(-10.9, 0.0, -10.9), "yaw": 0.0, "box": Vector3(1.8, 1.3, 1.2)},
 	{"asset": "crates", "pos": Vector3(11.0, 0.0, 11.0), "yaw": 0.0, "box": Vector3(1.8, 1.3, 1.2)},
@@ -184,7 +185,7 @@ func wants_captured_cursor() -> bool:
 ## True while the hub is the current scene and no transition runs.
 func _is_live() -> bool:
 	return is_inside_tree() and get_tree().current_scene == self \
-		and not SceneManager._is_transitioning
+		and not SceneManager.is_transitioning()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -235,12 +236,8 @@ func use_station(id: String) -> void:
 		# once the hub is back.
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	match id:
-		"mission_board":
-			SceneManager.push_scene("res://scenes/hub/mission_board.tscn")
-		"guild_board":
-			SceneManager.push_scene("res://scenes/hub/guild_board.tscn")
-		"travel_map":
-			SceneManager.push_scene("res://scenes/hub/travel_map.tscn")
+		"departure":
+			SceneManager.push_scene("res://scenes/hub/departure/departure_table.tscn")
 		"merchant":
 			SceneManager.push_scene("res://scenes/shop/shop_ui.tscn", {"shop_id": SHOP_ID})
 		"blacksmith":
@@ -446,7 +443,7 @@ func _mesh(asset: String) -> Mesh:
 func _scene(asset: String) -> PackedScene:
 	if _scenes.has(asset):
 		return _scenes[asset]
-	var packed: PackedScene = null
+	var packed: PackedScene = load(OWN_SCENES[asset]) if OWN_SCENES.has(asset) else null
 	for dir in [VILLAGE_DIR, KIT_DIR]:
 		var path: String = str(dir) + asset + ".glb"
 		if ResourceLoader.exists(path):

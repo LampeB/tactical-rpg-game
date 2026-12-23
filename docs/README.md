@@ -23,7 +23,7 @@ archive.
 | [scene-management-and-ui.md](scene-management-and-ui.md) | `SceneManager`, screens, UI conventions |
 | [ui-style.md](ui-style.md) | The camp and the older dark oak windows: colours, fonts, components |
 | [ui_layouts.md](ui_layouts.md) | Screen wireframes |
-| [hub-and-missions.md](hub-and-missions.md) | Hub, mission board, mission loop |
+| [hub-and-missions.md](hub-and-missions.md) | Hub, departure table, mission loop |
 | [dungeon-world-system.md](dungeon-world-system.md) | 3D persistent dungeon (the current exploration) |
 | [dungeon-exploration-system.md](dungeon-exploration-system.md) | Older 2D grid dungeon (`scenes/dungeon/`): no scene or script opens it any more; candidate for the Phase 1 dead-code cleanup |
 | [combat-system.md](combat-system.md) | Turn-based combat, orchestrator, cinematic melee rush |

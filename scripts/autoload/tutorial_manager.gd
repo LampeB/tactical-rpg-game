@@ -31,7 +31,7 @@ const TUTORIALS: Dictionary = {
 	},
 	"first_quest": {
 		"title": "Quests",
-		"body": "You've accepted a quest! Press [b]{action:open_quest_log}[/b] to open the Quest Log and track your objectives.\n\nReturn to the quest giver when all objectives are complete.",
+		"body": "You've accepted a quest! Press [b]{action:open_quest_log}[/b] to open the Quest Log and track your objectives.\n\nIt ends, and pays, as soon as every objective is done.",
 	},
 }
 

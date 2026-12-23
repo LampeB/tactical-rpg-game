@@ -3,7 +3,6 @@ extends RefCounted
 ## Small builders shared by the screens written in code (docs/ui-style.md).
 ## Font sizes go through UIThemes so that the font scale setting applies.
 
-const _PIP_ON: Texture2D = preload("res://assets/ui/oak/pip_on.png")
 const _PIP_OFF: Texture2D = preload("res://assets/ui/oak/pip_off.png")
 const _SLOT_ON: Texture2D = preload("res://assets/ui/oak/slot_on.png")
 const MARKER_SIZE := 20
@@ -14,13 +13,6 @@ static func label(text: String, size: int = 17, variation: StringName = &"") -> 
 	l.text = text
 	l.theme_type_variation = variation
 	UIThemes.set_font_size(l, size)
-	return l
-
-
-## Label that wraps to the width of its container.
-static func paragraph(text: String, size: int = 17, variation: StringName = &"DimLabel") -> Label:
-	var l: Label = label(text, size, variation)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
 
@@ -104,15 +96,6 @@ static func _flat_box(color: Color) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
 	return sb
-
-
-## `total` squares, the first `value` filled.
-static func pips(value: int, total: int) -> HBoxContainer:
-	var row: HBoxContainer = hbox(5)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for i in range(maxi(value, total)):
-		row.add_child(_marker(_PIP_ON if i < value else _PIP_OFF))
-	return row
 
 
 ## Equipment slot: a square, brass when something is worn, and its name.

@@ -239,6 +239,9 @@ Rings and necklaces are standalone stat items (PASSIVE_GEAR) that cannot be modi
 
 ### Slot rules
 
+The inventory page shows every slot, taken or free
+([the hero's slots](scene-management-and-ui.md#the-heros-slots)).
+
 - **Rings** (RING=13): 1x1 shape, max 10 per character
 - **Necklaces** (NECKLACE=12): 1x2 shape, max 1 per character
 

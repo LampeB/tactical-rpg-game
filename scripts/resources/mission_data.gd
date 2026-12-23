@@ -1,6 +1,6 @@
 class_name MissionData
 extends Resource
-## Defines a mission shown on the Mission Board.
+## Defines a mission shown on the departure table.
 ## A mission is a procedural dungeon run (dungeon_template) that ends in a
 ## boss fight (encounter_path). The mission is complete when the party leaves
 ## the dungeon after defeating that boss. See docs/hub-and-missions.md.
@@ -26,6 +26,9 @@ extends Resource
 ## DungeonGenTemplate id (file name under res://data/dungeon_templates/,
 ## without .tres). Each run generates a fresh dungeon from it.
 @export var dungeon_template: String = ""
+## Where the mission takes place on the departure map: a MapLocationData id
+## (data/map_locations/).
+@export var map_location_id: String = ""
 
 @export_group("Unlock")
 ## Missions that must be completed before this one shows as available on the

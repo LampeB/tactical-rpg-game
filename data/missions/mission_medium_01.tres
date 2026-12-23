@@ -13,4 +13,5 @@ enemy_count_min = 2
 enemy_count_max = 4
 gold_reward = 50
 dungeon_template = "bandit_toll"
+map_location_id = "old_mine"
 required_missions = Array[String](["mission_easy_01"])

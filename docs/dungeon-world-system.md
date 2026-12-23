@@ -31,11 +31,11 @@ combat. Two subsystems toggle:
 - **Navigation mode**: PlayerController active
 - **Combat mode**: PlayerController disabled, the combat camera director takes the camera, BattleOverlay fades in
 
-The travel map launches it with
+The departure table launches it with
 `SceneManager.push_scene("res://scenes/dungeon_world/dungeon_world.tscn", {dungeon_id, quest_id})`,
 the same data contract as the old `dungeon.tscn`. The hub reopens a saved run
-with `{resume_run}` ([save system](save-system.md#dungeon-run)). The mission board
-pushes it with `mission_id`; leaving at the exit then calls
+with `{resume_run}` ([save system](save-system.md#dungeon-run)). For a mission,
+`mission_id` is added; leaving at the exit then calls
 `MissionLauncher.finish_mission` ([mission loop](hub-and-missions.md#mission-loop)).
 
 ### Input freeze on transition

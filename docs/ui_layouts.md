@@ -445,25 +445,23 @@ Centered modal with keybind list.
 
 ---
 
-## 16. Mission Board
+## 16. Departure table
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ Mission Board                                                    181 │
-├──────────────────────┬───────────────────────────────────────────────┤
-│ Missions  0 / 3 done │ Wolves at the Edge                            │
-│ [Wolves…    20 gold] │ summary                                       │
-│ [Bandit…     Locked] │ ┌───────────────────┐  Boss, Difficulty,      │
-│ [The Beast…  Locked] │ │ boss, 3D model    │  Reward, Party          │
-│                      │ └───────────────────┘                         │
-│                      │                      [Back] [Start mission]   │
-├──────────────────────┴───────────────────────────────────────────────┤
-│ ↑ ↓  Choose a mission   Esc  Back to the village                     │
+│ Where to?                                        Bandit Camp Raid    │
+│ [Missions] Story  Contracts                      summary             │
+│                                                                      │
+│ ███ Wolves at the Edge  20 gold     relief map   goals, enemies,     │
+│     Bandit Camp Raid                of cubes     difficulty, pay     │
+│     The Beast in the Woods                                           │
+│                                                  ███ Set out         │
+│ hints                                                       100 gold │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-**Scene**: `scenes/hub/mission_board.tscn`
-**Components**: screen_frame, model_view
+**Scene**: `scenes/hub/departure/departure_table.tscn`
+**Components**: map_stage, departure_row, departure_brief
 
 
 ---

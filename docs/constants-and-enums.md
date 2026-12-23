@@ -130,7 +130,7 @@ controls the visibility of editor menus in the main menu.
 
 - **Inventory**: `item_placed(char_id, item, grid_pos)`, `item_removed(char_id, item, grid_pos)`,
   `item_rotated(char_id, item)`, `inventory_changed(char_id)`, `stash_changed()`
-- **Combat**: `combat_started(encounter)`, `combat_ended(victory, defeated_ids)` (the mission board listens to mark missions complete)
+- **Combat**: `combat_started(encounter)`, `combat_ended(victory, defeated_ids)`
 - **Passives**: `passive_unlocked(char_id, node_id)`
 - **Economy**: `gold_changed(new_amount)`
 - **UI**: `show_message(message)`, `loot_screen_closed()`

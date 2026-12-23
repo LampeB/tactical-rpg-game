@@ -4,10 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-id = "collapsed_tenement_pin"
+id = "collapsed_tenement"
 display_name = "Collapsed Tenement"
-map_position = Vector2(0.52, 0.52)
+map_position = Vector2(0.67, 0.58)
+landmark = "rubble"
 dungeon_id = "collapsed_building"
-always_active = false
-activating_quest_id = "atalake_investigation"
-activating_phase_indices = Array[int]([1])

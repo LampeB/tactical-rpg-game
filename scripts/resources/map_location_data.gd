@@ -1,27 +1,19 @@
 class_name MapLocationData
 extends Resource
-## Defines a pin on the Travel Map.
-## Pins are loaded from data/map_locations/*.tres and displayed on the Travel Map scene.
+## A place of the departure table's map (docs/hub-and-missions.md, "Places").
 
 @export_group("Identity")
 @export var id: String = ""
 @export var display_name: String = ""
 
 @export_group("Map")
-## Normalised position on the map canvas (0,0 = top-left, 1,1 = bottom-right).
+## Position on the map (0,0 = far left corner, 1,1 = near right corner).
 @export var map_position: Vector2 = Vector2(0.5, 0.5)
+## What stands there: a key of LANDMARKS in scenes/hub/departure/map_model.gd.
+@export var landmark: String = ""
 
 @export_group("Destination")
-## Authored dungeon ID to launch on click. Blank if this is a town.
+## Dungeon found there: an authored one (data/dungeons/) or a template
+## (data/dungeon_templates/). Quests find their place by it. Blank when only
+## missions go there (MissionData.map_location_id).
 @export var dungeon_id: String = ""
-## Scene path to push for town destinations. Blank if this is a dungeon.
-@export var town_scene_path: String = ""
-
-@export_group("Activation")
-## If true the pin is always shown and clickable (permanent towns, etc.).
-@export var always_active: bool = false
-## Quest ID that controls whether this pin is shown.
-@export var activating_quest_id: String = ""
-## Phase indices of activating_quest_id during which this pin is hot (clickable).
-## Empty = active during all phases of that quest.
-@export var activating_phase_indices: Array[int] = []

@@ -16,15 +16,14 @@ passive tree, save/load). Since 2026-12-22 it is a walkable third-person
 
 - `scenes/hub/hub.gd` / `hub.tscn` — the village hub: layout (stations, scenery, ground), station use, party auto-init, doctor heal
 - `assets/voxelgen/village/` — the village assets, built by VoxelGen (`library/village.py`)
-- `scenes/hub/mission_board.gd` / `.tscn` — lists the missions, briefs the selected one; Start generates and enters its dungeon
-- `scenes/hub/guild_board.gd` / `.tscn` — Quests/Tasks board (story quests + repeatable task dungeons)
-- `scenes/hub/travel_map.gd` / `.tscn` — map pin UI driven by MapLocationData resources
-- `scenes/hub/journal.gd` / `.tscn` — old quest log, unused since the 3D hub (dead code; the quest log is the Esc menu's Quests tab)
+- `scenes/hub/departure/departure_table.gd` / `.tscn` — the one place to leave from: missions, story, contracts, on a relief map
+- `scripts/systems/missions/departures.gd` — `Departures`: missions and quests in one form, their place, their dungeon
+- `scenes/hub/departure/map_model.gd` — the relief map; `map_table.gd` shows it on the square, `map_stage.gd` on the screen
 - `scripts/utils/mission_launcher.gd` — mission dungeon building, outcome rules and rewards
 - `scripts/resources/mission_data.gd` — MissionData
 - `scripts/resources/quest_data.gd` — QuestData (multi-phase story/task quests)
 - `scripts/resources/quest_phase_data.gd` — QuestPhaseData (one phase of a multi-phase quest)
-- `scripts/resources/map_location_data.gd` — MapLocationData (travel map pin)
+- `scripts/resources/map_location_data.gd` — MapLocationData (a place on the relief map)
 - `scripts/autoload/quest_manager.gd` — phase-aware quest tracking and objective completion
 - `data/missions/*.tres`, `data/quests/*.tres`, `data/map_locations/*.tres`, `data/encounters/*.tres`
 
@@ -58,7 +57,7 @@ service stall has its keeper standing behind it. Everything is laid out in
   asset's front is +Z, turned by `yaw`) with a collision box. The merchant,
   weaver, doctor and blacksmith have a keeper (`keeper_*`, VoxelGen
   `library/keepers.py`) `KEEPER_BACK` metres behind the stall.
-- `SCENERY`: the well, a cart, crates, barrels and a tree (kept clear of the
+- `SCENERY`: the notice board and the signpost beside the departure table, the well, a cart, crates, barrels and a tree (kept clear of the
   doors), and the street blockers. The only stalls on the square are the
   service stalls, so every stall has a keeper and a prompt. No prompt is
   offered while the leader is inside a house (no station through a wall).
@@ -69,14 +68,12 @@ service stall has its keeper standing behind it. Everything is laid out in
 
 Walk up to a station: within `INTERACT_RADIUS` (2.6 m, ground plane) the
 prompt `[E] <label>` shows, and E calls `use_station(id)`. Esc opens the game
-menu (inventory, skills, passives, stats, quests, glossary, options: save,
+menu (inventory, spells, passives, stats, quests, glossary, options: save,
 load, settings, quit).
 
 | Station | Asset | Target |
 | --- | --- | --- |
-| `mission_board` | `notice_board` | `push` mission_board.tscn |
-| `guild_board` | `guild_board` | `push` guild_board.tscn (story quests and repeatable tasks) |
-| `travel_map` | `signpost` | `push` travel_map.tscn |
+| `departure` | the relief map on a table (`map_table.tscn`, `OWN_SCENES`) | `push` departure_table.tscn |
 | `merchant` | `market_stall` | `push` shop_ui.tscn with `{shop_id: "merchant_general"}` |
 | `weaver` | `tailor_stall` | `push` dialogue_ui.tscn with `{npc_id: "weaver"}` (backpack upgrades) |
 | `doctor` | `herb_stall` | In place: heals the active squad to full, shows a toast |
@@ -92,96 +89,58 @@ On `_ready()` the hub calls `_ensure_party_initialized()`: if
 `GameManager.new_game()` so the hub remains testable in isolation. A pending
 dungeon run from a loaded save is reopened at once
 ([decision](decisions/2026-12-22-load-resumes-dungeon.md)). Every fight comes
-from a dungeon room: mission dungeons (board) or quest and task
-dungeons (guild board → travel map).
+from a dungeon room, and every dungeon is entered from the departure table.
 
-## Guild board
+## Departure table
 
-`scenes/hub/guild_board.gd` — dual-section board listing story quests and repeatable tasks.
+`scenes/hub/departure/departure_table.gd`. It replaces the mission board, the
+guild board and the travel map
+([decision](decisions/2026-12-23-departure-table.md)): choosing what to do,
+seeing where it is and leaving are one gesture.
 
-### Quests vs tasks
+- **Left**: the lines of a group. **Missions**; **Story**, the quests done
+  once; **Contracts**, the repeatable ones (`is_repeatable`). In progress comes
+  first. The screen opens on the first group with something left to do.
+- **Middle**: the relief map, made of cubes (`map_model.gd`). The camera goes to
+  the selected place, a road of embers leads there and the enemies of the fight
+  drop in as pawns. A name on the map selects its line.
+- **Right** (`departure_brief.gd`): the text, the goals with their count, the
+  enemies, the difficulty and the pay. A locked mission says what it needs.
+- **Set out**: the squad's pawn runs down the road, then the dungeon opens.
 
-- **Quests** (`[M]` badge for main quests): non-repeatable story quests.
-  Accepted here; the dungeon is entered via the Travel Map.
-- **Tasks** (`[T]` badge): repeatable procedural dungeons. Accepted here too;
-  their dungeon is also entered via the Travel Map.
+| Input | Does |
+| --- | --- |
+| Up, Down, or the cursor | chooses a line |
+| Q, E (by position) | goes to the other groups |
+| Enter, double click, or "Set out" | leaves |
+| Esc | back to the village |
 
-Quest data comes from `QuestManager.get_available_quests()`, split by `is_repeatable`.
+A quest is accepted when the squad sets out for it; there is no separate step.
+The two quests with nowhere to go (`doctors_supplies`, `act1_investigation`)
+offer "Accept" instead. A story quest never shows its monsters in advance.
 
-### Accept flow
+`Departures.prepare(departure)` returns the data for `dungeon_world.tscn`:
 
-Story quests and tasks alike: `_on_accept_pressed()` in
-`scenes/hub/guild_board.gd` only calls `QuestManager.accept_quest(quest_id)`
-(a task shows "Task accepted — travel to the site via the Map"). Nothing is
-launched from the board.
+- a mission → its own dungeon ([mission loop](#mission-loop));
+- a quest whose `data/dungeons/<dungeon_id>.tres` exists → that dungeon;
+- else `DungeonGenerator.generate(template, "<quest_id>_<ticks>")`. The id
+  starts with the quest's: that is how its end is tied to it.
 
-The dungeon starts from the Travel Map, `_enter_dungeon(loc)` in
-`scenes/hub/travel_map.gd`:
+If the dungeon cannot be built, the quest is not accepted.
 
-- if `data/dungeons/<dungeon_id>.tres` exists → authored dungeon, use its id;
-- otherwise, if `DungeonGenerator.has_template(dungeon_id)` →
-  `DungeonGenerator.generate(template, run_id)` with
-  `run_id = "<quest_id>_<ticks>"`, then
-  `DungeonManager.register_generated_dungeon(dungeon_data)`;
-- then `push_scene("res://scenes/dungeon_world/dungeon_world.tscn",
-  {dungeon_id, quest_id})`.
+### Places (`data/map_locations/`)
 
-### Current task templates
+| Field | Description |
+| --- | --- |
+| `id`, `display_name` | the name shows on the map |
+| `map_position` | 0–1 on the map |
+| `landmark` | its model, a key of `map_model.gd` `LANDMARKS` |
+| `dungeon_id` | authored dungeon or template whose quests happen there |
 
-| Quest id | Template | Type |
-| --- | --- | --- |
-| task_clean_basement | basement | procedural |
-| gather_moonberries | forest | procedural |
-| task_kill_mr_cuddles | garden | procedural |
-
-## Travel map
-
-`scenes/hub/travel_map.gd` — map canvas with clickable location pins driven by `MapLocationData` resources.
-
-### MapLocationData resource
-
-| Field | Type | Description |
-| --- | --- | --- |
-| id | String | Unique identifier |
-| display_name | String | Pin label |
-| map_position | Vector2 | Normalized 0–1 position on the map canvas |
-| dungeon_id | String | If set, travel pushes dungeon_world.tscn |
-| town_scene_path | String | If set, travel pushes this scene |
-| activating_quest_id | String | Quest that gates this pin |
-| activating_phase_indices | Array[int] | Phase indices during which the pin is active (empty = all phases) |
-| always_active | bool | Pin always visible and enabled regardless of quest state |
-
-### Pin visibility rules
-
-- `always_active = true` → always visible and clickable
-- Otherwise: visible when `activating_quest_id` is active or completed;
-  clickable only when active AND the current phase is in `activating_phase_indices`
-
-### Current map locations (`data/map_locations/`)
-
-| id | Quest | Active phases | Destination |
-| --- | --- | --- | --- |
-| atalake_manor | atalake_investigation | 0, 2 | atalake_manor dungeon |
-| collapsed_tenement | atalake_investigation | 1 | collapsed_building dungeon |
-
-### Confirm dialog
-
-Clicking an active pin opens a modal overlay (full-screen `MOUSE_FILTER_STOP`
-Control → `CenterContainer` → `PanelContainer`) with the location name and the
-current quest phase description. Travel / Cancel buttons; ESC closes it. On
-confirm: `_enter_dungeon(loc)` pushes `dungeon_world.tscn` with
-`{dungeon_id, quest_id}` (see Accept flow), or the `town_scene_path`.
-
-## Journal (quest log)
-
-`scenes/hub/journal.gd` — read-only quest log. No entry point since the 3D hub (dead code, listed in PROJECT_STATUS).
-
-- **Left panel**: scrollable list of quests grouped by status (Active / Completed). `[M]` badge for main quests, `[T]` for tasks.
-- **Right panel**: detail view — quest name, description and objectives. For
-  multi-phase quests, only the current phase's objectives. Completed objectives
-  are marked `[DONE]`.
-
-No actions — quests are accepted via the Guild Board.
+A quest finds its place through its dungeon. A mission names its own
+(`MissionData.map_location_id`), since several missions may share a template.
+To add a place, add its `.tres`; `tests/unit/test_departures.gd` checks that
+every mission and contract has one.
 
 ## Quest system
 
@@ -221,7 +180,7 @@ Phase-aware quest tracking. The phase index is stored as story flag
 | `is_quest_active(id)` | Accepted AND NOT completed |
 | `is_quest_completed(id)` | Completion flag is set |
 | `is_quest_available(id)` | Not accepted + all prerequisites completed |
-| `get_available_quests()` | All quests eligible for guild board display |
+| `get_available_quests()` | All quests that can be accepted |
 | `get_quest_phase_index(id)` | Current phase index (int) from the story flag |
 | `_on_story_flag_set(flag, value)` | Checks SET_FLAG phases/objectives across active quests |
 | `_on_combat_ended(victory, defeated_ids)` | Checks DEFEAT_BOSS phases/objectives |
@@ -247,17 +206,16 @@ EventBus signals: `quest_accepted(quest_id: String)`,
 A mission is a procedural dungeon run that ends with a boss:
 
 ```text
-mission board → Start mission → mission dungeon → boss room → exit → rewards → mission board
+departure table → Set out → mission dungeon → boss room → exit → rewards → departure table
 ```
 
-1. The mission board (`scenes/hub/mission_board.gd`) lists every
-   `MissionData` from `MissionDatabase` (indexed from `data/missions/`), sorted by `recommended_level` (shown as difficulty squares), with
-   "Done" on completed ones. Completed missions stay listed and can be
-   replayed. Locked missions stay listed, disabled, as "Locked" with what
+1. The [departure table](#departure-table) lists every
+   `MissionData` from `MissionDatabase` (indexed from `data/missions/`), sorted by `recommended_level`, with
+   the completed ones marked. Completed missions stay listed and can be
+   replayed. Locked missions stay listed with what
    unlocks them (see [Unlock conditions](#unlock-conditions)).
-2. Selecting a mission (click or arrow keys) shows its
-   [briefing](#mission-briefing) beside the list.
-3. Start mission (disabled when `MissionLauncher.can_launch(mission)` is
+2. Selecting a mission shows its place, its boss fight and its pay.
+3. Set out (disabled when `MissionLauncher.can_launch(mission)` is
    false):
    - `MissionLauncher.make_run_id(mission)` → `"<mission_id>_<ticks>"`;
    - `MissionLauncher.build_dungeon(mission, run_id)` →
@@ -268,7 +226,7 @@ mission board → Start mission → mission dungeon → boss room → exit → r
      fighting the mission's encounter;
    - `DungeonManager.register_generated_dungeon(dungeon)`;
    - `SceneManager.push_scene(dungeon_world.tscn, {dungeon_id: run_id,
-     quest_id: "", mission_id})`. The board is stashed, so leaving the
+     quest_id: "", mission_id})`. The table is stashed, so leaving the
      dungeon returns to it. A run reopened from a save
      ([save system](save-system.md#dungeon-run)) returns to the hub instead;
      the mission still pays.
@@ -277,7 +235,7 @@ mission board → Start mission → mission dungeon → boss room → exit → r
 5. Leave at the exit → `_do_exit_leave()` calls
    `MissionLauncher.finish_mission(mission_id, boss_beaten)` (true only when
    the dungeon has a BOSS room and it is cleared) before popping
-   back to the board, which refreshes in `receive_data` and selects the
+   back to the table, which refreshes in `receive_data` and selects the
    next mission to do.
 
 Leaving any other way (game menu, party wipe) pays nothing.
@@ -306,23 +264,14 @@ A mission is unlocked when both hold (`MissionDatabase.is_unlocked`):
 A completed mission always counts as unlocked, so it stays replayable (and
 older saves where a later mission was done first keep it open).
 
-The board shows a locked mission greyed with "Complete first: <names>" or
-"Not available yet"; it cannot be selected, and Start stays disabled for a
-locked mission. `MissionDatabase.get_available(completed)` returns the unlocked,
+A locked mission shows "Complete first: <names>" or "Not available yet", and
+cannot be left for. `MissionDatabase.get_available(completed)` returns the unlocked,
 not yet completed missions. Unlocks are derived from `completed_missions`
 and story flags, so the save format does not change.
 
 Alpha data (placeholder chain, 2026-12-22): Wolves at the Edge is open from
 the start, Bandit Camp Raid needs it, The Beast in the Woods needs Bandit
 Camp Raid.
-
-## Mission briefing
-
-The right side of the mission board (`select_mission`). Shows the mission
-name, summary, the first enemy of the boss fight as a 3D model, the boss roster
-(from `encounter_path`), the difficulty (`recommended_level`, out of 5), the
-reward (gold, or "Already claimed"), the party, Back and Start mission. A
-mission with no boss shows "Unknown" and cannot start.
 
 ## MissionData resource
 
@@ -336,6 +285,7 @@ mission with no boss shows "Unknown" and cannot start.
 @export var enemy_count_max: int = 5
 @export var dungeon_template: String   # DungeonGenTemplate id in data/dungeon_templates/
 @export var gold_reward: int           # paid once, on first completion
+@export var map_location_id: String    # its place on the map (data/map_locations/)
 ```
 
 **Current missions:**
@@ -407,7 +357,7 @@ hall.
 - [NPC & Dialogue System](npc-and-dialogue-system.md) — hub interactions
 - [Scene Management & UI](scene-management-and-ui.md) — push/pop/replace patterns
 - [Loot & Economy](loot-and-economy.md) — post-battle rewards
-- [Dungeon World System](dungeon-world-system.md) — the 3D dungeon the Travel Map and missions launch
+- [Dungeon World System](dungeon-world-system.md) — the 3D dungeon the departure table opens
 
 ### Changelog
 
@@ -421,3 +371,4 @@ hall.
 - **2026-12-23** — Inside a house the roof stays; the camera comes closer (2.5 m) and stays under the ceiling instead (Thomas's editor test). The camera jumps once at the doorway (no smoothing).
 - **2026-12-23** — The briefing is part of the mission board; `mission_briefing.tscn` is deleted ([decision](decisions/2026-12-23-dark-oak-ui.md)).
 - **2026-12-23** — The "Party camp" station opens the game menu ([decision](decisions/2026-12-23-camp-ui.md)).
+- **2026-12-23** — The departure table replaces the mission board, the guild board and the travel map; the journal screen is deleted ([decision](decisions/2026-12-23-departure-table.md)).

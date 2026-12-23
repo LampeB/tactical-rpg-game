@@ -19,7 +19,6 @@ description = "Lady Isolde has asked for a discreet investigation into her husba
 objectives = Array[QuestObjective]([SubResource("obj_p1")])
 reward_gold = 0
 dungeon_template = "atalake_manor"
-map_destination_id = "atalake_manor_pin"
 
 [sub_resource type="Resource" id="obj_p2"]
 script = ExtResource("3")
@@ -36,7 +35,6 @@ description = "A witness places a former tenant at the manor on the day of Lord 
 objectives = Array[QuestObjective]([SubResource("obj_p2")])
 reward_gold = 0
 dungeon_template = "collapsed_building"
-map_destination_id = "collapsed_tenement_pin"
 
 [sub_resource type="Resource" id="obj_p3"]
 script = ExtResource("3")
@@ -53,7 +51,6 @@ description = "The youngest son is missing. A carved doll found in the rubble of
 objectives = Array[QuestObjective]([SubResource("obj_p3")])
 reward_gold = 50
 dungeon_template = "atalake_manor"
-map_destination_id = "atalake_manor_pin"
 
 [resource]
 script = ExtResource("1")

@@ -4,10 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-id = "atalake_manor_pin"
+id = "atalake_manor"
 display_name = "Atalake Manor"
-map_position = Vector2(0.72, 0.38)
+map_position = Vector2(0.72, 0.2)
+landmark = "manor"
 dungeon_id = "atalake_manor"
-always_active = false
-activating_quest_id = "atalake_investigation"
-activating_phase_indices = Array[int]([0, 2])

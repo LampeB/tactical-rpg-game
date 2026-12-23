@@ -49,20 +49,33 @@ var _strike_tween: Tween = null
 func setup(hero: CharacterData, phase: float, seat: float) -> void:
 	_hero_id = hero.id
 	_phase = phase
-	var model: Node3D = CSGCharacterFactory.create_from_character(hero)
-	for label in model.find_children("*", "Label3D", true, false):
-		(label as Label3D).visible = false
+	var model: Node3D = make_body(hero)
 	add_child(model)
-	for part in PART_NAMES:
-		var node: Node3D = model.find_child(part, true, false) as Node3D
-		if node:
-			_parts[part] = node
-	if _parts.size() == PART_NAMES.size():
-		_Outfit.dress(_hero_id, _parts)
+	_parts = _find_parts(model)
 	_pose(_RESTS.get(_hero_id, {}))
 	if seat > 0.0 and _parts.has("Hip"):
 		_parts["Hip"].position.y = seat + _SEAT_LIFT
 	_add_rim_light()
+
+
+## The hero's model in their stand-in clothes, arms down.
+static func make_body(hero: CharacterData) -> Node3D:
+	var model: Node3D = CSGCharacterFactory.create_from_character(hero)
+	for label in model.find_children("*", "Label3D", true, false):
+		(label as Label3D).visible = false
+	var parts: Dictionary = _find_parts(model)
+	if parts.size() == PART_NAMES.size():
+		_Outfit.dress(hero.id, parts)
+	return model
+
+
+static func _find_parts(model: Node3D) -> Dictionary:
+	var parts: Dictionary = {}
+	for part in PART_NAMES:
+		var node: Node3D = model.find_child(part, true, false) as Node3D
+		if node:
+			parts[part] = node
+	return parts
 
 
 func strike() -> void:

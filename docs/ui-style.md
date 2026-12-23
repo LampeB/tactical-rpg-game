@@ -19,6 +19,10 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   stops the player's input. The banner of a new spell stays 2 s to be read.
 - **Fonts** (`CampKit`): Almendra for names and titles, Newsreader for reading and
   for every number (Almendra's digits look Roman), Texturina for small choices.
+- **The main action** of a screen is one `BrushAction`: `offer(word, enabled)`.
+- **A screen with its own 3D scene** (the relief map of the departure table)
+  follows the same rules: night, side shades, brush strokes, `CampKit.hints_line`
+  at the bottom, `CampKit.gold_label` at the right.
 - **Items** are drawn by `ItemArt` everywhere: a cut-corner tile coloured by kind
   (weapon orange, armour blue-grey, jewel gold, gem violet, consumable red), an
   outline for the rarity, the picture. An item without a picture shows its name.
@@ -26,6 +30,7 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   old brown tile out.
 - **A recipe** is a row of `RecipeTile`: lit when the item or gem is in place,
   hollow when it is missing, "?" when it is still to find.
+- **An equipment slot** is a `RecipeTile` too: lit when taken, hollow when free.
 - **Stand-ins**: the heroes at the camp wear simple clothes made of blocks
   (`camp_outfit.gd`) until their VoxelGen models have some.
 
@@ -39,9 +44,7 @@ Dark oak windows, brass for what is selected, cream text.
 - `tools/ui_theme/build_ui_theme.tscn` — draws the frames and builds the theme from the tokens
 - `assets/ui/oak/*.png`, `assets/ui/default_theme.tres` — what it produces; never edit them by hand
 - `assets/ui/fonts/` — Newsreader (titles) and Inter Tight (everything else), both OFL, licences beside them
-- `scenes/ui/components/screen_frame.tscn` — the window of a full screen
 - `scenes/ui/components/ui_kit.gd` — `UiKit`: labels, sections, gauges, portraits for screens written in code
-- `scenes/ui/components/model_view.gd` — a 3D model inside a panel
 
 ### Rules
 
@@ -66,25 +69,11 @@ Set `theme_type_variation` on the node:
 | --- | --- | --- |
 | Label | `TitleLabel`, `BoldLabel`, `DimLabel` | titles, values, secondary text |
 | PanelContainer | (none) | the normal panel |
-| PanelContainer | `WindowPanel`, `BodyPanel` | the two layers of `ScreenFrame` |
+| PanelContainer | `WindowPanel`, `BodyPanel` | the two layers of a window |
 | PanelContainer | `SelectedPanel`, `LockedPanel`, `InsetPanel`, `PopupBox`, `KeyPanel` | selected card, locked card, picture or well, dialog, keyboard key |
 | Button | (none) | a normal action; pressed (toggle) is brass |
 | Button | `PrimaryButton` | the main action |
 | Button | `CardButton` | a whole card that is clicked (hero, mission) |
-
-### ScreenFrame
-
-```gdscript
-var frame: Control = preload("res://scenes/ui/components/screen_frame.tscn").instantiate()
-frame.title = "Mission Board"
-add_child(frame)
-frame.set_hints([["Esc", "Back to the village"]])
-frame.body.add_child(content)       # frame.header takes tabs, next to the title
-```
-
-It shows the gold and, behind the window, a blurred picture of the 3D scene the
-screen was opened from (`SceneManager.world_backdrop`). With `overlay = true`
-the live scene shows through instead.
 
 ## Changing the style
 
@@ -103,13 +92,14 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 | --- | --- |
 | Esc menu, inventory, spells | camp |
 | Stats, quests, options | inside the camp, old content |
-| Mission board | dark oak, new layout |
+| Departure table | camp |
 | Shop, forge, loot | theme and colours; layout to redo |
-| Settings, saves, guild board, travel map, dialogue, squad, passives, main menu | theme and colours; layout to redo |
+| Settings, saves, dialogue, squad, passives, main menu | theme and colours; layout to redo |
 | Combat and dungeon HUD | theme only; to redo |
 
 ## Changelog
 
+- **2026-12-23** — Departure table, `BrushAction`, equipment slots; `ScreenFrame`, `ModelView` and `KbdChip` deleted.
 - **2026-12-23** — Spells page, recipe tiles, new spell banner.
 - **2026-12-23** — The camp: Esc menu and inventory.
 - **2026-12-23** — Page created with the dark oak style.

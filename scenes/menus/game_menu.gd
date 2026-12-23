@@ -47,7 +47,6 @@ const _HeroPlate := preload("res://scenes/menus/camp/hero_plate.gd")
 const _SpellsPage := preload("res://scenes/menus/camp/spells/spells_page.gd")
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
 const TOAST_DURATION_SEC := 3.0
-const _PAGE_MARGIN := 74.0
 ## Room left on the sides of a page: beside the hero, or around the fire.
 const _HERO_PAGE_LEFT := 660.0
 const _WIDE_PAGE_SIDE := 250.0
@@ -130,16 +129,9 @@ func _build_ui() -> void:
 	_home.chosen.connect(_on_entry_chosen)
 	_home.selection_changed.connect(_on_home_selection_changed)
 	_build_page()
-	_hints = CampKit.label("", 22, DesignTokens.BONE_DIM)
-	_hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_hints.offset_left = _PAGE_MARGIN
-	_hints.offset_top = -50.0
+	_hints = CampKit.hints_line()
 	_root.add_child(_hints)
-	_gold = CampKit.label("", 28, DesignTokens.FLAME_PALE)
-	_gold.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	_gold.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_gold.offset_right = -40.0
-	_gold.offset_top = -54.0
+	_gold = CampKit.gold_label()
 	_root.add_child(_gold)
 	_sparks = _full_rect(EmberSparks.new())
 	_root.add_child(_sparks)
@@ -155,11 +147,11 @@ func _build_page() -> void:
 	_plate = _HeroPlate.new()
 	_page.add_child(_plate)
 	_plate.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_plate.offset_left = _PAGE_MARGIN
+	_plate.offset_left = CampKit.SCREEN_MARGIN
 	_plate.offset_top = -366.0
 	_plate.all_stats_requested.connect(open_tab.bind(Tab.STATS))
 	_hero_tabs = _HeroTabs.new()
-	_hero_tabs.position = Vector2(_PAGE_MARGIN, 46)
+	_hero_tabs.position = Vector2(CampKit.SCREEN_MARGIN, 46)
 	_page.add_child(_hero_tabs)
 	_hero_tabs.hero_selected.connect(_select_character)
 	_page_title = CampKit.title("", 64)
@@ -175,20 +167,8 @@ func _full_rect(control: Control) -> Control:
 	return control
 
 
-## Night coming from one side of the screen, so that the text on it reads well.
 func _make_shade(from_left: bool) -> TextureRect:
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
-	ramp.colors = PackedColorArray([Color(DesignTokens.INK, 0.9), Color(DesignTokens.INK, 0.75),
-		Color(DesignTokens.INK, 0.0)])
-	var texture := GradientTexture2D.new()
-	texture.gradient = ramp
-	texture.fill_from = Vector2(0.0 if from_left else 1.0, 0.0)
-	texture.fill_to = Vector2(1.0 if from_left else 0.0, 0.0)
-	var shade := TextureRect.new()
-	shade.texture = texture
-	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_full_rect(shade)
+	var shade: TextureRect = CampKit.side_shade(from_left)
 	shade.anchor_left = 0.0 if from_left else 0.28
 	shade.anchor_right = 0.55 if from_left else 1.0
 	_root.add_child(shade)

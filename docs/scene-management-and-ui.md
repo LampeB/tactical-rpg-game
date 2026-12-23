@@ -45,11 +45,10 @@ On `pop_scene`, the stashed scene is **restored instantly** (no `_ready()`, no r
 3. Re-add the stashed scene to the tree
 4. Call `receive_data(data)` (always, even if empty — allows a HUD refresh).
    Scenes that need to refresh on restore implement `receive_data()`; e.g.
-   `guild_board.gd` calls `_refresh_quest_list()` after returning from a dungeon.
+   `departure_table.gd` lists its group again after a dungeon.
 5. Fade in
 
-Stashing keeps the mission board alive while its mission dungeon is on top;
-its `receive_data()` refreshes the "Done" marks when the dungeon pops.
+Stashing keeps the departure table alive while its dungeon is on top.
 
 Returning to the dungeon from the Esc menu's Settings or Save screens passes
 an empty `receive_data`; `dungeon_world` keeps its run (GUT
@@ -86,7 +85,7 @@ ESC leaves the current screen (except during battles):
 
 - Passive Tree → close (pop)
 - Dialogue → skip/close
-- Mission Board → back to the hub
+- Departure table → back to the hub
 - Hub → opens the game menu (ESC goes back one step in it)
 
 ### Unified 3-column layout
@@ -141,14 +140,13 @@ Rules for new code:
 
 ## Style
 
-Colours, fonts, frames, the shared window (`ScreenFrame`) and the `UiKit`
+Colours, fonts, the camp pieces and the `UiKit`
 builders are described in [ui-style.md](ui-style.md). The `UIColors` autoload
 only keeps the two background colours of full screens: `BG_SCREEN` and
 `BG_DIALOGUE`.
 
-`SceneManager.world_backdrop` is a blurred picture of the 3D scene the current
-screen was opened from. `push_scene` takes it before the fade when a 3D camera
-is active; `clear_stack` drops it. `ScreenFrame` shows it behind its window.
+`SceneManager.is_transitioning()` is true during a fade: a screen that can be
+left or confirmed twice checks it first.
 
 ## Scene hierarchy
 
@@ -156,11 +154,8 @@ is active; `clear_stack` drops it. `ScreenFrame` shows it behind its window.
 | --- | --- | --- |
 | Main Menu | Entry point | — |
 | Hub | replace from main menu (New Game / Continue / Load) | — |
-| Mission Board | push from hub (notice board station) | — |
-| Guild Board | push from hub (guild board station) | — |
-| Dungeon world | push from the travel map (after accepting on the guild board), or from the mission board | `{dungeon_id, quest_id}`, plus `mission_id` from the mission board |
-| Travel Map | push from hub (signpost station) | — |
-| Journal | no in-game entry (the quest log is the Quests page of the Esc menu) | — |
+| [Departure table](hub-and-missions.md#departure-table) | push from hub (its station) | — |
+| Dungeon world | push from the departure table | `{dungeon_id, quest_id}`, plus `mission_id` for a mission |
 | Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |
 | Loot | push from battle or from the dungeon world after a victory | `{loot_items, grid_template}` |
 | Shop | push from hub (market stall station) | `{shop_id}` |
@@ -192,6 +187,18 @@ The "Party camp" station of the village opens the same menu.
 On the Spells page, Up and Down (or the cursor) choose a spell and F shows a
 ready one in the backpack. `SpellBanner` tells a spell just found, over the
 menu, the shop, the forge and the loot screen.
+
+### The hero's slots
+
+On both sides of the hero, `scenes/inventory/ui/hero_slots.gd` shows what they
+can wear: head, neck, torso, gloves, legs and boots on the left; hands (two, plus
+one per extra arm; a two-handed weapon takes two) and rings on the right. A
+taken slot shows its item, a free one is hollow.
+
+- The cursor on a taken slot lights its item in the backpack.
+- A click on a slot lists in the stash, and lights in the backpack, only what
+  fits it; a second click or Esc shows everything again.
+- While an item is in hand, the slots that take it light up.
 
 ### Inventory controls
 
@@ -272,6 +279,7 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-23** — The hero's slots on the inventory page; departure table; `ScreenFrame` and `world_backdrop` deleted.
 - **2026-12-23** — Spells page and `SpellBanner`; `character_skills` deleted.
 - **2026-12-23** — The game menu is the party's camp; inventory page with double click, right click, search and stats preview; `character_hub` and `character_stats.tscn` deleted ([decision](decisions/2026-12-23-camp-ui.md)).
 - **2026-12-23** — Dark oak style, `ScreenFrame`, `world_backdrop`; the Esc menu has top tabs and shows the stats inside the inventory; the mission briefing screen is gone ([decision](decisions/2026-12-23-dark-oak-ui.md)).

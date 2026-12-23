@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MapLocationData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/map_location_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "manor_gardens"
+display_name = "Manor Gardens"
+map_position = Vector2(0.86, 0.42)
+landmark = "gardens"
+dungeon_id = "garden"

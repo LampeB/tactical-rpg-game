@@ -1,7 +1,7 @@
 class_name DungeonGenTemplate
 extends Resource
 ## Full configuration for one procedurally-generated dungeon "flavor" — a
-## repeatable Guild Board Task or a one-off side mission. One .tres per
+## repeatable guild contract or a one-off side mission. One .tres per
 ## template under data/dungeon_templates/, looked up by filename (without
 ## extension) as the QuestData.dungeon_template / MapLocationData.dungeon_id
 ## value. DungeonGenerator.generate() reads this to build a DungeonData.

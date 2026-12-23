@@ -19,5 +19,3 @@ extends Resource
 @export_group("World")
 ## Authored dungeon ID (.tres filename without extension) or procedural template key.
 @export var dungeon_template: String = ""
-## ID of the MapLocationData pin that becomes active during this phase.
-@export var map_destination_id: String = ""
