@@ -83,7 +83,7 @@ func play_entrance() -> void:
 	for placed in _item_visuals:
 		var visual: Control = _item_visuals[placed]
 		var away: float = (visual.position + visual.size / 2.0).distance_to(size / 2.0)
-		visual.drop_in(0.1 + 0.3 * away / reach)
+		visual.drop_in(0.1 + 0.3 * away / reach, _resting_tint(placed).a)
 
 
 ## Middle of a placed item, on the screen.

@@ -322,6 +322,57 @@ func test_weapon_without_its_hand_is_never_lost() -> void:
 	assert_does_not_have(_backpack().get_all_placed_items(), first)
 
 
+func test_moving_an_arm_announces_no_loss() -> void:
+	var panel: Control = _inventory_page()
+	for placed in _backpack().get_all_placed_items().duplicate():
+		_backpack().remove_item(placed)
+	var arm: GridInventory.PlacedItem = _wear(ItemDatabase.get_item("skeleton_arm_common"))
+	for i in range(3):
+		_wear(ItemDatabase.get_item("dagger_lshaped_common"))
+	EventBus.inventory_changed.emit(_menu._current_character_id)
+	var worn: int = _shown(Enums.Stat.PHYSICAL_ATTACK)
+	panel._start_drag_from_grid(arm)
+	var trial: CombatEntity = panel._entity_with(_backpack(), arm.grid_position)
+	assert_eq(int(trial.get_effective_stat(Enums.Stat.PHYSICAL_ATTACK)), worn)
+	panel._cancel_drag()
+
+
+func test_a_refused_swap_gives_everything_back() -> void:
+	var panel: Control = _inventory_page()
+	for placed in _backpack().get_all_placed_items().duplicate():
+		_backpack().remove_item(placed)
+	var medal: GridInventory.PlacedItem = _wear(ItemDatabase.get_item("gold_medallion_uncommon"))
+	for i in range(2):
+		_wear(ItemDatabase.get_item("dagger_lshaped_common"))
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	GameManager.party.stash.append(sword)
+	panel._start_drag_from_stash(sword, GameManager.party.stash.size() - 1)
+	panel._try_place_item(medal.grid_position)
+	assert_true(panel._drag.is_dragging(), "no hand left for the sword")
+	assert_has(_backpack().get_all_placed_items(), medal)
+	assert_eq(_backpack().get_item_at(medal.get_occupied_cells()[0]), medal)
+
+
+func test_twins_merge_in_the_stash() -> void:
+	var panel: Control = _inventory_page()
+	var party: Party = GameManager.party
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	for from_backpack in [false, true]:
+		party.stash.assign([sword, sword])
+		if from_backpack:
+			for placed in _backpack().get_all_placed_items().duplicate():
+				_backpack().remove_item(placed)
+			party.stash.assign([sword])
+			panel._start_drag_from_grid(_wear(sword))
+		else:
+			panel._start_drag_from_stash(sword, 0)
+		assert_false(panel._merge_in_stash({"item": sword, "index": 0}), "not on a simple click")
+		panel._drag_travelled = true
+		assert_true(panel._merge_in_stash({"item": sword, "index": 0}))
+		assert_eq(party.stash.size(), 1)
+		assert_eq(party.stash[0].rarity, sword.rarity + 1)
+
+
 func test_merge_preview_goes_away_with_the_twin() -> void:
 	var tooltip: PanelContainer = _inventory_page()._item_tooltip
 	var sword: ItemData = ItemDatabase.get_item("sword_common")

@@ -439,13 +439,13 @@ func _show_description(item: ItemData) -> void:
 	_description_label.visible = not item.description.is_empty()
 
 
-## Says why the dragged item cannot go where the cursor is.
 func _hide_merge() -> void:
 	_merge_separator.visible = false
 	_merge_section.visible = false
 	_merge_shown_for = null
 
 
+## Says why the dragged item cannot go where the cursor is.
 func show_refusal(item: ItemData, reason: String) -> void:
 	show_for_item(item)
 	_refusing = true

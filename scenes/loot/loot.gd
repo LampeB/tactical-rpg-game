@@ -221,7 +221,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# Idle state — ESC exits the loot screen (with validation)
 	if event.is_action_pressed("escape"):
-		_on_continue()
+		if not _stash_panel.leave_search():
+			_on_continue()
 		get_viewport().set_input_as_handled()
 
 

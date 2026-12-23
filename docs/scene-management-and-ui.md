@@ -193,7 +193,7 @@ The "Party camp" station of the village opens the same menu.
 
 | Input | Does |
 | --- | --- |
-| Drag | moves an item; what is under it goes to the stash |
+| Drag | moves an item; what is under it goes to the stash; on its twin, in the backpack or the stash, merges them |
 | Double click | stash to the best place (`ItemPlacer`: most links with gems, then the snuggest corner); backpack to stash |
 | R or right click, item in hand | turns it |
 | Right click | uses a potion or learns a blueprint (`ItemUse`) |

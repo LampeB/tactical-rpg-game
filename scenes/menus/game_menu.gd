@@ -478,7 +478,7 @@ func _refresh_subtitles() -> void:
 	var quests: Array = QuestManager.get_active_quests()
 	_home.set_subtitle(Tab.QUESTS,
 		quests[0].display_name if not quests.is_empty() else "No quest in progress")
-	_home.set_subtitle(Tab.GLOSSARY, "What you have met so far")
+	_home.set_subtitle(Tab.GLOSSARY, "Still to be written")
 	_home.set_subtitle(Tab.OPTIONS, "Save, load, sound, screen")
 
 

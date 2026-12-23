@@ -9,6 +9,9 @@ signal preview_ended()
 signal item_landed(at: Vector2)
 
 const _NO_CELL := Vector2i(-999, -999)
+## Pixels to travel before a drop in the stash can merge: once an item is
+## lifted, its twin may slide under the cursor.
+const _MERGE_TRAVEL := 40.0
 
 @onready var _grid_area: Control = $GridArea
 @onready var _grid_panel: Control = $GridArea/GridCentering/GridPanel
@@ -24,6 +27,8 @@ var _refusal: String = ""
 ## The item to discard: the same item can be both in the backpack and in the stash.
 var _pending_discard_placed: GridInventory.PlacedItem = null
 var _pending_discard_index: int = -1
+var _drag_from := Vector2.ZERO
+var _drag_travelled: bool = false
 ## The Esc that closed the discard dialog is still down.
 var _dialog_esc: bool = false
 
@@ -157,8 +162,12 @@ func _on_mouse_released() -> void:
 		_try_place_item(grid_pos)
 		if _drag.is_dragging():
 			_cancel_drag()
+	elif over_stash and _merge_in_stash(_stash_panel.get_item_at_global_pos(mouse_pos)):
+		return
 	elif over_stash and _drag.source == InventoryDragState.Source.GRID:
 		_return_to_stash()
+		if _drag.is_dragging():  # the stash is full
+			_cancel_drag()
 	else:  # from the stash to the stash: it keeps its place in the list
 		_cancel_drag()
 
@@ -248,13 +257,8 @@ func _clear_hover() -> void:
 func _on_stash_item_clicked(item: ItemData, index: int) -> void:
 	_stash_panel.clear_displaced_highlights()
 	if _drag.is_dragging():
-		if ItemUpgradeSystem.can_upgrade(_drag.item, item):
-			if not ItemUpgradeSystem.has_catalyst(GameManager.party.stash, _drag.item.rarity, _drag.item.item_type):
-				EventBus.show_message.emit("Requires " + ItemUpgradeSystem.get_catalyst_name(_drag.item.rarity, _drag.item.item_type))
-				return
-			_perform_stash_upgrade(item, index)
-			return
-		_return_to_stash()
+		if not _merge_in_stash({"item": item, "index": index}):
+			_return_to_stash()
 	else:
 		_start_drag_from_stash(item, index)
 
@@ -372,6 +376,7 @@ func _start_drag_from_grid(placed: GridInventory.PlacedItem, clicked_pos: Vector
 	if not inv:
 		return
 	_drag.start_from_grid(placed, Engine.get_process_frames())
+	_start_travel()
 	inv.remove_item(placed)
 	_grid_panel.refresh()
 
@@ -386,6 +391,7 @@ func _start_drag_from_grid(placed: GridInventory.PlacedItem, clicked_pos: Vector
 
 func _start_drag_from_stash(item: ItemData, index: int) -> void:
 	_drag.start_from_stash(item, index, Engine.get_process_frames())
+	_start_travel()
 	GameManager.party.stash.remove_at(index)
 	_stash_panel.refresh(GameManager.party.stash)
 	_item_tooltip.hide_tooltip()
@@ -394,6 +400,11 @@ func _start_drag_from_stash(item: ItemData, index: int) -> void:
 	_drag_preview.setup(_drag.item, _drag.rotation)
 
 	AudioManager.play_sfx("item_pickup")
+
+
+func _start_travel() -> void:
+	_drag_from = get_global_mouse_position()
+	_drag_travelled = false
 
 
 func _try_place_item(grid_pos: Vector2i) -> void:
@@ -478,6 +489,21 @@ func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.Plac
 	EventBus.inventory_changed.emit(_current_character_id)
 	if needs_cat:
 		EventBus.stash_changed.emit()
+
+
+## Merges the item in hand with its twin in the stash (`slot`: item, index).
+## False when they do not merge; without the catalyst the item goes back.
+func _merge_in_stash(slot: Dictionary) -> bool:
+	var twin: ItemData = slot.get("item") as ItemData
+	if twin == null or not _drag_travelled or not ItemUpgradeSystem.can_upgrade(_drag.item, twin):
+		return false
+	if ItemUpgradeSystem.has_catalyst(GameManager.party.stash, twin.rarity, twin.item_type):
+		_perform_stash_upgrade(twin, slot["index"])
+	else:
+		EventBus.show_message.emit("Requires "
+			+ ItemUpgradeSystem.get_catalyst_name(twin.rarity, twin.item_type))
+		_cancel_drag()
+	return true
 
 
 func _perform_stash_upgrade(target_item: ItemData, target_index: int) -> void:
@@ -566,7 +592,8 @@ func _update_drag_preview() -> void:
 		var placed: GridInventory.PlacedItem = inv.get_item_at(gp)
 		if placed and ItemUpgradeSystem.can_upgrade(_drag.item, placed.item_data):
 			merge_candidate = placed.item_data
-	if not merge_candidate and _stash_panel.is_mouse_over():
+	_drag_travelled = _drag_travelled or mouse_pos.distance_to(_drag_from) > _MERGE_TRAVEL
+	if not merge_candidate and _drag_travelled and _stash_panel.is_mouse_over():
 		var slot_info: Dictionary = _stash_panel.get_item_at_global_pos(mouse_pos)
 		var stash_item: ItemData = slot_info.get("item") as ItemData
 		if stash_item and ItemUpgradeSystem.can_upgrade(_drag.item, stash_item):
@@ -602,14 +629,9 @@ func _preview_at(inv: GridInventory, target: Vector2i) -> void:
 func _entity_with(inv: GridInventory, target: Vector2i) -> CombatEntity:
 	var blockers: Array = inv.get_blocking_items(_drag.item, target, _drag.rotation)
 	var trial := GridInventory.new(inv.grid_template)
-	var waiting: Array = inv.get_all_placed_items().filter(
-		func(placed: GridInventory.PlacedItem) -> bool: return not placed in blockers)
-	# A weapon may need the hand that a later item gives: try again until none fits.
-	var count: int = -1
-	while count != waiting.size():
-		count = waiting.size()
-		waiting = waiting.filter(func(placed: GridInventory.PlacedItem) -> bool:
-			return trial.place_item(placed.item_data, placed.grid_position, placed.rotation) == null)
+	for placed in inv.get_all_placed_items():
+		if not placed in blockers:
+			trial.restore_item(placed)
 	if trial.place_item(_drag.item, target, _drag.rotation) == null:
 		return null
 	return HeroStats.entity_of(_current_character_id, trial)
@@ -623,4 +645,5 @@ func _end_drag() -> void:
 	_drag_preview.hide_preview()
 	_stash_panel.highlight_drop_target(false)
 	_stash_panel.clear_upgradeable_highlights()
+	_grid_panel.clear_upgradeable_highlights()
 	_grid_panel.clear_placement_preview()
