@@ -6,8 +6,6 @@ extends "res://scenes/inventory/counter/counter_panel.gd"
 ## Gold won (sale) or spent (purchase, below zero), at this point of the screen.
 signal traded(gold: int, at: Vector2)
 
-const _StashPanelScene := preload("res://scenes/inventory/ui/stash_panel.tscn")
-
 var _visit: ShopVisit = null
 
 
@@ -23,16 +21,10 @@ func _get_counter_name() -> String:
 
 
 func _make_counter() -> Control:
-	var stall: PanelContainer = _StashPanelScene.instantiate()
-	stall.bare = true
+	var stall: PanelContainer = _make_list()
 	stall.for_sale = true
-	stall.set_label_prefix("Stall", false)
 	stall.item_clicked.connect(_on_good_clicked)
 	stall.item_double_clicked.connect(_on_good_double_clicked)
-	stall.item_hovered.connect(_on_stash_item_hovered)
-	stall.item_exited.connect(_on_hover_exited)
-	stall.filter_changed.connect(_on_filter_changed)
-	stall.ready.connect(stall.hide_title)
 	EventBus.gold_changed.connect(func(_gold: int) -> void: _refresh_stall())
 	return stall
 
@@ -146,8 +138,8 @@ func _return_to_stash() -> void:
 
 
 ## A good never merges in the stash: it is stored beside its twin.
-func _merge_in_stash(slot: Dictionary) -> bool:
-	return false if _is_buying() else super(slot)
+func _merges_in_stash() -> bool:
+	return not _is_buying()
 
 
 ## Pays for the good in hand, which is then the party's.

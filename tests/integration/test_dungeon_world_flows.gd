@@ -267,6 +267,21 @@ func test_all_combat_cells_cleared_gates_minimap_greying() -> void:
 	assert_true(_dw._all_combat_cells_cleared(rd))
 	assert_true(_dw._minimap.is_room_used("garden"),
 		"room greys once its last combat cell is cleared")
+	await _close_loot_screen()
+
+
+## A victory opens the loot screen: left open, it would take the keys of the next tests.
+func _close_loot_screen() -> void:
+	GameManager.set_flag("tutorial_first_loot", true)
+	while TutorialManager.is_showing():  # it holds the change of screen
+		TutorialManager._dismiss()
+	get_tree().paused = false
+	var opened: Callable = func() -> bool:
+		return get_tree().current_scene is CounterScreen and not SceneManager.is_transitioning()
+	assert_true(await wait_until(opened, 3.0), "the loot screen opens")
+	get_tree().current_scene.queue_free()
+	get_tree().current_scene = null
+	SceneManager.clear_stack()
 
 
 func test_the_cursor_stays_free_while_another_screen_opens() -> void:

@@ -163,7 +163,7 @@ res://
 │   ├── dungeon_world/             # 3D dungeon: generation, rooms, in-room combat, minimap, quest tracker
 │   ├── dungeon/                   # Older 2D grid dungeon
 │   ├── battle/                    # Combat scene + battle UI + attack cinematic
-│   ├── loot/                      # Post-battle loot grid
+│   ├── loot/                      # Loot screen (spoils)
 │   ├── inventory/                 # Tetris grid UI
 │   ├── character_stats/           # Full stats page of the game menu
 │   ├── passive_tree/              # Skill tree viewer

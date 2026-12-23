@@ -19,7 +19,7 @@ gems modify adjacent weapons, armor provides passive stats).
 | Gems | MODIFIER | Enhance adjacent weapons and armor via reach, conditional rules | `data/items/modifiers/` |
 | Consumables | CONSUMABLE | Single-use, trigger `use_skill` (healing, buffs) | `data/items/consumables/` |
 | Materials | MATERIAL | Crafting ingredients, no direct use | `data/items/consumables/` |
-| Blueprints | BLUEPRINT | "Learn" to unlock a crafting recipe (id = recipe's `unlock_flag`) | `data/items/blueprints/` |
+| Blueprints | BLUEPRINT | Right click to learn a crafting recipe (id = recipe's `unlock_flag`) | `data/items/blueprints/` |
 
 ## ItemData properties
 

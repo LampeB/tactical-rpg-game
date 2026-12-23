@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/inventory/inventory_panel.tscn" id="1_page"]
+[ext_resource type="Script" path="res://scenes/inventory/counter/loot_panel.gd" id="2_script"]
+
+[node name="LootPanel" instance=ExtResource("1_page")]
+script = ExtResource("2_script")

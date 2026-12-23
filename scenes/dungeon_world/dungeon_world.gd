@@ -684,7 +684,7 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 		"loot":               loot,
 		"gold":               result.get("gold_earned", 0),
 		"source":             "dungeon",
-		"loot_grid_template": enc_data.loot_grid_template if enc_data else null,
+		"title":              "Victory!",
 	}
 	SceneManager.push_scene("res://scenes/loot/loot.tscn", loot_data)
 
@@ -854,7 +854,7 @@ func _do_vault_open() -> void:
 		"loot":               loot,
 		"gold":               0,
 		"source":             "dungeon",
-		"loot_grid_template": null,
+		"title":              "Vault",
 	}
 	_in_loot_transition = true
 	SceneManager.push_scene("res://scenes/loot/loot.tscn", loot_data)
@@ -1108,7 +1108,7 @@ func _do_cache_loot() -> void:
 		"loot":               loot,
 		"gold":               0,
 		"source":             "dungeon",
-		"loot_grid_template": null,
+		"title":              "Cache",
 	}
 	_in_loot_transition = true
 	SceneManager.push_scene("res://scenes/loot/loot.tscn", loot_data)

@@ -196,3 +196,21 @@ func test_an_item_chosen_for_another_slot_swaps_with_it() -> void:
 	_bench.choose(0, GameManager.party.stash[1], null)
 	assert_eq(_bench.picks.map(func(pick: CraftingSystem.Pick) -> String: return pick.item.id),
 		["dagger_uncommon", "dagger_common"])
+
+
+func test_the_free_copy_is_taken_rather_than_swapped() -> void:
+	_give(["dagger_rare", "dagger_rare", "dagger_elite"])
+	var twin := CraftingRecipeData.new()
+	var ingredient := CraftingIngredient.new()
+	ingredient.item_family = "dagger"
+	ingredient.quantity = 2
+	twin.ingredients = [ingredient]
+	twin.result_item_id = "dagger_rare"
+	_bench._recipes.append(twin)
+	_bench._add_row(_bench._recipes.size() - 1)
+	_bench.select(_bench._recipes.size() - 1)
+	_bench.choose(0, GameManager.party.stash[2], null)
+	assert_eq(_bench.picks[0].item.id, "dagger_elite")
+	_bench.choose(0, GameManager.party.stash[0], null)
+	assert_eq(_bench.picks.map(func(pick: CraftingSystem.Pick) -> String: return pick.item.id),
+		["dagger_rare", "dagger_rare"])

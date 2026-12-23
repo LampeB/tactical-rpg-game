@@ -307,7 +307,7 @@ player, ALL_ENEMIES → all players, SELF → self).
 - Gold = `encounter.bonus_gold + sum(enemy.gold_reward)`
 - DOUBLE_GOLD passive applied once if any alive player has it
 - Dead players remain dead (no auto-revive)
-- Loot screen shows with the encounter's loot grid template
+- The loot screen shows what was found ([loot](loot-and-economy.md#the-loot-screen))
 
 **Defeat** (all players dead): `combat_finished(false)` emitted.
 

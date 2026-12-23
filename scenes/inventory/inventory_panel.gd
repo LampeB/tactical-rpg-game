@@ -22,7 +22,7 @@ const _MERGE_TRAVEL := 40.0
 @onready var _drag_preview: Control = $DragLayer/DragPreview
 
 var _current_character_id: String = ""
-var _hero_slots: Control = _HeroSlots.new()
+var _hero_slots: Control
 var _drag := InventoryDragState.new()
 var _discard_dialog: ConfirmationDialog
 ## Why the dragged item cannot go under the cursor, "" when it can.
@@ -41,6 +41,7 @@ func _ready() -> void:
 	_item_tooltip.embedded = true
 	_item_tooltip.bare = true
 
+	_hero_slots = _HeroSlots.new()
 	add_child(_hero_slots)
 	_hero_slots.item_pointed.connect(_on_slot_pointed)
 	_hero_slots.fitting_requested.connect(_on_fitting_requested)
@@ -62,7 +63,6 @@ func _ready() -> void:
 	_stash_panel.item_clicked.connect(_on_stash_item_clicked)
 	_stash_panel.item_hovered.connect(_on_stash_item_hovered)
 	_stash_panel.item_exited.connect(_on_hover_exited)
-	_stash_panel.item_discard_requested.connect(_on_stash_discard_requested)
 	_stash_panel.background_clicked.connect(_on_stash_background_clicked)
 
 	_discard_dialog = ConfirmationDialog.new()
@@ -354,10 +354,6 @@ func _on_stash_background_clicked() -> void:
 		_return_to_stash()
 
 
-func _on_stash_discard_requested(item: ItemData, index: int) -> void:
-	_ask_to_discard(item, null, index)
-
-
 ## Asks before discarding `placed`, or the item at `index` of the stash when null.
 func _ask_to_discard(item: ItemData, placed: GridInventory.PlacedItem, index: int) -> void:
 	_pending_discard_placed = placed
@@ -548,7 +544,7 @@ func _try_place_item(grid_pos: Vector2i) -> void:
 func _put_down(inv: GridInventory, grid_pos: Vector2i) -> void:
 	var item: ItemData = _drag.item
 	var was_from_stash: bool = (_drag.source == InventoryDragState.Source.STASH)
-	var moved: bool = was_from_stash or grid_pos != _drag.source_pos \
+	var moved: bool = _drag.source != InventoryDragState.Source.GRID or grid_pos != _drag.source_pos \
 		or _drag.rotation != _drag.source_rotation
 	var placed: GridInventory.PlacedItem = inv.place_item(item, grid_pos, _drag.rotation)
 	if not placed:
@@ -583,11 +579,17 @@ func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.Plac
 		EventBus.stash_changed.emit()
 
 
+## shop_panel.gd: an unpaid good does not.
+func _merges_in_stash() -> bool:
+	return true
+
+
 ## Merges the item in hand with its twin in the stash (`slot`: item, index).
 ## False when they do not merge; without the catalyst the item goes back.
 func _merge_in_stash(slot: Dictionary) -> bool:
 	var twin: ItemData = slot.get("item") as ItemData
-	if twin == null or not _drag_travelled or not ItemUpgradeSystem.can_upgrade(_drag.item, twin):
+	if twin == null or not _merges_in_stash() or not _drag_travelled \
+			or not ItemUpgradeSystem.can_upgrade(_drag.item, twin):
 		return false
 	if ItemUpgradeSystem.has_catalyst(GameManager.party.stash, twin.rarity, twin.item_type):
 		_perform_stash_upgrade(twin, slot["index"])
@@ -686,13 +688,12 @@ func _update_drag_preview() -> void:
 		_preview_at(inv, target)
 
 	_grid_panel.highlight_upgradeable_items(_drag.item)
-	var merges_in_stash: bool = _drag.source != InventoryDragState.Source.COUNTER
-	if merges_in_stash:
+	if _merges_in_stash():
 		_stash_panel.highlight_upgradeable_items(_drag.item)
 
 	var merge_candidate: ItemData = twin.item_data if twin else null
 	_drag_travelled = _drag_travelled or mouse_pos.distance_to(_drag_from) > _MERGE_TRAVEL
-	if not merge_candidate and merges_in_stash and _drag_travelled and _stash_panel.is_mouse_over():
+	if not merge_candidate and _merges_in_stash() and _drag_travelled and _stash_panel.is_mouse_over():
 		var slot_info: Dictionary = _stash_panel.get_item_at_global_pos(mouse_pos)
 		var stash_item: ItemData = slot_info.get("item") as ItemData
 		if stash_item and ItemUpgradeSystem.can_upgrade(_drag.item, stash_item):

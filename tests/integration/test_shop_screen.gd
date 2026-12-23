@@ -294,3 +294,20 @@ func test_the_order_chosen_on_one_list_is_the_order_of_the_other() -> void:
 	StashPanelScript._sort_primary = StashPanelScript.SortKey.NONE
 	StashPanelScript._sort_ascending = true
 	assert_string_contains(text, "▲")
+
+
+func test_an_item_held_over_a_word_opens_its_list() -> void:
+	await wait_process_frames(2)
+	_page._open_list_at(_page._stash_word.get_global_rect().get_center())
+	assert_false(_page.is_counter_shown())
+	_page._open_list_at(_page._counter_word.get_global_rect().get_center())
+	assert_true(_page.is_counter_shown())
+
+
+func test_what_a_slot_listed_ends_with_the_list() -> void:
+	_page._hero_slots._on_tile_clicked([Enums.EquipmentCategory.HELMET])
+	assert_true(_page._counter.is_showing_fitting())
+	_page.show_counter(false)
+	_page.show_counter(true)
+	assert_false(_page._counter.is_showing_fitting())
+	assert_true(_page._hero_slots._listed.is_empty())

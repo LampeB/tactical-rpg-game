@@ -8,7 +8,7 @@ const MAX_RINGS := 10
 var grid_template: GridTemplate
 var placed_items: Array[PlacedItem] = []
 var _cell_map: Dictionary = {}  ## Vector2i -> PlacedItem
-var skip_equipment_checks: bool = false  ## Set true for loot grids (no slot restrictions)
+var skip_equipment_checks: bool = false  ## True: no slot restrictions
 
 
 func _init(template: GridTemplate) -> void:

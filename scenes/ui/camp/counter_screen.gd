@@ -97,14 +97,14 @@ func _open(title: String, hints: String, counter: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	select_hero(party.squad[0])
 	_burn.reveal(_BURN_TIME)
-	_greet(title)
+	_greet(title, CampStage.SPOILS if counter == CampStage.SPOILS else CampStage.COUNTER)
 	AudioManager.play_sfx("menu_open")
 
 
 ## The page takes no click or key before it shows.
-func _greet(title: String) -> void:
+func _greet(title: String, shot: String) -> void:
 	_page.process_mode = Node.PROCESS_MODE_DISABLED
-	_stage.cut(CampStage.COUNTER)
+	_stage.cut(shot)
 	_sign.text = title
 	CampKit.pop(_sign, 1.4, 0.4)
 	_front.modulate.a = 0.0
@@ -113,12 +113,20 @@ func _greet(title: String) -> void:
 	tween.tween_callback(_on_greeted)
 	tween.tween_property(_sign, "modulate:a", 0.0, 0.25)
 	tween.parallel().tween_property(_front, "modulate:a", 1.0, 0.4)
+	tween.tween_callback(func() -> void:
+		if not SceneManager.is_transitioning():
+			_on_shown())
 
 
 func _on_greeted() -> void:
 	_stage.go(_character_id, _CAMERA_TIME)  # Q or E may have changed the hero meanwhile
 	_page.process_mode = Node.PROCESS_MODE_INHERIT
 	_page.play_entrance()
+
+
+## The page can be read (first visit: what it teaches).
+func _on_shown() -> void:
+	pass
 
 
 func select_hero(character_id: String) -> void:
@@ -187,5 +195,9 @@ func _input(event: InputEvent) -> void:
 ## Esc: what the page can undo, then the way out.
 func _go_back() -> void:
 	if not _page.handle_back() and not SceneManager.is_transitioning():
-		AudioManager.play_sfx("menu_close")
-		SceneManager.pop_scene()
+		_leave()
+
+
+func _leave() -> void:
+	AudioManager.play_sfx("menu_close")
+	SceneManager.pop_scene()

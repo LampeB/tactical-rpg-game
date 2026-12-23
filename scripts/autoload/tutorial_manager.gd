@@ -14,8 +14,8 @@ const TUTORIALS: Dictionary = {
 		"body": "Each character has a grid backpack. Drag items from the stash on the right into the grid, or double click one to put it in its best place.\n\nPress [b]{action:rotate_item}[/b] to rotate items while dragging.",
 	},
 	"first_loot": {
-		"title": "Loot Screen",
-		"body": "Drag items from the loot grid into your characters' backpacks or the stash.\n\n[b]Warning:[/b] Items left on the loot grid when you press Continue are lost forever!",
+		"title": "Spoils",
+		"body": "Everything you found goes to the stash when you leave. Right click an item to leave it there.\n\nYou can also equip at once: double click an item, or drag it into a backpack.",
 	},
 	"first_shop": {
 		"title": "Shop",

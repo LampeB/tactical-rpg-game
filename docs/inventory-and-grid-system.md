@@ -14,7 +14,7 @@ but not jewelry) based on reach patterns.
 - `scripts/resources/grid_template.gd` — grid shape definition
 - `scripts/systems/inventory/grid_inventory.gd` — item placement state
 - `scripts/systems/inventory/tool_modifier_state.gd` — gem adjacency bonuses
-- Undo: handled inside each page (`inventory_panel.gd` and the pages that extend it, `scenes/loot/loot.gd`), no shared undo system
+- Undo: handled inside each page (`inventory_panel.gd` and the pages that extend it), no shared undo system
 - `scenes/inventory/ui/grid_panel.gd` — grid UI rendering (dynamic cell sizing, from 25 px up to `max_cell_size`: 45 by default, 100 in the game menu, centred via `_grid_origin`)
 - `scenes/inventory/ui/grid_cell.gd` — individual cell with state-driven coloring
 - `scenes/inventory/ui/drag_preview.gd` — floating ghost preview during drag (syncs `cell_size` from the grid)
@@ -85,7 +85,7 @@ class PlacedItem:
    - Rings: max 10
    - Necklace: max 1
 
-`skip_equipment_checks: bool` — set true for loot grids (no slot restrictions).
+`skip_equipment_checks: bool` — true lifts the slot restrictions.
 
 ## Item shapes & rotation
 
@@ -119,29 +119,15 @@ Example: L-shape = `[(0,0), (0,1), (0,2), (1,2)]`
   returns `_anchor_cell` so all grid handlers use the anchor for
   placement/hover checks.
 - **Using an item** (right click): a potion heals the hero on screen and is
-  kept when they are not hurt; a blueprint is learned once. The loot screen
-  asks which hero to heal.
+  kept when they are not hurt; a blueprint is learned once.
 - **Item details**: at the top right of the page (fixed). While dragging they
   tell why the item cannot go where the cursor is, and the hero's stats show
   what it would change (computed on a copy of the backpack).
 
-### Single-item swap
+### Items in the way
 
-Loot screen. The inventory page, the merchant and the forge instead send every item
-in the way to the stash, however many they are.
-
-When placement fails because **exactly one item** blocks the target cells:
-
-- `get_blocking_items()` identifies the single blocker
-- `can_place_ignoring()` validates placement as if the blocker were absent
-  (including equipment slot adjustments)
-- If valid: the blocker is removed, the held item is placed, then the blocker
-  becomes the new held/dragged item
-- Grid cells show the `SWAP_DROP` state (amber) instead of `INVALID_DROP` (red)
-- If 2+ items block, or any cell is out of bounds, swap is not offered
-- Signal ordering: `_end_drag()` must be called before
-  `EventBus.inventory_changed` to prevent `setup_embedded` → `_cancel_drag`
-  from clearing the new drag state
+Every item under the one dropped goes to the stash, however many they are, on the
+inventory page as at the merchant's, at the forge and on the loot screen.
 
 ## Grid panel highlight methods
 

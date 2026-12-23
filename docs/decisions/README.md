@@ -25,4 +25,5 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-23 | [The menus are the party's camp, with the energy of Persona](2026-12-23-camp-ui.md) |
 | 2026-12-23 | [A spell is an item and its linked gems, found by combining](2026-12-23-spell-recipes.md) |
 | 2026-12-23 | [One departure table instead of three boards](2026-12-23-departure-table.md) |
+| 2026-12-23 | [What is found goes to the stash](2026-12-23-loot-screen.md) |
 | 2026-12-23 | [The merchant and the smith are the inventory with a counter](2026-12-23-merchant-and-forge.md) |

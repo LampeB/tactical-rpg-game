@@ -1,0 +1,188 @@
+extends GutTest
+## The loot screen: taking, leaving behind, and going with the rest.
+
+const LootScene := preload("res://scenes/loot/loot.tscn")
+
+var _loot: Control
+var _page: Control
+
+
+func before_each() -> void:
+	while TutorialManager.is_showing():  # left by the test of another scene
+		TutorialManager._dismiss()
+	get_tree().paused = false
+	GameManager.new_game()
+	GameManager.set_flag("tutorial_first_loot", true)
+	for id in GameManager.party.grid_inventories:
+		var inventory: GridInventory = GameManager.party.grid_inventories[id]
+		for placed in inventory.get_all_placed_items().duplicate():
+			inventory.remove_item(placed)
+	_stash().assign([ItemDatabase.get_item("mace_common")])
+	_loot = LootScene.instantiate()
+	add_child_autofree(_loot)
+	_loot.receive_data({"loot": [ItemDatabase.get_item("sword_common"),
+		ItemDatabase.get_item("potion_common"), ItemDatabase.get_item("dagger_common")],
+		"gold": 35, "source": "chest"})
+	_page = _loot._page
+	watch_signals(_page)
+
+
+func _stash() -> Array:
+	return GameManager.party.stash
+
+
+func _spoils() -> Array[ItemData]:
+	return _page._haul.items
+
+
+func _bag() -> Array:
+	return _page._inventory().get_all_placed_items().map(
+		func(placed: GridInventory.PlacedItem) -> ItemData: return placed.item_data)
+
+
+func _find(id: String) -> int:
+	for i in range(_spoils().size()):
+		if _spoils()[i].id == id:
+			return i
+	return -1
+
+
+func _take(id: String) -> ItemData:
+	var index: int = _find(id)
+	var item: ItemData = _spoils()[index]
+	_page._on_spoil_clicked(item, index)
+	return item
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_page._unhandled_key_input(event)
+
+
+func test_the_screen_tells_what_was_won() -> void:
+	assert_eq(_loot._sign.text, "Chest")
+	assert_string_contains(_loot._gold.text, "(+35)")
+	assert_eq(_page._action.text, "Take 3 and go")
+
+
+func test_what_is_left_untouched_goes_to_the_stash_on_leaving() -> void:
+	_press("ui_accept")
+	assert_eq(_stash().size(), 4)
+	assert_signal_emitted(_page, "departed")
+
+
+func test_a_right_click_leaves_an_item_and_takes_it_again() -> void:
+	var potion: int = _find("potion_common")
+	_page._on_spoil_refused(_spoils()[potion], potion)
+	assert_eq(_page._action.text, "Take 2 and go")
+	_page._on_spoil_refused(_spoils()[potion], potion)
+	assert_eq(_page._action.text, "Take 3 and go")
+	_page._on_spoil_refused(_spoils()[potion], potion)
+	_page.depart()
+	assert_false(_stash().any(func(item: ItemData) -> bool: return item.id == "potion_common"))
+
+
+func test_a_full_stash_keeps_the_party_until_something_is_left() -> void:
+	while _stash().size() < Constants.MAX_STASH_SLOTS - 2:
+		_stash().append(ItemDatabase.get_item("potion_common"))
+	EventBus.stash_changed.emit()
+	assert_eq(_page._action.text, "Leave 1 here")
+	assert_true(_page._action.disabled)
+	_page.show_counter(false)
+	_page.depart()
+	assert_signal_not_emitted(_page, "departed")
+	assert_true(_page.is_counter_shown(), "back to what there is to choose from")
+	assert_eq(_spoils().size(), 3)
+	_page._on_spoil_refused(_spoils()[0], 0)
+	_page.depart()
+	assert_signal_emitted(_page, "departed")
+	assert_eq(_stash().size(), Constants.MAX_STASH_SLOTS)
+
+
+func test_a_double_click_equips_a_spoil() -> void:
+	var index: int = _find("sword_common")
+	var sword: ItemData = _spoils()[index]
+	_page._on_spoil_double_clicked(sword, index)
+	assert_has(_bag(), sword)
+	assert_eq(_find("sword_common"), -1)
+	assert_eq(_stash().size(), 1)
+
+
+func test_a_double_click_without_room_changes_nothing() -> void:
+	var potion: ItemData = ItemDatabase.get_item("potion_common")
+	var place: Dictionary = ItemPlacer.find_best(_page._inventory(), potion)
+	while not place.is_empty():
+		_page._inventory().place_item(potion, place["pos"], place["rotation"])
+		place = ItemPlacer.find_best(_page._inventory(), potion)
+	_page._on_spoil_double_clicked(_spoils()[0], 0)
+	assert_eq(_spoils().size(), 3)
+	assert_false(_page._drag.is_dragging())
+
+
+func test_a_spoil_put_down_goes_back_with_its_mark() -> void:
+	var index: int = _find("sword_common")
+	_page._on_spoil_refused(_spoils()[index], index)
+	_take("sword_common")
+	_page._cancel_drag()
+	assert_eq(_page._haul.list_left(), {index: true})
+
+
+func test_delete_leaves_the_spoil_in_hand() -> void:
+	_take("sword_common")
+	_page._ask_to_discard_dragged()
+	assert_false(_page._discard_dialog.visible)
+	assert_eq(_page._haul.list_left(), {_find("sword_common"): true})
+
+
+func test_a_spoil_dropped_in_the_stash_is_stored_at_once() -> void:
+	var sword: ItemData = _take("sword_common")
+	_page._return_to_stash()
+	assert_eq(_stash().back(), sword)
+	assert_eq(_spoils().size(), 2)
+
+
+func test_a_spoil_merges_with_its_twin_in_the_stash() -> void:
+	_stash().assign([ItemDatabase.get_item("sword_common")])
+	_take("sword_common")
+	_page._drag_travelled = true
+	assert_true(_page._merge_in_stash({"index": 0, "item": _stash()[0]}))
+	assert_eq(_stash().size(), 1)
+	assert_eq(_stash()[0].rarity, Enums.Rarity.UNCOMMON)
+
+
+func test_an_item_of_the_party_put_on_the_spoils_is_not_lost() -> void:
+	await wait_process_frames(2)
+	var mace: ItemData = _stash()[0]
+	_page._start_drag_from_stash(mace, 0)
+	_page._on_mouse_released(_page._counter.get_global_rect().get_center())
+	assert_has(_spoils(), mace)
+	assert_true(_stash().is_empty())
+	_page.depart()
+	assert_has(_stash(), mace)
+
+
+func test_an_item_in_hand_goes_too_when_the_party_leaves() -> void:
+	var sword: ItemData = _take("sword_common")
+	_page.depart()
+	assert_has(_stash(), sword)
+
+
+func test_a_right_click_with_an_item_in_hand_uses_nothing() -> void:
+	var blueprint := ItemData.new()
+	blueprint.id = "test_blueprint"
+	blueprint.item_type = Enums.ItemType.BLUEPRINT
+	_take("sword_common")
+	_page._on_stash_item_use_requested(blueprint, 0)
+	_page._on_spoil_refused(_spoils()[0], 0)
+	assert_false(GameManager.has_flag("test_blueprint"))
+	assert_true(_page._haul.list_left().is_empty())
+
+
+func test_an_empty_find_lets_the_party_go() -> void:
+	_page.open_haul(LootHaul.new([]))
+	assert_eq(_page._action.text, "Go on")
+	_page.depart()
+	assert_signal_emitted(_page, "departed")
+	assert_eq(_stash().size(), 1)

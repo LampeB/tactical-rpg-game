@@ -14,7 +14,7 @@ extends Resource
 @export var gold_reward: int = 0
 
 @export_group("Grid")
-## Grid shape for the loot screen. Null uses the default 8x5 grid.
+## Not read any more: the loot screen lists everything (docs/loot-and-economy.md).
 @export var loot_grid_template: GridTemplate = null
 
 @export_group("Unlocking")

@@ -8,36 +8,8 @@ Reference wireframes for every screen. Edit this file to communicate layout chan
 
 ## 2. Loot Screen
 
-3-column layout. Right panel has always-visible embedded tooltip (empty state placeholder when nothing hovered) + stash.
-
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│ Loot                                            +150 Gold            │
-├──────────────────┬─────────────────────┬─────────────────────────────┤
-│  LOOT (1.0)      │  GRID (1.2)         │  RIGHT (0.8)                │
-│                  │                     │                             │
-│  "Loot"          │  [Kael] [Lyra] [Vex]│  ┌─ Item Tooltip ─────────┐ │
-│                  │                     │  │                        │ │
-│  ┌────────────┐  │  ┌───────────────┐  │  │ Hover an item to       │ │
-│  │            │  │  │               │  │  │ see details            │ │
-│  │ Loot Grid  │  │  │  Grid Panel   │  │  │                        │ │
-│  │ (8x5)      │  │  │  (inventory)  │  │  │ (shows item info       │ │
-│  │            │  │  │               │  │  │  when hovering)        │ │
-│  │            │  │  │               │  │  │                        │ │
-│  └────────────┘  │  └───────────────┘  │  └────────────────────────┘ │
-│                  │                     │  ─────────────────────────  │
-│  2 item(s)       │  ┌───────────────┐  │  ┌─ Stash ────────────────┐ │
-│  remaining       │  │ ✕ Discard    │  │  │ Stash (3/100)          │ │
-│                  │  └───────────────┘  │  │ item list...           │ │
-│                  │                     │  └────────────────────────┘ │
-├──────────────────┴─────────────────────┴─────────────────────────────┤
-│                        2 item(s) remaining            [Continue]     │
-└──────────────────────────────────────────────────────────────────────┘
-```
-
-**Scene**: `scenes/loot/loot.tscn`
-**Components**: character_tabs, grid_panel (x2), item_tooltip (embedded), stash_panel, drag_preview
-
+The inventory page of the camp, with the spoils in place of the stash. No
+wireframe: see [loot-and-economy.md](loot-and-economy.md#the-loot-screen).
 
 ---
 
