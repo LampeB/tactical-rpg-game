@@ -230,6 +230,25 @@ func test_nothing_is_answered_too_early_or_while_leaving() -> void:
 	assert_signal_emit_count(_panel, "closed", 1)
 
 
+func test_every_line_fits_with_the_largest_text() -> void:
+	var before: float = UIThemes.font_scale
+	UIThemes.font_scale = 1.4
+	_talk_to("weaver")
+	var npcs: Array = NpcDatabase.get_all_npcs()
+	for i in range(npcs.size()):
+		var npc: NpcData = npcs[i]
+		for conversation in npc.conversations:
+			for line in conversation.lines:
+				_talk._write(line.text)
+				assert_lte(_talk._words.get_content_height(), int(_talk._words.size.y), line.text)
+	UIThemes.font_scale = before
+
+
+func test_what_is_read_after_a_choice_has_no_empty_title() -> void:
+	_open_panel().show_info("", "The ledger is burnt.")
+	assert_false(_panel._brush.visible)
+
+
 func test_everyone_who_talks_can_be_shown() -> void:
 	var npc_ids: Array[String] = ["weaver", "hermit", "doctor"]
 	for npc_id in npc_ids:

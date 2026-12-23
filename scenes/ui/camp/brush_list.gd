@@ -3,7 +3,6 @@ extends Control
 ## A short list of answers on brush strokes, for the mouse and the keyboard: what to
 ## do in a room, what to say, where to go after a defeat.
 
-signal pointed_at(index: int)
 signal chosen(index: int)
 
 const _GAP := DesignTokens.GAP_S
@@ -79,7 +78,6 @@ func select(index: int) -> void:
 		AudioManager.play_sfx("button_click")
 	selected = index
 	_rows[index].select(true)
-	pointed_at.emit(index)
 
 
 ## Nothing is chosen before the list could be read, nor while the screen goes away.

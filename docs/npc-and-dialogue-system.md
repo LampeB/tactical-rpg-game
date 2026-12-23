@@ -118,7 +118,7 @@ The dialogue screen shows every line under the name of the NPC.
 `dialogue_ui.gd` shows the camp (`CampStage`). When the one who speaks has a stall
 (`CampStage.has_counter(npc_id)`), they stand behind it.
 
-- Words come letter by letter; a click, Enter, Space or the Interact key ends the line, then
+- A long line gets smaller letters rather than being cut. Words come letter by letter; a click, Enter, Space or the Interact key ends the line, then
   goes to the next one.
 - The answers come with the last line, in a `BrushList`. Esc leaves.
 - Nothing is chosen in the first 0.2 s of a list, nor while the screen goes away: a

@@ -9,6 +9,8 @@ const _NIGHT_TOP := 0.45  ## share of the screen
 const _LEFT := 74.0
 const _WORDS_TOP := -230.0  ## from the bottom, like the rest
 const _WORDS_WIDTH := 980.0
+const _WORDS_SIZE := 31
+const _SMALLEST_WORDS := 20
 const _NAME_ROOM := Vector2(760, 84)
 const _LIST_LEFT := 1140.0
 const _LIST_BOTTOM := -90.0
@@ -47,6 +49,19 @@ func _ready() -> void:
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bottom)
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_add_words(bottom)
+	_list.row_room = _ROW_ROOM
+	_list.chosen.connect(_on_chosen)
+	bottom.add_child(_list)
+	add_child(_hints)
+	_gold.visible = false
+	add_child(_gold)
+	add_child(_toast)
+	_add_layer(_burn)
+
+
+## Who speaks, and what they say.
+func _add_words(bottom: Control) -> void:
 	_name_brush.step = 11.0
 	_name_brush.position = Vector2(-60, _WORDS_TOP - _NAME_ROOM.y - 4)
 	bottom.add_child(_name_brush)
@@ -59,17 +74,8 @@ func _ready() -> void:
 	_words.position = Vector2(_LEFT, _WORDS_TOP + DesignTokens.GAP_M)
 	_words.size = Vector2(_WORDS_WIDTH, -_WORDS_TOP - 70.0)
 	_words.add_theme_font_override("normal_font", CampKit.READING)
-	_words.add_theme_font_size_override("normal_font_size", UIThemes.scaled_font_size(31))
 	_words.add_theme_color_override("default_color", DesignTokens.BONE)
 	bottom.add_child(_words)
-	_list.row_room = _ROW_ROOM
-	_list.chosen.connect(_on_chosen)
-	bottom.add_child(_list)
-	add_child(_hints)
-	_gold.visible = false
-	add_child(_gold)
-	add_child(_toast)
-	_add_layer(_burn)
 
 
 func _add_layer(layer: Control) -> void:
@@ -172,11 +178,21 @@ func _show_next_line() -> void:
 # === Words, letter by letter ===
 
 func _type(text: String) -> void:
-	_words.text = text
+	_write(text)
 	_letters = 0.0
 	_words.visible_characters = 0
 	_is_typing = true
 	_hints.text = "%s, Enter or click  go on     Esc  leave" % InputManager.get_action_key_name("interact")
+
+
+## A long line gets smaller letters rather than being cut at the bottom.
+func _write(text: String) -> void:
+	_words.text = text
+	var font_size: int = UIThemes.scaled_font_size(_WORDS_SIZE)
+	_words.add_theme_font_size_override("normal_font_size", font_size)
+	while _words.get_content_height() > _words.size.y and font_size > _SMALLEST_WORDS:
+		font_size -= 1
+		_words.add_theme_font_size_override("normal_font_size", font_size)
 
 
 func _process(delta: float) -> void:
@@ -337,7 +353,7 @@ func _say_last(text: String) -> void:
 
 ## A list that spends gold, with what is left in the corner.
 func _offer_trade(answers: Array[BrushList.Answer]) -> void:
-	_words.text = _TAKE_LINE
+	_write(_TAKE_LINE)
 	_list.name_room = _HERO_WIDTH
 	_gold.text = "%d gold" % GameManager.gold
 	_gold.visible = true

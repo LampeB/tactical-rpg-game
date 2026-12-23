@@ -192,6 +192,7 @@ func _tell(title: String, text: String) -> void:
 	var font_size: int = _title.get_theme_font_size("font_size")
 	_brush.size = Vector2(CampKit.TITLE.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1,
 		font_size).x + 230.0, _TITLE_ROOM.y - 14.0)
+	_brush.visible = not title.is_empty()  # what is read after a choice has no title
 	_brush.paint()
 	CampKit.slide_in(_title, _LEFT, 240.0)
 
