@@ -16,7 +16,7 @@ enum Tab {
 }
 
 ## Pages about one hero, chosen with Q and E (by position: A and E on AZERTY).
-const CHARACTER_TABS: Array[int] = [Tab.INVENTORY, Tab.SPELLS, Tab.STATS]
+const CHARACTER_TABS: Array[int] = [Tab.INVENTORY, Tab.SPELLS, Tab.PASSIVES, Tab.STATS]
 
 ## Entries of the camp, in order. STATS has none: it opens from the hero's
 ## stats or its key.
@@ -45,6 +45,8 @@ const HOME := -1
 const _HeroTabs := preload("res://scenes/menus/camp/hero_tabs.gd")
 const _HeroPlate := preload("res://scenes/menus/camp/hero_plate.gd")
 const _SpellsPage := preload("res://scenes/menus/camp/spells/spells_page.gd")
+const _PassivesPage := preload("res://scenes/menus/camp/passives/passives_page.gd")
+const _QuestsPage := preload("res://scenes/menus/camp/quests_page.gd")
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
 ## Room left on the sides of a page: beside the hero, or around the fire.
 const _HERO_PAGE_LEFT := 660.0
@@ -58,6 +60,8 @@ const _HINTS := {
 	Tab.INVENTORY: "Drag  move (R  turn, Delete  discard)     Double click  best place     " \
 		+ "Right click  use     F  find     Tab  spells     " + _HINT_BACK,
 	Tab.SPELLS: "Up / Down  choose     F  show in the backpack     Tab  inventory     " + _HINT_BACK,
+	Tab.PASSIVES: "Click  see the way     Double click or Enter  learn     Arrows  choose     " + _HINT_BACK,
+	Tab.QUESTS: "Up / Down  choose     Enter  accept a new one     " + _HINT_BACK,
 	Tab.STATS: "Esc  back to the inventory",
 }
 
@@ -292,12 +296,6 @@ func _entry_index(entry: int) -> int:
 
 ## `entrance`: the backpack comes in with its animation.
 func open_tab(tab: int, entrance: bool = true) -> void:
-	if tab == Tab.PASSIVES:
-		_close()
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # the closed menu let the scene hold it
-		SceneManager.push_scene("res://scenes/passive_tree/passive_tree.tscn",
-			{"character_id": _current_character_id})
-		return
 	_show_menu()
 	if tab == _current_tab:
 		return
@@ -309,7 +307,6 @@ func open_tab(tab: int, entrance: bool = true) -> void:
 	_lay_out_page(tab)
 	if not _views.has(tab):
 		_views[tab] = _create_view(tab)
-	_refresh_view(tab)
 	_views[tab].visible = true
 	_page.modulate.a = 0.0
 	create_tween().tween_property(_page, "modulate:a", 1.0, 0.25)
@@ -317,10 +314,13 @@ func open_tab(tab: int, entrance: bool = true) -> void:
 		_present_hero(true)
 	elif tab not in CHARACTER_TABS:
 		_stage.go(CampStage.FAR, _CAMERA_TIME)
+	_refresh_view(tab)
 	if tab == Tab.INVENTORY:
 		if entrance:
 			_views[tab].play_entrance()
 		TutorialManager.show_tutorial("first_inventory")
+	elif tab == Tab.PASSIVES:
+		TutorialManager.show_tutorial("first_skill_tree")
 
 
 func _hide_view(tab: int) -> void:
@@ -368,16 +368,22 @@ func _create_view(tab: int) -> Control:
 			var panel: Control = _add_view("res://scenes/inventory/inventory_panel.tscn")
 			panel.stats_previewed.connect(_plate.show_preview)
 			panel.preview_ended.connect(_plate.clear_preview)
-			panel.item_landed.connect(_on_item_landed)
+			panel.item_landed.connect(_on_hero_improved)
 			return panel
 		Tab.SPELLS:
 			var spells: Control = _place_view(_SpellsPage.new())
 			spells.item_requested.connect(_on_item_requested)
 			return spells
+		Tab.PASSIVES:
+			var passives: Control = _place_view(_PassivesPage.new())
+			passives.stats_previewed.connect(_plate.show_preview)
+			passives.preview_ended.connect(_plate.clear_preview)
+			passives.learnt.connect(_on_hero_improved)
+			return passives
 		Tab.STATS:
 			return _add_view("res://scenes/character_stats/stats_panel.tscn")
 		Tab.QUESTS:
-			return _add_view("res://scenes/menus/quest_log_ui.tscn")
+			return _place_view(_QuestsPage.new())
 		Tab.GLOSSARY:
 			return _create_glossary_placeholder()
 	return _create_options_view()
@@ -420,10 +426,10 @@ func _select_character(char_id: String) -> void:
 		return
 	_current_character_id = char_id
 	_hero_tabs.select(char_id)
-	_refresh_view(_current_tab)
 	if _current_tab in CHARACTER_TABS:
 		AudioManager.play_sfx("zone_transition")
 		_present_hero(false)
+		_refresh_view(_current_tab)
 		if _current_tab == Tab.INVENTORY:
 			_views[Tab.INVENTORY].play_entrance()
 
@@ -441,7 +447,8 @@ func _present_hero(from_camp: bool) -> void:
 	_plate.setup(_current_character_id, true)
 
 
-func _on_item_landed(at: Vector2) -> void:
+## An item in place, or a passive learnt.
+func _on_hero_improved(at: Vector2) -> void:
 	var before: Dictionary = _plate.get_shown_stats()
 	_plate.refresh()
 	_plate.celebrate(before)

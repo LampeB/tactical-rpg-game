@@ -104,8 +104,10 @@ seeing where it is and leaving are one gesture.
 - **Middle**: the relief map, made of cubes (`map_model.gd`). The camera goes to
   the selected place, a road of embers leads there and the enemies of the fight
   drop in as pawns. A name on the map selects its line.
-- **Right** (`departure_brief.gd`): the text, the goals with their count, the
-  enemies, the difficulty and the pay. A locked mission says what it needs.
+- **Right** (`departure_brief.gd`): the text, the goals with their count and a box
+  painted once reached, who to go back to, the enemies, the difficulty and the pay. A locked mission says what it needs.
+- The Quests page of the game menu (`scenes/menus/camp/quests_page.gd`) lists the
+  quests with the same lines and text; a quest is accepted from there too.
 - **Set out**: the squad's pawn runs down the road, then the dungeon opens.
 
 | Input | Does |
@@ -156,7 +158,7 @@ every mission and contract has one.
 | prerequisite_quest_ids | Array[String] | Must all be completed before the quest is available |
 | reward_gold | int | |
 | reward_items | Array[ItemData] | |
-| is_main_quest | bool | Shows the `[M]` badge in the quest log |
+| is_main_quest | bool | Not read by any script for now |
 | is_repeatable | bool | Listed under Contracts, can be done again |
 | dungeon_template | String | Template id for procedural task dungeons |
 
@@ -372,3 +374,4 @@ hall.
 - **2026-12-23** — The briefing is part of the mission board; `mission_briefing.tscn` is deleted ([decision](decisions/2026-12-23-dark-oak-ui.md)).
 - **2026-12-23** — The "Party camp" station opens the game menu ([decision](decisions/2026-12-23-camp-ui.md)).
 - **2026-12-23** — The departure table replaces the mission board, the guild board and the travel map; the journal screen is deleted ([decision](decisions/2026-12-23-departure-table.md)).
+- **2026-12-23** — Goals have a box; the Quests page of the game menu uses the lines and the brief of the departure table.

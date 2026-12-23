@@ -90,6 +90,8 @@ func test_a_double_click_on_a_line_sets_out() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
+	_table._rows[0]._gui_input(click)
+	assert_false(_table._leaving)
 	click.double_click = true
 	_table._rows[0]._gui_input(click)
 	assert_true(_table._leaving)

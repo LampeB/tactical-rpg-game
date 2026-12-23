@@ -83,7 +83,6 @@ The second ensures all child nodes have completed `_ready()` before
 
 ESC leaves the current screen (except during battles):
 
-- Passive Tree → close (pop)
 - Dialogue → skip/close
 - Departure table → back to the hub
 - Hub → opens the game menu (ESC goes back one step in it)
@@ -141,11 +140,10 @@ left or confirmed twice checks it first.
 | [Departure table](hub-and-missions.md#departure-table) | push from hub (its station) | — |
 | Dungeon world | push from the departure table | `{dungeon_id, quest_id}`, plus `mission_id` for a mission |
 | Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |
-| Loot | push from battle or from the dungeon world after a victory | `{loot_items, grid_template}` |
+| Loot | push from battle or from the dungeon world after a victory | `{loot, gold, source, title}` |
 | Shop | push from hub (market stall station) | `{shop_id}` |
 | Crafting | push from hub (forge station) | `{station_id}` |
 | Save/Load | push from main menu, or from the Esc game menu (Options) | `{mode: "save"/"load"}` |
-| Passive Tree / Skill Tree | push from the Esc game menu (Passives) | `{character_id}` |
 | Settings | push from main menu, or from the Esc game menu (Options) | — |
 
 ## Game menu (ESC): the camp
@@ -158,13 +156,14 @@ squad around the fire (`CampStage`) and the list of pages (`camp/camp_home.gd`).
 | --- | --- | --- |
 | Inventory | `inventory_panel.tscn`: backpack, stash, item under the cursor | I |
 | Spells | `camp/spells/spells_page.gd`: ready, taken apart, still to find ([spell-recipes.md](spell-recipes.md)) | K |
-| Passives | closes the menu and pushes the passive tree on the current hero | T |
+| Passives | `camp/passives/passives_page.gd`: the tree, the way to a passive and its price ([passive-skill-tree.md](passive-skill-tree.md#the-page)) | T |
 | All stats | `stats_panel.tscn`, opened from the hero's stats or its key | C |
-| Quests, Glossary, Options | `quest_log_ui.tscn`; an empty note; save, load, settings, quit | J, G, O |
+| Quests | `camp/quests_page.gd`: under way, to take, done, with the lines and the brief of the [departure table](hub-and-missions.md#departure-table) | J |
+| Glossary, Options | an empty note; save, load, settings, quit | G, O |
 
-Inventory, Spells and All stats are about one hero: the camera goes to them,
+Inventory, Spells, Passives and All stats are about one hero: the camera goes to them,
 their names are at the top left (Q and E by position, so A and E on AZERTY), their stats at the bottom left
-(`camp/hero_plate.gd`), which also shows what a dragged item would change.
+(`camp/hero_plate.gd`), which also shows what a dragged item or a passive would change.
 
 The "Party camp" station of the village opens the same menu.
 
@@ -197,15 +196,16 @@ taken slot shows its item, a free one is hollow.
 | F | finds by name; the filters also dim the backpack |
 | Tab | goes to the spells and back |
 
-### The counter: merchant and forge
+### The counter: merchant, forge and loot
 
 `CounterScreen` (`scenes/ui/camp/counter_screen.gd`) is a screen of its own around
 an inventory page: it greets with the keeper behind their counter
 (`CampStage.set_counter()`) and the name of the place, then goes to the hero. The
 page is `scenes/inventory/counter/counter_panel.gd`, which extends the inventory
 page with a second list in place of the stash: `shop_panel.gd`
-([shop](shop-system.md#the-screen)) and `forge_panel.gd`
-([forge](crafting-system.md#the-screen)). Tab changes list, Q and E change hero,
+([shop](shop-system.md#the-screen)), `forge_panel.gd`
+([forge](crafting-system.md#the-screen)) and `loot_panel.gd`
+([loot](loot-and-economy.md)). Tab changes list, Q and E change hero,
 Esc undoes one step then leaves.
 
 ### Lifecycle
@@ -229,7 +229,7 @@ Esc undoes one step then leaves.
 ### Toast notifications
 
 `CampToast.say(message)` shows a line at the bottom for 3 s. The menu, the
-merchant and the forge show `EventBus.show_message` with it.
+merchant, the forge and the loot screen show `EventBus.show_message` with it.
 
 ## Battle background pre-load
 
@@ -258,7 +258,7 @@ needs its picking disabled.
 | `first_inventory` | Grid Inventory | Inventory page opens (`game_menu.gd`) |
 | `first_loot` | Loot screen | After the greeting (`loot.gd`) |
 | `first_shop` | Shop | After the merchant's greeting (`shop_ui.gd`) |
-| `first_skill_tree` | Passive Skill Tree | Passive tree opens (`passive_tree.gd`) |
+| `first_skill_tree` | Passives | Passives page opens |
 | `first_backpack_expand` | Backpack Expansion | `EventBus.backpack_expanded` |
 | `first_quest` | Quests | `EventBus.quest_accepted` |
 
@@ -275,6 +275,7 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-23** — Passives and Quests are pages of the camp; `passive_tree`, `quest_log_ui` and `character_tabs` deleted.
 - **2026-12-23** — Merchant and forge: the inventory page with a counter; `CampToast`; an item can be dropped on a slot of the hero.
 - **2026-12-23** — The hero's slots on the inventory page; departure table; `ScreenFrame` and `world_backdrop` deleted.
 - **2026-12-23** — Spells page and `SpellBanner`; `character_skills` deleted.

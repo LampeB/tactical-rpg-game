@@ -1,6 +1,6 @@
 class_name CounterScreen
 extends Control
-## A screen of its own around an inventory page (merchant, forge): the hero by
+## A screen of its own around an inventory page (merchant, forge, loot): the hero by
 ## the fire on the left, the page over it, and someone behind their counter.
 
 const _HeroTabs := preload("res://scenes/menus/camp/hero_tabs.gd")

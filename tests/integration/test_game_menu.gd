@@ -61,8 +61,8 @@ func test_only_the_selected_entry_keeps_its_subtitle() -> void:
 
 
 func test_every_page_opens_and_leaves_the_others_hidden() -> void:
-	for tab in [Menu.Tab.INVENTORY, Menu.Tab.SPELLS, Menu.Tab.STATS, Menu.Tab.QUESTS,
-			Menu.Tab.GLOSSARY, Menu.Tab.OPTIONS]:
+	for tab in [Menu.Tab.INVENTORY, Menu.Tab.SPELLS, Menu.Tab.PASSIVES, Menu.Tab.STATS,
+			Menu.Tab.QUESTS, Menu.Tab.GLOSSARY, Menu.Tab.OPTIONS]:
 		_menu.open_tab(tab)
 		for other in _menu._views:
 			assert_eq(_menu._views[other].visible, other == tab)
@@ -101,15 +101,13 @@ func test_only_the_new_page_shows_after_closing_on_another_one() -> void:
 		assert_eq(_menu._views[tab].visible, tab == Menu.Tab.SPELLS)
 
 
-func test_passives_closes_the_menu_and_opens_the_tree_on_the_hero() -> void:
+func test_passives_is_a_page_about_the_hero_of_the_menu() -> void:
 	_menu._select_character(GameManager.party.squad[1])
-	SceneManager._is_transitioning = true  # holds the push: only the menu is under test
 	_menu.open_tab(Menu.Tab.PASSIVES)
-	var request: Dictionary = SceneManager._pending_request
-	SceneManager._pending_request = {}
-	SceneManager._is_transitioning = false
-	assert_false(_menu.is_open())
-	assert_eq(request["data"]["character_id"], GameManager.party.squad[1])
+	assert_true(_menu.is_open())
+	assert_eq(_menu._views[Menu.Tab.PASSIVES]._character_id, GameManager.party.squad[1])
+	_tap(KEY_E)
+	assert_eq(_menu._views[Menu.Tab.PASSIVES]._character_id, GameManager.party.squad[2])
 
 
 func test_page_key_is_refused_when_the_scene_says_so() -> void:

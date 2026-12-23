@@ -166,7 +166,6 @@ res://
 │   ├── loot/                      # Loot screen (spoils)
 │   ├── inventory/                 # Tetris grid UI
 │   ├── character_stats/           # Full stats page of the game menu
-│   ├── passive_tree/              # Skill tree viewer
 │   ├── dialogue/                  # Dialogue UI (used by NPC interactions)
 │   ├── shop/                      # Shop interface
 │   ├── crafting/                  # Crafting station UI
@@ -195,8 +194,6 @@ graph TD
     HUB --> SHOP["Shop (Merchant)"]
     HUB --> CRAFT["Crafting (Blacksmith)"]
     HUB --> MM
-    CS --> PT["Passive Tree"]
-    CS --> SKILL["Skill Tree"]
 ```
 
 **Stashing model:** `push_scene` keeps the previous scene alive (detached).

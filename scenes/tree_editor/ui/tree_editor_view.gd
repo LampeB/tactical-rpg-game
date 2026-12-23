@@ -1,5 +1,5 @@
-extends "res://scenes/passive_tree/ui/tree_view.gd"
-## Editor canvas for the passive skill tree. Extends the gameplay TreeView
+extends "res://scenes/tree_editor/ui/tree_view.gd"
+## Editor canvas for the passive skill tree. Extends tree_view.gd
 ## to add node dragging, creation, deletion, and visual connection editing.
 
 signal node_created(position: Vector2)

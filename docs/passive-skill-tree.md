@@ -15,7 +15,8 @@ is frozen.
 - `scripts/resources/passive_node_data.gd` — node definition
 - `scripts/autoload/passive_tree_database.gd` — tree registry
 - `scripts/utils/passive_effects.gd` — special effect IDs
-- `scenes/passive_tree/passive_tree.gd` — tree UI
+- `scripts/utils/passive_route.gd` — `PassiveRoute`: the way to a passive and its price
+- `scenes/menus/camp/passives/` — Passives page of the game menu: `passives_page.gd`, `passive_map.gd` (the tree), `passive_detail.gd`, `passive_glyphs.gd` (the signs)
 - `data/passive_trees/tree_unified.json` — the shared tree (JSON source of truth)
 - `data/passive_trees/tree_unified.tres` — legacy backup; no longer loaded at runtime
 
@@ -53,10 +54,12 @@ calls `build_caches()`.
 1. **Symmetric adjacency**: connections are bidirectional — if A lists B as a
    prerequisite, both A→B and B→A are valid paths. `get_neighbor_map()` builds
    this adjacency from the `prerequisites` field.
-2. **Availability**: a node is available if any of its neighbors is already unlocked or pending.
-3. **Gold cost**: deducted on unlock.
-4. **Starting nodes**: each character has `CharacterData.starting_passive_nodes`
-   — pre-unlocked, reachable without neighbors.
+2. **First passives**: each hero starts with none and can learn their
+   `CharacterData.starting_passive_nodes`, then any neighbour of what they know.
+3. **Price**: 50 gold for a hero's first passive, 10 more for each one they
+   already know (`Constants.get_passive_cost`), whichever it is; the node's
+   `gold_cost` is not used. The shortest way to a passive is therefore the cheapest.
+4. A passive is learnt for good: there is no refund.
 
 ## Node effects
 
@@ -73,18 +76,23 @@ String IDs processed by the combat system (see [Combat System](combat-system.md)
 `COUNTER_ATTACK`, `LIFESTEAL_5`, `LIFESTEAL_10`, `START_SHIELD`, `THORNS`,
 `MANA_REGEN`, `EVASION`, `FIRST_STRIKE`, `DOUBLE_GOLD`.
 
-## UI workflow
+## The page
 
-1. Character tabs select the active character
-2. The tree view renders nodes on a canvas, color-coded:
-   - **Unlocked**: bright / active
-   - **Available**: highlighted border
-   - **Locked**: dimmed
-3. Click a node → details panel
-4. Double-click → queue for unlock (pending)
-5. Pending unlocks accumulate the total cost
-6. **Confirm** unlocks all pending nodes (batch)
-7. Gold deducted, `EventBus.passive_unlocked` emitted per node
+A page of the game menu, on the current hero (Q and E change hero). The whole
+tree is on the screen, without scrolling or zooming.
+
+- **Colours**: known passives are filled with the hero's colour, those that can
+  be learnt now have a bright outline, the others are dim. The sign on a tile is
+  what it improves (heart: HP, sword: attack, chevrons: speed...).
+- **Cursor**: shows a passive, the way to it (bright tiles), what is learnt on the
+  way, the price, and what it changes in the hero's stats on the left. When it
+  leaves the tile, the chosen passive is shown again.
+- **Click or arrows**: choose a passive. **Double click, Enter or the button**:
+  learn the passive shown and everything on the way, if the party has the gold.
+  `EventBus.passive_unlocked` is emitted for each one.
+
+A new `special_effect_id` or stat needs its sign in `passive_glyphs.gd` (GUT
+`test_every_passive_has_a_sign_of_its_kind`).
 
 ## Party integration
 
@@ -92,7 +100,7 @@ String IDs processed by the combat system (see [Combat System](combat-system.md)
 party.unlocked_passives[char_id]          # Array of unlocked node IDs
 party.get_unlocked_passives(char_id)      # Getter
 party.unlock_passive(char_id, node_id)    # Persist unlock
-party.get_passive_bonuses(char_id, tree)  # Compute bonuses from all unlocked nodes
+party.get_passive_bonuses(char_id, tree)  # Compute bonuses from all unlocked nodes; a third argument adds ids, for a preview
 ```
 
 Bonuses are fed into `CombatEntity.from_character()` during battle setup.
@@ -109,3 +117,7 @@ canvas editing. Hidden from the alpha build.
 - [Characters & Party](characters-and-party.md) — `unlocked_passives` per character
 - [Loot & Economy](loot-and-economy.md) — gold cost per node
 - [Constants & Enums Reference](constants-and-enums.md) — stat enum values
+
+## Changelog
+
+- **2026-12-23** — A page of the camp on the chosen hero, with the way to a passive and its price; the queue, its confirmation and `scenes/passive_tree/` are gone.

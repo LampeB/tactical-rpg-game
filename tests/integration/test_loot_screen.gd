@@ -77,9 +77,11 @@ func test_what_is_left_untouched_goes_to_the_stash_on_leaving() -> void:
 func test_the_party_goes_only_once() -> void:
 	await wait_seconds(0.8)
 	watch_signals(EventBus)
+	var word: String = _page._action.text
 	_press(KEY_ENTER)
 	_press(KEY_ENTER)
 	_page.depart()
+	assert_eq(_page._action.text, word, "the button does not change while the screen leaves")
 	assert_signal_emit_count(_page, "departed", 1)
 	assert_signal_emit_count(EventBus, "loot_screen_closed", 1)
 

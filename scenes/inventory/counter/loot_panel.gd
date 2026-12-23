@@ -55,7 +55,7 @@ func _on_stash_changed() -> void:
 
 
 func _refresh_spoils() -> void:
-	if _haul == null:
+	if _haul == null or _gone:
 		return
 	_counter.refresh(_haul.items, _haul.list_left())
 	var over: int = _haul.count_over(GameManager.party)

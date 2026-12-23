@@ -22,8 +22,8 @@ const TUTORIALS: Dictionary = {
 		"body": "Double click an item of the stall to buy it, or one of yours to sell it. You can also drag them: the backpack, the stall and the stash all take a drop.\n\nWhat you sell stays on the stall at the same price until you leave.",
 	},
 	"first_skill_tree": {
-		"title": "Passive Skill Tree",
-		"body": "Click nodes to queue them, then press [b]Confirm[/b] to unlock the batch. Each node costs gold.\n\nNodes must be connected to an already-unlocked path.",
+		"title": "Passives",
+		"body": "Click a passive to see the way to it, what it changes and its price, then press [b]Learn it[/b].\n\nEvery passive a hero learns makes their next one 10 gold dearer.",
 	},
 	"first_backpack_expand": {
 		"title": "Backpack Expansion",
