@@ -10,6 +10,10 @@ var _current_id: String = ""
 var _cards: Dictionary = {}  ## character_id -> PartyCard
 
 
+func _ready() -> void:
+	EventBus.inventory_changed.connect(_refresh_vitals)
+
+
 func setup(squad: Array, roster: Dictionary) -> void:
 	for child in get_children():
 		child.queue_free()
@@ -24,13 +28,19 @@ func setup(squad: Array, roster: Dictionary) -> void:
 		var card: PartyCard = PartyCardScene.instantiate()
 		add_child(card)
 		card.setup(char_id, char_data)
-		if GameManager.party:
-			var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
-			card.set_vitals(
-				GameManager.party.get_current_hp(char_id), GameManager.party.get_max_hp(char_id, tree),
-				GameManager.party.get_current_mp(char_id), GameManager.party.get_max_mp(char_id, tree))
 		card.card_pressed.connect(_on_card_pressed)
 		_cards[char_id] = card
+		_refresh_vitals(char_id)
+
+
+## Gear changes the maximums, and GameManager clamps HP/MP to them first.
+func _refresh_vitals(char_id: String) -> void:
+	var party: Party = GameManager.party
+	if party == null or not _cards.has(char_id):
+		return
+	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
+	_cards[char_id].set_vitals(party.get_current_hp(char_id), party.get_max_hp(char_id, tree),
+		party.get_current_mp(char_id), party.get_max_mp(char_id, tree))
 
 
 func select(character_id: String) -> void:

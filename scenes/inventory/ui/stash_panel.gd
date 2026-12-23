@@ -127,6 +127,8 @@ func clear_displaced_highlights() -> void:
 
 
 func highlight_drop_target(highlighted: bool) -> void:
+	if highlighted == _drop_highlighted:
+		return
 	_drop_highlighted = highlighted
 	if highlighted:
 		var base: StyleBox = get_theme_stylebox("panel")

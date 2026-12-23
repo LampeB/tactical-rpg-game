@@ -36,8 +36,6 @@ func _init() -> void:
 
 func setup(char_id: String, char_data: CharacterData) -> void:
 	character_id = char_id
-	if not _mono_lbl:
-		_build()
 	var disp: String = char_data.display_name
 	_portrait.texture = char_data.portrait
 	_mono_lbl.visible = char_data.portrait == null
@@ -58,8 +56,6 @@ func set_vitals(hp: int, hp_max: int, mp: int, mp_max: int) -> void:
 
 
 func _build() -> void:
-	if _mono_lbl:
-		return
 	var hbox := HBoxContainer.new()
 	hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hbox.offset_left = 12

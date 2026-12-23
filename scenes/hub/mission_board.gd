@@ -18,6 +18,7 @@ const MAX_DIFFICULTY := 5
 
 var _cards: Dictionary = {}  ## mission id -> Button
 var _selected: MissionData = null
+var _launching: bool = false  ## From Start until the return from the dungeon
 var _list: VBoxContainer
 var _title: Label
 var _summary: Label
@@ -37,6 +38,7 @@ func _ready() -> void:
 
 func receive_data(_data: Dictionary) -> void:
 	## Back from a mission dungeon: refresh the completed marks.
+	_launching = false
 	_refresh()
 
 
@@ -232,7 +234,7 @@ func _show_mission(mission: MissionData) -> void:
 	_summary.text = mission.summary
 	_show_facts(mission)
 	# Locked missions cannot be clicked; this guards other callers.
-	_start_button.disabled = not MissionLauncher.can_launch(mission) \
+	_start_button.disabled = _launching or not MissionLauncher.can_launch(mission) \
 		or not MissionDatabase.is_unlocked(mission)
 
 
@@ -291,13 +293,15 @@ func _format_roster(enemies: Array[EnemyData]) -> String:
 
 
 func _on_start_pressed() -> void:
-	if _selected == null:
+	if _selected == null or _launching:
 		return
-	_start_button.disabled = true  # one dungeon per press, even from the keyboard
+	_launching = true  # one dungeon at a time, even from the keyboard
+	_start_button.disabled = true
 	var run_id: String = MissionLauncher.make_run_id(_selected)
 	var dungeon: DungeonData = MissionLauncher.build_dungeon(_selected, run_id)
 	if dungeon == null:
 		push_error("[MissionBoard] Failed to build the dungeon of mission %s" % _selected.id)
+		_launching = false
 		_start_button.disabled = false
 		return
 	DungeonManager.register_generated_dungeon(dungeon)

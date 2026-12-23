@@ -126,3 +126,29 @@ func test_summary_follows_an_item_put_back_in_the_stash() -> void:
 	assert_ne(str(base), attack, "the starting gear gives attack")
 	assert_has(_texts_in(_menu._summary), str(base))
 	assert_does_not_have(_texts_in(_menu._summary), attack)
+
+
+func test_hero_card_follows_hp_gear_put_back_in_the_stash() -> void:
+	var hero_id: String = _menu._current_character_id
+	var party: Party = GameManager.party
+	var inventory: GridInventory = party.grid_inventories[hero_id]
+	for placed in inventory.get_all_placed_items().duplicate():
+		inventory.remove_item(placed)
+	var amulet: ItemData = ItemDatabase.get_item("gold_medallion_uncommon").duplicate()
+	var bonus := StatModifier.new()
+	bonus.value = 30.0
+	amulet.stat_modifiers = [bonus] as Array[StatModifier]
+	var worn: GridInventory.PlacedItem = null
+	for cell in inventory.grid_template.get_active_cells():
+		if worn == null:
+			worn = inventory.place_item(amulet, cell, 0)
+	assert_not_null(worn)
+	party.character_vitals[hero_id]["current_hp"] = party.get_max_hp(hero_id)
+	EventBus.inventory_changed.emit(hero_id)
+	var card: PartyCard = _menu._carousel._cards[hero_id]
+	var worn_hp: int = int(card._hp_value.text)
+	var panel: Control = _menu._views[Menu.Tab.INVENTORY]
+	panel._start_drag_from_grid(worn)
+	panel._return_to_stash()
+	assert_eq(int(card._hp_value.text), worn_hp - 30)
+	assert_eq(int(card._hp_value.text), party.get_current_hp(hero_id))

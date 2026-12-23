@@ -144,6 +144,9 @@ func test_board_start_enters_the_dungeon_of_the_mission_once() -> void:
 	var board: Control = _open_board()
 	SceneManager._is_transitioning = true  # hold the push
 	board._start_button.pressed.emit()
+	GameManager.completed_missions.append("mission_easy_01")
+	board._refresh()
+	board._start_button.pressed.emit()  # another mission chosen during the fade
 	board._on_back_pressed()  # Esc during the fade
 	var request: Dictionary = SceneManager._pending_request
 	SceneManager._pending_request = {}
@@ -152,3 +155,5 @@ func test_board_start_enters_the_dungeon_of_the_mission_once() -> void:
 	assert_eq(request.get("path"), MissionLauncher.DUNGEON_WORLD_SCENE)
 	assert_eq(request.get("data", {}).get("mission_id"), "mission_easy_01")
 	assert_true(board._start_button.disabled)
+	board.receive_data({})
+	assert_false(board._start_button.disabled)

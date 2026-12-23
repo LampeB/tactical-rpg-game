@@ -70,7 +70,8 @@ static func section(text: String, note: String = "", gap_above: int = 0) -> VBox
 	return box
 
 
-## "name ........ value" row; `bonus` is shown in green before the value.
+## "name ........ value" row; `bonus` is shown before the value, green for a
+## gain and orange-red for a loss.
 static func stat_row(text: String, value: String, bonus: String = "") -> HBoxContainer:
 	var row: HBoxContainer = hbox()
 	var name_label: Label = label(text, 17, &"DimLabel")
