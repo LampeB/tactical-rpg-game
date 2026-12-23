@@ -99,7 +99,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 507 tests, all passing (2026-12-23).
+- GUT: the runner reports 510 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
@@ -138,6 +138,8 @@ Order agreed on 2026-12-21
 
 ## Known gaps
 
+- The passive tree's top bar (Back, title, gold) is above the top of the screen
+  at 1920x1080 with 3 heroes, as before the oak style: fix with the other menus.
 - Many item icons are still empty brown templates (cloth and plate armour,
   rings, axes, recipes...): the item shows as a plain square.
 - The 3 missions are placeholders (content, chain order).

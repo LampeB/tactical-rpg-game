@@ -19,10 +19,9 @@ but not jewelry) based on reach patterns.
 - `scenes/inventory/ui/grid_cell.gd` — individual cell with state-driven coloring
 - `scenes/inventory/ui/drag_preview.gd` — floating ghost preview during drag (syncs `cell_size` from the grid)
 
-The inventory element points bar shows all 7 elements with 36×36 icons (a
-faded variant at 0 points) and a centred outlined number. Icons:
-`assets/sprites/ui/icons/elements/`, dicts `ELEMENT_ICONS` and
-`ELEMENT_ICONS_FADED` in `constants.gd`.
+The inventory element points bar shows all 7 elements with 36×36 icons
+and a centred outlined number. Icons: `assets/sprites/ui/icons/elements/`,
+dict `ELEMENT_ICONS` in `constants.gd`.
 
 ## GridTemplate (grid shape)
 

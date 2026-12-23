@@ -138,3 +138,17 @@ func test_board_lists_the_boss_enemies_with_their_count() -> void:
 	var board: Control = _open_board()
 	var enemies: Array[EnemyData] = board._get_boss_enemies(MissionDatabase.get_mission("mission_easy_01"))
 	assert_eq(board._format_roster(enemies), "Timber Wolf ×2")
+
+
+func test_board_start_enters_the_dungeon_of_the_mission_once() -> void:
+	var board: Control = _open_board()
+	SceneManager._is_transitioning = true  # hold the push
+	board._start_button.pressed.emit()
+	board._on_back_pressed()  # Esc during the fade
+	var request: Dictionary = SceneManager._pending_request
+	SceneManager._pending_request = {}
+	SceneManager._is_transitioning = false
+	assert_eq(request.get("type"), "push")
+	assert_eq(request.get("path"), MissionLauncher.DUNGEON_WORLD_SCENE)
+	assert_eq(request.get("data", {}).get("mission_id"), "mission_easy_01")
+	assert_true(board._start_button.disabled)

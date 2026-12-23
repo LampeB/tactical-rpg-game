@@ -112,8 +112,8 @@ defines them, they are dead code (alpha Phase 1).
 ### UI colors
 
 `COLOR_ARMOR` (bronze) and `COLOR_SPIRIT` (purple) for block display, plus the
-other `COLOR_*` constants. Element icons: `ELEMENT_ICONS` and
-`ELEMENT_ICONS_FADED` (preloaded textures for the inventory element bar).
+other `COLOR_*` constants. Element icons: `ELEMENT_ICONS`
+(preloaded textures for the inventory element bar).
 
 ### Rarity colors
 

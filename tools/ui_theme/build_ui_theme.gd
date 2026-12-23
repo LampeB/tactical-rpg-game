@@ -44,7 +44,7 @@ var _boxes: Dictionary = {
 
 func _ready() -> void:
 	if "--textures" in OS.get_cmdline_user_args():
-		for box_name: String in _boxes:
+		for box_name in _boxes:
 			var b: Array = _boxes[box_name]
 			_draw_box(b[0], b[1], b[2], b[3], b[4], b[5]).save_png(DIR + box_name + ".png")
 	else:

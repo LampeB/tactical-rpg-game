@@ -52,3 +52,47 @@ func test_tab_already_open_stays_lit() -> void:
 	_menu._tab_buttons[Menu.Tab.INVENTORY].set_pressed_no_signal(false)
 	_menu.open_tab(Menu.Tab.INVENTORY)
 	assert_true(_menu._tab_buttons[Menu.Tab.INVENTORY].button_pressed)
+
+
+func test_passives_tab_is_not_left_lit() -> void:
+	# Hold the push to the passive tree: only the menu is under test.
+	SceneManager._is_transitioning = true
+	_menu._tab_buttons[Menu.Tab.PASSIVES].button_pressed = true
+	_menu._tab_buttons[Menu.Tab.PASSIVES].pressed.emit()
+	SceneManager._pending_request = {}
+	SceneManager._is_transitioning = false
+	assert_false(_menu.is_open())
+	_menu._open()
+	assert_false(_menu._tab_buttons[Menu.Tab.PASSIVES].button_pressed)
+	assert_true(_menu._tab_buttons[Menu.Tab.INVENTORY].button_pressed)
+
+
+func test_stat_passives_count_in_the_summary_and_the_full_stats() -> void:
+	var hero_id: String = _menu._current_character_id
+	var node: PassiveNodeData = _first_node_with(Enums.Stat.PHYSICAL_ATTACK)
+	GameManager.party.unlock_passive(hero_id, node.id)
+	_menu._close()
+	_menu._open()
+	var entity: CombatEntity = CombatEntity.from_character(GameManager.party.roster[hero_id],
+		GameManager.party.grid_inventories[hero_id],
+		GameManager.party.get_passive_bonuses(hero_id, PassiveTreeDatabase.get_passive_tree()))
+	var total: String = str(int(entity.get_effective_stat(Enums.Stat.PHYSICAL_ATTACK)))
+	assert_has(_texts_in(_menu._summary), total)
+	_menu.open_tab(Menu.Tab.STATS)
+	assert_has(_texts_in(_menu._views[Menu.Tab.STATS]), total)
+
+
+func _first_node_with(stat: Enums.Stat) -> PassiveNodeData:
+	for node in PassiveTreeDatabase.get_passive_tree().nodes:
+		for modifier in node.stat_modifiers:
+			if modifier.stat == stat:
+				return node
+	return null
+
+
+func _texts_in(root: Node) -> Array[String]:
+	var texts: Array[String] = []
+	for label in root.find_children("*", "Label", true, false):
+		if not label.is_queued_for_deletion():
+			texts.append(label.text)
+	return texts

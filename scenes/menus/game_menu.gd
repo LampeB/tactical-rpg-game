@@ -169,6 +169,7 @@ func show_toast(message: String) -> void:
 
 func open_tab(tab: int) -> void:
 	if tab == Tab.PASSIVES:
+		_sync_tab_buttons()  # the click lit "Passives", which is a screen, not a tab
 		_close()
 		SceneManager.push_scene("res://scenes/passive_tree/passive_tree.tscn")
 		return

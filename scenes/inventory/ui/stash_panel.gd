@@ -136,6 +136,8 @@ func highlight_drop_target(highlighted: bool) -> void:
 		else:
 			style = StyleBoxFlat.new()
 			style.bg_color = DesignTokens.SURFACE
+			for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				style.set_content_margin(side, base.get_margin(side))
 		style.border_color = DesignTokens.MOSS
 		style.set_border_width_all(2)
 		add_theme_stylebox_override("panel", style)

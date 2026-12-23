@@ -132,7 +132,7 @@ func _refresh() -> void:
 		var card: Button = _build_card(mission)
 		_list.add_child(card)
 		_cards[mission.id] = card
-	select_mission(_pick_mission(missions))
+	_show_mission(_pick_mission(missions))
 	if _selected and _cards.has(_selected.id):
 		_cards[_selected.id].grab_focus()  # the arrow keys start from it
 
@@ -204,10 +204,22 @@ func _build_card_heading(mission: MissionData, unlocked: bool) -> HBoxContainer:
 # Briefing
 # ---------------------------------------------------------------------------
 
+## A click both focuses and presses a card: the briefing is built once.
 func select_mission(mission: MissionData) -> void:
-	_selected = mission
+	if mission == _selected:
+		_light_selected_card()
+	else:
+		_show_mission(mission)
+
+
+func _light_selected_card() -> void:
 	for id in _cards:
-		_cards[id].set_pressed_no_signal(mission != null and id == mission.id)
+		_cards[id].set_pressed_no_signal(_selected != null and id == _selected.id)
+
+
+func _show_mission(mission: MissionData) -> void:
+	_selected = mission
+	_light_selected_card()
 	for child in _facts.get_children():
 		child.queue_free()
 	if mission == null:
@@ -294,6 +306,8 @@ func _on_start_pressed() -> void:
 
 
 func _on_back_pressed() -> void:
+	if SceneManager._is_transitioning:
+		return  # a pop queued while the dungeon opens would leave it at once
 	SceneManager.pop_scene()
 
 

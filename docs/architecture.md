@@ -200,15 +200,14 @@ graph TD
     HUB --> SHOP["Shop (Merchant)"]
     HUB --> CRAFT["Crafting (Blacksmith)"]
     HUB --> MM
-    MB --> MBR["Mission Briefing"]
-    MBR -->|replaced by| DW
+    MB --> DW
     CS --> PT["Passive Tree"]
     CS --> SKILL["Skill Tree"]
 ```
 
 **Stashing model:** `push_scene` keeps the previous scene alive (detached).
 `pop_scene` re-adds it to the tree without re-running `_ready()` and calls its
-`receive_data()`; the mission board refreshes its `[Done]` marks there.
+`receive_data()`; the mission board refreshes its "Done" marks there.
 
 ## Data flow examples
 

@@ -1,6 +1,6 @@
 extends PanelContainer
 ## Short stats and worn equipment of one hero, under the hero cards of the game
-## menu. Follows the backpack; "All stats" asks for the full sheet.
+## menu, with the bonuses of the gear and the passives. Follows the backpack; "All stats" asks for the full sheet.
 
 signal all_stats_requested()
 
@@ -42,19 +42,22 @@ func setup(character_id: String) -> void:
 
 func _add_stats(hero: CharacterData, inventory: GridInventory) -> void:
 	_content.add_child(UiKit.section("Stats"))
-	var gear: Dictionary = inventory.get_computed_stats().get("stats", {})
+	var passives: Dictionary = GameManager.party.get_passive_bonuses(
+		_character_id, PassiveTreeDatabase.get_passive_tree())
+	var entity: CombatEntity = CombatEntity.from_character(hero, inventory, passives)
 	for i in range(_MAIN_STATS.size()):
 		var stat: Enums.Stat = _MAIN_STATS[i][1]
-		var bonus: int = int(gear.get(stat, 0.0))
-		_content.add_child(UiKit.stat_row(_MAIN_STATS[i][0], str(hero.get_base_stat(stat) + bonus),
+		var total: int = int(entity.get_effective_stat(stat))
+		var bonus: int = total - int(hero.get_base_stat(stat))
+		_content.add_child(UiKit.stat_row(_MAIN_STATS[i][0], str(total),
 			"%+d" % bonus if bonus != 0 else ""))
-	var crit_rate: float = Constants.BASE_CRITICAL_RATE * 100.0 + gear.get(Enums.Stat.CRITICAL_RATE, 0.0)
-	var crit_damage: float = Constants.BASE_CRITICAL_DAMAGE * 100.0 + gear.get(Enums.Stat.CRITICAL_DAMAGE, 0.0)
+	var crit_rate: float = Constants.BASE_CRITICAL_RATE * 100.0 + entity.get_effective_stat(Enums.Stat.CRITICAL_RATE)
+	var crit_damage: float = Constants.BASE_CRITICAL_DAMAGE * 100.0 + entity.get_effective_stat(Enums.Stat.CRITICAL_DAMAGE)
 	_content.add_child(UiKit.stat_row("Critical hits", "%.0f%% (%.0f%%)" % [crit_rate, crit_damage]))
-	var entity: CombatEntity = CombatEntity.from_character(hero, inventory, {})
 	_content.add_child(UiKit.stat_row("Armor per turn", str(entity.base_armor)))
 	_content.add_child(UiKit.stat_row("Spirit shield per turn", str(entity.base_spirit_shield)))
 
 
 func _on_inventory_changed(_changed_id: String) -> void:
-	setup(_character_id)
+	if is_visible_in_tree():  # the menu sets it up again when it opens
+		setup(_character_id)

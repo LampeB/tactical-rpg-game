@@ -45,7 +45,7 @@ func _ready() -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = _DEFAULT_BG
 	style.border_color = _DEFAULT_BORDER
-	style.set_border_width_all(2)
+	style.set_border_width_all(1)
 	style.content_margin_left = 8.0
 	style.content_margin_top = 8.0
 	style.content_margin_right = 8.0
@@ -296,12 +296,12 @@ func show_merge_preview(current_item: ItemData, stash: Array, screen_pos: Vector
 	var count: int = ItemUpgradeSystem.count_catalyst(stash, current_item.rarity, current_item.item_type)
 	if count < 0:
 		_catalyst_label.text = "No upgrade resource needed"
-		_catalyst_label.add_theme_color_override("font_color", DesignTokens.on_dark(DesignTokens.MOSS))
+		_catalyst_label.add_theme_color_override("font_color", DesignTokens.MOSS)
 	else:
 		var cat_name: String = ItemUpgradeSystem.get_catalyst_name(current_item.rarity, current_item.item_type)
 		_catalyst_label.text = "Requires: %s  (have: %d)" % [cat_name, count]
 		var cat_color: Color = DesignTokens.MOSS if count > 0 else DesignTokens.EMBER
-		_catalyst_label.add_theme_color_override("font_color", DesignTokens.on_dark(cat_color))
+		_catalyst_label.add_theme_color_override("font_color", cat_color)
 
 	_merge_separator.visible = true
 	_merge_section.visible = true

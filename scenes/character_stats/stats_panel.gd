@@ -100,7 +100,6 @@ func _build_view() -> void:
 	_add_section_header(left, "Attributes")
 
 	var equip_stats: Dictionary = inv.get_computed_stats().get("stats", {}) if inv else {}
-	var passive_mods: Array = passive_bonuses.get("stat_modifiers", [])
 
 	var stats: Array = [
 		["Physical Attack", Enums.Stat.PHYSICAL_ATTACK, DesignTokens.BRASS],
@@ -114,10 +113,7 @@ func _build_view() -> void:
 	# Compute totals first so bars share a common max
 	var stat_totals: Array[int] = []
 	for stat_info in stats:
-		var base: int = char_data.get_base_stat(stat_info[1] as int)
-		var equip: int = int(equip_stats.get(stat_info[1], 0.0))
-		var passive: int = _get_passive_flat(stat_info[1] as int, passive_mods)
-		stat_totals.append(base + equip + passive)
+		stat_totals.append(int(entity.get_effective_stat(stat_info[1])))
 	var bar_max: int = 0
 	for t in stat_totals:
 		if t > bar_max:
@@ -130,8 +126,8 @@ func _build_view() -> void:
 		var fill_color: Color = stats[i][2]
 		var base: int = char_data.get_base_stat(stat_id)
 		var equip: int = int(equip_stats.get(stat_id, 0.0))
-		var passive: int = _get_passive_flat(stat_id, passive_mods)
 		var total: int = stat_totals[i]
+		var passive: int = total - base - equip  # flat and percent bonuses
 		_add_stat_bar(left, stat_name, base, equip, passive, total, bar_max, fill_color)
 
 	# === CENTER: Equipment + Combat ===
@@ -166,8 +162,8 @@ func _build_view() -> void:
 	_add_kv_row(center, "Weapon Power", str(phys_power), DesignTokens.BRASS)
 	_add_kv_row(center, "Magic Power", str(mag_power), DesignTokens.INDIGO)
 
-	var crit_rate: float = Constants.BASE_CRITICAL_RATE * 100.0 + equip_stats.get(Enums.Stat.CRITICAL_RATE, 0.0) + _get_passive_flat(Enums.Stat.CRITICAL_RATE, passive_mods)
-	var crit_dmg: float = Constants.BASE_CRITICAL_DAMAGE * 100.0 + equip_stats.get(Enums.Stat.CRITICAL_DAMAGE, 0.0) + _get_passive_flat(Enums.Stat.CRITICAL_DAMAGE, passive_mods)
+	var crit_rate: float = Constants.BASE_CRITICAL_RATE * 100.0 + entity.get_effective_stat(Enums.Stat.CRITICAL_RATE)
+	var crit_dmg: float = Constants.BASE_CRITICAL_DAMAGE * 100.0 + entity.get_effective_stat(Enums.Stat.CRITICAL_DAMAGE)
 	_add_kv_row(center, "Crit Rate", "%.0f%%" % crit_rate, DesignTokens.BRASS)
 	_add_kv_row(center, "Crit Damage", "%.0f%%" % crit_dmg, DesignTokens.BRASS)
 
@@ -398,12 +394,3 @@ func _add_faded(parent: VBoxContainer, text: String) -> void:
 	UIThemes.set_font_size(lbl, 16)
 	lbl.add_theme_color_override("font_color", DesignTokens.TEXT_FAINT)
 	parent.add_child(lbl)
-
-
-func _get_passive_flat(stat_id: int, passive_mods: Array) -> int:
-	var flat: float = 0.0
-	for i in range(passive_mods.size()):
-		var mod = passive_mods[i]
-		if mod.stat == stat_id and not mod.is_percentage:
-			flat += mod.value
-	return int(flat)
