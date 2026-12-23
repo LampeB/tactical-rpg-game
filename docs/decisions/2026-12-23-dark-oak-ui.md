@@ -1,5 +1,8 @@
 # One interface style: dark oak
 
+> Overridden on 2026-12-23 by [the camp](2026-12-23-camp-ui.md): this style
+> stays only on the screens not redone yet.
+
 - **Decided by**: Thomas, 2026-12-23
 - **Status**: applies to every player screen
 

@@ -60,7 +60,16 @@ func _ready() -> void:
 	_summary_vbox.visible = true
 	_node_info_vbox.visible = false
 	_pending_vbox.visible = false
+	TutorialManager.show_tutorial("first_skill_tree")
 	DebugLogger.log_info("Passive tree scene ready", "PassiveTree")
+
+
+## `character_id`: the hero whose page the game menu was showing.
+func receive_data(data: Dictionary) -> void:
+	var character_id: String = data.get("character_id", "")
+	if GameManager.party and character_id in GameManager.party.squad:
+		_on_character_selected(character_id)
+		_character_tabs.select(character_id)
 
 
 func _unhandled_input(event: InputEvent) -> void:

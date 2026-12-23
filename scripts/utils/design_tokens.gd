@@ -1,6 +1,7 @@
 class_name DesignTokens
 extends RefCounted
-## Single source of truth for the dark oak UI style (docs/ui-style.md).
+## Single source of truth for the UI colours (docs/ui-style.md): the camp menus,
+## and the dark oak theme of the screens that have not moved to the camp yet.
 ## Scripts and component scenes read these constants; the global theme
 ## `assets/ui/default_theme.tres` is generated from them by
 ## `tools/ui_theme/build_ui_theme.tscn`. Change a value here, then rerun it.
@@ -38,16 +39,43 @@ const SCREEN_BG := Color("17110d")
 const BACKDROP_DIM := Color(0.05, 0.03, 0.02, 0.55)
 const MODAL_DIM := Color(0.05, 0.03, 0.02, 0.7)
 
+# === Camp menus: night, fire, and bone-white lettering ===
+const INK := Color("0a0c14")            ## Night behind the menus
+const BONE := Color("f6ead0")           ## Text over the camp
+const BONE_DIM := Color("f6ead0bf")
+const FLAME := Color("e8691f")          ## Brush under what is selected
+const FLAME_SOFT := Color("ffb163")     ## Keys, links, selected names
+const FLAME_PALE := Color("ffc98a")     ## Secondary text lit by the fire
+const GAIN := Color("a8e07a")           ## A stat about to go up
+const LOSS := Color("ff8f73")
+## Brush colour of each hero; FLAME for the others.
+const HERO_ACCENTS := {
+	"warrior": Color("d9541a"),
+	"mage": Color("2f5be0"),
+	"rogue": Color("a3264a"),
+}
+
 # === Inventory grid ===
-const CELL := Color("5b4838")
-const CELL_LINE := Color("806449")
-const CELL_LOCKED := Color("2b211a")
-const CELL_LOCKED_LINE := Color("4d3b2b")
-const CELL_VALID := Color("4f7a45")
-const CELL_INVALID := Color("8c4434")
-const CELL_REACH := Color("4c638f")
-const CELL_GOLD := Color("8a6a30")
-const CELL_INGREDIENT := Color("3f7680")
+const GRID_BACKING := Color("090810db")
+const CELL := Color("2e2224")
+const CELL_LINE := Color("4a3630")
+const CELL_LOCKED := Color("15121a")
+const CELL_LOCKED_LINE := Color("2b2329")
+## A cell of the backpack that is still to be bought: almost not there.
+const CELL_CLOSED := Color("0d0f1899")
+const CELL_CLOSED_LINE := Color("2b23294d")
+const CELL_VALID := Color("5b9440")
+const CELL_INVALID := Color("8c3428")
+const CELL_REACH := Color("3d5590")
+const CELL_GOLD := Color("8a6426")
+const CELL_INGREDIENT := Color("2f7680")
+## Tile behind an item, by what it is.
+const ITEM_WEAPON := Color("a3471b")
+const ITEM_ARMOR := Color("4d5d79")
+const ITEM_JEWEL := Color("755a1c")
+const ITEM_GEM := Color("46325f")
+const ITEM_CONSUMABLE := Color("6d2630")
+const ITEM_OTHER := Color("4a4f36")
 
 # === Spacing scale (px) ===
 const GAP_XS := 4
@@ -79,6 +107,5 @@ static func on_dark(color: Color) -> Color:
 	return result
 
 
-## Fill and outline of an item of the given rarity colour on the grid.
-static func item_fill(rarity_color: Color) -> Color:
-	return CELL.lerp(rarity_color, 0.4)
+static func hero_accent(character_id: String) -> Color:
+	return HERO_ACCENTS.get(character_id, FLAME)

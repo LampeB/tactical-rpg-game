@@ -44,12 +44,6 @@ text = "Completed"
 layout_mode = 2
 text = "Available"
 
-[node name="TitleLabel" type="Label" parent="VBox/TopBar"]
-layout_mode = 2
-size_flags_horizontal = 6
-text = "Quest Log"
-horizontal_alignment = 2
-
 [node name="Content" type="Control" parent="VBox"]
 layout_mode = 1
 anchor_right = 1.0
@@ -72,14 +66,6 @@ size_flags_vertical = 3
 [node name="QuestList" type="VBoxContainer" parent="VBox/Content/LeftPanel/LeftBody/QuestScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="BackSep" type="HSeparator" parent="VBox/Content/LeftPanel/LeftBody"]
-layout_mode = 2
-
-[node name="BackButton" type="Button" parent="VBox/Content/LeftPanel/LeftBody"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "< Back to Hub"
 
 [node name="RightPanel" type="PanelContainer" parent="VBox/Content"]
 layout_mode = 1

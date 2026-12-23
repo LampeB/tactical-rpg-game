@@ -84,14 +84,14 @@ The second ensures all child nodes have completed `_ready()` before
 
 ESC leaves the current screen (except during battles):
 
-- Inventory / Stats / Passive Tree → close (pop)
+- Passive Tree → close (pop)
 - Dialogue → skip/close
 - Mission Board → back to the hub
-- Hub → opens the game menu overlay (ESC toggles it)
+- Hub → opens the game menu (ESC goes back one step in it)
 
 ### Unified 3-column layout
 
-All inventory/stash screens (character stats, loot, shop, crafting) share one layout:
+The loot, shop and crafting screens share one layout:
 
 ```text
 LEFT (content)      | CENTER (player 1.2) | RIGHT (0.8-1.0)
@@ -160,52 +160,69 @@ is active; `clear_stack` drops it. `ScreenFrame` shows it behind its window.
 | Guild Board | push from hub (guild board station) | — |
 | Dungeon world | push from the travel map (after accepting on the guild board), or from the mission board | `{dungeon_id, quest_id}`, plus `mission_id` from the mission board |
 | Travel Map | push from hub (signpost station) | — |
-| Journal | no in-game entry (the quest log is the Quests tab of the Esc menu) | — |
+| Journal | no in-game entry (the quest log is the Quests page of the Esc menu) | — |
 | Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |
 | Loot | push from battle or from the dungeon world after a victory | `{loot_items, grid_template}` |
-| Character Stats / Party | push from hub (campfire station) | — |
 | Shop | push from hub (market stall station) | `{shop_id}` |
 | Crafting | push from hub (forge station) | `{station_id}` |
 | Save/Load | push from main menu, or from the Esc game menu (Options) | `{mode: "save"/"load"}` |
-| Passive Tree / Skill Tree | push from character stats | — |
+| Passive Tree / Skill Tree | push from the Esc game menu (Passives) | `{character_id}` |
 | Settings | push from main menu, or from the Esc game menu (Options) | — |
 
-## Game menu overlay (ESC)
+## Game menu (ESC): the camp
 
-`scenes/menus/game_menu.tscn` + `game_menu.gd` — an overlay in a `ScreenFrame`,
-with tabs in the title bar for Inventory, Skills, Passives, Quests, Glossary,
-Options. It is a persistent CanvasLayer (layer 100), not pushed on the
-SceneManager stack. Passives closes it and pushes the passive tree.
+`scenes/menus/game_menu.tscn` + `game_menu.gd` — a persistent CanvasLayer (layer
+100), not pushed on the SceneManager stack. It opens on the camp (`HOME`): the
+squad around the fire (`CampStage`) and the list of pages (`camp/camp_home.gd`).
 
-The hero cards stay on the left in the hero tabs, with a summary under them
-(`scenes/inventory/ui/hero_summary.tscn`: main stats, worn equipment). The full
-stats have no tab button: "All stats" or the C key opens them as a page of the
-inventory, with "Back to the inventory".
+| Page | Content | Key |
+| --- | --- | --- |
+| Inventory | `inventory_panel.tscn`: backpack, stash, item under the cursor | I |
+| Skills | `character_skills.tscn` | K |
+| Passives | closes the menu and pushes the passive tree on the current hero | T |
+| All stats | `stats_panel.tscn`, opened from the hero's stats or its key | C |
+| Quests, Glossary, Options | `quest_log_ui.tscn`; an empty note; save, load, settings, quit | J, G, O |
+
+Inventory, Skills and All stats are about one hero: the camera goes to them,
+their names are at the top left (Q and E by position, so A and E on AZERTY), their stats at the bottom left
+(`camp/hero_plate.gd`), which also shows what a dragged item would change.
+
+The "Party camp" station of the village opens the same menu.
+
+### Inventory controls
+
+| Input | Does |
+| --- | --- |
+| Drag | moves an item; what is under it goes to the stash; on its twin, in the backpack or the stash, merges them |
+| Double click | stash to the best place (`ItemPlacer`: most links with gems, then the snuggest corner); backpack to stash |
+| R or right click, item in hand | turns it |
+| Right click | uses a potion or learns a blueprint (`ItemUse`) |
+| Delete, item in hand | discards it, after a confirmation |
+| F | finds by name; the filters also dim the backpack |
+| Tab | goes to the skills and back |
 
 ### Lifecycle
 
-- Instantiated **once** in `hub.gd:_ready()` and kept alive until the hub is freed
-- `toggle()` — opens if closed, closes if open
-- `_open()` — shows the window, refreshes the heroes (HP, squad) and the current view, frees the cursor (`MOUSE_MODE_VISIBLE`, whatever key opened it: Esc or a tab shortcut), `get_tree().paused = true`, opens the Inventory tab on first open
-- `_close()` — hides, unpauses, emits `closed`; does **not** `queue_free`
-- `process_mode = PROCESS_MODE_ALWAYS` so the menu and its toast timer run while paused
+- Instantiated **once** by `hub.gd` and by `dungeon_world.gd`, kept until they are freed; the 3D camp is built at the first opening
+- `toggle()` — opens on the camp, or closes; `open_tab(tab)` — opens on a page
+- While open: the tree is paused, the cursor is free, and the world behind is not drawn (`Viewport.disable_3d`)
+- `can_open` — set by the scene; false refuses the page keys (a fight, a room panel)
+- `_close()` — hides, unpauses, emits `closed`; does **not** `queue_free`. An item in hand goes back where it was
 
 ### Input handling
 
 - `hub.gd` and `dungeon_world.gd` `_unhandled_input`: catch the `escape`
   press when the menu is **closed** → `toggle()`
 - `game_menu.gd` `_shortcut_input`: acts on ESC **releases**. The release of
-  the Esc press that opened the menu is swallowed (`_swallow_esc_release`),
-  so one tap opens it and keeps it open; the next release while **open** →
-  `_close()` and consumes the event; ESC is not consumed when closed
-- Tab shortcut keys (open_inventory, open_skills, …) open the matching tab
+  the Esc press that opened the menu, or closed a tutorial, is swallowed
+  (`_swallow_esc_release`). Then Esc undoes one step: what the page can undo
+  (`handle_back()`: item in hand, search), the page, the camp
+- The key of the open page closes the menu; keys are ignored while typing
 
 ### Toast notifications
 
 `show_toast(message: String)` shows a box at the bottom for
-`TOAST_DURATION_SEC` (3 s). Connected at hub startup with
-`EventBus.show_message.connect(_game_menu.show_toast)`. Six systems emit
-`show_message`: character_stats, loot, shop_ui, dialogue_ui, inventory_panel, crafting_ui.
+`TOAST_DURATION_SEC` (3 s). The menu shows `EventBus.show_message` while it is open.
 
 ## Battle background pre-load
 
@@ -222,19 +239,19 @@ needs its picking disabled.
 
 - Each tutorial has an ID (e.g. `first_battle`), a title and bbcode body text
 - `show_tutorial(id)` skips if `GameManager.has_flag("tutorial_<id>")`
-- Displays a centered panel on a CanvasLayer (layer 99) and pauses the tree
+- Displays a centered panel on a CanvasLayer (layer 120, over the game menu) and pauses the tree
 - Dismissed by a click, Space/Enter/Escape, or the "Got it" button; on
-  dismiss it sets the flag and processes queued tutorials
+  dismiss it sets the flag, processes queued tutorials, then pauses or not as before
 - Body text supports `{action:action_name}` placeholders resolved via
   `InputManager.get_action_key_name()` (respects AZERTY/QWERTY)
 
 | ID | Title | Trigger |
 | --- | --- | --- |
 | `first_battle` | Combat Basics | `EventBus.combat_started` |
-| `first_inventory` | Grid Inventory | Character stats opens (`character_stats.gd`) |
+| `first_inventory` | Grid Inventory | Inventory page opens (`game_menu.gd`) |
 | `first_loot` | Loot Screen | Loot grid populated (`loot.gd`) |
 | `first_shop` | Shop | Shop opens (`shop_ui.gd`) |
-| `first_skill_tree` | Passive Skill Tree | Skills tab selected (`character_stats.gd`) |
+| `first_skill_tree` | Passive Skill Tree | Passive tree opens (`passive_tree.gd`) |
 | `first_backpack_expand` | Backpack Expansion | `EventBus.backpack_expanded` |
 | `first_quest` | Quests | `EventBus.quest_accepted` |
 
@@ -251,4 +268,5 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-23** — The game menu is the party's camp; inventory page with double click, right click, search and stats preview; `character_hub` and `character_stats.tscn` deleted ([decision](decisions/2026-12-23-camp-ui.md)).
 - **2026-12-23** — Dark oak style, `ScreenFrame`, `world_backdrop`; the Esc menu has top tabs and shows the stats inside the inventory; the mission briefing screen is gone ([decision](decisions/2026-12-23-dark-oak-ui.md)).

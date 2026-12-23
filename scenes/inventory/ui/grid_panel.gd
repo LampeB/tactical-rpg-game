@@ -7,9 +7,16 @@ signal cell_pressed(grid_pos: Vector2i, button: int)
 signal cell_released(grid_pos: Vector2i, button: int)
 signal cell_hovered(grid_pos: Vector2i)
 signal cell_exited()
+## Second click of a double click. When nothing listens it is a normal press.
+signal cell_double_clicked(grid_pos: Vector2i)
 
 const CELL_SIZE_MIN: int = Constants.GRID_CELL_SIZE
 const GridCellScene: PackedScene = preload("res://scenes/inventory/ui/grid_cell.tscn")
+const _GridItem := preload("res://scenes/inventory/ui/grid_item.gd")
+const _CELLS_SHADER: Shader = preload("res://scenes/inventory/ui/grid_cells.gdshader")
+const _DIMMED := Color(0.5, 0.45, 0.45, 0.3)
+const _BACKING_MARGIN := 9.0
+const _WAVE_TIME := 0.45
 
 ## Largest cell, in px; the grid shrinks to its container below that.
 @export var max_cell_size: int = 45
@@ -22,6 +29,10 @@ var cell_size: int = CELL_SIZE_MIN
 var last_failure_reason: String = ""
 
 var _grid_inventory: GridInventory
+## Called with an ItemData: false dims the item. See set_filter().
+var _filter := Callable()
+var _wave_tween: Tween = null
+var _cells_material := ShaderMaterial.new()
 var _cells: Dictionary = {}          ## Vector2i -> GridCell
 var _item_visuals: Dictionary = {}   ## PlacedItem -> Control (container)
 var _star_overlays: Array = []
@@ -42,6 +53,52 @@ var _grid_height_cells: int = 0
 
 func _ready() -> void:
 	mouse_exited.connect(_on_mouse_exited)
+	_cells_material.shader = _CELLS_SHADER
+
+
+## Night behind the cells, one step wider than them.
+func _draw() -> void:
+	var margin := Vector2.ONE * _BACKING_MARGIN
+	for cell: Vector2i in _cells:
+		draw_rect(Rect2(_cell_position(cell) - margin,
+			Vector2.ONE * cell_size + margin * 2.0), DesignTokens.GRID_BACKING)
+
+
+## Dims the items for which `filter` returns false; an empty Callable shows all.
+func set_filter(filter: Callable) -> void:
+	_filter = filter
+	clear_hover_feedback()
+
+
+## The cells spread from the middle and the items fall in, one after the other.
+func play_entrance() -> void:
+	await get_tree().process_frame  # the cell size is settled one frame later
+	if not is_inside_tree():
+		return
+	var middle: Vector2 = get_global_transform().origin + size / 2.0
+	_cells_material.set_shader_parameter("wave_from", middle)
+	if _wave_tween:
+		_wave_tween.kill()
+	_wave_tween = create_tween()
+	var tween: Tween = _wave_tween
+	tween.tween_method(_set_wave, 0.0, size.length() * 0.5 + 200.0, _WAVE_TIME)
+	tween.tween_callback(_set_wave.bind(10000.0))
+	var reach: float = maxf(size.length() * 0.5, 1.0)
+	for placed in _item_visuals:
+		var visual: Control = _item_visuals[placed]
+		var away: float = (visual.position + visual.size / 2.0).distance_to(size / 2.0)
+		visual.drop_in(0.1 + 0.3 * away / reach, _resting_tint(placed).a)
+
+
+## Middle of a placed item, on the screen.
+func get_item_center(placed: GridInventory.PlacedItem) -> Vector2:
+	if not _item_visuals.has(placed):
+		return get_global_rect().get_center()
+	return _item_visuals[placed].get_global_rect().get_center()
+
+
+func _set_wave(front: float) -> void:
+	_cells_material.set_shader_parameter("wave", front)
 
 
 # ---------------------------------------------------------------------------
@@ -218,8 +275,7 @@ func show_hover_feedback(placed: GridInventory.PlacedItem) -> void:
 		for tool_item in tools:
 			if tool_item.item_data.item_type == Enums.ItemType.ACTIVE_TOOL:
 				bright_items[tool_item] = true
-
-
+				_add_link(placed, tool_item)
 
 	# Grey out other items (never grey empty cells)
 	for placed_key in _item_visuals:
@@ -227,12 +283,15 @@ func show_hover_feedback(placed: GridInventory.PlacedItem) -> void:
 		if bright_items.has(placed_key):
 			container.modulate = Color.WHITE
 		else:
-			container.modulate = Color(0.55, 0.50, 0.42, 0.5)
+			container.modulate = _DIMMED
+	if _item_visuals.has(placed):
+		_item_visuals[placed].set_hot(true)
 
 	# Weapon (ACTIVE_TOOL) hovered: glow on affecting modifiers
 	if placed.item_data.item_type == Enums.ItemType.ACTIVE_TOOL and not modifiers.is_empty():
 		for mod in modifiers:
 			_add_glow_for_item(mod.get_occupied_cells())
+			_add_link(placed, mod)
 
 	# Modifier hovered: show reach area with stars, yellow on weapon cells reached
 	if placed.item_data.item_type == Enums.ItemType.MODIFIER:
@@ -280,7 +339,10 @@ func show_hover_feedback(placed: GridInventory.PlacedItem) -> void:
 func clear_hover_feedback() -> void:
 	# Restore item visuals
 	for placed_key in _item_visuals:
-		_item_visuals[placed_key].modulate = Color.WHITE
+		var visual: Control = _item_visuals[placed_key]
+		visual.modulate = _resting_tint(placed_key)
+		if visual.z_index != 0:
+			visual.set_hot(false)
 	# Clear glow and reach cells
 	for pos in _hover_reach_cells:
 		if _cells.has(pos):
@@ -300,28 +362,11 @@ func clear_hover_feedback() -> void:
 func highlight_modifier_connections(placed: GridInventory.PlacedItem) -> void:
 	show_hover_feedback(placed)
 
-func highlight_item_connections(placed: GridInventory.PlacedItem) -> void:
-	show_hover_feedback(placed)
-
 func clear_highlights() -> void:
 	clear_hover_feedback()
 
 func clear_item_highlights() -> void:
 	clear_hover_feedback()
-
-func set_items_greyed_out(greyed: bool) -> void:
-	_items_layer.modulate = Color(0.55, 0.50, 0.42, 0.5) if greyed else Color.WHITE
-
-
-# ---------------------------------------------------------------------------
-# Drag Feedback (new — used during drag-over-grid)
-# ---------------------------------------------------------------------------
-
-func show_drag_feedback(item_data: ItemData, grid_pos: Vector2i, rotation: int) -> void:
-	show_placement_preview(item_data, grid_pos, rotation)
-
-func clear_drag_feedback() -> void:
-	clear_placement_preview()
 
 
 # ---------------------------------------------------------------------------
@@ -408,7 +453,10 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var grid_pos: Vector2i = world_to_grid(event.global_position)
 		if _cells.has(grid_pos):
-			if event.pressed:
+			if event.pressed and event.double_click and event.button_index == MOUSE_BUTTON_LEFT \
+					and cell_double_clicked.has_connections():
+				cell_double_clicked.emit(grid_pos)
+			elif event.pressed:
 				cell_pressed.emit(grid_pos, event.button_index)
 				cell_clicked.emit(grid_pos, event.button_index)
 			else:
@@ -474,6 +522,7 @@ func _build_cells() -> void:
 		cell_node.setup(pos)
 		if not template.is_cell_active(pos):
 			cell_node.set_state(cell_node.CellState.INACTIVE)
+		cell_node.material = _cells_material
 		_cells_layer.add_child(cell_node)
 		var sz := Vector2(cell_size, cell_size)
 		cell_node.custom_minimum_size = sz
@@ -482,6 +531,7 @@ func _build_cells() -> void:
 
 	custom_minimum_size = Vector2(_grid_width_cells * cell_size, _grid_height_cells * cell_size)
 	size = custom_minimum_size
+	queue_redraw()
 	call_deferred("_deferred_resize")
 
 
@@ -520,6 +570,7 @@ func _deferred_resize() -> void:
 			cell_node.size = sz
 		custom_minimum_size = Vector2(_grid_width_cells * cell_size, _grid_height_cells * cell_size)
 		size = custom_minimum_size
+		queue_redraw()
 	_update_item_visuals()
 
 
@@ -543,169 +594,29 @@ func _create_item_visual(placed: GridInventory.PlacedItem) -> void:
 	if cells.is_empty():
 		return
 
-	# Bounding box
-	var min_pos: Vector2i = cells[0]
-	var max_pos: Vector2i = cells[0]
+	var top_left: Vector2i = cells[0]
 	for cell in cells:
-		min_pos.x = mini(min_pos.x, cell.x)
-		min_pos.y = mini(min_pos.y, cell.y)
-		max_pos.x = maxi(max_pos.x, cell.x)
-		max_pos.y = maxi(max_pos.y, cell.y)
-	var bbox_w: int = (max_pos.x - min_pos.x + 1) * cell_size
-	var bbox_h: int = (max_pos.y - min_pos.y + 1) * cell_size
-
-	# Container
-	var container: Control = Control.new()
-	container.clip_contents = true
-	container.position = Vector2((min_pos.x - _grid_origin.x) * cell_size, (min_pos.y - _grid_origin.y) * cell_size)
-	container.size = Vector2(bbox_w, bbox_h)
-	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	var rarity_color: Color = DesignTokens.on_dark(Constants.get_rarity_color(placed.item_data.rarity))
-	var fill_color: Color = DesignTokens.item_fill(rarity_color)
-	var border_color: Color = rarity_color
-
-	var cell_set: Dictionary = {}
+		top_left = top_left.min(cell)
+	var relative: Array[Vector2i] = []
 	for cell in cells:
-		cell_set[cell] = true
-
-	var bw: float = 2.0
-	for cell in cells:
-		var cx: float = float((cell.x - min_pos.x) * cell_size)
-		var cy: float = float((cell.y - min_pos.y) * cell_size)
-		var cs: float = float(cell_size)
-		var fill_rect := ColorRect.new()
-		fill_rect.position = Vector2(cx, cy)
-		fill_rect.size = Vector2(cs, cs)
-		fill_rect.color = fill_color
-		fill_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		container.add_child(fill_rect)
-		if not cell_set.has(cell + Vector2i(0, -1)):
-			var seg := ColorRect.new()
-			seg.position = Vector2(cx, cy)
-			seg.size = Vector2(cs, bw)
-			seg.color = border_color
-			seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			container.add_child(seg)
-		if not cell_set.has(cell + Vector2i(0, 1)):
-			var seg := ColorRect.new()
-			seg.position = Vector2(cx, cy + cs - bw)
-			seg.size = Vector2(cs, bw)
-			seg.color = border_color
-			seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			container.add_child(seg)
-		if not cell_set.has(cell + Vector2i(-1, 0)):
-			var seg := ColorRect.new()
-			seg.position = Vector2(cx, cy)
-			seg.size = Vector2(bw, cs)
-			seg.color = border_color
-			seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			container.add_child(seg)
-		if not cell_set.has(cell + Vector2i(1, 0)):
-			var seg := ColorRect.new()
-			seg.position = Vector2(cx + cs - bw, cy)
-			seg.size = Vector2(bw, cs)
-			seg.color = border_color
-			seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			container.add_child(seg)
-
-	# Icon fills the full bounding box, keeping aspect ratio centered
-	var tex_rect: TextureRect = TextureRect.new()
-	tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tex_rect.texture = placed.item_data.icon
-	tex_rect.size = Vector2(float(bbox_w), float(bbox_h))
-	tex_rect.position = Vector2.ZERO
-	tex_rect.pivot_offset = Vector2(float(bbox_w), float(bbox_h)) / 2.0
-	tex_rect.rotation = placed.rotation * PI / 2.0
-	tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	container.add_child(tex_rect)
-
-	_items_layer.add_child(container)
-	_item_visuals[placed] = container
+		relative.append(cell - top_left)
+	var visual: Control = _GridItem.new()
+	visual.position = _cell_position(top_left)
+	_items_layer.add_child(visual)
+	visual.setup(placed, relative, cell_size)
+	visual.modulate = _resting_tint(placed)
+	_item_visuals[placed] = visual
 
 
-# ---------------------------------------------------------------------------
-# Internal — Zone Borders
-# ---------------------------------------------------------------------------
-
-func _build_zone_borders(template: GridTemplate, all_positions: Array[Vector2i]) -> void:
-	for child in _cells_layer.get_children():
-		if child.name.begins_with("BorderPiece"):
-			child.queue_free()
-
-	var active_set: Dictionary = {}
-	var layout_set: Dictionary = {}
-	for pos in all_positions:
-		layout_set[pos] = true
-		if template.is_cell_active(pos):
-			active_set[pos] = true
-
-	# Outer border (all layout cells)
-	_place_border_sprites(layout_set, Color(0.5, 0.3, 0.2, 0.9), "BorderPieceOuter")
-	# Inner border (active cells)
-	_place_border_sprites(active_set, Color(0.9, 0.85, 0.7, 1.0), "BorderPieceInner")
+## Items the current filter hides are dimmed, not removed: they keep their cells.
+func _resting_tint(placed: GridInventory.PlacedItem) -> Color:
+	if _filter.is_valid() and not _filter.call(placed.item_data):
+		return _DIMMED
+	return Color.WHITE
 
 
-func _place_border_sprites(cell_set: Dictionary, tint: Color, prefix: String) -> void:
-	var edge_v_tex: Texture2D = InventoryTheme.get_edge_v_texture()
-	var edge_h_tex: Texture2D = InventoryTheme.get_edge_h_texture()
-	var corner_tex: Texture2D = InventoryTheme.get_corner_texture()
-	if not edge_v_tex or not edge_h_tex:
-		return
-
-	var cs: int = cell_size
-	var border_w: float = 4.0
-	var idx: int = 0
-
-	for pos_variant in cell_set:
-		var pos: Vector2i = pos_variant as Vector2i
-		var px: float = float((pos.x - _grid_origin.x) * cs)
-		var py: float = float((pos.y - _grid_origin.y) * cs)
-
-		if not cell_set.has(Vector2i(pos.x, pos.y - 1)):
-			_add_border_piece(edge_h_tex, Vector2(px, py - border_w), Vector2(cs, border_w), tint, prefix, idx)
-			idx += 1
-		if not cell_set.has(Vector2i(pos.x, pos.y + 1)):
-			_add_border_piece(edge_h_tex, Vector2(px, py + cs), Vector2(cs, border_w), tint, prefix, idx)
-			idx += 1
-		if not cell_set.has(Vector2i(pos.x - 1, pos.y)):
-			_add_border_piece(edge_v_tex, Vector2(px - border_w, py), Vector2(border_w, cs), tint, prefix, idx)
-			idx += 1
-		if not cell_set.has(Vector2i(pos.x + 1, pos.y)):
-			_add_border_piece(edge_v_tex, Vector2(px + cs, py), Vector2(border_w, cs), tint, prefix, idx)
-			idx += 1
-
-		if corner_tex:
-			var has_top: bool = not cell_set.has(Vector2i(pos.x, pos.y - 1))
-			var has_bottom: bool = not cell_set.has(Vector2i(pos.x, pos.y + 1))
-			var has_left: bool = not cell_set.has(Vector2i(pos.x - 1, pos.y))
-			var has_right: bool = not cell_set.has(Vector2i(pos.x + 1, pos.y))
-			if has_top and has_left:
-				_add_border_piece(corner_tex, Vector2(px - border_w, py - border_w), Vector2(border_w, border_w), tint, prefix, idx)
-				idx += 1
-			if has_top and has_right:
-				_add_border_piece(corner_tex, Vector2(px + cs, py - border_w), Vector2(border_w, border_w), tint, prefix, idx)
-				idx += 1
-			if has_bottom and has_left:
-				_add_border_piece(corner_tex, Vector2(px - border_w, py + cs), Vector2(border_w, border_w), tint, prefix, idx)
-				idx += 1
-			if has_bottom and has_right:
-				_add_border_piece(corner_tex, Vector2(px + cs, py + cs), Vector2(border_w, border_w), tint, prefix, idx)
-				idx += 1
-
-
-func _add_border_piece(tex: Texture2D, pos: Vector2, sz: Vector2, tint: Color, prefix: String, idx: int) -> void:
-	var piece := TextureRect.new()
-	piece.texture = tex
-	piece.position = pos
-	piece.size = sz
-	piece.stretch_mode = TextureRect.STRETCH_TILE
-	piece.modulate = tint
-	piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	piece.name = "%s_%d" % [prefix, idx]
-	_cells_layer.add_child(piece)
-	_cells_layer.move_child(piece, 0)
+func _cell_position(cell: Vector2i) -> Vector2:
+	return Vector2(cell - _grid_origin) * cell_size
 
 
 # ---------------------------------------------------------------------------
@@ -731,7 +642,7 @@ func _add_glow_for_item(item_cells: Array[Vector2i]) -> void:
 
 	# Shared animated color — all segments reference the same ColorRect array
 	var segments: Array[ColorRect] = []
-	var color_a := Color(0.85, 0.66, 0.34, 1.0)
+	var color_a := DesignTokens.FLAME_PALE
 
 	for pos in item_cells:
 		var px: float = float((pos.x - _grid_origin.x) * cs)
@@ -779,12 +690,12 @@ func _add_glow_for_item(item_cells: Array[Vector2i]) -> void:
 		var tween := container.create_tween().set_loops()
 		tween.tween_callback(func() -> void:
 			for seg in segments:
-				seg.color = Color(0.85, 0.66, 0.34, 1.0)
+				seg.color = DesignTokens.FLAME_PALE
 		)
 		tween.tween_interval(0.5)
 		tween.tween_callback(func() -> void:
 			for seg in segments:
-				seg.color = Color(0.69, 0.53, 0.27, 1.0)
+				seg.color = DesignTokens.FLAME
 		)
 		tween.tween_interval(0.5)
 
@@ -794,6 +705,23 @@ func _clear_glow_overlays() -> void:
 		if is_instance_valid(glow):
 			glow.queue_free()
 	_glow_overlays.clear()
+
+
+## A line that shoots from the item under the cursor to a linked one.
+func _add_link(from: GridInventory.PlacedItem, to: GridInventory.PlacedItem) -> void:
+	if not _item_visuals.has(from) or not _item_visuals.has(to):
+		return
+	var start: Vector2 = _item_visuals[from].position + _item_visuals[from].size / 2.0
+	var end: Vector2 = _item_visuals[to].position + _item_visuals[to].size / 2.0
+	for stroke in [[7.0, DesignTokens.FLAME], [2.5, DesignTokens.FLAME_PALE]]:
+		var line := Line2D.new()
+		line.width = stroke[0]
+		line.default_color = stroke[1]
+		line.points = PackedVector2Array([start, start])
+		_overlay_layer.add_child(line)
+		_glow_overlays.append(line)
+		line.create_tween().tween_method(
+			func(reached: Vector2) -> void: line.set_point_position(1, reached), start, end, 0.18)
 
 
 func _add_star_at_cell(cell_pos: Vector2i, color: Color) -> void:

@@ -11,6 +11,9 @@ var _hub: Node
 
 
 func before_each() -> void:
+	while TutorialManager.is_showing():  # left by the test of another scene
+		TutorialManager._dismiss()
+	get_tree().paused = false
 	GameManager.new_game()
 	SceneManager.clear_stack()
 	_hub = HubScene.instantiate()
@@ -107,6 +110,12 @@ func test_station_frees_the_cursor_for_its_screen() -> void:
 		await get_tree().process_frame
 	assert_ne(get_tree().current_scene, _hub, "the mission board replaced the hub")
 	get_tree().current_scene.queue_free()
+
+
+func test_party_camp_opens_the_game_menu() -> void:
+	_hub.use_station("party")
+	assert_true(_hub._game_menu.is_open())
+	_hub._game_menu._close()
 
 
 func test_game_menu_shortcut_releases_the_cursor() -> void:

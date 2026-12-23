@@ -37,6 +37,7 @@ var _drag_state: DragState = DragState.IDLE
 var _dragged_item: ItemData = null
 var _drag_source: DragSource = DragSource.NONE
 var _drag_source_pos: Vector2i = Vector2i.ZERO
+var _drag_source_placed: GridInventory.PlacedItem = null
 var _drag_rotation: int = 0
 var _drag_hover_pos: Vector2i = Vector2i(-1, -1)  ## Last grid cell hovered during drag
 var _drag_hover_panel: Control = null  ## Which grid panel is being hovered during drag
@@ -221,7 +222,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# Idle state — ESC exits the loot screen (with validation)
 	if event.is_action_pressed("escape"):
-		_on_continue()
+		if not _stash_panel.leave_search():
+			_on_continue()
 		get_viewport().set_input_as_handled()
 
 
@@ -358,6 +360,7 @@ func _start_drag_from_loot_grid(placed: GridInventory.PlacedItem, clicked_pos: V
 	_dragged_item = placed.item_data
 	_drag_source = DragSource.LOOT_GRID
 	_drag_source_pos = placed.grid_position
+	_drag_source_placed = placed
 	_drag_rotation = placed.rotation
 	_drag_state = DragState.DRAGGING
 
@@ -382,6 +385,7 @@ func _start_drag_from_player_grid(placed: GridInventory.PlacedItem, clicked_pos:
 	_dragged_item = placed.item_data
 	_drag_source = DragSource.PLAYER_GRID
 	_drag_source_pos = placed.grid_position
+	_drag_source_placed = placed
 	_drag_rotation = placed.rotation
 	_drag_state = DragState.DRAGGING
 
@@ -553,11 +557,12 @@ func _cancel_drag() -> void:
 	if _drag_source == DragSource.PLAYER_GRID:
 		var inv: GridInventory = _grid_inventories.get(_current_character_id)
 		if inv:
-			inv.place_item(_dragged_item, _drag_source_pos, _drag_rotation)
+			inv.restore_item(_drag_source_placed)
 			_grid_panel.refresh()
 	elif _drag_source == DragSource.LOOT_GRID:
-		var restored: GridInventory.PlacedItem = _loot_inventory.place_item(_dragged_item, _drag_source_pos, _drag_rotation)
-		if restored and _dragged_was_inventory_item:
+		var restored: GridInventory.PlacedItem = _drag_source_placed
+		_loot_inventory.restore_item(restored)
+		if _dragged_was_inventory_item:
 			_inventory_items_on_loot_grid[restored] = true
 		_loot_grid_panel.refresh()
 	elif _drag_source == DragSource.STASH:
@@ -917,6 +922,9 @@ func _on_loot_consumable_use(placed: GridInventory.PlacedItem) -> void:
 
 
 func _on_stash_item_use_requested(item: ItemData, index: int) -> void:
+	if _drag_state == DragState.DRAGGING:  # right click turns the item in hand
+		_rotate_dragged_item()
+		return
 	# Blueprints are used instantly
 	if item.item_type == Enums.ItemType.BLUEPRINT:
 		_use_blueprint(item)
@@ -981,6 +989,8 @@ func _show_target_selection_popup() -> void:
 		if current_hp <= 0:
 			btn.disabled = true
 			btn.text += " [DEAD]"
+		elif current_hp >= max_hp:
+			btn.disabled = true
 		btn.pressed.connect(_on_target_selected.bind(char_id))
 		vbox.add_child(btn)
 
@@ -1017,29 +1027,22 @@ func _on_target_selected(character_id: String) -> void:
 	if not item or not item.use_skill:
 		return
 
-	var skill: SkillData = item.use_skill
-	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
-	var target_max_hp: int = GameManager.party.get_max_hp(character_id, tree)
-
-	var heal: int = DamageCalculator.calculate_healing(
-		skill.heal_amount,
-		skill.heal_percent,
-		target_max_hp
-	)
-
-	GameManager.party.heal_character(character_id, heal, 0, tree)
+	var result: Dictionary = ItemUse.use_on(item, character_id)
+	if not result["used"]:
+		EventBus.show_message.emit(result["message"])
+		return
 
 	if is_stash_consumable:
 		GameManager.party.stash.remove_at(stash_index)
 		_stash_panel.refresh(GameManager.party.stash)
 		EventBus.stash_changed.emit()
-		DebugLogger.log_info("Used %s on %s from stash, healed %d HP" % [item.display_name, character_id, heal], "Loot")
+		DebugLogger.log_info("Used %s from stash: %s" % [item.display_name, result["message"]], "Loot")
 	else:
 		_inventory_items_on_loot_grid.erase(placed)
 		_loot_inventory.remove_item(placed)
 		_loot_grid_panel.refresh()
 		_update_loot_count()
-		DebugLogger.log_info("Used %s on %s, healed %d HP" % [item.display_name, character_id, heal], "Loot")
+		DebugLogger.log_info("Used %s: %s" % [item.display_name, result["message"]], "Loot")
 
 
 func _on_target_popup_hidden() -> void:

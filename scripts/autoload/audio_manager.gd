@@ -343,7 +343,7 @@ func play_music_for_scene(scene_name: String) -> void:
 			play_music("town_shop")
 		"PassiveTree", "CraftingUI":
 			play_music("menu")
-		"CharacterHub", "Squad", "CharacterStats", "CharacterSkills", "BackpackEditor":
+		"Squad", "CharacterSkills", "BackpackEditor":
 			play_music("menu")
 		"Loot":
 			pass  # Keep current music (victory or battle)

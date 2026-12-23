@@ -20,6 +20,8 @@ var _is_transitioning: bool = false
 var _pending_request: Dictionary = {}  ## {type, path, data}
 
 func _ready() -> void:
+	# A screen may pause the game as it opens (tutorial): the fade still ends.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Create a persistent overlay for fade transitions
 	_transition_overlay = ColorRect.new()
 	_transition_overlay.color = Color.BLACK

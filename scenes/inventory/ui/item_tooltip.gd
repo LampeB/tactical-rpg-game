@@ -2,6 +2,8 @@ extends PanelContainer
 ## Tooltip popup showing item details on hover.
 
 const FONT_SIZE := 15  ## Font size used for all dynamically-created labels in the tooltip
+const _BARE_FONT_SIZE := 22
+const _BARE_ICON_SIZE := 132
 const _DEFAULT_BG := DesignTokens.SURFACE
 const _DEFAULT_BORDER := DesignTokens.LINE
 
@@ -13,9 +15,18 @@ var embedded: bool = false:
 		if value:
 			remove_theme_stylebox_override("panel")
 
+## Embedded on the camp (game menu): no panel, larger lettering.
+var bare: bool = false:
+	set(value):
+		bare = value
+		if value:
+			_dress_for_camp()
+
 ## When true, hide_tooltip() is ignored — tooltip stays locked on current item.
 var locked: bool = false
 
+var _refusing: bool = false  ## the description tells why the item cannot go there
+var _rule: CubeBrush = null  ## under the name, on the camp
 ## Track currently shown item to avoid redundant rebuilds (prevents flicker).
 var _current_item = null
 var _current_placed = null
@@ -57,19 +68,22 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 		return
 	# Skip rebuild if already showing the same item (prevents flicker)
 	if _current_item == item and _current_placed == placed and visible:
+		_hide_merge()
+		if _refusing:
+			_show_description(item)
 		return
 	_current_item = item
 	_current_placed = placed
 
 	# Hide merge section — will be shown by show_merge_preview() if needed
-	_merge_separator.visible = false
-	_merge_section.visible = false
-	_merge_shown_for = null
+	_hide_merge()
 
 	_show_header()
 	# A floating tooltip sits next to the item: only the fixed panel shows it.
 	_icon.texture = item.icon
-	_icon.visible = embedded and item.icon != null
+	_icon.visible = embedded and ItemArt.has_picture(item)
+	if bare:
+		_play_reveal()
 
 	# Name with rarity color
 	_name_label.text = item.display_name
@@ -101,19 +115,19 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 		if mod is StatModifier:
 			var label: Label = Label.new()
 			label.text = mod.get_description()
-			UIThemes.set_font_size(label, FONT_SIZE)
+			UIThemes.set_font_size(label, _text_size())
 			_stats_container.add_child(label)
 
 	if item.base_power > 0:
 		var phys_label: Label = Label.new()
 		phys_label.text = "Physical Power: %d" % item.base_power
-		UIThemes.set_font_size(phys_label, FONT_SIZE)
+		UIThemes.set_font_size(phys_label, _text_size())
 		_stats_container.add_child(phys_label)
 
 	if item.magical_power > 0:
 		var mag_label: Label = Label.new()
 		mag_label.text = "Magical Power: %d" % item.magical_power
-		UIThemes.set_font_size(mag_label, FONT_SIZE)
+		UIThemes.set_font_size(mag_label, _text_size())
 		_stats_container.add_child(mag_label)
 
 	# Modifier bonuses (for gems, show what they grant; for tools, show active gem bonuses)
@@ -235,8 +249,7 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 	_build_comparison(item, placed, grid_inv)
 
 	# Description
-	_description_label.text = item.description
-	_description_label.visible = not item.description.is_empty()
+	_show_description(item)
 
 	# Position near mouse, clamped to viewport
 	_position_at(screen_pos)
@@ -249,10 +262,9 @@ func show_merge_preview(current_item: ItemData, stash: Array, screen_pos: Vector
 	# Dedup — avoid rebuilding every frame while hovering the same match
 	if _merge_shown_for == current_item and _merge_section.visible:
 		return
-	_merge_shown_for = current_item
-
 	# Populate the main item section (resets merge section via show_for_item rebuild)
 	show_for_item(current_item, null, null, screen_pos)
+	_merge_shown_for = current_item
 
 	# Build upgraded item data
 	var upgraded: ItemData = ItemUpgradeSystem.create_upgraded_item(current_item)
@@ -308,7 +320,7 @@ func _add_merge_delta(stat_name: String, current_value: float, upgraded_value: f
 	var lbl := Label.new()
 	var color: Color = COLOR_UPGRADE if delta > 0.0 else COLOR_DOWNGRADE
 	lbl.text = "%s: %.0f (%+.0f)" % [stat_name, upgraded_value, delta]
-	UIThemes.set_font_size(lbl, FONT_SIZE)
+	UIThemes.set_font_size(lbl, _text_size())
 	lbl.add_theme_color_override("font_color", color)
 	_merge_stats.add_child(lbl)
 
@@ -364,6 +376,8 @@ func show_empty_state() -> void:
 	_current_placed = null
 	$Scroll/Margin/VBox/Header.visible = false
 	$Scroll/Margin/VBox/HSeparator.visible = false
+	if _rule:
+		_rule.visible = false
 	_clear_container(_stats_container)
 	_clear_container(_comparison_container)
 	_modifier_section.visible = false
@@ -381,6 +395,65 @@ func show_empty_state() -> void:
 func _show_header() -> void:
 	$Scroll/Margin/VBox/Header.visible = true
 	$Scroll/Margin/VBox/HSeparator.visible = true
+	if _rule:
+		_rule.visible = true
+
+
+func _text_size() -> int:
+	return _BARE_FONT_SIZE if bare else FONT_SIZE
+
+
+func _dress_for_camp() -> void:
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var lettering := Theme.new()
+	lettering.default_font = CampKit.READING
+	lettering.set_font("font", "Label", CampKit.READING)
+	theme = lettering
+	_name_label.add_theme_font_override("font", CampKit.TITLE)
+	UIThemes.set_font_size(_name_label, 44)
+	for label in [_rarity_label, _type_label, _price_label, _description_label]:
+		UIThemes.set_font_size(label, _BARE_FONT_SIZE)
+	_icon.custom_minimum_size = Vector2.ONE * _BARE_ICON_SIZE
+	_rule = CubeBrush.new()
+	_rule.step = 6.0
+	_rule.custom_minimum_size = Vector2(0, 12)
+	var line: Control = $Scroll/Margin/VBox/HSeparator
+	line.add_sibling(_rule)
+	line.modulate.a = 0.0
+
+
+## The picture lands turning and the stroke under the name is painted again.
+func _play_reveal() -> void:
+	_rule.painted = 0.0
+	_rule.paint(0.4)
+	_icon.rotation = 0.35
+	CampKit.pop(_icon, 1.35, 0.25)
+	_icon.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT) \
+		.tween_property(_icon, "rotation", 0.06, 0.25)
+
+
+func _show_description(item: ItemData) -> void:
+	_refusing = false
+	_description_label.text = item.description
+	_description_label.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
+	_description_label.visible = not item.description.is_empty()
+
+
+func _hide_merge() -> void:
+	_merge_separator.visible = false
+	_merge_section.visible = false
+	_merge_shown_for = null
+
+
+## Says why the dragged item cannot go where the cursor is.
+func show_refusal(item: ItemData, reason: String) -> void:
+	if locked or (_refusing and _current_item == item and _description_label.text == reason):
+		return
+	show_for_item(item)
+	_refusing = true
+	_description_label.text = reason
+	_description_label.add_theme_color_override("font_color", DesignTokens.LOSS)
+	_description_label.visible = true
 
 
 func _position_at(_screen_pos: Vector2) -> void:
@@ -406,7 +479,7 @@ func _clear_container(container: VBoxContainer) -> void:
 func _add_header_label(text: String, color: Color) -> void:
 	var label: Label = Label.new()
 	label.text = text
-	UIThemes.set_font_size(label, FONT_SIZE)
+	UIThemes.set_font_size(label, _text_size())
 	label.add_theme_color_override("font_color", DesignTokens.on_dark(color))
 	_modifier_list.add_child(label)
 
@@ -414,7 +487,7 @@ func _add_header_label(text: String, color: Color) -> void:
 func _add_modifier_label(text: String, color: Color) -> void:
 	var label: Label = Label.new()
 	label.text = text
-	UIThemes.set_font_size(label, FONT_SIZE)
+	UIThemes.set_font_size(label, _text_size())
 	label.add_theme_color_override("font_color", DesignTokens.on_dark(color))
 	_modifier_list.add_child(label)
 
@@ -531,7 +604,7 @@ func _add_comparison_vs(hovered_item: ItemData, equipped_item: ItemData, hand: S
 		header_text = "vs. Empty Slot:"
 	var header := Label.new()
 	header.text = header_text
-	UIThemes.set_font_size(header, FONT_SIZE)
+	UIThemes.set_font_size(header, _text_size())
 	header.add_theme_color_override("font_color", DesignTokens.on_dark(COLOR_COMPARISON_HEADER))
 	_comparison_container.add_child(header)
 
@@ -559,7 +632,7 @@ func _add_comparison_vs(hovered_item: ItemData, equipped_item: ItemData, hand: S
 
 		var lbl := Label.new()
 		lbl.text = value_str
-		UIThemes.set_font_size(lbl, FONT_SIZE)
+		UIThemes.set_font_size(lbl, _text_size())
 		lbl.add_theme_color_override("font_color", color)
 		_comparison_container.add_child(lbl)
 

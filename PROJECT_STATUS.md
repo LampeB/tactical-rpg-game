@@ -92,14 +92,13 @@ started on 2026-12-21 with the mission loop.
   combat: the shot changes while browsing the menu, choosing a target and
   during attacks; heroes take a ready stance for the hovered action
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera.
-- One interface style, dark oak, on every screen
-  ([ui-style.md](docs/ui-style.md)): the Esc menu (stats inside the
-  inventory) and the mission board (briefing included) have their new layout;
-  the other screens have the new colours and frames only.
+- Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
+  camp, with a new inventory page; the mission board (briefing included) has
+  its dark oak layout; the other screens have the dark oak colours and frames.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 513 tests, all passing (2026-12-23).
+- GUT: the runner reports 551 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
@@ -131,17 +130,20 @@ Order agreed on 2026-12-21
       the mission board, shops and NPCs. Checked in the editor by Thomas on
       2026-12-23: roofs now stay inside houses and the camera comes closer
       there; that change is not yet re-checked.
-- [ ] Interfaces redone in the dark oak style
-      ([decision](docs/decisions/2026-12-23-dark-oak-ui.md)): Esc menu and
-      mission board done (2026-12-23); then shop, forge and loot; the other
-      menus; the combat and dungeon HUD.
+- [ ] Interfaces redone as the party's camp
+      ([decision](docs/decisions/2026-12-23-camp-ui.md)): Esc menu and
+      inventory done (2026-12-23); then spells and their recipes; missions,
+      contracts and map; shop and forge; loot; the other pages; the combat and
+      dungeon HUD. The others keep the dark oak style meanwhile.
 
 ## Known gaps
 
 - The passive tree's top bar (Back, title, gold) is above the top of the screen
   at 1920x1080 with 3 heroes, as before the oak style: fix with the other menus.
-- Many item icons are still empty brown templates (cloth and plate armour,
-  rings, axes, recipes...): the item shows as a plain square.
+- 79 of the 142 item pictures are still to be drawn (cloth and plate armour,
+  rings, axes, recipes...): the item shows its name instead.
+- The heroes at the camp wear stand-in clothes made of blocks.
+- The glossary is empty.
 - The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and

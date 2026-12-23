@@ -2,6 +2,10 @@ extends PanelContainer
 ## Scrollable list of items in the party's shared stash.
 
 signal item_clicked(item: ItemData, index: int)
+## Second click of a double click. When nothing listens it is a normal click.
+signal item_double_clicked(item: ItemData, index: int)
+## The type buttons or the search changed: matches() answers differently.
+signal filter_changed()
 signal item_hovered(item: ItemData, global_pos: Vector2)
 signal item_exited()
 signal item_use_requested(item: ItemData, index: int)
@@ -10,12 +14,29 @@ signal background_clicked()
 
 const StashSlotScene: PackedScene = preload("res://scenes/inventory/ui/stash_slot.tscn")
 
+## Filter words, in order. The item types with none (blueprints) always show.
+const _FILTERS: Array[Array] = [
+	["Weapons", Enums.ItemType.ACTIVE_TOOL],
+	["Gear", Enums.ItemType.PASSIVE_GEAR],
+	["Gems", Enums.ItemType.MODIFIER],
+	["Items", Enums.ItemType.CONSUMABLE],
+	["Materials", Enums.ItemType.MATERIAL],
+]
+const _SORTS: Array[Array] = [["Name", SortKey.NAME], ["Type", SortKey.TYPE], ["Rarity", SortKey.RARITY]]
+
 enum SortKey { NONE, NAME, TYPE, RARITY }
 
 ## Session-persistent sort state shared across all StashPanel instances.
 static var _sort_primary: SortKey = SortKey.NONE
 static var _sort_ascending: bool = true
 
+## No panel of its own: the list lies on the camp (game menu).
+@export var bare: bool = false
+
+var _search: String = ""
+var _type_buttons: Dictionary = {}  ## ItemType -> BrushButton
+var _sort_buttons: Dictionary = {}  ## SortKey -> BrushButton
+var _all_button: BrushButton
 var _slots: Array = []
 var _drop_highlighted: bool = false
 var _label_prefix: String = "Stash"
@@ -32,40 +53,87 @@ var _filter_active: Dictionary = {
 	Enums.ItemType.MATERIAL: true,
 }
 
-@onready var _count_label: Label = $VBox/StashLabel
+@onready var _name_label: Label = $VBox/Header/StashLabel
+@onready var _count_label: Label = $VBox/Header/CountLabel
+@onready var _find: LineEdit = $VBox/Header/Find
+@onready var _filter_row: HFlowContainer = $VBox/Filters
+@onready var _sort_row: HFlowContainer = $VBox/Sorts
 @onready var _item_list: HFlowContainer = $VBox/ScrollContainer/ItemList
-@onready var _tools_btn: Button = $VBox/FilterGrid/ToolsBtn
-@onready var _gear_btn: Button = $VBox/FilterGrid/GearBtn
-@onready var _mods_btn: Button = $VBox/FilterGrid/ModsBtn
-@onready var _cons_btn: Button = $VBox/FilterGrid/ConsBtn
-@onready var _mat_btn: Button = $VBox/FilterGrid/MatBtn
-@onready var _all_btn: Button = $VBox/FilterGrid/AllBtn
-@onready var _name_sort_btn: Button = $VBox/SortBar/NameSortBtn
-@onready var _type_sort_btn: Button = $VBox/SortBar/TypeSortBtn
-@onready var _rarity_sort_btn: Button = $VBox/SortBar/RaritySortBtn
 
 
 func _ready() -> void:
-	# Connect filter button signals (left-click solos via pressed, right-click toggles via gui_input)
-	_tools_btn.pressed.connect(_on_filter_solo.bind(Enums.ItemType.ACTIVE_TOOL))
-	_gear_btn.pressed.connect(_on_filter_solo.bind(Enums.ItemType.PASSIVE_GEAR))
-	_mods_btn.pressed.connect(_on_filter_solo.bind(Enums.ItemType.MODIFIER))
-	_cons_btn.pressed.connect(_on_filter_solo.bind(Enums.ItemType.CONSUMABLE))
-	_mat_btn.pressed.connect(_on_filter_solo.bind(Enums.ItemType.MATERIAL))
-	_tools_btn.gui_input.connect(_on_filter_input.bind(Enums.ItemType.ACTIVE_TOOL, _tools_btn))
-	_gear_btn.gui_input.connect(_on_filter_input.bind(Enums.ItemType.PASSIVE_GEAR, _gear_btn))
-	_mods_btn.gui_input.connect(_on_filter_input.bind(Enums.ItemType.MODIFIER, _mods_btn))
-	_cons_btn.gui_input.connect(_on_filter_input.bind(Enums.ItemType.CONSUMABLE, _cons_btn))
-	_mat_btn.gui_input.connect(_on_filter_input.bind(Enums.ItemType.MATERIAL, _mat_btn))
-	_all_btn.pressed.connect(_on_all_pressed)
+	if bare:
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_name_label.add_theme_font_override("font", CampKit.TITLE)
+	UIThemes.style_label(_name_label, 40 if bare else 30, DesignTokens.BONE)
+	UIThemes.style_label(_count_label, 22 if bare else 18, DesignTokens.BONE_DIM)
+	_count_label.add_theme_font_override("font", CampKit.READING)
+	_find.text_changed.connect(_on_search_changed)
+	_find.text_submitted.connect(func(_text: String) -> void: _find.release_focus())
+	_build_buttons()
 	_sync_filter_buttons()
-	UIThemes.set_font_size(_count_label, 22)
-
-	# Connect sort button signals
-	_name_sort_btn.pressed.connect(_on_sort_pressed.bind(SortKey.NAME))
-	_type_sort_btn.pressed.connect(_on_sort_pressed.bind(SortKey.TYPE))
-	_rarity_sort_btn.pressed.connect(_on_sort_pressed.bind(SortKey.RARITY))
 	_update_sort_button_states()
+
+
+func _build_buttons() -> void:
+	_all_button = BrushButton.new("All")
+	_all_button.pressed.connect(_on_all_pressed)
+	_filter_row.add_child(_all_button)
+	for i in range(_FILTERS.size()):
+		var type: Enums.ItemType = _FILTERS[i][1]
+		var button := BrushButton.new(_FILTERS[i][0])
+		button.tooltip_text = "Right click: add or remove"
+		button.pressed.connect(_on_filter_solo.bind(type))
+		button.gui_input.connect(_on_filter_input.bind(type, button))
+		_filter_row.add_child(button)
+		_type_buttons[type] = button
+	_sort_row.add_child(CampKit.label("Sort", 18, DesignTokens.BONE_DIM))
+	for i in range(_SORTS.size()):
+		var key: SortKey = _SORTS[i][1]
+		var button := BrushButton.new(_SORTS[i][0], 18)
+		button.pressed.connect(_on_sort_pressed.bind(key))
+		_sort_row.add_child(button)
+		_sort_buttons[key] = button
+
+
+## True when the filters show this item.
+func matches(item: ItemData) -> bool:
+	if not _filter_active.get(item.item_type, true):
+		return false
+	return _search.is_empty() or item.display_name.containsn(_search)
+
+
+func focus_search() -> void:
+	_find.grab_focus()
+	_find.select_all()
+
+
+## A click elsewhere gives the keys back to the screen, and keeps the search.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and _find.has_focus() \
+			and not _find.get_global_rect().has_point(event.position):
+		_find.release_focus()
+
+
+## Leaves the search, and empties it. False when there was nothing to leave.
+func leave_search() -> bool:
+	if not _find.has_focus() and _search.is_empty():
+		return false
+	_find.release_focus()
+	_find.clear()
+	_on_search_changed("")
+	return true
+
+
+func _on_search_changed(text: String) -> void:
+	_search = text.strip_edges()
+	_apply_filters()
+
+
+func _apply_filters() -> void:
+	_sync_filter_buttons()
+	refresh(_cached_stash, _cached_returnable)
+	filter_changed.emit()
 
 
 func refresh(stash: Array, returnable_indices: Dictionary = {}) -> void:
@@ -85,7 +153,7 @@ func refresh(stash: Array, returnable_indices: Dictionary = {}) -> void:
 	var indexed: Array = []
 	for i in range(stash.size()):
 		var item: ItemData = stash[i]
-		if not _filter_active.get(item.item_type, true):
+		if not matches(item):
 			continue
 		indexed.append({"item": item, "index": i})
 
@@ -103,6 +171,8 @@ func refresh(stash: Array, returnable_indices: Dictionary = {}) -> void:
 		_item_list.add_child(slot)
 		slot.setup(item, original_index, is_returnable)
 		slot.clicked.connect(_on_slot_clicked.bind(item))
+		if item_double_clicked.has_connections():
+			slot.double_clicked.connect(func(at: int) -> void: item_double_clicked.emit(item, at))
 		slot.hovered.connect(func(it: ItemData, pos: Vector2) -> void: item_hovered.emit(it, pos))
 		slot.exited.connect(func() -> void: item_exited.emit())
 		slot.use_requested.connect(_on_slot_use_requested.bind(item))
@@ -137,12 +207,14 @@ func highlight_drop_target(highlighted: bool) -> void:
 			style = (base as StyleBoxFlat).duplicate() as StyleBoxFlat
 		else:
 			style = StyleBoxFlat.new()
-			style.bg_color = DesignTokens.SURFACE
+			style.bg_color = Color.TRANSPARENT
 			for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 				style.set_content_margin(side, base.get_margin(side))
 		style.border_color = DesignTokens.MOSS
 		style.set_border_width_all(2)
 		add_theme_stylebox_override("panel", style)
+	elif bare:
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	else:
 		remove_theme_stylebox_override("panel")
 
@@ -181,26 +253,15 @@ func set_label_prefix(prefix: String, show_max: bool = true) -> void:
 	_show_max = show_max
 
 
-func _update_count_label(visible_count: int, total_count: int = -1) -> void:
-	if _count_label:
-		if total_count < 0:
-			total_count = visible_count
-
-		if _show_max:
-			if visible_count < total_count:
-				_count_label.text = "%s (%d/%d showing %d)" % [_label_prefix, total_count, Constants.MAX_STASH_SLOTS, visible_count]
-			else:
-				_count_label.text = "%s (%d/%d)" % [_label_prefix, total_count, Constants.MAX_STASH_SLOTS]
-		else:
-			if visible_count < total_count:
-				_count_label.text = "%s (%d showing %d)" % [_label_prefix, total_count, visible_count]
-			else:
-				_count_label.text = "%s (%d)" % [_label_prefix, total_count]
-
-		if _show_max and total_count >= Constants.MAX_STASH_SLOTS:
-			_count_label.add_theme_color_override("font_color", Constants.COLOR_DAMAGE)
-		else:
-			_count_label.remove_theme_color_override("font_color")
+func _update_count_label(visible_count: int, total_count: int) -> void:
+	_name_label.text = _label_prefix
+	_count_label.text = "%d / %d" % [total_count, Constants.MAX_STASH_SLOTS] if _show_max \
+		else str(total_count)
+	if visible_count < total_count:
+		_count_label.text += "  (%d shown)" % visible_count
+	var full: bool = _show_max and total_count >= Constants.MAX_STASH_SLOTS
+	_count_label.add_theme_color_override("font_color",
+		DesignTokens.LOSS if full else DesignTokens.BONE_DIM)
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -218,14 +279,12 @@ func _on_sort_pressed(key: SortKey) -> void:
 
 
 func _update_sort_button_states() -> void:
-	_name_sort_btn.set_pressed_no_signal(_sort_primary == SortKey.NAME)
-	_type_sort_btn.set_pressed_no_signal(_sort_primary == SortKey.TYPE)
-	_rarity_sort_btn.set_pressed_no_signal(_sort_primary == SortKey.RARITY)
-
 	var arrow: String = " ▲" if _sort_ascending else " ▼"
-	_name_sort_btn.text = "Name" + (arrow if _sort_primary == SortKey.NAME else "")
-	_type_sort_btn.text = "Type" + (arrow if _sort_primary == SortKey.TYPE else "")
-	_rarity_sort_btn.text = "Rarity" + (arrow if _sort_primary == SortKey.RARITY else "")
+	for i in range(_SORTS.size()):
+		var key: SortKey = _SORTS[i][1]
+		var lit: bool = _sort_primary == key
+		_sort_buttons[key].light(lit)
+		_sort_buttons[key].text = _SORTS[i][0] + (arrow if lit else "")
 
 
 func _compare_items(a: Dictionary, b: Dictionary) -> bool:
@@ -270,8 +329,7 @@ func _on_filter_solo(item_type: Enums.ItemType) -> void:
 	# Left click: solo this filter
 	for type in _filter_active.keys():
 		_filter_active[type] = (type == item_type)
-	_sync_filter_buttons()
-	refresh(_cached_stash, _cached_returnable)
+	_apply_filters()
 
 
 func _on_filter_input(event: InputEvent, item_type: Enums.ItemType, btn: Button) -> void:
@@ -288,8 +346,7 @@ func _on_filter_input(event: InputEvent, item_type: Enums.ItemType, btn: Button)
 		if active_count <= 1:
 			return
 	_filter_active[item_type] = new_state
-	_sync_filter_buttons()
-	refresh(_cached_stash, _cached_returnable)
+	_apply_filters()
 	btn.accept_event()
 
 
@@ -297,23 +354,15 @@ func _on_all_pressed() -> void:
 	# Activate all filters
 	for type in _filter_active.keys():
 		_filter_active[type] = true
-	_sync_filter_buttons()
-	refresh(_cached_stash, _cached_returnable)
+	_apply_filters()
 
 
 func _sync_filter_buttons() -> void:
 	## With every type shown, only "all" is lit; otherwise the shown types are.
 	var all_active: bool = not _filter_active.values().has(false)
-	_all_btn.set_pressed_no_signal(all_active)
-	var buttons: Dictionary = {
-		Enums.ItemType.ACTIVE_TOOL: _tools_btn,
-		Enums.ItemType.PASSIVE_GEAR: _gear_btn,
-		Enums.ItemType.MODIFIER: _mods_btn,
-		Enums.ItemType.CONSUMABLE: _cons_btn,
-		Enums.ItemType.MATERIAL: _mat_btn,
-	}
-	for type in buttons:
-		buttons[type].set_pressed_no_signal(_filter_active[type] and not all_active)
+	_all_button.light(all_active)
+	for type in _type_buttons:
+		_type_buttons[type].light(_filter_active[type] and not all_active)
 
 
 # ════════════════════════════════════════════════════════════════════════════

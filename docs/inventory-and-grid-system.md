@@ -15,7 +15,7 @@ but not jewelry) based on reach patterns.
 - `scripts/systems/inventory/grid_inventory.gd` — item placement state
 - `scripts/systems/inventory/tool_modifier_state.gd` — gem adjacency bonuses
 - Undo: handled inside each screen (`scenes/shop/shop_ui.gd`, `scenes/loot/loot.gd`, `scenes/crafting/crafting_ui.gd`), no shared undo system
-- `scenes/inventory/ui/grid_panel.gd` — grid UI rendering (dynamic cell sizing, from 25 px up to `max_cell_size`: 45 by default, 74 in the Esc menu, centred via `_grid_origin`)
+- `scenes/inventory/ui/grid_panel.gd` — grid UI rendering (dynamic cell sizing, from 25 px up to `max_cell_size`: 45 by default, 100 in the game menu, centred via `_grid_origin`)
 - `scenes/inventory/ui/grid_cell.gd` — individual cell with state-driven coloring
 - `scenes/inventory/ui/drag_preview.gd` — floating ghost preview during drag (syncs `cell_size` from the grid)
 
@@ -106,7 +106,8 @@ Example: L-shape = `[(0,0), (0,1), (0,2), (1,2)]`
 - Cells are normalized to non-negative coordinates after rotation
 - **Reach patterns always rotate through all 4 orientations**, independent of
   `rotation_states` (so 1×1 gems can still rotate their reach)
-- **Rotation keybind**: right-click during drag (ESC cancels the drag)
+- **Rotation keybind**: R or right-click during drag (ESC cancels the drag); all
+  the controls: [game menu](scene-management-and-ui.md#inventory-controls)
 - The rotation preview updates immediately without requiring mouse movement
 - **Click-relative drag anchor**: `DragPreview` has an `_anchor_cell: Vector2i`
   property. When picking up an item by clicking a specific cell, the cursor
@@ -118,11 +119,17 @@ Example: L-shape = `[(0,0), (0,1), (0,2), (1,2)]`
   normalize as `ItemShape.get_rotated_cells()`. `get_center_cell_offset()`
   returns `_anchor_cell` so all grid handlers use the anchor for
   placement/hover checks.
-- **Item tooltip**: anchored to the right-center of the screen (fixed
-  position, does not follow the cursor). It stays visible while dragging the
-  hovered item.
+- **Using an item** (right click): a potion heals the hero on screen and is
+  kept when they are not hurt; a blueprint is learned once. The loot screen
+  asks which hero to heal.
+- **Item details**: at the top right of the page (fixed). While dragging they
+  tell why the item cannot go where the cursor is, and the hero's stats show
+  what it would change (computed on a copy of the backpack).
 
 ### Single-item swap
+
+Loot, shop and crafting screens. The inventory page instead sends every item
+in the way to the stash, however many they are.
 
 When placement fails because **exactly one item** blocks the target cells:
 

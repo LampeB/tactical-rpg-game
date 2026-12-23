@@ -1,0 +1,54 @@
+class_name BrushButton
+extends Button
+## A word on the camp background, painted over by a brush stroke when it is
+## pressed (toggle) and lit when hovered. Used for filters and small choices.
+
+const _MARGIN := Vector2(6, 1)
+
+var brush: CubeBrush
+
+
+func _init(label_text: String = "", font_size: int = 20) -> void:
+	text = label_text
+	toggle_mode = true
+	focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		add_theme_stylebox_override(state, _padding())
+	add_theme_font_override("font", CampKit.small_font())
+	UIThemes.style_button(self, font_size, DesignTokens.BONE_DIM)
+	add_theme_color_override("font_hover_color", DesignTokens.FLAME_SOFT)
+	add_theme_color_override("font_pressed_color", DesignTokens.BONE)
+	add_theme_color_override("font_hover_pressed_color", DesignTokens.BONE)
+	brush = CubeBrush.new()
+	brush.step = 7.0
+	brush.show_behind_parent = true
+	add_child(brush)
+	toggled.connect(_on_toggled)
+	resized.connect(_fit_brush)
+
+
+## set_pressed_no_signal() that also moves the brush.
+func light(on: bool) -> void:
+	set_pressed_no_signal(on)
+	_on_toggled(on)
+
+
+func _padding() -> StyleBoxEmpty:
+	var box := StyleBoxEmpty.new()
+	box.content_margin_left = _MARGIN.x
+	box.content_margin_right = _MARGIN.x
+	box.content_margin_top = _MARGIN.y
+	box.content_margin_bottom = _MARGIN.y
+	return box
+
+
+func _fit_brush() -> void:
+	brush.position = Vector2(-4, 0)
+	brush.size = Vector2(size.x - 6, size.y)
+
+
+func _on_toggled(on: bool) -> void:
+	if on:
+		brush.paint()
+	else:
+		brush.wipe()

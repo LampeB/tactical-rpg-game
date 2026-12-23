@@ -1,0 +1,348 @@
+class_name CampStage
+extends SubViewportContainer
+## The party's camp at night, in 3D, behind the game menu: the heroes around
+## the fire and a camera that goes to the one whose page is open.
+
+const _Outfit := preload("res://scenes/ui/camp/camp_outfit.gd")
+const _Hero := preload("res://scenes/ui/camp/camp_hero.gd")
+const _MODELS := "res://assets/voxelgen/%s.glb"
+
+## Camera shots: [position, point looked at, field of view].
+const WIDE := "wide"
+const FAR := "far"
+const _SHOTS := {
+	FAR: [Vector3(-0.6, 2.6, 8.2), Vector3(-1.5, 1.1, 0), 40.0],
+	WIDE: [Vector3(-0.75, 1.3, 5.0), Vector3(-0.95, 0.95, 0), 42.0],
+	"warrior": [Vector3(-0.62, 1.4, 2.75), Vector3(-0.44, 1.17, 0), 38.0],
+	"mage": [Vector3(1.12, 1.1, 0.42), Vector3(1.1, 0.86, -1.35), 45.0],
+	"rogue": [Vector3(2.3, 1.35, 2.35), Vector3(2.32, 1.02, 0.15), 38.0],
+}
+## Where each hero stays: [position, turn in degrees, seat height, key light].
+const _PLACES := {
+	"warrior": [Vector3(-1.25, 0, -0.15), 28.0, 0.0, 0.8],
+	"mage": [Vector3(0.45, 0, -1.35), -4.0, 0.47, 0.8],
+	"rogue": [Vector3(1.6, 0, 0.15), -10.0, 0.0, 3.4],
+}
+const _SPARE_PLACE := [Vector3(-2.3, 0, 0.5), 40.0, 0.0, 0.8]
+const _HEAD_HEIGHT := 2.0
+## Props: [model, position, turn in degrees, scale].
+const _PROPS := [
+	["kit/campfire", Vector3.ZERO, 20.0, 1.0],
+	["village/crates", Vector3(-2.7, 0, -1.3), 25.0, 1.0],
+	["kit/chest_v2", Vector3(0.45, 0, -1.55), 0.0, 0.75],
+	["kit/bedroll", Vector3(2.75, 0, -1.6), 50.0, 1.0],
+	["village/cart", Vector3(-0.9, 0, -3.3), 14.0, 1.0],
+	["kit/barrel", Vector3(3.3, 0, -0.9), 0.0, 1.0],
+]
+const _TREES: Array[Vector2] = [Vector2(-5.2, -3.2), Vector2(-3.4, -5.6), Vector2(-0.4, -7.2),
+	Vector2(2.6, -5.6), Vector2(5.0, -4.0), Vector2(6.6, -1.2), Vector2(-7.4, -1.0),
+	Vector2(-6.4, -6.4), Vector2(4.6, -7.6), Vector2(1.0, -9.4), Vector2(8.0, -5.0),
+	Vector2(-3.0, -9.0)]
+const _GROUND_CELLS := 72
+const _GROUND_CUBE := 0.25
+const _FIRE_ENERGY := 3.6
+const _SEED := 4
+
+var _viewport := SubViewport.new()
+var _world := Node3D.new()
+var _camera := Camera3D.new()
+var _fire_light := OmniLight3D.new()
+var _key_light := SpotLight3D.new()
+var _key_tween: Tween = null
+var _sword: Node3D = null
+var _heroes: Dictionary = {}  ## character id -> camp hero
+var _look: Vector3 = Vector3.ZERO
+var _clock: float = 0.0
+var _flare: float = 0.0
+var _camera_tween: Tween = null
+var _random := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	stretch = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_viewport.own_world_3d = true
+	_viewport.handle_input_locally = false
+	_viewport.msaa_3d = Viewport.MSAA_2X
+	add_child(_viewport)
+	_viewport.add_child(_world)
+
+
+func _ready() -> void:
+	_random.seed = _SEED
+	_add_sky()
+	_add_ground()
+	for i in range(_PROPS.size()):
+		_put(_PROPS[i][0], _PROPS[i][1], _PROPS[i][2], _PROPS[i][3])
+	for spot in _TREES:
+		_put("village/tree", Vector3(spot.x, 0, spot.y), _random.randf() * 360.0,
+			0.85 + _random.randf() * 0.4)
+	_add_fire()
+	_key_light.light_color = Color("ff9d55")
+	_key_light.light_energy = 0.0
+	_key_light.spot_range = 6.0
+	_key_light.spot_angle = 26.0
+	_world.add_child(_key_light)
+	_world.add_child(_camera)
+	_camera.current = true
+	cut(FAR)
+
+
+# ---------------------------------------------------------------------------
+# Heroes
+# ---------------------------------------------------------------------------
+
+## Puts the squad around the fire. Heroes already there keep their place.
+func set_squad(squad: Array) -> void:
+	for id in _heroes.keys():
+		if not id in squad:
+			_heroes[id].queue_free()
+			_heroes.erase(id)
+	_plant_sword("warrior" in squad)
+	for i in range(squad.size()):
+		var id: String = squad[i]
+		var data: CharacterData = GameManager.party.roster.get(id)
+		if _heroes.has(id) or data == null:
+			continue
+		var place: Array = _place(id)
+		var hero: Node3D = _Hero.new()
+		_world.add_child(hero)
+		hero.position = place[0]
+		hero.rotation_degrees.y = place[1]
+		hero.setup(data, float(i), place[2])
+		_heroes[id] = hero
+
+
+## The warrior's sword, in the ground beside them.
+func _plant_sword(shown: bool) -> void:
+	if _sword == null:
+		_sword = _Outfit.make_sword()
+		_sword.position = Vector3(-1.78, 0.02, 0.18)
+		_sword.rotation_degrees = Vector3(4, 24, 9)
+		_world.add_child(_sword)
+	_sword.visible = shown
+
+
+## A short move of the hero: chosen, or given a new item.
+func strike(id: String) -> void:
+	if _heroes.has(id):
+		_heroes[id].strike()
+
+
+## Where to write a name over the hero's head, in this control's pixels.
+func above_head(id: String) -> Vector2:
+	var place: Array = _place(id)
+	var height: float = _HEAD_HEIGHT - (0.4 if place[2] > 0.0 else 0.0)
+	return _camera.unproject_position(place[0] + Vector3(0, height, 0))
+
+
+func _place(id: String) -> Array:
+	return _PLACES.get(id, _SPARE_PLACE)
+
+
+# ---------------------------------------------------------------------------
+# Camera and fire
+# ---------------------------------------------------------------------------
+
+## Puts the camera on a shot at once: WIDE, FAR or a character id.
+func cut(shot: String) -> void:
+	if _camera_tween:
+		_camera_tween.kill()
+	var to: Array = _shot(shot)
+	_camera.position = to[0]
+	_look = to[1]
+	_camera.fov = to[2]
+	_focus(shot)
+	_light_hero(shot)
+
+
+## Moves the camera to a shot: WIDE, FAR or a character id.
+func go(shot: String, time: float) -> void:
+	if _camera_tween:
+		_camera_tween.kill()
+	if _key_tween:
+		_key_tween.kill()
+	var to: Array = _shot(shot)
+	_focus(shot)
+	_camera_tween = create_tween().set_parallel()
+	_camera_tween.set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN_OUT)
+	_camera_tween.tween_property(_camera, "position", to[0], time)
+	_camera_tween.tween_property(self, "_look", to[1], time)
+	_camera_tween.tween_property(_camera, "fov", to[2], time)
+	_camera_tween.tween_property(_key_light, "light_energy", 0.0, time * 0.4)
+	_camera_tween.tween_callback(_light_hero.bind(shot)).set_delay(time * 0.5)
+
+
+## Makes the fire jump, from 0 (nothing) to 1.
+func flare(strength: float = 1.0) -> void:
+	_flare = maxf(_flare, strength)
+
+
+func _shot(shot: String) -> Array:
+	if _SHOTS.has(shot):
+		return _SHOTS[shot]
+	var at: Vector3 = _place(shot)[0]
+	return [at + Vector3(0.63, 1.4, 2.9), at + Vector3(0.8, 1.17, 0.15), 38.0]
+
+
+func _focus(shot: String) -> void:
+	for id in _heroes:
+		_heroes[id].focused = id == shot
+
+
+## The key light on the hero of a close shot. Seen from the mage's seat, the
+## rogue stands in front of the lens: hide them.
+func _light_hero(shot: String) -> void:
+	if _key_tween:
+		_key_tween.kill()
+	if _heroes.has("rogue"):
+		_heroes["rogue"].visible = shot != "mage"
+	if not _heroes.has(shot):
+		_key_light.light_energy = 0.0
+		return
+	var place: Array = _place(shot)
+	var chest: Vector3 = Vector3(0, 1.0 if place[2] > 0.0 else 1.25, 0)
+	_key_light.look_at_from_position(_shot(shot)[0] + Vector3(1.3, 0.1, 0), place[0] + chest)
+	_key_tween = create_tween()
+	_key_tween.tween_property(_key_light, "light_energy", place[3], 0.4)
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_flare = maxf(0.0, _flare - delta * 2.2)
+	_fire_light.light_energy = _FIRE_ENERGY + 0.5 * sin(_clock * 9.0) \
+		+ 0.35 * sin(_clock * 23.0) + _flare * 3.0
+	_fire_light.position.x = 0.03 * sin(_clock * 13.0)
+	var sway := Vector3(sin(_clock * 0.5) * 0.02, sin(_clock * 0.7) * 0.015, 0)
+	_camera.look_at_from_position(_camera.position, _look + sway)
+
+
+# ---------------------------------------------------------------------------
+# Building the place
+# ---------------------------------------------------------------------------
+
+func _add_sky() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("1a2a55")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("3b4f86")
+	env.ambient_light_energy = 0.32
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.1
+	env.glow_enabled = true
+	env.glow_intensity = 0.45
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.35
+	env.fog_enabled = true
+	env.fog_light_color = Color("15203c")
+	env.fog_density = 0.055
+	env.fog_sky_affect = 0.0
+	var world_env := WorldEnvironment.new()
+	world_env.environment = env
+	_world.add_child(world_env)
+	var moon := DirectionalLight3D.new()
+	moon.light_color = Color("7f9ce8")
+	moon.light_energy = 0.55
+	moon.rotation_degrees = Vector3(-38, 155, 0)
+	_world.add_child(moon)
+
+
+## Grass cubes, with trodden earth around the fire.
+func _add_ground() -> void:
+	var material := StandardMaterial3D.new()
+	material.roughness = 1.0
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	var cube := BoxMesh.new()
+	cube.size = Vector3.ONE * _GROUND_CUBE
+	cube.material = material
+	var cubes := MultiMesh.new()
+	cubes.transform_format = MultiMesh.TRANSFORM_3D
+	cubes.use_colors = true
+	cubes.mesh = cube
+	cubes.instance_count = _GROUND_CELLS * _GROUND_CELLS
+	for i in range(cubes.instance_count):
+		@warning_ignore("integer_division")
+		var at := Vector3((i / _GROUND_CELLS - 36) * _GROUND_CUBE, 0,
+			(i % _GROUND_CELLS - 40) * _GROUND_CUBE)
+		var from_fire: float = at.length()
+		var bump: float = 0.0 if from_fire < 2.4 else floorf(_random.randf() * 1.35) * 0.05
+		at.y = bump - _GROUND_CUBE / 2.0
+		cubes.set_instance_transform(i, Transform3D(Basis(), at))
+		var earth: bool = from_fire < 1.5 + _random.randf() * 0.9
+		var color: Color = Color("5a4330") if earth else Color("3f5a33")
+		cubes.set_instance_color(i, color.darkened(_random.randf() * 0.28))
+	var ground := MultiMeshInstance3D.new()
+	ground.multimesh = cubes
+	_world.add_child(ground)
+
+
+func _put(model: String, at: Vector3, turn: float, size: float) -> void:
+	var scene: PackedScene = load(_MODELS % model) as PackedScene
+	if scene == null:
+		push_warning("[CampStage] Missing model: %s" % model)
+		return
+	var node: Node3D = scene.instantiate()
+	node.position = at
+	node.rotation_degrees.y = turn
+	node.scale = Vector3.ONE * size
+	_world.add_child(node)
+
+
+func _add_fire() -> void:
+	_fire_light.position = Vector3(0, 0.75, 0.05)
+	_fire_light.light_color = Color("ff8b3a")
+	_fire_light.omni_range = 7.5
+	_fire_light.omni_attenuation = 1.1
+	_fire_light.shadow_enabled = true
+	_fire_light.shadow_blur = 2.0
+	_world.add_child(_fire_light)
+	var flames: CPUParticles3D = _make_cubes(46, 0.75, 0.16, 1.45,
+		[Color("ffcf70"), Color("ff7a1e"), Color("b3260c")])
+	_launch(flames, 0.17, 0.95, 9.0)
+	var embers: CPUParticles3D = _make_cubes(26, 3.2, 0.022, 2.2,
+		[Color("ffc46b"), Color("ff6a1f"), Color("6a1608")])
+	_launch(embers, 0.35, 0.9, 28.0)
+
+
+## Glowing cubes that shrink and go through `colors` during their life.
+func _make_cubes(count: int, life: float, side: float, glow: float,
+		colors: Array[Color]) -> CPUParticles3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.albedo_color = Color(glow, glow, glow)
+	var cube := BoxMesh.new()
+	cube.size = Vector3.ONE * side
+	cube.material = material
+	var cubes := CPUParticles3D.new()
+	cubes.mesh = cube
+	cubes.amount = count
+	cubes.lifetime = life
+	cubes.preprocess = life
+	cubes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 0.7))
+	shrink.add_point(Vector2(0.25, 1))
+	shrink.add_point(Vector2(1, 0))
+	cubes.scale_amount_curve = shrink
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	ramp.colors = PackedColorArray(colors)
+	cubes.color_ramp = ramp
+	return cubes
+
+
+func _launch(cubes: CPUParticles3D, radius: float, speed: float, spread: float) -> void:
+	cubes.position.y = 0.22
+	cubes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	cubes.emission_sphere_radius = radius
+	cubes.direction = Vector3.UP
+	cubes.spread = spread
+	cubes.gravity = Vector3(0, 0.5, 0)
+	cubes.initial_velocity_min = speed * 0.6
+	cubes.initial_velocity_max = speed
+	cubes.angular_velocity_max = 90.0
+	_world.add_child(cubes)

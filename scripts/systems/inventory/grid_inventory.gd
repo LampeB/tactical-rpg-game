@@ -55,26 +55,27 @@ func get_placement_failure_reason(item_data: ItemData, grid_pos: Vector2i, rotat
 	var cells: Array[Vector2i] = _get_world_cells(item_data.shape, grid_pos, rotation)
 	for cell in cells:
 		if not grid_template.is_cell_active(cell):
-			return "Out of bounds at (%d, %d)" % [cell.x, cell.y]
+			return "Part of it is outside the backpack"
 		if _cell_map.has(cell):
 			var blocking: PlacedItem = _cell_map[cell]
-			return "Blocked by %s at (%d, %d)" % [blocking.item_data.display_name, cell.x, cell.y]
+			return "%s is in the way" % blocking.item_data.display_name
 	if not skip_equipment_checks:
 		if item_data.item_type == Enums.ItemType.ACTIVE_TOOL and item_data.hand_slots_required > 0:
 			var available_slots: int = get_available_hand_slots()
 			var used_slots: int = get_used_hand_slots()
 			if used_slots + item_data.hand_slots_required > available_slots:
-				return "Need %d hand slots, only %d available" % [item_data.hand_slots_required, available_slots - used_slots]
+				return "Needs %d free hand%s, %d left" % [item_data.hand_slots_required,
+					"" if item_data.hand_slots_required == 1 else "s", available_slots - used_slots]
 		if item_data.item_type == Enums.ItemType.PASSIVE_GEAR:
 			if item_data.armor_slot == Enums.EquipmentCategory.RING:
 				if _count_equipped_by_slot(Enums.EquipmentCategory.RING) >= 10:
-					return "Max rings equipped"
+					return "Ten rings are already worn"
 			elif item_data.armor_slot == Enums.EquipmentCategory.NECKLACE:
 				if _count_equipped_by_slot(Enums.EquipmentCategory.NECKLACE) >= 1:
-					return "Necklace slot occupied"
+					return "A necklace is already worn"
 			else:
 				if get_equipped_armor_slots().has(item_data.armor_slot):
-					return "Armor slot already occupied"
+					return "This armour piece is already worn"
 	return ""
 
 
@@ -145,11 +146,16 @@ func place_item(item_data: ItemData, grid_pos: Vector2i, rotation: int) -> Place
 	placed.item_data = item_data
 	placed.grid_position = grid_pos
 	placed.rotation = rotation
-	placed_items.append(placed)
-	var occupied: Array[Vector2i] = placed.get_occupied_cells()
-	for cell in occupied:
-		_cell_map[cell] = placed
+	restore_item(placed)
 	return placed
+
+
+## Puts back an item where it was, without the equipment rules: they may no
+## longer hold (a weapon kept after the arm that held it went to the stash).
+func restore_item(placed: PlacedItem) -> void:
+	placed_items.append(placed)
+	for cell in placed.get_occupied_cells():
+		_cell_map[cell] = placed
 
 
 func remove_item(placed: PlacedItem) -> void:

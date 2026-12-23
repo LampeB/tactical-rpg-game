@@ -1,47 +1,59 @@
 extends PanelContainer
-## A single grid cell in the stash showing an item's icon.
+## One item of the stash.
 
 signal clicked(index: int)
+## Second click of a double click. When nothing listens it is a normal click.
+signal double_clicked(index: int)
 signal hovered(item: ItemData, global_pos: Vector2)
 signal exited()
 signal use_requested(index: int)
 signal discard_requested(index: int)
 
+const _PADDING := 7.0
+const _EDGE := 2.0
+const _RETURNABLE_TINT := Color(1.0, 0.9, 0.7)
+
 var item_data: ItemData
 var index: int
 var _is_returnable: bool = false
+var _upgradeable: bool = false
 
 
 func _ready() -> void:
-	_restore_base_style()
-
-
-func _restore_base_style() -> void:
-	var rarity: Enums.Rarity = item_data.rarity if item_data else Enums.Rarity.COMMON
-	var style := StyleBoxFlat.new()
-	style.bg_color = DesignTokens.CELL
-	style.border_color = DesignTokens.on_dark(Constants.get_rarity_color(rarity))
-	style.set_border_width_all(2)
-	style.set_content_margin_all(5.0)
-	add_theme_stylebox_override("panel", style)
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 
 
 func setup(item: ItemData, idx: int, is_returnable: bool = false) -> void:
 	item_data = item
 	index = idx
 	_is_returnable = is_returnable
-	$Icon.texture = item.icon
 	tooltip_text = item.display_name
-	_restore_base_style()
-	if _is_returnable:
-		self_modulate = Color(1.0, 0.9, 0.7)
-	else:
-		self_modulate = Color.WHITE
+	self_modulate = _resting_tint()
+	queue_redraw()
+
+
+func _draw() -> void:
+	if item_data == null:
+		return
+	var tile := Rect2(Vector2.ZERO, size)
+	ItemArt.draw_tile(self, tile,
+		DesignTokens.GAIN if _upgradeable else ItemArt.edge(item_data))
+	ItemArt.draw_tile(self, tile.grow(-_EDGE * (2.0 if _upgradeable else 1.0)),
+		DesignTokens.CELL_VALID if _upgradeable else ItemArt.fill(item_data))
+	ItemArt.draw_picture(self, item_data, tile.grow(-_PADDING))
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		clicked.emit(index)
+	if event is InputEventMouseButton and event.pressed:
+		# With the left button held an item is being dragged: that turns it.
+		if event.button_index == MOUSE_BUTTON_RIGHT \
+				and not event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			use_requested.emit(index)
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			if event.double_click and double_clicked.has_connections():
+				double_clicked.emit(index)
+			else:
+				clicked.emit(index)
 	if event is InputEventMouseMotion:
 		hovered.emit(item_data, event.global_position)
 
@@ -52,31 +64,15 @@ func _notification(what: int) -> void:
 
 
 func set_upgradeable_highlight(enabled: bool) -> void:
-	if enabled:
-		self_modulate = Color(0.5, 1.0, 0.5)
-		add_theme_stylebox_override("panel", _create_upgradeable_style())
-	else:
-		if _is_returnable:
-			self_modulate = Color(1.0, 0.9, 0.7)
-		else:
-			self_modulate = Color.WHITE
-		_restore_base_style()
+	if enabled == _upgradeable:
+		return
+	_upgradeable = enabled
+	queue_redraw()
 
 
 func set_ingredient_highlight(enabled: bool) -> void:
-	if enabled:
-		self_modulate = Color(0.5, 0.9, 1.0)
-	else:
-		if _is_returnable:
-			self_modulate = Color(1.0, 0.9, 0.7)
-		else:
-			self_modulate = Color.WHITE
+	self_modulate = Color(0.5, 0.9, 1.0) if enabled else _resting_tint()
 
 
-func _create_upgradeable_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = DesignTokens.CELL_VALID
-	style.border_color = DesignTokens.BRASS_BRIGHT
-	style.set_border_width_all(3)
-	style.set_content_margin_all(4.0)
-	return style
+func _resting_tint() -> Color:
+	return _RETURNABLE_TINT if _is_returnable else Color.WHITE

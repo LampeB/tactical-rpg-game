@@ -8,8 +8,6 @@ var current_rotation: int = 0
 var _center_offset_px: Vector2 = Vector2.ZERO
 var _anchor_cell: Vector2i = Vector2i.ZERO
 
-@onready var _icon: TextureRect = $Icon
-@onready var _shape_container: Control = $ShapeCells
 var _reach_container: Control = null
 
 
@@ -21,7 +19,6 @@ func setup(item: ItemData, rotation: int = 0, anchor: Vector2i = Vector2i(-1, -1
 		_anchor_cell = item.shape.get_center_cell_offset(rotation)
 	else:
 		_anchor_cell = anchor
-	_icon.texture = item.icon
 	_rebuild_shape()
 	visible = true
 
@@ -62,7 +59,7 @@ func get_center_cell_offset() -> Vector2i:
 
 
 func set_valid(_is_valid: bool) -> void:
-	modulate.a = 0.8
+	modulate.a = 0.9
 
 
 func set_reach_visible(show_reach: bool) -> void:
@@ -83,11 +80,19 @@ func _process(_delta: float) -> void:
 		global_position = get_global_mouse_position() - _center_offset_px
 
 
-func _rebuild_shape() -> void:
-	# Clear old shape panels
-	for child in _shape_container.get_children():
-		child.queue_free()
+func _draw() -> void:
+	if item_data == null:
+		return
+	var extent := Vector2i.ZERO
+	for cell in get_cells():
+		extent = extent.max(cell + Vector2i.ONE)
+		var tile := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size).grow(-1.0)
+		ItemArt.draw_tile(self, tile, Color(ItemArt.fill(item_data), 0.75))
+	var whole := Rect2(Vector2.ZERO, Vector2(extent) * cell_size)
+	ItemArt.draw_picture(self, item_data, whole.grow(-cell_size * 0.05), current_rotation)
 
+
+func _rebuild_shape() -> void:
 	if not item_data:
 		return
 
@@ -95,46 +100,8 @@ func _rebuild_shape() -> void:
 	if cells.is_empty():
 		return
 
-	# Find bounding box for icon sizing
-	var min_pos: Vector2i = cells[0]
-	var max_pos: Vector2i = cells[0]
-	for cell in cells:
-		min_pos.x = mini(min_pos.x, cell.x)
-		min_pos.y = mini(min_pos.y, cell.y)
-		max_pos.x = maxi(max_pos.x, cell.x)
-		max_pos.y = maxi(max_pos.y, cell.y)
-
-	var bbox_size: Vector2 = Vector2((max_pos.x - min_pos.x + 1) * cell_size, (max_pos.y - min_pos.y + 1) * cell_size)
-	_center_offset_px = Vector2(_anchor_cell) * cell_size + Vector2(cell_size / 2.0, cell_size / 2.0)
-
-	# Position icon to cover bounding box — set expand mode before texture
-	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icon.position = Vector2(min_pos.x * cell_size, min_pos.y * cell_size)
-	_icon.size = bbox_size
-	_icon.pivot_offset = bbox_size / 2.0
-	_icon.rotation = current_rotation * PI / 2.0
-
-	# Draw outer-only rarity border (no fill)
-	var rarity_color: Color = Constants.get_rarity_color(item_data.rarity)
-	for cell in cells:
-		var panel: PanelContainer = PanelContainer.new()
-		panel.position = Vector2(cell.x * cell_size, cell.y * cell_size)
-		panel.custom_minimum_size = Vector2(cell_size, cell_size)
-		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-		var style: StyleBoxFlat = StyleBoxFlat.new()
-		style.bg_color = Color.TRANSPARENT
-		style.border_color = rarity_color
-		@warning_ignore("integer_division")
-		var bw: int = maxi(1, cell_size / 24)
-		style.border_width_left = bw if not cells.has(cell + Vector2i(-1, 0)) else 0
-		style.border_width_right = bw if not cells.has(cell + Vector2i(1, 0)) else 0
-		style.border_width_top = bw if not cells.has(cell + Vector2i(0, -1)) else 0
-		style.border_width_bottom = bw if not cells.has(cell + Vector2i(0, 1)) else 0
-		panel.add_theme_stylebox_override("panel", style)
-
-		_shape_container.add_child(panel)
+	_center_offset_px = (Vector2(_anchor_cell) + Vector2(0.5, 0.5)) * cell_size
+	queue_redraw()
 
 	# Draw modifier reach preview if this is a modifier item
 	_build_reach_overlay(cells)

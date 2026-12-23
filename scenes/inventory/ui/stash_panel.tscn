@@ -1,12 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://c5stshpanl01"]
+[gd_scene format=3 uid="uid://c5stshpanl01"]
 
 [ext_resource type="Script" path="res://scenes/inventory/ui/stash_panel.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/filters/tools.png" id="2_tools"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/filters/gear.png" id="3_gear"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/filters/gems.png" id="4_gems"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/filters/consumables.png" id="5_cons"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/filters/materials.png" id="6_mat"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/filters/all.png" id="7_all"]
 
 [node name="StashPanel" type="PanelContainer"]
 custom_minimum_size = Vector2(280, 0)
@@ -16,96 +10,43 @@ script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
-[node name="StashLabel" type="Label" parent="VBox"]
+[node name="Header" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "Stash (0/100)"
+theme_override_constants/separation = 14
 
-[node name="FilterGrid" type="GridContainer" parent="VBox"]
+[node name="StashLabel" type="Label" parent="VBox/Header"]
 layout_mode = 2
-columns = 6
+text = "Stash"
 
-[node name="AllBtn" type="Button" parent="VBox/FilterGrid"]
+[node name="CountLabel" type="Label" parent="VBox/Header"]
 layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
-toggle_mode = true
-icon = ExtResource("7_all")
-expand_icon = true
-tooltip_text = "Show all"
+size_flags_horizontal = 3
+clip_text = true
 
-[node name="ToolsBtn" type="Button" parent="VBox/FilterGrid"]
+[node name="Find" type="LineEdit" parent="VBox/Header"]
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
-toggle_mode = true
-icon = ExtResource("2_tools")
-expand_icon = true
-tooltip_text = "Tools"
+size_flags_vertical = 4
+placeholder_text = "Find"
 
-[node name="GearBtn" type="Button" parent="VBox/FilterGrid"]
+[node name="Filters" type="HFlowContainer" parent="VBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
-toggle_mode = true
-icon = ExtResource("3_gear")
-expand_icon = true
-tooltip_text = "Gear"
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 2
 
-[node name="ModsBtn" type="Button" parent="VBox/FilterGrid"]
+[node name="Sorts" type="HFlowContainer" parent="VBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
-toggle_mode = true
-icon = ExtResource("4_gems")
-expand_icon = true
-tooltip_text = "Gems"
-
-[node name="ConsBtn" type="Button" parent="VBox/FilterGrid"]
-layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
-toggle_mode = true
-icon = ExtResource("5_cons")
-expand_icon = true
-tooltip_text = "Consumables"
-
-[node name="MatBtn" type="Button" parent="VBox/FilterGrid"]
-layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
-toggle_mode = true
-icon = ExtResource("6_mat")
-expand_icon = true
-tooltip_text = "Materials"
-
-[node name="SortBar" type="HBoxContainer" parent="VBox"]
-layout_mode = 2
-
-[node name="SortLabel" type="Label" parent="VBox/SortBar"]
-layout_mode = 2
-text = "Sort:"
-
-[node name="NameSortBtn" type="Button" parent="VBox/SortBar"]
-layout_mode = 2
-toggle_mode = true
-text = "Name"
-
-[node name="TypeSortBtn" type="Button" parent="VBox/SortBar"]
-layout_mode = 2
-toggle_mode = true
-text = "Type"
-
-[node name="RaritySortBtn" type="Button" parent="VBox/SortBar"]
-layout_mode = 2
-toggle_mode = true
-text = "Rarity"
-
-[node name="HSeparator" type="HSeparator" parent="VBox"]
-layout_mode = 2
+theme_override_constants/h_separation = 2
 
 [node name="ScrollContainer" type="ScrollContainer" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
 [node name="ItemList" type="HFlowContainer" parent="VBox/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
