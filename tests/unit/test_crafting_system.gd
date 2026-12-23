@@ -191,3 +191,34 @@ func test_can_craft_does_not_reuse_same_item_for_two_ingredient_slots() -> void:
 	])
 	assert_false(CraftingSystem.can_craft(r, party),
 		"One sword must not be consumed twice for two separate ingredient slots")
+
+
+# === pick_ingredients and consume ===
+
+func test_the_stash_goes_before_what_is_worn_and_the_lowest_rarity_first() -> void:
+	var party := Party.new()
+	party.stash.assign([_make_item("sword_b", Enums.Rarity.RARE), _make_item("sword_a")])
+	var r := _make_recipe([_make_ingredient("sword", Enums.Rarity.COMMON, 2)])
+	var picks: Array[CraftingSystem.Pick] = CraftingSystem.pick_ingredients(r, party)
+	assert_eq(picks[0].item.id, "sword_a")
+	assert_eq(picks[1].item.id, "sword_b")
+
+
+func test_two_equal_items_that_share_their_data_count_twice() -> void:
+	var party := Party.new()
+	var sword := _make_item("sword_common")
+	party.stash.assign([sword, sword])
+	var r := _make_recipe([_make_ingredient("sword", Enums.Rarity.COMMON, 2)])
+	assert_true(CraftingSystem.can_craft(r, party))
+	CraftingSystem.consume(CraftingSystem.pick_ingredients(r, party), party)
+	assert_eq(party.stash.size(), 0)
+
+
+func test_the_wanted_item_is_taken_and_the_other_slot_finds_another() -> void:
+	var party := Party.new()
+	party.stash.assign([_make_item("sword_a"), _make_item("sword_b")])
+	var r := _make_recipe([_make_ingredient("sword", Enums.Rarity.COMMON, 2)])
+	var first: CraftingSystem.Pick = CraftingSystem.pick_ingredients(r, party)[0]
+	var picks: Array[CraftingSystem.Pick] = CraftingSystem.pick_ingredients(r, party, "", {1: first})
+	assert_eq(picks[1].item.id, "sword_a")
+	assert_eq(picks[0].item.id, "sword_b")

@@ -146,8 +146,8 @@ selects an NPC from the room panel:
 
 | Role | Action |
 | --- | --- |
-| SHOPKEEPER | `push_scene("shop.tscn", {shop_id: npc_data.shop_id})` |
-| CRAFTSMAN | `push_scene("blacksmith.tscn", {})` |
+| SHOPKEEPER | `push_scene("shop_ui.tscn", {shop_id: npc_data.shop_id})` |
+| CRAFTSMAN | `push_scene("crafting_ui.tscn", {station_id: "blacksmith"})` |
 | GENERIC / QUEST_GIVER / PARTY_MANAGER | `push_scene("dialogue_ui.tscn", {npc_id, dialogue_tree: npc_data.conversations[0]})` |
 
 NPC ids for dungeon rooms are set on `RoomData.npc_ids`.

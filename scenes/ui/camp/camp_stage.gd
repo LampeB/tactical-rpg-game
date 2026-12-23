@@ -10,8 +10,10 @@ const _MODELS := "res://assets/voxelgen/%s.glb"
 ## Camera shots: [position, point looked at, field of view].
 const WIDE := "wide"
 const FAR := "far"
+const COUNTER := "counter"
 const _SHOTS := {
 	FAR: [Vector3(-0.6, 2.6, 8.2), Vector3(-1.5, 1.1, 0), 40.0],
+	COUNTER: [Vector3(-0.75, 1.7, -0.75), Vector3(-0.5, 1.25, -3.6), 46.0],
 	WIDE: [Vector3(-0.75, 1.3, 5.0), Vector3(-0.95, 0.95, 0), 42.0],
 	"warrior": [Vector3(-0.62, 1.4, 2.75), Vector3(-0.44, 1.17, 0), 38.0],
 	"mage": [Vector3(1.12, 1.1, 0.42), Vector3(1.1, 0.86, -1.35), 45.0],
@@ -31,9 +33,24 @@ const _PROPS := [
 	["village/crates", Vector3(-2.7, 0, -1.3), 25.0, 1.0],
 	["kit/chest_v2", Vector3(0.45, 0, -1.55), 0.0, 0.75],
 	["kit/bedroll", Vector3(2.75, 0, -1.6), 50.0, 1.0],
-	["village/cart", Vector3(-0.9, 0, -3.3), 14.0, 1.0],
 	["kit/barrel", Vector3(3.3, 0, -0.9), 0.0, 1.0],
 ]
+## Behind the fire, unless someone stands there with their counter.
+const _CART := ["village/cart", Vector3(-0.9, 0, -3.3), 14.0, 1.0]
+## Who can stand there: [model, position, turn in degrees, scale].
+const MERCHANT := "merchant"
+const SMITH := "smith"
+const _COUNTERS := {
+	MERCHANT: [
+		["village/market_stall", Vector3(-0.5, 0, -3.9), 0.0, 1.0],
+		["village/keeper_merchant", Vector3(-0.5, 0, -4.4), 0.0, 1.0],
+	],
+	SMITH: [
+		["village/forge", Vector3(0.1, 0, -4.4), 0.0, 1.0],
+		["village/keeper_smith", Vector3(-1.0, 0, -3.5), 12.0, 1.0],
+	],
+}
+const _LANTERN_AT := Vector3(-0.3, 2.1, -2.6)
 const _TREES: Array[Vector2] = [Vector2(-5.2, -3.2), Vector2(-3.4, -5.6), Vector2(-0.4, -7.2),
 	Vector2(2.6, -5.6), Vector2(5.0, -4.0), Vector2(6.6, -1.2), Vector2(-7.4, -1.0),
 	Vector2(-6.4, -6.4), Vector2(4.6, -7.6), Vector2(1.0, -9.4), Vector2(8.0, -5.0),
@@ -50,6 +67,7 @@ var _fire_light := OmniLight3D.new()
 var _key_light := SpotLight3D.new()
 var _key_tween: Tween = null
 var _sword: Node3D = null
+var _cart: Node3D = null
 var _heroes: Dictionary = {}  ## character id -> camp hero
 var _look: Vector3 = Vector3.ZERO
 var _clock: float = 0.0
@@ -74,6 +92,7 @@ func _ready() -> void:
 	_add_ground()
 	for i in range(_PROPS.size()):
 		_put(_PROPS[i][0], _PROPS[i][1], _PROPS[i][2], _PROPS[i][3])
+	_cart = _put(_CART[0], _CART[1], _CART[2], _CART[3])
 	for spot in _TREES:
 		_put("village/tree", Vector3(spot.x, 0, spot.y), _random.randf() * 360.0,
 			0.85 + _random.randf() * 0.4)
@@ -121,6 +140,20 @@ func _plant_sword(shown: bool) -> void:
 		_sword.rotation_degrees = Vector3(4, 24, 9)
 		_world.add_child(_sword)
 	_sword.visible = shown
+
+
+## Puts someone and their counter behind the fire: MERCHANT or SMITH.
+func set_counter(kind: String) -> void:
+	if _cart:
+		_cart.visible = false
+	for prop in _COUNTERS[kind]:
+		_put(prop[0], prop[1], prop[2], prop[3])
+	var lantern := OmniLight3D.new()
+	lantern.light_color = Color("ffb066")
+	lantern.light_energy = 1.6
+	lantern.omni_range = 4.0
+	lantern.position = _LANTERN_AT
+	_world.add_child(lantern)
 
 
 ## A short move of the hero: chosen, or given a new item.
@@ -278,16 +311,18 @@ func _add_ground() -> void:
 	_world.add_child(ground)
 
 
-func _put(model: String, at: Vector3, turn: float, size: float) -> void:
+## Null when the model is missing.
+func _put(model: String, at: Vector3, turn: float, size: float) -> Node3D:
 	var scene: PackedScene = load(_MODELS % model) as PackedScene
 	if scene == null:
 		push_warning("[CampStage] Missing model: %s" % model)
-		return
+		return null
 	var node: Node3D = scene.instantiate()
 	node.position = at
 	node.rotation_degrees.y = turn
 	node.scale = Vector3.ONE * size
 	_world.add_child(node)
+	return node
 
 
 func _add_fire() -> void:

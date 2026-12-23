@@ -254,8 +254,7 @@ func test_bandit_toll_playthrough_generates_matching_dungeon_and_completes() -> 
 	# after the fact checks transient state. Watch the durable signal instead.
 	watch_signals(EventBus)
 	await _clear_all_combat(dw)
-	assert_signal_emitted_with_parameters(EventBus, "quest_completed", ["bandit_toll"],
-		"winning 2 real bandit fights (4 real kills) must complete the quest end to end")
+	assert_signal_emitted_with_parameters(EventBus, "quest_completed", ["bandit_toll"])
 
 
 # =============================================================
@@ -296,8 +295,7 @@ func test_hermit_warning_playthrough_hermit_is_reachable_and_completes() -> void
 	# system with their own coverage — represent "the player finished
 	# reading" via the same signal dialogue_ui.gd fires on its last line.
 	EventBus.dialogue_ended.emit("hermit")
-	assert_signal_emitted_with_parameters(EventBus, "quest_completed", ["hermit_warning"],
-		"talking to the real, guaranteed-placed hermit through the real NPC panel must complete the quest")
+	assert_signal_emitted_with_parameters(EventBus, "quest_completed", ["hermit_warning"])
 
 
 # =============================================================
@@ -336,6 +334,4 @@ func test_salvage_run_playthrough_both_objectives_required() -> void:
 	# hostile remains (see is_dungeon_fully_cleared).
 	await _clear_all_combat(dw)
 
-	assert_signal_emitted_with_parameters(EventBus, "quest_completed", ["salvage_run"],
-		"clearing every real combat threat after collecting all real scrap must complete " +
-		"the first multi-objective quest end to end")
+	assert_signal_emitted_with_parameters(EventBus, "quest_completed", ["salvage_run"])

@@ -103,7 +103,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 595 tests, all passing (2026-12-23).
+- GUT: the runner reports 626 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
@@ -137,8 +137,8 @@ Order agreed on 2026-12-21
       there; that change is not yet re-checked.
 - [ ] Interfaces redone as the party's camp
       ([decision](docs/decisions/2026-12-23-camp-ui.md)): Esc menu and
-      inventory, spells, departure table done
-      (2026-12-23); then shop and forge; loot; the other pages; the combat and
+      inventory, spells, departure table, merchant and forge done
+      (2026-12-23); then loot; the other pages; the combat and
       dungeon HUD. The others keep the dark oak style meanwhile.
 
 ## Known gaps

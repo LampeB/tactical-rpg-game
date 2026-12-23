@@ -41,82 +41,11 @@ Reference wireframes for every screen. Edit this file to communicate layout chan
 
 ---
 
-## 3. Shop
+## 3. Shop and forge
 
-2-column layout. Floating tooltip (CanvasLayer). Stash under player grid.
-
-```
-┌────────────────────────────────────────────────────────────────────────────────┐
-│ Loot                                                      +150 Gold            │
-├────────────────────────────┬─────────────────────┬─────────────────────────────┤
-│  LOOT (1.0)                │  GRID (1.2)         │  RIGHT (0.8)                │
-│                            │                     │                             │
-│  "Loot"                    │  [Kael] [Lyra] [Vex]│  ┌─ Item Tooltip ─────────┐ │
-│                            │                     │  │                        │ │
-│  ┌──────────────────────┐  │  ┌───────────────┐  │  │ Hover an item to       │ │
-│  │                      │  │  │               │  │  │ see details            │ │
-│  │    Merchant          │  │  │  Grid Panel   │  │  │                        │ │
-│  │    Grid              │  │  │  (inventory)  │  │  │ (shows item info       │ │
-│  │     (8x5)            │  │  │               │  │  │  when hovering)        │ │
-│  │                      │  │  │               │  │  │                        │ │
-│  └──────────────────────┘  │  │               │  │  └────────────────────────┘ │
-│                            │  │               │  │  ─────────────────────────  │
-|  ┌─ Sold Panel ──────────┐ │  │               │  │  ┌─ Stash ──────────────┐   |
-|  │ Sold this session     │ │  │               │  │  | Stash (3/100)        |   |
-|  │ - Iron Sword  +50g    │ │  │               │  │  │ item list...         │   |
-|  │ - Health Potion +10g  │ │  │               │  │  │ .....                │   |
-|  │ Total received: +60g  │ │  │               │  │  │ .....                │   |
-|  └───────────────────────┘ │  └───────────────┘  │  │ .....                │   |
-|                            |                     │  │ .....                │   |
-│  2 item(s) remaining       │  ┌───────────────┐  │  │ .....                |   |
-│  remaining                 │  │ ✕ Discard     │  │  │ .....                │  │
-│                            │  └───────────────┘  │  │ .....                │   │
-│                            │                     │  └──────────────────────┘   │
-├────────────────────────────┴─────────────────────┴─────────────────────────────┤
-│                               2 item(s) remaining               [Continue]     │
-└────────────────────────────────────────────────────────────────────────────────┘
-```
-
-**Scene**: `scenes/shop/shop_ui.tscn`
-**Components**: character_tabs, grid_panel (x2), stash_panel, item_tooltip (floating), drag_preview
-
-
----
-
-## 4. Crafting
-
-2-column layout. Left half split between recipe icons + detail. Floating tooltip (CanvasLayer). Stash under player grid.
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│ Forge                                                                           │
-├─────────────────────────────┬─────────────────────┬─────────────────────────────┤
-│  LEFT HALF (1.0)            │  CENTER (1.2)       │  RIGHT (1.0)                │
-│                             │ [Kael] [Lyra] [Vex] │                             │
-│  ┌────┬──────────────────┐  │                     │  ┌───────────────────────┐  │
-│  │Icon│                  │  │                     │  │ ITEM TOOLTIP          │  │
-│  │List│  Craft Detail    │  │  ┌───────────────┐  │  │───────────────────────│  │
-│  │    │                  │  │  │               │  │  │ +2 STR                │  │
-│  │ 🗡 │  Iron Sword      │  │  │  Grid Panel   │  │  │ +5% Crit              │  │
-│  │ 🛡 │  Requires:       │  │  │  (inventory)  │  │  │ ...                   │  │
-│  │ 💎 │  - 2x Iron Bar  │  │  │               │  │  │                       │  │
-│  │    │  - 1x Leather    │  │  │               │  │  │ (OR: Item Tooltip     │  │
-│  │    │  Cost: 50g       │  │  └───────────────┘  │  │  when hovering)       │  │
-│  │    │                  │  │                     │  └───────────────────────┘  │
-│  │    │  [Craft]         │  │                     │─────────────────────────────│
-│  │    │                  │  │                     │  ┌─ Stash ──────────────┐   │
-│  └────┴──────────────────┘  │                     │  │ Stash (3/100)        │   │
-│                             │                     │  │ [Tools][Gear][Gems]  │   │
-│                             |                     │  │ [Sort: Name|Type|Rar]│   │
-│                             |                     │  │ item list...         │   │
-├─────────────────────────────┴───────────────────────────────────────────────────│
-|                                                                         [Close] │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-**Scene**: `scenes/crafting/crafting_ui.tscn`
-**Components**: character_tabs, grid_panel, stash_panel, item_tooltip (floating), drag_preview
-
+The inventory page of the camp, with the stall or the workbench in place of the
+stash. No wireframe: see [shop-system.md](shop-system.md#the-screen) and
+[crafting-system.md](crafting-system.md#the-screen).
 
 ---
 
