@@ -72,9 +72,10 @@ started on 2026-12-21 with the mission loop.
 
 - Main menu, new game, save and load; a save made in a dungeon reopens it
   at the same place.
-- Walkable 3D hub: an outdoor village of VoxelGen assets, walked in third
-  person; stations for the mission board, guild board, travel map, merchant,
-  weaver, doctor, blacksmith and party camp
+- Walkable 3D hub: a market square closed by 32 walk-in houses (VoxelGen
+  house kit), streets blocked by carts, walked in third person; stations for
+  the mission board, guild board, travel map, merchant, weaver, doctor,
+  blacksmith and party camp, a keeper behind each service stall
   ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).
 - Mission loop: the mission board (3 placeholder missions, a hub station) → briefing → the mission's own procedural
   dungeon → its boss → exit → gold paid once
@@ -93,7 +94,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 492 tests, all passing (2026-12-22).
+- GUT: the runner reports 495 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 

@@ -30,19 +30,36 @@ outdoor village ([decision](decisions/2026-12-21-3d-hub-in-alpha.md),
 
 ## 3D hub
 
-`res://scenes/hub/hub.tscn` is an outdoor village of 48 × 48 m around the
-origin, walked in third person exactly like the dungeon: the same player body
+`res://scenes/hub/hub.tscn` is a town's market square (Thomas, 2026-12-23),
+walked in third person exactly like the dungeon: the same player body
 (`dungeon_player.gd`, leader and followers) and the same follow camera
-(`scenes/dungeon_world/follow_camera.gd`). Everything is laid out in
+(`scenes/dungeon_world/follow_camera.gd`). Only the party walks on it; each
+service stall has its keeper standing behind it. Everything is laid out in
 `hub.gd` constants:
 
+- The square: 24 × 24 m of cobbles (`PLAZA_HALF`), closed by a ring of 20
+  houses 6 m deep (`RING_DEPTH`). A 4 m street (`STREET_HALF`) leaves from the
+  middle of each side, runs between two more houses to a house closing its
+  end (`STREET_END`), and is blocked by carts and crates with an invisible
+  wall at `BLOCK_AT`. `house_specs()` lists the 32 houses.
+- Houses are assembled by `scenes/hub/house_builder.gd` from the VoxelGen
+  house kit (`hk_*` pieces, VoxelGen `library/house_kit.py`) on a 2 m grid,
+  the way `RoomInstance` assembles a dungeon room: half-timbered walls with
+  windows, an open doorway in the middle of the front, 1 or 2 storeys of 3 m,
+  a thatched gable roof (4 or 6 m deep), plank floor, two or three dungeon
+  kit props inside. The ground storey can be entered (wall collision, door
+  left open). While the leader is inside a house, its `upper` node (upper
+  storey, ceiling, roof, gables) is hidden so the camera sees the room
+  (`_update_houses()`).
 - `STATIONS`: one per service, each a VoxelGen asset facing the square (the
-  asset's front is +Z, turned by `yaw`) with a collision box.
-- `SCENERY`: the well, six houses and trees, with collision boxes.
+  asset's front is +Z, turned by `yaw`) with a collision box. The merchant,
+  weaver, doctor and blacksmith have a keeper (`keeper_*`, VoxelGen
+  `library/keepers.py`) `KEEPER_BACK` metres behind the stall.
+- `SCENERY`: the well, two more stalls, crates, barrels, a tree, and the
+  street blockers.
 - Ground: 2 m tiles in one MultiMesh per kind over one flat collision slab;
-  `ground_kind(x, z)` puts cobbles on the square (`PLAZA_HALF`), dirt on the
-  west road (the spawn, `SPAWN`) and the north road, grass elsewhere.
-- Fences all round with invisible walls behind them (`HALF_SIZE`).
+  `ground_kind(x, z)` puts cobbles on the square and dirt in the streets
+  (the spawn, `SPAWN`, is in the west street); houses have their own floor.
 - Daylight: a warm sun with shadows and a sky-blue background.
 
 Walk up to a station: within `INTERACT_RADIUS` (2.6 m, ground plane) the
@@ -391,4 +408,5 @@ hall.
 - **2026-12-21** — Mission loop: a mission generates its own dungeon (`dungeon_template`) with its encounter as the boss, and pays gold and XP once when the party leaves after the boss. No mission board button in the menu hub: the walkable 3D hub will open it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
 - **2026-12-21** — No XP: `reward_xp` / `xp_reward` removed from quests, quest phases and missions; rewards are gold and items ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)). The mission board reads `MissionDatabase`.
 - **2026-12-22** — Mission unlock conditions: `required_missions`, `unlock_conditions`; the 3 missions form a chain.
+- **2026-12-23** — The hub becomes a market square closed by 32 walk-in houses built from a VoxelGen house kit; streets blocked by carts; a keeper behind each service stall ([decision](decisions/2026-12-22-hub-outdoor-village.md)).
 - **2026-12-22** — The hub is a walkable outdoor village of VoxelGen assets; each service is a station, opened with E ([decision](decisions/2026-12-22-hub-outdoor-village.md)). The mission board is reachable from the hub again.

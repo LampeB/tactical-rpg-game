@@ -8,6 +8,7 @@ extends Node3D
 
 const _FollowCamera   = preload("res://scenes/dungeon_world/follow_camera.gd")
 const _GameMenuScene  = preload("res://scenes/menus/game_menu.tscn")
+const _HouseBuilder   = preload("res://scenes/hub/house_builder.gd")
 
 const VILLAGE_DIR := "res://assets/voxelgen/village/"
 const KIT_DIR := "res://assets/voxelgen/kit/"
@@ -15,50 +16,70 @@ const SHOP_ID := "merchant_general"
 const STATION_ID := "blacksmith"
 ## How close the leader must stand to a station to use it.
 const INTERACT_RADIUS := 2.6
-## The village is a square of HALF_SIZE metres around the origin, walled in
-## by fences; the square (cobbles) is PLAZA_HALF around the origin.
-const HALF_SIZE := 24.0
-const PLAZA_HALF := 8.0
+## The market square (cobbles) is PLAZA_HALF around the origin, closed by a
+## ring of houses (RING_DEPTH deep) with a street leaving from the middle of
+## each side. Each street runs between two more houses to a house at its end,
+## and is blocked by carts and crates BLOCK_AT metres from the centre.
+const PLAZA_HALF := 12.0
+const RING_DEPTH := 6.0
+const STREET_HALF := 2.0
+const STREET_END := 26.0
+const BLOCK_AT := 20.5
+## Half-size of the whole town (ground collision); the party stays in the
+## square and the street ends.
+const HALF_SIZE := 32.0
 const TILE := 2.0
-## Where the party starts: on the west road, facing the square (+X).
-const SPAWN := Vector3(-19.0, 0.0, 0.0)
+## Where the party starts: in the west street, facing the square (+X).
+const SPAWN := Vector3(-15.0, 0.0, 0.0)
 
 ## Stations: id, label shown in the prompt, VoxelGen asset, position, yaw
-## (the asset's front is +Z; yaw turns it towards the square) and collision
-## box (asset-local width, height, depth).
+## (the asset's front is +Z; yaw turns it towards the square), collision box
+## (asset-local width, height, depth) and, for a stall, its keeper (a VoxelGen
+## NPC standing behind it).
 const STATIONS: Array = [
 	{"id": "mission_board", "label": "Mission board", "asset": "notice_board",
-		"pos": Vector3(-4.0, 0.0, -7.0), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
+		"pos": Vector3(-7.0, 0.0, -10.5), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
 	{"id": "guild_board", "label": "Guild board (tasks)", "asset": "guild_board",
-		"pos": Vector3(2.0, 0.0, -7.0), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
+		"pos": Vector3(7.0, 0.0, -10.5), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
 	{"id": "merchant", "label": "Merchant", "asset": "market_stall",
-		"pos": Vector3(7.0, 0.0, -3.0), "yaw": -PI / 2.0, "box": Vector3(2.5, 1.0, 1.3)},
+		"pos": Vector3(10.0, 0.0, -6.0), "yaw": -PI / 2.0, "box": Vector3(2.5, 1.0, 1.3),
+		"keeper": "keeper_merchant"},
 	{"id": "weaver", "label": "Weaver (backpacks)", "asset": "tailor_stall",
-		"pos": Vector3(7.0, 0.0, 3.0), "yaw": -PI / 2.0, "box": Vector3(2.5, 1.0, 1.3)},
+		"pos": Vector3(10.0, 0.0, 7.0), "yaw": -PI / 2.0, "box": Vector3(2.5, 1.0, 1.3),
+		"keeper": "keeper_weaver"},
 	{"id": "doctor", "label": "Doctor (heal the party)", "asset": "herb_stall",
-		"pos": Vector3(3.0, 0.0, 7.0), "yaw": PI, "box": Vector3(2.5, 1.0, 1.3)},
+		"pos": Vector3(7.0, 0.0, 10.0), "yaw": PI, "box": Vector3(2.5, 1.0, 1.3),
+		"keeper": "keeper_doctor"},
 	{"id": "blacksmith", "label": "Blacksmith", "asset": "forge",
-		"pos": Vector3(-4.0, 0.0, 7.0), "yaw": PI, "box": Vector3(2.7, 1.0, 1.6)},
+		"pos": Vector3(-7.5, 0.0, 10.0), "yaw": PI, "box": Vector3(2.7, 1.0, 1.6),
+		"keeper": "keeper_smith"},
 	{"id": "travel_map", "label": "Travel map", "asset": "signpost",
-		"pos": Vector3(-7.0, 0.0, -2.5), "yaw": PI / 2.0, "box": Vector3(0.6, 2.4, 0.6)},
+		"pos": Vector3(-10.0, 0.0, -3.0), "yaw": PI / 2.0, "box": Vector3(0.6, 2.4, 0.6)},
 	{"id": "party", "label": "Party camp", "asset": "campfire",
-		"pos": Vector3(-3.0, 0.0, 2.5), "yaw": 0.0, "box": Vector3(1.2, 0.5, 1.2)},
+		"pos": Vector3(-5.0, 0.0, 3.0), "yaw": 0.0, "box": Vector3(1.2, 0.5, 1.2)},
 ]
+## A keeper stands this far behind its stall (asset-local -Z).
+const KEEPER_BACK := 1.2
+const KEEPER_BOX := Vector3(0.6, 1.8, 0.6)
 
 ## Scenery: asset, position, yaw, collision box (width, height, depth).
+## Market life on the square, and the carts and crates that block the streets.
 const SCENERY: Array = [
-	{"asset": "well", "pos": Vector3(1.0, 0.0, 0.0), "yaw": 0.0, "box": Vector3(1.8, 1.0, 1.8)},
-	{"asset": "house_small", "pos": Vector3(-11.0, 0.0, -14.0), "yaw": 0.0, "box": Vector3(6.0, 6.0, 5.0)},
-	{"asset": "house_large", "pos": Vector3(3.0, 0.0, -15.0), "yaw": 0.0, "box": Vector3(8.0, 9.0, 6.0)},
-	{"asset": "house_large", "pos": Vector3(-7.0, 0.0, 15.0), "yaw": PI, "box": Vector3(8.0, 9.0, 6.0)},
-	{"asset": "house_small", "pos": Vector3(8.0, 0.0, 14.0), "yaw": PI, "box": Vector3(6.0, 6.0, 5.0)},
-	{"asset": "house_small", "pos": Vector3(15.0, 0.0, -6.0), "yaw": -PI / 2.0, "box": Vector3(6.0, 6.0, 5.0)},
-	{"asset": "house_small", "pos": Vector3(15.0, 0.0, 6.0), "yaw": -PI / 2.0, "box": Vector3(6.0, 6.0, 5.0)},
-	{"asset": "tree", "pos": Vector3(-17.0, 0.0, -9.0), "yaw": 0.4, "box": Vector3(0.7, 3.0, 0.7)},
-	{"asset": "tree", "pos": Vector3(-16.0, 0.0, 10.0), "yaw": 2.1, "box": Vector3(0.7, 3.0, 0.7)},
-	{"asset": "tree", "pos": Vector3(18.0, 0.0, -17.0), "yaw": 1.2, "box": Vector3(0.7, 3.0, 0.7)},
-	{"asset": "tree", "pos": Vector3(19.0, 0.0, 17.0), "yaw": 3.0, "box": Vector3(0.7, 3.0, 0.7)},
-	{"asset": "tree", "pos": Vector3(-19.0, 0.0, 18.0), "yaw": 5.0, "box": Vector3(0.7, 3.0, 0.7)},
+	{"asset": "well", "pos": Vector3(0.0, 0.0, 0.0), "yaw": 0.0, "box": Vector3(1.8, 1.0, 1.8)},
+	{"asset": "herb_stall", "pos": Vector3(-3.0, 0.0, -6.0), "yaw": 0.0, "box": Vector3(2.5, 1.0, 1.3)},
+	{"asset": "market_stall", "pos": Vector3(3.0, 0.0, 5.5), "yaw": PI, "box": Vector3(2.5, 1.0, 1.3)},
+	{"asset": "crates", "pos": Vector3(10.8, 0.0, -10.5), "yaw": 0.3, "box": Vector3(1.8, 1.3, 1.2)},
+	{"asset": "crates", "pos": Vector3(-10.8, 0.0, 10.6), "yaw": 2.0, "box": Vector3(1.8, 1.3, 1.2)},
+	{"asset": "barrel", "pos": Vector3(-10.0, 0.0, 9.2), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
+	{"asset": "barrel", "pos": Vector3(11.0, 0.0, 1.0), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
+	{"asset": "tree", "pos": Vector3(-8.5, 0.0, -7.0), "yaw": 1.2, "box": Vector3(0.7, 3.0, 0.7)},
+	# street blockers
+	{"asset": "cart", "pos": Vector3(0.0, 0.0, -21.5), "yaw": 0.15, "box": Vector3(3.0, 1.4, 1.6)},
+	{"asset": "crates", "pos": Vector3(1.0, 0.0, 22.0), "yaw": 3.0, "box": Vector3(1.8, 1.3, 1.2)},
+	{"asset": "cart", "pos": Vector3(-0.3, 0.0, 23.5), "yaw": 3.3, "box": Vector3(3.0, 1.4, 1.6)},
+	{"asset": "cart", "pos": Vector3(21.5, 0.0, 0.0), "yaw": PI / 2.0 + 0.1, "box": Vector3(3.0, 1.4, 1.6)},
+	{"asset": "crates", "pos": Vector3(-21.5, 0.0, -0.6), "yaw": PI / 2.0, "box": Vector3(1.8, 1.3, 1.2)},
+	{"asset": "barrel", "pos": Vector3(-21.2, 0.0, 1.3), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
 ]
 
 @onready var _camera: Camera3D = $Camera3D
@@ -69,6 +90,8 @@ var _follow_cam = _FollowCamera.new()
 var _body: StaticBody3D = null
 ## Loaded village assets by name.
 var _scenes: Dictionary = {}
+## Built houses (HouseBuilder.build results), see _update_houses().
+var _houses: Array[Dictionary] = []
 var _game_menu: CanvasLayer = null
 var _prompt: Label = null
 var _gold_label: Label = null
@@ -122,6 +145,7 @@ func receive_data(_data: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_houses()
 	_follow_cam.sync(_camera, _player)
 	# Only while the hub is the live scene: during the fade to a pushed screen
 	# (a station, or the Esc menu's save/load/settings) the hub is still in
@@ -249,39 +273,89 @@ func _build_village() -> void:
 	_body = StaticBody3D.new()
 	add_child(_body)
 	_build_ground()
-	# Fences all round, with invisible walls behind them.
-	var fence_pos: Array[Transform3D] = []
-	var steps: int = int(HALF_SIZE * 2.0 / TILE)
-	for i in range(steps):
-		var t: float = -HALF_SIZE + TILE * (i + 0.5)
-		fence_pos.append(Transform3D(Basis(), Vector3(t, 0.0, -HALF_SIZE + 0.5)))
-		fence_pos.append(Transform3D(Basis(), Vector3(t, 0.0, HALF_SIZE - 0.5)))
-		fence_pos.append(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-HALF_SIZE + 0.5, 0.0, t)))
-		fence_pos.append(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(HALF_SIZE - 0.5, 0.0, t)))
-	_multimesh("fence", fence_pos)
-	for side in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
-		var along_x: bool = side.z != 0.0
-		var size := Vector3(HALF_SIZE * 2.0, 4.0, 1.0) if along_x else Vector3(1.0, 4.0, HALF_SIZE * 2.0)
-		_add_box(side * (HALF_SIZE - 0.2) + Vector3(0.0, 2.0, 0.0), size, 0.0)
+	var specs: Array[Dictionary] = house_specs()
+	for i in range(specs.size()):
+		_houses.append(_HouseBuilder.build(self, _body, specs[i]))
+	# invisible walls behind the street blockers
+	for dir in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		var across_x: bool = dir.z != 0.0
+		var size := Vector3(STREET_HALF * 2.0, 4.0, 0.5) if across_x else Vector3(0.5, 4.0, STREET_HALF * 2.0)
+		_add_box(dir * BLOCK_AT + Vector3(0.0, 2.0, 0.0), size, 0.0)
 	for i in range(SCENERY.size()):
 		var it: Dictionary = SCENERY[i]
 		_place(str(it["asset"]), it["pos"], float(it["yaw"]), it["box"])
 	for i in range(STATIONS.size()):
 		var st: Dictionary = STATIONS[i]
 		_place(str(st["asset"]), st["pos"], float(st["yaw"]), st["box"])
+		if st.has("keeper"):
+			_place(str(st["keeper"]), keeper_position(st), float(st["yaw"]), KEEPER_BOX)
+
+
+## Where a stall's keeper stands: behind the stall, facing the same way.
+static func keeper_position(st: Dictionary) -> Vector3:
+	return (st["pos"] as Vector3) + Basis(Vector3.UP, float(st["yaw"])) * Vector3(0.0, 0.0, -KEEPER_BACK)
+
+
+## The town's houses: the ring round the square (fronts on the square, a
+## street gap in the middle of each side), then two houses along each street
+## and one closing its end (fronts on the street).
+static func house_specs() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ring_c: float = PLAZA_HALF + RING_DEPTH / 2.0
+	# widths in cells along each half side: 16 m on N/S (corners included), 10 m on W/E
+	var long_side: Array = [[-15.0, 3], [-10.0, 2], [-5.0, 3], [5.0, 3], [10.0, 2], [15.0, 3]]
+	var short_side: Array = [[-9.0, 3], [-4.0, 2], [4.0, 2], [9.0, 3]]
+	var n: int = 0
+	for e in long_side:
+		var floors: int = 1 + (n % 3 + 1) % 2
+		out.append(_spec(Vector3(e[0], 0.0, -ring_c), 0.0, Vector2i(e[1], 3), floors, n))
+		out.append(_spec(Vector3(-e[0], 0.0, ring_c), PI, Vector2i(e[1], 3), 3 - floors, n + 1))
+		n += 2
+	for e in short_side:
+		var floors: int = 1 + n % 2
+		out.append(_spec(Vector3(-ring_c, 0.0, -e[0]), PI / 2.0, Vector2i(e[1], 3), floors, n))
+		out.append(_spec(Vector3(ring_c, 0.0, e[0]), -PI / 2.0, Vector2i(e[1], 3), 3 - floors, n + 1))
+		n += 2
+	# streets: flanking houses face the street, the end house faces the square
+	var flank_c: float = PLAZA_HALF + RING_DEPTH + 4.0
+	var end_c: float = STREET_END + 3.0
+	for k in range(4):
+		var yaw: float = k * PI / 2.0
+		var rot := Basis(Vector3.UP, yaw)
+		# in this street's frame the street runs towards -Z, the square is +Z
+		out.append(_spec(rot * Vector3(-5.0, 0.0, -flank_c), yaw + PI / 2.0, Vector2i(4, 3), 2, n))
+		out.append(_spec(rot * Vector3(5.0, 0.0, -flank_c), yaw - PI / 2.0, Vector2i(4, 3), 1 + k % 2, n + 1))
+		out.append(_spec(rot * Vector3(0.0, 0.0, -end_c), yaw, Vector2i(4, 3), 2, n + 2))
+		n += 3
+	return out
+
+
+static func _spec(pos: Vector3, yaw: float, cells: Vector2i, floors: int, seed: int) -> Dictionary:
+	return {"pos": pos, "yaw": yaw, "cells": cells, "floors": floors, "seed": seed}
+
+
+## Hides the roof and upper storey of the house the party is in, so the
+## follow camera sees the room from above.
+func _update_houses() -> void:
+	var at: Vector3 = _player.global_position
+	for i in range(_houses.size()):
+		var h: Dictionary = _houses[i]
+		var up: Node3D = h["upper"]
+		up.visible = not _HouseBuilder.inside(h, at)
 
 
 ## Ground tiles (one MultiMesh per kind) over one flat collision slab:
-## cobbles on the square, dirt on the roads, grass elsewhere.
+## cobbles on the square, dirt in the streets.
 func _build_ground() -> void:
-	var by_kind: Dictionary = {"cobble_tile": [], "path_tile": [], "grass_tile": []}
+	var by_kind: Dictionary = {"cobble_tile": [], "path_tile": []}
 	var steps: int = int(HALF_SIZE * 2.0 / TILE)
 	for ix in range(steps):
 		for iz in range(steps):
 			var x: float = -HALF_SIZE + TILE * (ix + 0.5)
 			var z: float = -HALF_SIZE + TILE * (iz + 0.5)
 			var kind: String = ground_kind(x, z)
-			(by_kind[kind] as Array).append(Transform3D(Basis(), Vector3(x, -0.25, z)))
+			if kind != "":
+				(by_kind[kind] as Array).append(Transform3D(Basis(), Vector3(x, -0.25, z)))
 	for kind in by_kind:
 		var xforms: Array[Transform3D] = []
 		xforms.assign(by_kind[kind])
@@ -289,14 +363,16 @@ func _build_ground() -> void:
 	_add_box(Vector3(0.0, -0.5, 0.0), Vector3(HALF_SIZE * 2.0, 1.0, HALF_SIZE * 2.0), 0.0)
 
 
-## Ground tile at (x, z): cobbles on the square, a dirt road from the west
-## gate and another to the north, grass elsewhere.
+## Ground tile at (x, z): cobbles on the square, dirt in the four streets up
+## to the house at their end, "" under the houses (they have plank floors).
 static func ground_kind(x: float, z: float) -> String:
 	if absf(x) < PLAZA_HALF and absf(z) < PLAZA_HALF:
 		return "cobble_tile"
-	if (absf(z) < 2.0 and x < 0.0) or (absf(x + 4.0) < 2.0 and z < 0.0 and z > -HALF_SIZE + 2.0):
+	var along: float = maxf(absf(x), absf(z))
+	var across: float = minf(absf(x), absf(z))
+	if across < STREET_HALF and along < STREET_END:
 		return "path_tile"
-	return "grass_tile"
+	return ""
 
 
 ## One instance of a village (or kit) asset, with a collision box.

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ig25hwd4lfc1"
-path="res://.godot/imported/fence.glb-5447a87d1efdff2e48155627c29261af.scn"
+uid="uid://dsgd360eo1ff2"
+path="res://.godot/imported/hk_roof_d6.glb-389d0c4fdfb0ac6cf46e372a308f4fd0.scn"
 
 [deps]
 
-source_file="res://assets/voxelgen/village/fence.glb"
-dest_files=["res://.godot/imported/fence.glb-5447a87d1efdff2e48155627c29261af.scn"]
+source_file="res://assets/voxelgen/village/hk_roof_d6.glb"
+dest_files=["res://.godot/imported/hk_roof_d6.glb-389d0c4fdfb0ac6cf46e372a308f4fd0.scn"]
 
 [params]
 
