@@ -79,7 +79,8 @@ started on 2026-12-21 with the mission loop.
   ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).
 - Departure table: missions (3 placeholders), story and contracts on a relief map, one action to leave
   ([hub-and-missions.md](docs/hub-and-missions.md#departure-table)). Two quests cannot be finished yet:
-  `act1_investigation` (its receipt is nowhere) and `doctors_supplies` (no dialogue ends it).
+  `act1_investigation` (its receipt is nowhere) and `doctors_supplies`
+  (its dialogues exist, but the doctor and blacksmith stations do not open them).
 - Mission loop: departure table → the mission's own procedural
   dungeon → its boss → exit → gold paid once
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
@@ -102,7 +103,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 588 tests, all passing (2026-12-23).
+- GUT: the runner reports 593 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 

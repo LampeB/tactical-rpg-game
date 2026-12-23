@@ -49,11 +49,11 @@ static func list_group(group: Group) -> Array[Departure]:
 
 ## True when the party can leave for it now.
 static func can_set_out(departure: Departure) -> bool:
-	if departure.state == State.LOCKED:
+	if departure.state == State.LOCKED or departure.place == null:
 		return false
 	if departure.mission:
 		return MissionLauncher.can_launch(departure.mission)
-	return departure.state != State.DONE and departure.place != null
+	return departure.state != State.DONE
 
 
 ## Accepts the quest if needed and readies the dungeon. Returns the scene data
@@ -85,7 +85,7 @@ static func _generate(template: String, run_id: String) -> DungeonData:
 
 static func _register(dungeon: DungeonData, departure_id: String) -> bool:
 	if dungeon == null:
-		push_error("[Departures] No dungeon for '%s'" % departure_id)
+		DebugLogger.log_error("No dungeon for '%s'" % departure_id, "Departures")
 		return false
 	DungeonManager.register_generated_dungeon(dungeon)
 	return true

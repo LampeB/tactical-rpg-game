@@ -36,7 +36,6 @@ var _boxes: Dictionary = {
 	"input_focus": [T.INSET, T.BRASS, 1, 4, 2, 0],
 	"focus": [Color.TRANSPARENT, T.BRASS_BRIGHT, 1, 4, 2, 0],
 	"coin": [Color("e2ae3f"), Color("7a4d12"), 3, 5, 5, 0],
-	"pip_on": [T.PRIMARY, T.EDGE, 1, 5, 5, 0],
 	"pip_off": [T.INSET, T.EDGE, 1, 5, 5, 0],
 	"slot_on": [T.BRASS, T.EDGE, 1, 5, 5, 0],
 }

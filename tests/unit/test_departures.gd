@@ -57,6 +57,25 @@ func test_every_contract_has_a_place_and_can_be_left_for() -> void:
 		assert_true(Departures.can_set_out(contract))
 
 
+func test_every_part_of_a_quest_with_a_dungeon_has_a_place() -> void:
+	var known: Array = Departures.get_places().values().map(
+		func(place: MapLocationData) -> String: return place.dungeon_id)
+	var quests: Array = QuestManager.get_available_quests()
+	for i in range(quests.size()):
+		var quest: QuestData = quests[i]
+		var dungeons: Array = [quest.dungeon_template]
+		for phase in quest.phases:
+			dungeons.append(phase.dungeon_template)
+		for dungeon in dungeons:
+			assert_true(dungeon.is_empty() or dungeon in known, "%s: %s is on the map" % [quest.id, dungeon])
+
+
+func test_a_mission_without_a_place_cannot_be_left_for() -> void:
+	var lost: Departures.Departure = _find(Departures.Group.MISSIONS, "mission_easy_01")
+	lost.place = null
+	assert_false(Departures.can_set_out(lost))
+
+
 func test_places_are_on_the_map_with_a_known_model() -> void:
 	var places: Dictionary = Departures.get_places()
 	for id in places:

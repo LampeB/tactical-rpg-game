@@ -10,7 +10,6 @@ signal item_pointed(placed: GridInventory.PlacedItem)
 ## Asks the stash for what fits: item categories, empty to show everything.
 signal fitting_requested(categories: Array)
 
-const MAX_RINGS := 10
 ## Body slots: [name, category, item whose picture stands for it].
 const _BODY: Array[Array] = [
 	["Head", Enums.EquipmentCategory.HELMET, "chain_helmet_rare"],
@@ -129,9 +128,9 @@ func _add_rings(inventory: GridInventory) -> void:
 		if placed.item_data.item_type == Enums.ItemType.PASSIVE_GEAR \
 				and placed.item_data.armor_slot == Enums.EquipmentCategory.RING:
 			worn.append(placed)
-	_add_text("Rings %d / %d" % [worn.size(), MAX_RINGS],
+	_add_text("Rings %d / %d" % [worn.size(), GridInventory.MAX_RINGS],
 		Vector2(_HANDS_RIGHT, _RINGS_TOP - 30), HORIZONTAL_ALIGNMENT_RIGHT)
-	for i in range(MAX_RINGS):
+	for i in range(GridInventory.MAX_RINGS):
 		@warning_ignore("integer_division")
 		var at := Vector2(_HANDS_RIGHT - _RING_TILE - (1 - i % 2) * _RING_STEP, _RINGS_TOP + i / 2 * _RING_STEP)
 		_add_tile(at, _RING_TILE, worn[i] if i < worn.size() else null, _RING_PICTURE, _RINGS)

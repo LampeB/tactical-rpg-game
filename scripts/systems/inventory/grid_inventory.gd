@@ -3,6 +3,8 @@ extends RefCounted
 ## Manages item placement on a character's tetris-style inventory grid.
 ## Pure data — no UI dependencies.
 
+const MAX_RINGS := 10
+
 var grid_template: GridTemplate
 var placed_items: Array[PlacedItem] = []
 var _cell_map: Dictionary = {}  ## Vector2i -> PlacedItem
@@ -32,10 +34,10 @@ func can_place(item_data: ItemData, grid_pos: Vector2i, rotation: int) -> bool:
 			return false
 
 	if item_data.item_type == Enums.ItemType.PASSIVE_GEAR:
-		# Special handling for rings (max 10) and necklaces (max 1)
+		# Special handling for rings (MAX_RINGS) and necklaces (max 1)
 		if item_data.armor_slot == Enums.EquipmentCategory.RING:
 			var ring_count := _count_equipped_by_slot(Enums.EquipmentCategory.RING)
-			if ring_count >= 10:
+			if ring_count >= MAX_RINGS:
 				return false
 		elif item_data.armor_slot == Enums.EquipmentCategory.NECKLACE:
 			var necklace_count := _count_equipped_by_slot(Enums.EquipmentCategory.NECKLACE)
@@ -68,7 +70,7 @@ func get_placement_failure_reason(item_data: ItemData, grid_pos: Vector2i, rotat
 					"" if item_data.hand_slots_required == 1 else "s", available_slots - used_slots]
 		if item_data.item_type == Enums.ItemType.PASSIVE_GEAR:
 			if item_data.armor_slot == Enums.EquipmentCategory.RING:
-				if _count_equipped_by_slot(Enums.EquipmentCategory.RING) >= 10:
+				if _count_equipped_by_slot(Enums.EquipmentCategory.RING) >= MAX_RINGS:
 					return "Ten rings are already worn"
 			elif item_data.armor_slot == Enums.EquipmentCategory.NECKLACE:
 				if _count_equipped_by_slot(Enums.EquipmentCategory.NECKLACE) >= 1:
@@ -123,7 +125,7 @@ func can_place_ignoring(item_data: ItemData, grid_pos: Vector2i, rotation: int, 
 			var ring_count := _count_equipped_by_slot(Enums.EquipmentCategory.RING)
 			if ignored_item.item_data.item_type == Enums.ItemType.PASSIVE_GEAR and ignored_item.item_data.armor_slot == Enums.EquipmentCategory.RING:
 				ring_count -= 1
-			if ring_count >= 10:
+			if ring_count >= MAX_RINGS:
 				return false
 		elif item_data.armor_slot == Enums.EquipmentCategory.NECKLACE:
 			var necklace_count := _count_equipped_by_slot(Enums.EquipmentCategory.NECKLACE)

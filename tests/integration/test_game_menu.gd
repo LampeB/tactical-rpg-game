@@ -416,7 +416,10 @@ func test_a_click_on_a_slot_lists_what_fits_it() -> void:
 		GameManager.party.add_to_stash(ItemDatabase.get_item(id))
 	panel._stash_panel.refresh(GameManager.party.stash)
 	var all: int = panel._stash_panel._slots.size()
-	panel._hero_slots._on_tile_clicked([Enums.EquipmentCategory.NECKLACE])
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	_slot_tiles(panel)[1]._gui_input(click)  # the neck
 	assert_eq(panel._stash_panel._slots.size(), 1)
 	assert_eq(_lit_slots(panel).size(), 1, "the slot asked for stays lit")
 	panel._hero_slots._on_tile_clicked([Enums.EquipmentCategory.NECKLACE])
@@ -431,9 +434,9 @@ func test_a_click_on_a_slot_lists_what_fits_it() -> void:
 func test_pointing_at_a_taken_slot_lights_its_item() -> void:
 	var panel: Control = _inventory_page()
 	var worn: GridInventory.PlacedItem = _backpack().get_all_placed_items()[0]
-	panel._hero_slots.item_pointed.emit(worn)
+	_taken_slots(panel)[0].mouse_entered.emit()
 	assert_eq(panel._item_tooltip._current_placed, worn)
-	panel._hero_slots.item_pointed.emit(null)
+	_taken_slots(panel)[0].mouse_exited.emit()
 	assert_null(panel._item_tooltip._current_placed)
 
 

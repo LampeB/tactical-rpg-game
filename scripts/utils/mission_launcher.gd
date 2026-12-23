@@ -1,6 +1,6 @@
 class_name MissionLauncher
 extends RefCounted
-## Helpers for the mission loop: board → mission dungeon → boss →
+## Helpers for the mission loop: departure table → mission dungeon → boss →
 ## exit → rewards. See docs/hub-and-missions.md ("Mission loop").
 ##
 ## The scene pushes live in departure_table.gd and dungeon_world.gd; the

@@ -28,6 +28,13 @@ func _open() -> Control:
 	return table
 
 
+func _row_of(id: String) -> int:
+	for i in range(_table._rows.size()):
+		if _table._rows[i].departure.id == id:
+			return i
+	return -1
+
+
 func _press(keycode: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = keycode
@@ -46,6 +53,37 @@ func test_opens_on_the_story_once_the_missions_are_done() -> void:
 	for id in ["mission_easy_01", "mission_medium_01", "mission_hard_01"]:
 		GameManager.mark_mission_complete(id)
 	assert_eq(_open()._group, Departures.Group.STORY)
+
+
+func test_the_road_goes_out_when_the_next_line_has_no_place() -> void:
+	_table.open_group(Departures.Group.STORY, "atalake_investigation")
+	await wait_seconds(0.15)
+	_table._select(_row_of("doctors_supplies"))
+	await wait_seconds(0.7)
+	assert_eq(_table._stage._trail.multimesh.visible_instance_count, 0)
+
+
+func test_a_quest_accepted_with_nowhere_to_go_is_not_proposed_first() -> void:
+	for id in ["mission_easy_01", "mission_medium_01", "mission_hard_01"]:
+		GameManager.mark_mission_complete(id)
+	var story: Array[Departures.Departure] = Departures.list_group(Departures.Group.STORY)
+	for departure in story:
+		if departure.id == "atalake_investigation":
+			GameManager.set_flag("quest_atalake_investigation_accepted", true)
+			GameManager.set_flag("quest_atalake_investigation_completed", true)
+		else:
+			QuestManager.accept_quest(departure.id)
+	assert_eq(_open()._group, Departures.Group.CONTRACTS)
+
+
+func test_a_long_brief_stays_above_the_action() -> void:
+	var departure: Departures.Departure = _table._get_selected()
+	departure.text = "A very long tale. ".repeat(120)
+	_table._brief.show_departure(departure)
+	await wait_seconds(0.2)
+	var brief: Control = _table._brief
+	assert_lt(brief.position.y + brief.get_combined_minimum_size().y * brief.scale.y,
+		_table._action.position.y)
 
 
 func test_keys_choose_a_line_and_a_group() -> void:

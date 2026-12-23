@@ -68,6 +68,14 @@ static func side_shade(from_left: bool) -> TextureRect:
 	return shade
 
 
+## What is printed on the key at this position of a QWERTY keyboard.
+static func key_name(key: Key) -> String:
+	if DisplayServer.get_name() == "headless":  # it knows no keyboard
+		return OS.get_keycode_string(key)
+	var label: Key = DisplayServer.keyboard_get_keycode_from_physical(key)
+	return OS.get_keycode_string(label if label != KEY_NONE else key)
+
+
 ## The keys that work now, along the bottom of the screen.
 static func hints_line(text: String = "") -> Label:
 	var hints: Label = label(text, 22, DesignTokens.BONE_DIM)

@@ -2,6 +2,7 @@ extends VBoxContainer
 ## What is known about the selected departure, on the right of the map.
 
 const WIDTH := 440.0
+const _ROOM := 810.0  ## height above the main action
 const _TITLE_SIZE := 52
 const _TEXT_SIZE := 25
 const _MAX_DIFFICULTY := 5
@@ -12,6 +13,12 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size.x = WIDTH
 	add_theme_constant_override("separation", DesignTokens.GAP_S)
+	minimum_size_changed.connect(_fit)
+
+
+## A long text in the largest font size shrinks rather than reach the action.
+func _fit() -> void:
+	scale = Vector2.ONE * minf(1.0, _ROOM / maxf(1.0, get_combined_minimum_size().y))
 
 
 func show_departure(departure: Departures.Departure) -> void:

@@ -15,7 +15,7 @@ const _GROUPS := {
 	Departures.Group.STORY: "Story",
 	Departures.Group.CONTRACTS: "Contracts",
 }
-const _HINTS := "Up / Down  choose     Q / E  missions, story, contracts     " \
+const _HINTS := "Up / Down  choose     %s / %s  missions, story, contracts     " \
 	+ "Enter  set out     Esc  back to the village"
 const _LIST_AT := Vector2(CampKit.SCREEN_MARGIN, 236)
 const _ROW_STEP := 72.0
@@ -87,7 +87,7 @@ func _build_ui() -> void:
 	_action.position = Vector2(_BRIEF_AT, 890)
 	_action.pressed.connect(set_out)
 	add_child(_action)
-	add_child(CampKit.hints_line(_HINTS))
+	add_child(CampKit.hints_line(_HINTS % [CampKit.key_name(KEY_Q), CampKit.key_name(KEY_E)]))
 	add_child(_gold)
 	_add_layer(_sparks)
 	_add_layer(_burn)
@@ -118,9 +118,15 @@ func _add_group_buttons() -> void:
 func _find_first_group() -> Departures.Group:
 	for group in _GROUPS:
 		for departure in Departures.list_group(group):
-			if departure.state in [Departures.State.OPEN, Departures.State.ACTIVE]:
+			if _is_to_do(departure):
 				return group
 	return Departures.Group.MISSIONS
+
+
+## A mission or quest already done, or accepted with nowhere to go, is not.
+func _is_to_do(departure: Departures.Departure) -> bool:
+	return departure.state == Departures.State.OPEN \
+		or (departure.state == Departures.State.ACTIVE and Departures.can_set_out(departure))
 
 
 ## Lists a group, with `departure_id` selected while it is still to do, else
@@ -153,10 +159,9 @@ func open_group(group: Departures.Group, departure_id: String = "") -> void:
 func _find_next(departures: Array[Departures.Departure], departure_id: String) -> int:
 	var first: int = -1
 	for i in range(departures.size()):
-		var to_do: bool = departures[i].state in [Departures.State.OPEN, Departures.State.ACTIVE]
-		if to_do and departures[i].id == departure_id:
+		if departures[i].id == departure_id and departures[i].state != Departures.State.DONE:
 			return i
-		if to_do and first == -1:
+		if first == -1 and _is_to_do(departures[i]):
 			first = i
 	return maxi(first, 0)
 

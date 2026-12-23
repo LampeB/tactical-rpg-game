@@ -69,6 +69,8 @@ func _ready() -> void:
 ## Shows a place: camera, road and enemies. Null shows the whole map.
 func show_place(place: MapLocationData, enemies: Array[EnemyData]) -> void:
 	_clear_enemies()
+	if _trail_tween:
+		_trail_tween.kill()
 	if place == null:
 		_go(_WIDE_AT, _WIDE_LOOK)
 		_trail.multimesh.visible_instance_count = 0
@@ -217,8 +219,6 @@ func _light_trail(place: MapLocationData) -> void:
 	for i in range(cubes.instance_count):
 		var at: Vector3 = _get_ground(road[i * _TRAIL_EVERY]) + Vector3(0, 0.12, 0)
 		cubes.set_instance_transform(i, Transform3D(Basis(Vector3.UP, i * 0.7), at))
-	if _trail_tween:
-		_trail_tween.kill()
 	_trail_tween = create_tween()
 	_trail_tween.tween_property(cubes, "visible_instance_count", cubes.instance_count, 0.5)
 

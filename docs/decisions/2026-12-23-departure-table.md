@@ -24,6 +24,7 @@ The table stands on the square as the same relief map, in small.
 
 - The mission board, the guild board, the travel map and the unused journal are
   deleted, with `ScreenFrame`, `ModelView` and `KbdChip`, which only they used.
+- The picture of the old guild board is deleted from the village assets.
 - Every mission and contract has a place on the map, so new ones need one
   ([hub-and-missions.md](../hub-and-missions.md#departure-table)).
 - `MapLocationData` no longer says when a place is open: the quests do.
