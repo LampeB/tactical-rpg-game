@@ -31,6 +31,12 @@ func _press(action: String) -> void:
 	get_viewport().push_input(event)
 
 
+## Lets the time to read a list pass.
+func _read_and_accept(list: BrushList) -> void:
+	list._offered_at -= BrushList._READING_MSEC
+	_press("ui_accept")
+
+
 func _open_panel() -> CanvasLayer:
 	_panel = _RoomPanel.new()
 	add_child(_panel)
@@ -55,7 +61,7 @@ func _texts(list: BrushList) -> Array:
 
 func test_enter_answers_the_selected_line() -> void:
 	_open_panel().show_rest("Quiet room", 0.5)
-	_press("ui_accept")
+	_read_and_accept(_panel._list)
 	assert_signal_emitted_with_parameters(_panel, "closed", ["rest", null])
 
 
@@ -70,7 +76,7 @@ func test_an_event_must_be_answered() -> void:
 	_press("escape")
 	assert_signal_not_emitted(_panel, "closed")
 	_press("ui_down")
-	_press("ui_accept")
+	_read_and_accept(_panel._list)
 	assert_signal_emitted_with_parameters(_panel, "closed", ["choice_selected", 1])
 
 
@@ -78,20 +84,20 @@ func test_a_deal_paid_by_a_hero_asks_who() -> void:
 	_open_panel().show_item_deal("Bargain", [
 		{"item_name": "Axe", "cost_label": "-5 Max HP", "index": 2, "needs_char_pick": true}],
 		["Kael", "Lyra"])
-	_press("ui_accept")
+	_read_and_accept(_panel._list)
 	assert_eq(_texts(_panel._list), ["Kael", "Lyra", "Back"])
 	_press("escape")
 	assert_eq(_texts(_panel._list), ["Axe", "Walk away"], "Esc goes back to the deals")
-	_press("ui_accept")
+	_read_and_accept(_panel._list)
 	_press("ui_down")
-	_press("ui_accept")
+	_read_and_accept(_panel._list)
 	assert_signal_emitted_with_parameters(_panel, "closed", ["deal_buy", {"index": 2, "char_idx": 1}])
 
 
 func test_a_price_out_of_reach_cannot_be_signed() -> void:
 	_open_panel().show_item_deal("Bargain", [
 		{"item_name": "Axe", "cost_label": "150 G", "index": 0, "affordable": false}])
-	_press("ui_accept")
+	_read_and_accept(_panel._list)
 	assert_signal_not_emitted(_panel, "closed")
 
 
@@ -156,7 +162,7 @@ func test_the_weaver_makes_a_pack_for_gold_and_runes() -> void:
 	assert_true(answer.is_open)
 	var hero: CharacterData = GameManager.party.roster[answer.payload]
 	var before: int = GameManager.party.get_or_init_backpack_state(hero).get("tier", 0)
-	_talk._list.choose(0)
+	_read_and_accept(_talk._list)
 	assert_eq(GameManager.party.get_or_init_backpack_state(hero).get("tier", 0), before + 1)
 	assert_lt(GameManager.gold, 100000)
 
@@ -178,10 +184,50 @@ func test_the_doctor_raises_the_fallen_one_by_one() -> void:
 	GameManager.party.set_current_hp(squad[1], 0, tree)
 	_talk._offer_to_raise()
 	assert_eq(_talk._list.answers.size(), 3)
-	_talk._list.choose(0)
+	_read_and_accept(_talk._list)
 	assert_gt(GameManager.party.get_current_hp(squad[0]), 0)
 	assert_eq(_talk._list.answers.size(), 2, "one left, and Done")
 	assert_false(_talk._list.answers[0].is_open, "no gold left")
+
+
+func test_healing_does_not_raise_the_fallen() -> void:
+	_talk_to("doctor")
+	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
+	var party: Party = GameManager.party
+	party.set_current_hp(party.squad[0], 0, tree)
+	party.set_current_hp(party.squad[1], 1, tree)
+	_talk._heal_party()
+	assert_eq(party.get_current_hp(party.squad[0]), 0)
+	assert_eq(party.get_current_hp(party.squad[1]), party.get_max_hp(party.squad[1], tree))
+
+
+func test_an_answer_leads_to_its_conversation() -> void:
+	_talk_to("weaver")
+	var choice := DialogueChoice.new()
+	choice.next_conversation_id = _talk._npc.conversations[-1].id
+	_talk._on_choice_selected(choice)
+	assert_eq(_talk._conversation, _talk._npc.conversations[-1])
+	assert_true(_talk._is_typing)
+
+
+func test_esc_ends_the_dialogue() -> void:
+	_talk_to("weaver")
+	watch_signals(EventBus)
+	_press("escape")
+	assert_signal_emitted_with_parameters(EventBus, "dialogue_ended", ["weaver"])
+
+
+func test_nothing_is_answered_too_early_or_while_leaving() -> void:
+	_open_panel().show_rest("Quiet room", 0.5)
+	_press("ui_accept")
+	assert_signal_not_emitted(_panel, "closed")
+	SceneManager._is_transitioning = true
+	_read_and_accept(_panel._list)
+	SceneManager._is_transitioning = false
+	assert_signal_not_emitted(_panel, "closed")
+	_press("ui_accept")
+	_press("ui_accept")
+	assert_signal_emit_count(_panel, "closed", 1)
 
 
 func test_everyone_who_talks_can_be_shown() -> void:
@@ -189,6 +235,7 @@ func test_everyone_who_talks_can_be_shown() -> void:
 	for npc_id in npc_ids:
 		_talk_to(npc_id)
 		assert_eq(_talk._name.text, NpcDatabase.get_npc(npc_id).display_name)
+		assert_eq(_talk._stage._cart.visible, npc_id != "weaver", "a stall takes the place of the cart")
 		_talk.free()
 
 

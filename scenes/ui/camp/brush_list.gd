@@ -7,7 +7,7 @@ signal pointed_at(index: int)
 signal chosen(index: int)
 
 const _GAP := DesignTokens.GAP_S
-const _READING_MSEC := 200  ## the second click of a double click is not an answer
+const _READING_MSEC := 200  ## the end of a double click or press is not an answer
 
 
 ## One line. A shut one can be read, not chosen.
@@ -82,15 +82,17 @@ func select(index: int) -> void:
 	pointed_at.emit(index)
 
 
+## Nothing is chosen before the list could be read, nor while the screen goes away.
 func choose(index: int = selected) -> void:
+	if Time.get_ticks_msec() - _offered_at < _READING_MSEC or SceneManager.is_transitioning():
+		return
 	if index >= 0 and answers[index].is_open:
 		chosen.emit(index)
 
 
 func _choose_with_mouse(index: int) -> void:
 	select(index)
-	if Time.get_ticks_msec() - _offered_at >= _READING_MSEC:
-		choose(index)
+	choose(index)
 
 
 func _input(event: InputEvent) -> void:

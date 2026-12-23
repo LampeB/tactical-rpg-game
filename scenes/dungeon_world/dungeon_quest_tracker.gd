@@ -43,9 +43,9 @@ func _ready() -> void:
 	_goals.position.y = _TITLE_ROOM.y + DesignTokens.GAP_M
 	add_child(_goals)
 	visible = false
-	EventBus.quest_progressed.connect(func(_quest: String, _goal: Variant, _now: Variant, _target: Variant) -> void: refresh())
-	EventBus.quest_completed.connect(func(_quest: String) -> void: refresh())
-	EventBus.quest_phase_advanced.connect(func(_quest: String, _phase: Variant) -> void: refresh())
+	EventBus.quest_progressed.connect(refresh.unbind(4))
+	EventBus.quest_completed.connect(refresh.unbind(1))
+	EventBus.quest_phase_advanced.connect(refresh.unbind(2))
 
 
 ## Binds the tracker to a quest. Empty id hides the tracker (free-roam runs).

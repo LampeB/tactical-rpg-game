@@ -319,9 +319,10 @@ func _give_item(item_id: String) -> void:
 		return
 	if GameManager.party.add_to_stash(item):
 		_toast.say("%s: in your stash" % item.display_name)
+		DebugLogger.log_info("Dialogue gave item: %s" % item_id, "Dialogue")
 	else:
 		_toast.say("The stash is full")
-	DebugLogger.log_info("Dialogue gave item: %s" % item_id, "Dialogue")
+		DebugLogger.log_warn("No room in the stash for: %s" % item_id, "Dialogue")
 
 
 ## One line of its own, after which the dialogue ends.

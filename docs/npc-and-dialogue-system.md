@@ -59,12 +59,11 @@ All NPCs live in `data/npcs/*.tres` and are indexed by `NpcDatabase`
 ### DialogueLine
 
 ```gdscript
-@export var speaker_npc_id: String  # "player" or an NPC id (resolves display name + bubble color)
+@export var speaker_npc_id: String  # "player" or an NPC id
 @export var text: String            # Spoken text
 ```
 
-Lines with `speaker_npc_id == "player"` render right-aligned (player bubble);
-all others render left-aligned with the NPC's display name as label.
+The dialogue screen shows every line under the name of the NPC.
 
 ### DialogueConversation
 
@@ -93,7 +92,7 @@ all others render left-aligned with the NPC's display name as label.
 2. Iterates through the NPC's conversations in order
 3. The **first** conversation whose `condition_flag` matches the current game state is shown
 4. Empty `condition_flag` = always matches (default fallback)
-5. Lines are displayed with a typewriter effect (0.025 s per char)
+5. Lines are displayed with a typewriter effect (60 letters per second)
 6. After all lines, choices appear (or auto-jump via `auto_next_id`)
 7. A selection sets flags, then moves to the next conversation or exits
 
@@ -103,7 +102,8 @@ all others render left-aligned with the NPC's display name as label.
 | --- | --- |
 | `open_shop:shop_id` | `replace_scene` to ShopUI with `{shop_id}` |
 | `open_crafting:station_id` | `replace_scene` to CraftingUI with `{station_id}` |
-| `set_flag:flag_name` | `GameManager.set_flag(flag_name, true)` |
+| `give_item:item_id` | Puts the item in the stash; tells when it is full |
+| `unlock_backpack_tier` | List of heroes and what their next pack costs |
 | `accept_quest:quest_id` | `QuestManager.accept_quest(quest_id)` |
 | `complete_quest:quest_id` | `QuestManager.complete_quest(quest_id)` — awards rewards |
 | `heal_party` | Restores all party members to full HP |
@@ -121,6 +121,8 @@ all others render left-aligned with the NPC's display name as label.
 - Words come letter by letter; a click, Enter, Space or the Interact key ends the line, then
   goes to the next one.
 - The answers come with the last line, in a `BrushList`. Esc leaves.
+- Nothing is chosen in the first 0.2 s of a list, nor while the screen goes away: a
+  double press answers once.
 - Raising the fallen (1 gold each) and the Weaver's packs are lists of heroes with their price, not
   windows: what cannot be paid is dim.
 - An item that is given shows a toast, also when the stash is full.

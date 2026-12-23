@@ -44,8 +44,6 @@ func _ready() -> void:
 
 
 func _on_chosen(index: int) -> void:
-	if SceneManager.is_transitioning():
-		return
 	var action: String = _list.answers[index].action
 	if action == "quit":
 		get_tree().quit()

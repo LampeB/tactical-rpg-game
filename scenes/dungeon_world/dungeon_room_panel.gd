@@ -223,6 +223,7 @@ func _on_chosen(index: int) -> void:
 		_BACK:
 			_show_deals(_title.text)
 		_:
+			_list.clear()  # answered once
 			closed.emit(answer.action, answer.payload)
 			queue_free()
 

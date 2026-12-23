@@ -38,9 +38,9 @@ const _PROPS := [
 ]
 ## Behind the fire, unless someone stands there with their counter.
 const _CART := ["village/cart", Vector3(-0.9, 0, -3.3), 14.0, 1.0]
-## Who can stand there: [model, position, turn in degrees, scale].
+## Who can stand there, by NPC id: [model, position, turn in degrees, scale].
 const MERCHANT := "merchant"
-const SMITH := "smith"
+const SMITH := "blacksmith"
 const WEAVER := "weaver"
 ## Or what the party found (also the name of its shot).
 const SPOILS := "spoils"
