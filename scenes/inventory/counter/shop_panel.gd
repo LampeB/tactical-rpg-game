@@ -125,8 +125,12 @@ func _drop_at_best_place() -> void:
 func _can_land(cell: Vector2i) -> bool:
 	var twin: GridInventory.PlacedItem = _twin_at(cell)
 	if twin:
-		return ItemUpgradeSystem.has_catalyst(GameManager.party.stash, twin.item_data.rarity,
-			twin.item_data.item_type)
+		var rarity: Enums.Rarity = twin.item_data.rarity
+		var type: Enums.ItemType = twin.item_data.item_type
+		var merges: bool = ItemUpgradeSystem.has_catalyst(GameManager.party.stash, rarity, type)
+		if not merges:
+			EventBus.show_message.emit("Requires " + ItemUpgradeSystem.get_catalyst_name(rarity, type))
+		return merges
 	return _inventory() != null \
 		and _entity_with(_inventory(), cell - _drag_preview.get_center_cell_offset()) != null
 
@@ -158,6 +162,14 @@ func _pay() -> bool:
 	return true
 
 
+## A good is not the party's to discard: it goes back on the stall.
+func _ask_to_discard_dragged() -> void:
+	if _is_buying():
+		_cancel_drag()
+	else:
+		super()
+
+
 func _put_back_on_counter() -> void:
 	_visit.goods.insert(mini(_drag.source_stash_index, _visit.goods.size()), _drag.item)
 	_refresh_stall()
@@ -180,11 +192,11 @@ func _on_stash_item_double_clicked(item: ItemData, index: int) -> void:
 		_sell()
 
 
-func _on_mouse_released() -> void:
-	if _is_over(_counter) or _is_over(_counter_word):
+func _on_mouse_released(mouse_pos: Vector2 = get_global_mouse_position()) -> void:
+	if _is_over(_counter, mouse_pos) or _is_over(_counter_word, mouse_pos):
 		_drop_on_stall()
 	else:
-		super()
+		super(mouse_pos)
 
 
 func _process(delta: float) -> void:

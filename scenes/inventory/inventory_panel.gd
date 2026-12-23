@@ -194,10 +194,9 @@ func _process(_delta: float) -> void:
 		_update_drag_preview()
 
 
-func _on_mouse_released() -> void:
-	var mouse_pos: Vector2 = get_global_mouse_position()
+func _on_mouse_released(mouse_pos: Vector2 = get_global_mouse_position()) -> void:
 	var over_grid: bool = _grid_panel.get_global_rect().has_point(mouse_pos)
-	var over_stash: bool = _stash_panel.is_mouse_over()
+	var over_stash: bool = _is_over(_stash_panel, mouse_pos)
 	if over_grid:
 		_drop_on_cell(_grid_panel.world_to_grid(mouse_pos))
 	elif _hero_slots.takes_held_at(mouse_pos):
@@ -210,6 +209,10 @@ func _on_mouse_released() -> void:
 			_cancel_drag()
 	else:  # from the stash to the stash: it keeps its place in the list
 		_cancel_drag()
+
+
+func _is_over(control: Control, at: Vector2 = get_global_mouse_position()) -> bool:
+	return control.is_visible_in_tree() and control.get_global_rect().has_point(at)
 
 
 # ---------------------------------------------------------------------------
@@ -683,11 +686,13 @@ func _update_drag_preview() -> void:
 		_preview_at(inv, target)
 
 	_grid_panel.highlight_upgradeable_items(_drag.item)
-	_stash_panel.highlight_upgradeable_items(_drag.item)
+	var merges_in_stash: bool = _drag.source != InventoryDragState.Source.COUNTER
+	if merges_in_stash:
+		_stash_panel.highlight_upgradeable_items(_drag.item)
 
 	var merge_candidate: ItemData = twin.item_data if twin else null
 	_drag_travelled = _drag_travelled or mouse_pos.distance_to(_drag_from) > _MERGE_TRAVEL
-	if not merge_candidate and _drag_travelled and _stash_panel.is_mouse_over():
+	if not merge_candidate and merges_in_stash and _drag_travelled and _stash_panel.is_mouse_over():
 		var slot_info: Dictionary = _stash_panel.get_item_at_global_pos(mouse_pos)
 		var stash_item: ItemData = slot_info.get("item") as ItemData
 		if stash_item and ItemUpgradeSystem.can_upgrade(_drag.item, stash_item):

@@ -172,4 +172,69 @@ func test_an_item_dropped_on_a_slot_of_the_hero_goes_in_the_backpack() -> void:
 
 
 func test_spells_found_at_the_merchant_are_told() -> void:
-	assert_not_null(_shop._banner.get_parent())
+	var recipes: Array[SpellRecipe] = [SpellBook.get_recipes()[0]]
+	EventBus.spells_discovered.emit("warrior", recipes)
+	assert_true(_shop._banner.is_showing())
+
+
+func test_delete_with_a_good_in_hand_discards_nothing() -> void:
+	var goods: Array = _goods().duplicate()
+	var stash: Array = _stash().duplicate()
+	_take(1)
+	_page._ask_to_discard_dragged()
+	assert_false(_page._discard_dialog.visible)
+	assert_false(_page._drag.is_dragging())
+	assert_eq(_goods(), goods)
+	assert_eq(_stash(), stash)
+
+
+func test_a_twin_without_the_catalyst_says_what_is_missing() -> void:
+	var dagger: ItemData = ItemDatabase.get_item("dagger_uncommon")
+	if ItemUpgradeSystem.requires_catalyst(dagger.rarity, dagger.item_type).is_empty():
+		dagger = ItemDatabase.get_item("dagger_rare")
+	_stash().clear()
+	_goods().push_front(dagger)
+	var inv: GridInventory = _page._inventory()
+	for placed in inv.get_all_placed_items().duplicate():
+		inv.remove_item(placed)
+	var place: Dictionary = ItemPlacer.find_best(inv, dagger)
+	var twin: GridInventory.PlacedItem = inv.place_item(dagger, place["pos"], place["rotation"])
+	_take(0)
+	_page._drop_on_cell(twin.get_occupied_cells()[0])
+	assert_string_starts_with(_shop._toast.text, "Requires")
+	assert_eq(_goods()[0], dagger)
+	assert_eq(GameManager.gold, 1000)
+
+
+func test_a_drop_acts_on_what_is_under_the_cursor() -> void:
+	await wait_process_frames(2)
+	var on_stall: Vector2 = _page._counter.get_global_rect().get_center()
+	var on_stash_word: Vector2 = _page._stash_word.get_global_rect().get_center()
+	var good: ItemData = _take(0)
+	_page._on_mouse_released(on_stash_word)
+	assert_eq(_stash().back(), good)
+	var count: int = _goods().size()
+	_page._start_drag_from_stash(_stash()[0], 0)
+	_page._on_mouse_released(on_stall)
+	assert_eq(_goods().size(), count + 1)
+	_take(0)
+	_page._on_mouse_released(on_stall)
+	assert_eq(_goods().size(), count + 1, "a good dropped on the stall is not bought")
+
+
+func test_the_hero_chosen_during_the_greeting_is_the_one_shown() -> void:
+	assert_eq(_page.process_mode, Node.PROCESS_MODE_DISABLED)
+	_shop._cycle_hero(1)
+	await wait_seconds(0.9)
+	assert_eq(_page.process_mode, Node.PROCESS_MODE_INHERIT)
+	assert_true(_shop._stage._heroes[_shop._character_id].focused)
+
+
+func test_tab_changes_the_list() -> void:
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	_shop._input(tab)
+	assert_false(_page.is_counter_shown())
+	_shop._input(tab)
+	assert_true(_page.is_counter_shown())

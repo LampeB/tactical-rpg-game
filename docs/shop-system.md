@@ -60,7 +60,8 @@ afford it), to receive in the stash.
 | Drag to the stall | sells |
 | Drag between backpack and stash | moves, for free, as in the inventory |
 
-Nothing is paid before the drop, nor for a drop that is refused. A good dropped
+Nothing is paid before the drop, nor for a drop that is refused; Delete puts a
+good back on the stall. A good dropped
 on its twin in the backpack is bought and merged when the party has the
 catalyst. The other keys are those of the
 [inventory](scene-management-and-ui.md#inventory-controls).

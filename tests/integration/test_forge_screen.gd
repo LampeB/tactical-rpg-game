@@ -105,7 +105,8 @@ func test_an_item_dropped_on_an_ingredient_is_chosen_and_stays_in_place() -> voi
 	var at: Vector2 = _bench._slots[0].get_global_rect().get_center()
 	assert_eq(_bench.find_slot_for(item, at), 0)
 	assert_eq(_bench.find_slot_for(ItemDatabase.get_item("sword_common"), at), -1)
-	_bench.choose(0, item, null)
+	_page._start_drag_from_stash(item, 1)
+	_page._on_mouse_released(at)
 	assert_eq(_bench.picks[0].item, item)
 	assert_eq(GameManager.party.stash.size(), 3)
 
@@ -133,3 +134,27 @@ func test_every_result_exists() -> void:
 	var station: CraftingStationData = load("res://data/crafting/blacksmith.tres")
 	for known in station.recipes:
 		assert_not_null(ItemDatabase.get_item(known.result_item_id), known.id)
+
+
+func test_the_search_ends_when_the_workbench_comes_back() -> void:
+	_page._focus_search()
+	_page._stash_panel._on_search_changed("sword")
+	_page.show_counter(true)
+	assert_false(_page.handle_back(), "nothing left to undo")
+	assert_false(_page._grid_panel._filter.is_valid())
+
+
+func test_the_keys_choose_and_forge() -> void:
+	_give(["dagger_common", "poison_gem_common"])
+	_bench.select(0)
+	var down := InputEventAction.new()
+	down.action = "ui_down"
+	down.pressed = true
+	_page._unhandled_key_input(down)
+	assert_eq(_bench.recipe, _bench._recipes[1])
+	_select("venom_dagger")
+	var enter := InputEventAction.new()
+	enter.action = "ui_accept"
+	enter.pressed = true
+	_page._unhandled_key_input(enter)
+	assert_eq(_list_stash(), ["dagger_snake_fang"])

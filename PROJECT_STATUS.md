@@ -96,14 +96,15 @@ started on 2026-12-21 with the mission loop.
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera.
 - Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
   camp, with a new inventory page and a spells page; the inventory shows the
-  hero's slots, taken and free; the departure table has the same style; the other screens have the dark oak colours and frames.
+  hero's slots, taken and free; the departure table, the merchant and
+  the forge have the same style; the other screens have the dark oak colours and frames.
 - Spells ([spell-recipes.md](docs/spell-recipes.md)): 28 recipes, an item and the
   gems linked to it in the backpack; each hero learns one by assembling it. The
   amounts are a first draft, to balance by playing; bows have no recipe yet.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 626 tests, all passing (2026-12-23).
+- GUT: the runner reports 634 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 

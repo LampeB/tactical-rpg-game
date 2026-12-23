@@ -110,13 +110,13 @@ func _greet(title: String) -> void:
 	_front.modulate.a = 0.0
 	var tween: Tween = create_tween()
 	tween.tween_interval(_GREETING_TIME)
-	tween.tween_callback(_stage.go.bind(_character_id, _CAMERA_TIME))
 	tween.tween_callback(_on_greeted)
 	tween.tween_property(_sign, "modulate:a", 0.0, 0.25)
 	tween.parallel().tween_property(_front, "modulate:a", 1.0, 0.4)
 
 
 func _on_greeted() -> void:
+	_stage.go(_character_id, _CAMERA_TIME)  # Q or E may have changed the hero meanwhile
 	_page.process_mode = Node.PROCESS_MODE_INHERIT
 	_page.play_entrance()
 

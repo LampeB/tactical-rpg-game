@@ -69,16 +69,11 @@ func _process(delta: float) -> void:
 
 
 ## A drop on the word "Stash" is a drop in the stash.
-func _on_mouse_released() -> void:
-	if not _is_over(_stash_word):
-		super()
+func _on_mouse_released(mouse_pos: Vector2 = get_global_mouse_position()) -> void:
+	if not _is_over(_stash_word, mouse_pos):
+		super(mouse_pos)
 		return
 	if _drag.source != InventoryDragState.Source.STASH:
 		_return_to_stash()
 	if _drag.is_dragging():
 		_cancel_drag()
-
-
-func _is_over(control: Control) -> bool:
-	return control.is_visible_in_tree() \
-		and control.get_global_rect().has_point(get_global_mouse_position())

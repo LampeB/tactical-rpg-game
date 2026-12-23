@@ -9,6 +9,7 @@ signal forged(at: Vector2)
 const _Bench := preload("res://scenes/crafting/forge_bench.gd")
 
 var _station: CraftingStationData = null
+var _lit_for: ItemData = null  ## item in hand the ingredients are lit for
 
 
 func open_station(station: CraftingStationData) -> void:
@@ -34,9 +35,18 @@ func _make_counter() -> Control:
 	return bench
 
 
+## The search belongs to the stash: it ends when the workbench comes back.
 func show_counter(shown: bool) -> void:
+	if shown:
+		_stash_panel.leave_search()
 	super(shown)
 	_clear_hover()
+
+
+func _on_filter_changed() -> void:
+	super()
+	if is_counter_shown():
+		_grid_panel.set_filter(Callable())
 
 
 ## The search and the hero's slots list items: they open the stash.
@@ -100,15 +110,17 @@ func _on_ingredient_left() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	_counter.light_slots_for(_drag.item)
+	if _drag.item != _lit_for:
+		_lit_for = _drag.item
+		_counter.light_slots_for(_lit_for)
 
 
-func _on_mouse_released() -> void:
+func _on_mouse_released(mouse_pos: Vector2 = get_global_mouse_position()) -> void:
 	var slot: int = -1
 	if is_counter_shown():
-		slot = _counter.find_slot_for(_drag.item, get_global_mouse_position())
+		slot = _counter.find_slot_for(_drag.item, mouse_pos)
 	if slot == -1:
-		super()
+		super(mouse_pos)
 		return
 	var item: ItemData = _drag.item
 	var placed: GridInventory.PlacedItem = _drag.source_placed
