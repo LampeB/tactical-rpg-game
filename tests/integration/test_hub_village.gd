@@ -194,3 +194,36 @@ func test_entering_a_house_hides_its_roof() -> void:
 	_hub._player.global_position = HubScript.SPAWN
 	_hub._update_houses()
 	assert_true((house["upper"] as Node3D).visible, "outside: the house is whole")
+
+
+## A capsule the size of the leader (dungeon_player CAP_R 0.3) at `at`.
+func _capsule_hits(at: Vector3) -> int:
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.3
+	shape.height = 1.6
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.transform = Transform3D(Basis(), at + Vector3(0.0, 0.95, 0.0))
+	q.collision_mask = 1
+	q.exclude = [_hub._player.get_rid()]
+	return _hub.get_world_3d().direct_space_state.intersect_shape(q, 8).size()
+
+
+func test_every_door_can_be_walked_through() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var doors: int = 0
+	for h in _hub._houses:
+		var door: Vector3 = _HouseBuilder.door_position(h)
+		if door == Vector3.INF:
+			continue
+		doors += 1
+		var out: Vector3 = (h["root"] as Node3D).global_transform.basis.z
+		var front: Vector3 = door + out * 0.7
+		var inside: Vector3 = door - out * 0.8
+		assert_lt(maxf(absf(front.x), absf(front.z)), HubScript.PLAZA_HALF,
+			"door %s opens on the square" % door)
+		assert_eq(_capsule_hits(front), 0, "nothing blocks the way to the door at %s" % door)
+		assert_eq(_capsule_hits(door), 0, "the doorway at %s is open" % door)
+		assert_eq(_capsule_hits(inside), 0, "the room behind the door at %s is free" % door)
+	assert_eq(doors, 16, "every ring house opening on the square has a door")

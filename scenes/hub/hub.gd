@@ -63,14 +63,14 @@ const KEEPER_BACK := 1.2
 const KEEPER_BOX := Vector3(0.6, 1.8, 0.6)
 
 ## Scenery: asset, position, yaw, collision box (width, height, depth).
-## Market life on the square, and the carts and crates that block the streets.
+## Market life on the square (kept clear of the doors), and the carts and
+## crates that block the streets.
 const SCENERY: Array = [
 	{"asset": "well", "pos": Vector3(0.0, 0.0, 0.0), "yaw": 0.0, "box": Vector3(1.8, 1.0, 1.8)},
-	{"asset": "herb_stall", "pos": Vector3(-3.0, 0.0, -6.0), "yaw": 0.0, "box": Vector3(2.5, 1.0, 1.3)},
-	{"asset": "market_stall", "pos": Vector3(3.0, 0.0, 5.5), "yaw": PI, "box": Vector3(2.5, 1.0, 1.3)},
-	{"asset": "crates", "pos": Vector3(10.8, 0.0, -10.5), "yaw": 0.3, "box": Vector3(1.8, 1.3, 1.2)},
-	{"asset": "crates", "pos": Vector3(-10.8, 0.0, 10.6), "yaw": 2.0, "box": Vector3(1.8, 1.3, 1.2)},
-	{"asset": "barrel", "pos": Vector3(-10.0, 0.0, 9.2), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
+	{"asset": "crates", "pos": Vector3(-10.9, 0.0, -10.9), "yaw": 0.0, "box": Vector3(1.8, 1.3, 1.2)},
+	{"asset": "crates", "pos": Vector3(11.0, 0.0, 11.0), "yaw": 0.0, "box": Vector3(1.8, 1.3, 1.2)},
+	{"asset": "barrel", "pos": Vector3(-11.3, 0.0, 6.5), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
+	{"asset": "cart", "pos": Vector3(4.0, 0.0, -4.5), "yaw": 0.4, "box": Vector3(3.0, 1.4, 1.6)},
 	{"asset": "barrel", "pos": Vector3(11.0, 0.0, 1.0), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
 	{"asset": "tree", "pos": Vector3(-8.5, 0.0, -7.0), "yaw": 1.2, "box": Vector3(0.7, 3.0, 0.7)},
 	# street blockers
@@ -298,7 +298,10 @@ static func keeper_position(st: Dictionary) -> Vector3:
 
 ## The town's houses: the ring round the square (fronts on the square, a
 ## street gap in the middle of each side), then two houses along each street
-## and one closing its end (fronts on the street).
+## and one closing its end (fronts on the street). Only the ring houses whose
+## front opens on the square have a door; the four corner houses (their front
+## is against the next house) and the street houses (beyond the blockers)
+## are closed facades.
 static func house_specs() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ring_c: float = PLAZA_HALF + RING_DEPTH / 2.0
@@ -308,13 +311,14 @@ static func house_specs() -> Array[Dictionary]:
 	var n: int = 0
 	for e in long_side:
 		var floors: int = 1 + (n % 3 + 1) % 2
-		out.append(_spec(Vector3(e[0], 0.0, -ring_c), 0.0, Vector2i(e[1], 3), floors, n))
-		out.append(_spec(Vector3(-e[0], 0.0, ring_c), PI, Vector2i(e[1], 3), 3 - floors, n + 1))
+		var door: bool = absf(e[0]) < PLAZA_HALF
+		out.append(_spec(Vector3(e[0], 0.0, -ring_c), 0.0, Vector2i(e[1], 3), floors, n, door))
+		out.append(_spec(Vector3(-e[0], 0.0, ring_c), PI, Vector2i(e[1], 3), 3 - floors, n + 1, door))
 		n += 2
 	for e in short_side:
 		var floors: int = 1 + n % 2
-		out.append(_spec(Vector3(-ring_c, 0.0, -e[0]), PI / 2.0, Vector2i(e[1], 3), floors, n))
-		out.append(_spec(Vector3(ring_c, 0.0, e[0]), -PI / 2.0, Vector2i(e[1], 3), 3 - floors, n + 1))
+		out.append(_spec(Vector3(-ring_c, 0.0, -e[0]), PI / 2.0, Vector2i(e[1], 3), floors, n, true))
+		out.append(_spec(Vector3(ring_c, 0.0, e[0]), -PI / 2.0, Vector2i(e[1], 3), 3 - floors, n + 1, true))
 		n += 2
 	# streets: flanking houses face the street, the end house faces the square
 	var flank_c: float = PLAZA_HALF + RING_DEPTH + 4.0
@@ -323,15 +327,17 @@ static func house_specs() -> Array[Dictionary]:
 		var yaw: float = k * PI / 2.0
 		var rot := Basis(Vector3.UP, yaw)
 		# in this street's frame the street runs towards -Z, the square is +Z
-		out.append(_spec(rot * Vector3(-5.0, 0.0, -flank_c), yaw + PI / 2.0, Vector2i(4, 3), 2, n))
-		out.append(_spec(rot * Vector3(5.0, 0.0, -flank_c), yaw - PI / 2.0, Vector2i(4, 3), 1 + k % 2, n + 1))
-		out.append(_spec(rot * Vector3(0.0, 0.0, -end_c), yaw, Vector2i(4, 3), 2, n + 2))
+		out.append(_spec(rot * Vector3(-5.0, 0.0, -flank_c), yaw + PI / 2.0, Vector2i(4, 3), 2, n, false))
+		out.append(_spec(rot * Vector3(5.0, 0.0, -flank_c), yaw - PI / 2.0, Vector2i(4, 3), 1 + k % 2, n + 1, false))
+		out.append(_spec(rot * Vector3(0.0, 0.0, -end_c), yaw, Vector2i(4, 3), 2, n + 2, false))
 		n += 3
 	return out
 
 
-static func _spec(pos: Vector3, yaw: float, cells: Vector2i, floors: int, seed: int) -> Dictionary:
-	return {"pos": pos, "yaw": yaw, "cells": cells, "floors": floors, "seed": seed}
+static func _spec(pos: Vector3, yaw: float, cells: Vector2i, floors: int, house_seed: int,
+		door: bool) -> Dictionary:
+	return {"pos": pos, "yaw": yaw, "cells": cells, "floors": floors, "seed": house_seed,
+		"door": door}
 
 
 ## Hides the roof and upper storey of the house the party is in, so the

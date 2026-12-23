@@ -4,10 +4,11 @@ extends RefCounted
 ## RoomInstance assembles a dungeon room from the dungeon kit.
 ##
 ## A house is a footprint of `cells` (2 m cells: x = width along the front,
-## y = depth 2 or 3), `floors` storeys of 3 m, a door in the middle of the
-## front (+Z, turned by `yaw`), windows elsewhere, a thatched gable roof.
-## The ground storey can be entered: its walls collide, it has a plank floor
-## and a few props. Everything above it (upper storey, ceiling, roof, gables)
+## y = depth 2 or 3), `floors` storeys of 3 m, windows, a thatched gable roof.
+## With `door` it has an open doorway in front (+Z, turned by `yaw`) in cell
+## cells.x / 2 (the middle cell, or the one right of the middle on an even
+## width) and its ground storey can be entered: plank floor, a few props.
+## Without, it is a closed facade. Its walls always collide. Everything above it (upper storey, ceiling, roof, gables)
 ## sits under one `upper` node that the hub hides while the party is inside.
 ## See docs/hub-and-missions.md, "3D hub".
 
@@ -21,6 +22,11 @@ const SLOPE := 0.8
 const OVER := 0.5
 ## Plank floor: 0.2 m thick, top 8 cm above the street.
 const FLOOR_TOP := 0.08
+## Doorway half width and lintel height (hk_wall_door).
+const DOOR_HALF := 0.6
+const LINTEL_Y := 2.25
+## Collision box of an interior prop.
+const PROP_BOX := Vector3(0.8, 1.0, 0.8)
 ## Wall collision is taller than the ground storey so the follow camera
 ## stays outside the upper storey too.
 const WALL_COLLISION_H := 6.0
@@ -31,7 +37,8 @@ static var _meshes: Dictionary = {}
 
 
 ## Builds one house under `parent` and its collision under `body`.
-## spec: {pos: Vector3, yaw: float, cells: Vector2i, floors: int, seed: int}.
+## spec: {pos: Vector3, yaw: float, cells: Vector2i, floors: int, door: bool,
+## seed: int}.
 ## Returns {root: Node3D, upper: Node3D, half: Vector2} (half = footprint
 ## half-size in house-local x/z, for inside()).
 static func build(parent: Node3D, body: StaticBody3D, spec: Dictionary) -> Dictionary:
@@ -52,7 +59,9 @@ static func build(parent: Node3D, body: StaticBody3D, spec: Dictionary) -> Dicti
 	var d: float = cells.y * CELL
 	var hw: float = w / 2.0
 	var hd: float = d / 2.0
-	var door_cell: int = cells.x / 2
+	var has_door: bool = bool(spec.get("door", true))
+	# middle cell, or right of the middle on an even width; -1 = no door
+	var door_cell: int = (cells.x >> 1) if has_door else -1
 	var lower: Dictionary = {}
 	var up: Dictionary = {}
 
@@ -99,9 +108,19 @@ static func build(parent: Node3D, body: StaticBody3D, spec: Dictionary) -> Dicti
 
 	_emit(root, lower)
 	_emit(upper, up)
-	_add_props(root, rng, hw, hd)
-	_add_collision(body, root.transform, cells, door_cell, hw, hd)
-	return {"root": root, "upper": upper, "half": Vector2(hw, hd)}
+	if has_door:
+		_add_props(root, body, rng, hw, hd)
+	_add_collision(body, root.transform, door_cell, hw, hd)
+	return {"root": root, "upper": upper, "half": Vector2(hw, hd), "door": has_door,
+		"door_local": Vector3(-hw + CELL * (door_cell + 0.5), 0.0, hd) if has_door else Vector3.ZERO}
+
+
+## World position of a house's doorway (on its front face), or null-like
+## Vector3.INF when it has none.
+static func door_position(house: Dictionary) -> Vector3:
+	if not house.get("door", false):
+		return Vector3.INF
+	return (house["root"] as Node3D).global_transform * (house["door_local"] as Vector3)
 
 
 ## True when a world position is inside the house footprint (its walls).
@@ -146,7 +165,8 @@ static func _emit(parent: Node3D, pieces: Dictionary) -> void:
 
 
 ## Two or three props against the back wall, picked by the house seed.
-static func _add_props(root: Node3D, rng: RandomNumberGenerator, hw: float, hd: float) -> void:
+static func _add_props(root: Node3D, body: StaticBody3D, rng: RandomNumberGenerator,
+		hw: float, hd: float) -> void:
 	var count: int = 2 + rng.randi() % 2
 	for k in range(count):
 		var name: String = INTERIOR_PROPS[rng.randi() % INTERIOR_PROPS.size()]
@@ -157,10 +177,11 @@ static func _add_props(root: Node3D, rng: RandomNumberGenerator, hw: float, hd: 
 		var x: float = lerpf(-hw + 0.9, hw - 0.9, (k + 0.5) / count)
 		node.position = Vector3(x, FLOOR_TOP, -hd + 0.8)
 		root.add_child(node)
+		_box(body, root.transform, node.position + Vector3(0.0, PROP_BOX.y / 2.0, 0.0), PROP_BOX)
 
 
 ## Wall boxes (layer 1) in house space: full pieces, with the doorway left open.
-static func _add_collision(body: StaticBody3D, xf: Transform3D, cells: Vector2i, door_cell: int,
+static func _add_collision(body: StaticBody3D, xf: Transform3D, door_cell: int,
 		hw: float, hd: float) -> void:
 	var h: float = WALL_COLLISION_H
 	var w: float = hw * 2.0
@@ -168,18 +189,20 @@ static func _add_collision(body: StaticBody3D, xf: Transform3D, cells: Vector2i,
 	_box(body, xf, Vector3(0.0, h / 2.0, -hd + THICK / 2.0), Vector3(w, h, THICK))
 	_box(body, xf, Vector3(hw - THICK / 2.0, h / 2.0, 0.0), Vector3(THICK, h, hd * 2.0))
 	_box(body, xf, Vector3(-hw + THICK / 2.0, h / 2.0, 0.0), Vector3(THICK, h, hd * 2.0))
+	var fz: float = hd - THICK / 2.0
+	if door_cell < 0:
+		_box(body, xf, Vector3(0.0, h / 2.0, fz), Vector3(w, h, THICK))
+		return
 	# front: left of the door, right of the door, above the door
 	var door_x: float = -hw + CELL * (door_cell + 0.5)
-	var gap: float = 0.6
+	var gap: float = DOOR_HALF
 	var left_w: float = (door_x - gap) - (-hw)
 	var right_w: float = hw - (door_x + gap)
-	var fz: float = hd - THICK / 2.0
 	if left_w > 0.0:
 		_box(body, xf, Vector3(-hw + left_w / 2.0, h / 2.0, fz), Vector3(left_w, h, THICK))
 	if right_w > 0.0:
 		_box(body, xf, Vector3(hw - right_w / 2.0, h / 2.0, fz), Vector3(right_w, h, THICK))
-	var lintel_y: float = 2.25
-	_box(body, xf, Vector3(door_x, (lintel_y + h) / 2.0, fz), Vector3(gap * 2.0, h - lintel_y, THICK))
+	_box(body, xf, Vector3(door_x, (LINTEL_Y + h) / 2.0, fz), Vector3(gap * 2.0, h - LINTEL_Y, THICK))
 	# the floor step
 	_box(body, xf, Vector3(0.0, FLOOR_TOP / 2.0, 0.0), Vector3(w - THICK * 2.0, FLOOR_TOP, hd * 2.0 - THICK * 2.0))
 
