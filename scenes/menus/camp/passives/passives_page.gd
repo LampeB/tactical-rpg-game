@@ -12,7 +12,6 @@ const _Map := preload("res://scenes/menus/camp/passives/passive_map.gd")
 const _Detail := preload("res://scenes/menus/camp/passives/passive_detail.gd")
 const _MAP_WIDTH := 800.0
 const _DETAIL_AT := 826.0
-const _NIGHT_SPREAD := 70.0
 const _ACTION_ROOM := Vector2(400, 92)
 ## Arrows only: on AZERTY the key of move_left is also the one of the previous hero.
 const _DIRECTIONS := {
@@ -32,7 +31,8 @@ var _summary: Label = CampKit.label("", 26, DesignTokens.FLAME_PALE)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_make_night())
+	# The camp and its fire would hide the small tiles.
+	add_child(CampKit.night_pool(0.0, _MAP_WIDTH))
 	add_child(_map)
 	_map.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	_map.offset_right = _MAP_WIDTH
@@ -47,28 +47,6 @@ func _ready() -> void:
 	_place_at_the_bottom(_action, 100.0)
 	_action.pressed.connect(_learn)
 	visibility_changed.connect(_on_visibility_changed)
-
-
-## A pool of night behind the map: the camp and its fire would hide the small tiles.
-func _make_night() -> TextureRect:
-	var ramp := Gradient.new()
-	ramp.colors = PackedColorArray([Color(DesignTokens.INK, 0.8), Color(DesignTokens.INK, 0.0)])
-	ramp.set_offset(0, 0.55)
-	var texture := GradientTexture2D.new()
-	texture.gradient = ramp
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.0, 0.5)
-	var night := TextureRect.new()
-	night.texture = texture
-	night.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	night.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	night.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	night.offset_left = -_NIGHT_SPREAD
-	night.offset_right = _MAP_WIDTH + _NIGHT_SPREAD
-	night.offset_top = -_NIGHT_SPREAD
-	night.offset_bottom = _NIGHT_SPREAD
-	return night
 
 
 func _place_at_the_bottom(control: Control, up: float) -> void:

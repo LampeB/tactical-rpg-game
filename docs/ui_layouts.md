@@ -89,7 +89,7 @@ Bottom-anchored overlay (320px tall). Not full-screen — overlays the current s
 │  > Ask about rumors                                                  │
 │  > Leave                                                             │
 │                                                                      │
-│                                            [E] / Click to continue   │
+│                                            [key] / Click to continue │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 

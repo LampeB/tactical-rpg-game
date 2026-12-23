@@ -94,6 +94,9 @@ func test_erasing_asks_first() -> void:
 	_tap(KEY_DELETE)
 	assert_false(SaveManager.get_slot_meta(0).is_empty(), "looking elsewhere forgets the question")
 	_tap(KEY_DELETE)
+	assert_false(SaveManager.get_slot_meta(0).is_empty(), "a double press has not read the question")
+	page._armed_at = -page._READING_MSEC
+	_tap(KEY_DELETE)
 	assert_true(SaveManager.get_slot_meta(0).is_empty())
 	assert_eq(page._selected, 1)
 
@@ -102,6 +105,7 @@ func test_the_quick_save_cannot_be_erased() -> void:
 	SaveManager.auto_save()
 	var page: Control = _open_saves(false)
 	_tap(KEY_DELETE)
+	page._armed_at = -page._READING_MSEC
 	_tap(KEY_DELETE)
 	assert_eq(page._selected, 0)
 	assert_false(SaveManager.get_auto_save_meta().is_empty())
@@ -140,6 +144,13 @@ func test_left_and_right_set_the_volume() -> void:
 	assert_eq(page._rows[1]._value.text, "70%")
 	AudioManager.music_volume = before
 	AudioManager.save_audio_settings()
+
+
+func test_the_general_volume_stops_at_its_top() -> void:
+	var before: float = AudioManager.master_volume_db
+	AudioManager.master_volume_db = 6.0
+	assert_eq(AudioManager.master_volume_db, 0.0)
+	AudioManager.master_volume_db = before
 
 
 func test_every_screen_setting_shows_what_is_set() -> void:

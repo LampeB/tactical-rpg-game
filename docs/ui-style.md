@@ -45,7 +45,7 @@ Dark oak windows, brass for what is selected, cream text.
 - `tools/ui_theme/build_ui_theme.tscn` — draws the frames and builds the theme from the tokens
 - `assets/ui/oak/*.png`, `assets/ui/default_theme.tres` — what it produces; never edit them by hand
 - `assets/ui/fonts/` — Newsreader (titles) and Inter Tight (everything else), both OFL, licences beside them
-- `scenes/ui/components/ui_kit.gd` — `UiKit`: labels, sections, gauges, portraits for screens written in code
+- `scenes/ui/components/ui_kit.gd` — `UiKit`: rows, columns and gauges for screens written in code
 
 ### Rules
 
@@ -93,7 +93,7 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 | --- | --- |
 | Esc menu, inventory, spells, passives, quests | camp |
 | Options (saves, settings), main menu | camp |
-| Stats | inside the camp, old content |
+| Stats | camp |
 | Departure table | camp |
 | Merchant, forge, loot | the camp, with their counter or the open chest behind the fire |
 | Dialogue, squad | theme and colours; layout to redo |

@@ -54,7 +54,7 @@ user://saves/
   "timestamp": "2026-02-28T15:30:45",
   "playtime_seconds": 3600.5,
   "gold": 1500,
-  "location": "Hub",
+  "location": "The village",
   "squad_names": ["Kael", "Lyra", "Vex"]
 }
 ```
@@ -199,7 +199,7 @@ date, place, squad, time played and gold.
 - [Passive Skill Tree](passive-skill-tree.md) — unlocked passives persisted
 - [Hub & Missions](hub-and-missions.md) — `completed_missions`
 - [Dungeon Exploration System](dungeon-exploration-system.md) — `dungeon_states`
-- [Scene Management & UI](scene-management-and-ui.md) — save/load menu navigation
+- [Scene Management & UI](scene-management-and-ui.md) — the pages that save and load
 
 ## Changelog
 

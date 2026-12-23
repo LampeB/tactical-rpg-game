@@ -6,10 +6,10 @@ const SAVE_VERSION := 13  # +known_recipes
 const MAX_SLOTS := 5
 const MAX_HISTORY := 5
 const AUTO_HISTORY := 3
-## Folder of the saves; the tests use another one.
-var saves_dir: String = "user://saves/"
 const LEGACY_SAVE_PATH := "user://save.json"
 
+## Folder of the saves; the tests use another one.
+var saves_dir: String = "user://saves/"
 var _playtime_accumulator: float = 0.0
 var _is_tracking_playtime: bool = false
 

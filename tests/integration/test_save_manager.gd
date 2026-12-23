@@ -4,14 +4,16 @@ extends GutTest
 ## bites later. These tests verify the round trip preserves party state and
 ## the basic API contracts.
 ##
-## Tests use slot 4 (last manual slot) so they don't interfere with normal
-## play saves. State is cleaned up before/after each test.
+## Tests write in their own folder, never in the saves of the player.
 
 const TEST_SLOT := 4
 
+var _saves_dir: String
+
 
 func before_each() -> void:
-	# Wipe TEST_SLOT and the auto slot so each test starts clean.
+	_saves_dir = SaveManager.saves_dir
+	SaveManager.saves_dir = "user://test_save_manager/"
 	SaveManager.delete_slot(TEST_SLOT)
 	GameManager.is_game_started = false  # Reset before each test
 	GameManager.party = null
@@ -19,6 +21,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	SaveManager.delete_slot(TEST_SLOT)
+	SaveManager.saves_dir = _saves_dir
 
 
 # === has_save / has_any_save contract ===

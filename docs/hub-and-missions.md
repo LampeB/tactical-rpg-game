@@ -67,7 +67,7 @@ service stall has its keeper standing behind it. Everything is laid out in
 - Daylight: a warm sun with shadows and a sky-blue background.
 
 Walk up to a station: within `INTERACT_RADIUS` (2.6 m, ground plane) the
-prompt `[E] <label>` shows, and E calls `use_station(id)`. Esc opens the game
+prompt `[key] <label>` shows, and the Interact key (E) calls `use_station(id)`. Esc opens the game
 menu (inventory, spells, passives, stats, quests, glossary, options: save,
 load, settings, leave). The key of the prompt is the one set for Interact.
 
@@ -363,6 +363,7 @@ hall.
 
 ### Changelog
 
+- **2026-12-23** — A station opens with the Interact key (E unless changed); the prompt shows it.
 - **2026-12-19** — Accept flow corrected: the guild board only accepts; the Travel Map generates the run and pushes `dungeon_world.tscn`.
 - **2026-12-20** — Battle background: VoxelGen hall instead of the forest clearing.
 - **2026-12-21** — Mission loop: a mission generates its own dungeon (`dungeon_template`) with its encounter as the boss, and pays gold and XP once when the party leaves after the boss. No mission board button in the menu hub: the walkable 3D hub will open it ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).

@@ -13,6 +13,7 @@ const _NAME_ROOM := 210.0
 const _BRIEF_AT := 760.0
 const _BRIEF_WIDTH := 620.0
 const _TEXT_SIZE := 25
+const _READING_MSEC := 500
 const _ACTION_HEIGHT := 92.0
 ## In letters: the digits of the titles read like Roman ones.
 const _NAMES: Array[String] = ["Quick save", "Slot one", "Slot two", "Slot three", "Slot four",
@@ -28,6 +29,7 @@ var _saves: Array[Dictionary] = []  ## what SaveManager knows of each line
 var _selected: int = -1
 var _version: int = 0  ## 0 is the newest save of the slot
 var _erase_armed: bool = false
+var _armed_at: int = 0
 var _list: VBoxContainer = UiKit.vbox(DesignTokens.GAP_S)
 var _brief: VBoxContainer = UiKit.vbox(DesignTokens.GAP_S)
 var _action := BrushAction.new(Vector2(420, _ACTION_HEIGHT))
@@ -232,7 +234,10 @@ func _load() -> void:
 func _erase_slot() -> void:
 	if not _erase_armed:
 		_arm_erase(true)
+		_armed_at = Time.get_ticks_msec()
 		return
+	if Time.get_ticks_msec() - _armed_at < _READING_MSEC:
+		return  # a double click has not read the question
 	SaveManager.delete_slot(_selected - 1)
 	AudioManager.play_sfx("menu_close")
 	refresh(_selected - 1)

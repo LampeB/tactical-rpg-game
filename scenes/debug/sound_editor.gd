@@ -12,7 +12,7 @@ const _NAME_WIDTH := 260.0
 
 func _ready() -> void:
 	_background.color = UIColors.BG_SCREEN
-	_close_button.pressed.connect(func() -> void: SceneManager.pop_scene())
+	_close_button.pressed.connect(_close)
 	var sfx_keys: Array = AudioManager.SFX.keys()
 	sfx_keys.sort()
 	for key in sfx_keys:
@@ -57,4 +57,9 @@ func _add_button(parent: Control, text: String, action: Callable) -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("escape"):
 		get_viewport().set_input_as_handled()
-		SceneManager.pop_scene()
+		_close()
+
+
+func _close() -> void:
+	AudioManager.play_music("main_menu")
+	SceneManager.pop_scene()

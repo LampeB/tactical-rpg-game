@@ -153,7 +153,7 @@ squad around the fire (`CampStage`) and the list of pages (`camp/camp_home.gd`).
 | Inventory | `inventory_panel.tscn`: backpack, stash, item under the cursor | I |
 | Spells | `camp/spells/spells_page.gd`: ready, taken apart, still to find ([spell-recipes.md](spell-recipes.md)) | K |
 | Passives | `camp/passives/passives_page.gd`: the tree, the way to a passive and its price ([passive-skill-tree.md](passive-skill-tree.md#the-page)) | T |
-| All stats | `stats_panel.tscn`, opened from the hero's stats or its key | C |
+| All stats | `camp/stats_page.gd`, opened from the hero's stats or its key: every number, what it does and what it is made of ([below](#all-stats)) | C |
 | Quests | `camp/quests_page.gd`: under way, to take, done, with the lines and the brief of the [departure table](hub-and-missions.md#departure-table) | J |
 | Glossary | an empty note | G |
 | Options | `camp/options/options_page.gd`: save, load, screen, sound, keys, leave ([below](#options)) | O |
@@ -180,6 +180,18 @@ taken slot shows its item, a free one is hollow.
   fits it; a second click or Esc shows everything again.
 - While an item is in hand, the slots that take it light up; dropped on one, it
   goes to its best place in the backpack.
+
+### All stats
+
+`HeroSheet` (`scripts/systems/inventory/hero_sheet.gd`) makes the 15 lines of the
+page: value, what it does in a fight, and its sources (the hero, each item, the
+gems linked to it, each passive, luck for the critical chance). Defenses are
+shown up to 100%, as a fight counts them. "Effects" lists what weapons,
+items and passives do on their own, and only what a fight applies: status chances and
+self damage of the first weapon, the best healing and extra hits, and an effect given
+by several things once, with their names. The cursor or Up and Down choose a line;
+it stays chosen from one hero to the next. The critical chance is
+`HeroStats.critical_chance()`, the formula of `damage_calculator.gd`.
 
 ### Inventory controls
 
@@ -289,13 +301,14 @@ the trigger point.
 
 ## Related pages
 
-- [Save System](save-system.md) — save/load menu navigation
+- [Save System](save-system.md) — what a save holds
 - [NPC & Dialogue System](npc-and-dialogue-system.md) — `replace_scene` (dialogue → shop)
 - [Hub & Missions](hub-and-missions.md) — stashing model used for combat completion tracking
 - [Constants & Enums Reference](constants-and-enums.md) — color and font size constants
 
 ## Changelog
 
+- **2026-12-23** — All stats is a page of the camp; `stats_panel` and `equipment_slots_panel` deleted; the critical chance shown counts luck.
 - **2026-12-23** — Options page and main menu in the camp; `save_load_menu`, `settings_menu` and the UI scale setting deleted.
 - **2026-12-23** — Passives and Quests are pages of the camp; `passive_tree`, `quest_log_ui` and `character_tabs` deleted.
 - **2026-12-23** — Merchant and forge: the inventory page with a counter; `CampToast`; an item can be dropped on a slot of the hero.

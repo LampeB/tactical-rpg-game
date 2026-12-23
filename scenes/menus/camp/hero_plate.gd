@@ -116,7 +116,9 @@ func _write(stat: Enums.Stat, change: int) -> void:
 
 func _value_of(entity: CombatEntity, stat: Enums.Stat) -> int:
 	if stat == Enums.Stat.CRITICAL_RATE:
-		return int(Constants.BASE_CRITICAL_RATE * 100.0 + entity.get_effective_stat(stat))
+		return roundi(HeroStats.critical_chance(entity))
+	if stat in [Enums.Stat.PHYSICAL_DEFENSE, Enums.Stat.MAGICAL_DEFENSE]:
+		return mini(int(entity.get_effective_stat(stat)), 100)  # as a fight counts it
 	return int(entity.get_effective_stat(stat))
 
 

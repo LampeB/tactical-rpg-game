@@ -14,3 +14,11 @@ static func entity_of(character_id: String, inventory: GridInventory = null,
 		inventory if inventory else party.grid_inventories.get(character_id),
 		party.get_passive_bonuses(character_id, PassiveTreeDatabase.get_passive_tree(),
 			extra_passives))
+
+
+## Chance of a critical hit in percent, luck included, as damage_calculator.gd counts it.
+static func critical_chance(entity: CombatEntity) -> float:
+	var chance: float = Constants.BASE_CRITICAL_RATE \
+		+ entity.get_effective_stat(Enums.Stat.LUCK) * Constants.LUCK_CRIT_SCALING \
+		+ entity.get_effective_stat(Enums.Stat.CRITICAL_RATE) / 100.0
+	return clampf(chance, 0.0, Constants.MAX_CRITICAL_RATE) * 100.0

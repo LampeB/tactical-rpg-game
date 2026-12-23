@@ -77,10 +77,12 @@ func test_attack_marks_enemy_dead_when_hp_zero() -> void:
 
 func test_combat_remains_active_while_both_sides_alive() -> void:
 	# Simulate a single attack that doesn't kill — combat must still be active
+	_enemy.max_hp = 100000  # even a critical hit leaves it standing
+	_enemy.current_hp = 100000
 	_cm.execute_attack(_player, _enemy)
-	if not _enemy.is_dead and not _player.is_dead:
-		assert_true(_cm.is_combat_active,
-			"Combat must remain active while both sides have living entities")
+	assert_false(_enemy.is_dead or _player.is_dead)
+	assert_true(_cm.is_combat_active,
+		"Combat must remain active while both sides have living entities")
 
 
 func test_player_does_not_take_damage_from_own_attacks() -> void:

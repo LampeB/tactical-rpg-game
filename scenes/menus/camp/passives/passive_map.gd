@@ -68,11 +68,12 @@ func show_route(selected: String, route: Array) -> void:
 
 ## Makes the passives just learnt jump.
 func celebrate(ids: Array) -> void:
-	_fresh = ids
+	_fresh = ids.duplicate()
 	if _burst_tween:
 		_burst_tween.kill()
 	_burst_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_burst_tween.tween_method(_set_burst, 0.0, 1.0, _BURST_TIME)
+	_burst_tween.tween_callback(_fresh.clear)
 
 
 ## Where a passive is, in this control.

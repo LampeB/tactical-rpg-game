@@ -165,7 +165,6 @@ res://
 │   ├── battle/                    # Combat scene + battle UI + attack cinematic
 │   ├── loot/                      # Loot screen (spoils)
 │   ├── inventory/                 # Tetris grid UI
-│   ├── character_stats/           # Full stats page of the game menu
 │   ├── dialogue/                  # Dialogue UI (used by NPC interactions)
 │   ├── shop/                      # Shop interface
 │   ├── crafting/                  # Crafting station UI
@@ -183,7 +182,7 @@ res://
 ```mermaid
 graph TD
     MM["Main Menu"] --> HUB["Hub"]
-    MM --> SL["Save/Load Menu"]
+    MM --> SL["Saves and settings (pages)"]
     HUB --> DEP["Departure table"]
     DEP --> DW["Dungeon World"]
     DW --> B["Battle (in the room)"]

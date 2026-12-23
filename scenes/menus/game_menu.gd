@@ -46,6 +46,7 @@ const _HeroTabs := preload("res://scenes/menus/camp/hero_tabs.gd")
 const _HeroPlate := preload("res://scenes/menus/camp/hero_plate.gd")
 const _SpellsPage := preload("res://scenes/menus/camp/spells/spells_page.gd")
 const _PassivesPage := preload("res://scenes/menus/camp/passives/passives_page.gd")
+const _StatsPage := preload("res://scenes/menus/camp/stats_page.gd")
 const _QuestsPage := preload("res://scenes/menus/camp/quests_page.gd")
 const _OptionsPage := preload("res://scenes/menus/camp/options/options_page.gd")
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
@@ -63,7 +64,7 @@ const _HINTS := {
 	Tab.SPELLS: "Up / Down  choose     F  show in the backpack     Tab  inventory     " + _HINT_BACK,
 	Tab.PASSIVES: "Click  see the way     Double click or Enter  learn     Arrows  choose     " + _HINT_BACK,
 	Tab.QUESTS: "Up / Down  choose     Enter  accept a new one     " + _HINT_BACK,
-	Tab.STATS: "Esc  back to the inventory",
+	Tab.STATS: "Up / Down  choose     Esc  back to the inventory",
 }
 
 ## Set by a scene where the menu must sometimes stay shut (a fight): returns
@@ -385,7 +386,7 @@ func _create_view(tab: int) -> Control:
 			passives.learnt.connect(_on_hero_improved)
 			return passives
 		Tab.STATS:
-			return _add_view("res://scenes/character_stats/stats_panel.tscn")
+			return _place_view(_StatsPage.new())
 		Tab.QUESTS:
 			return _place_view(_QuestsPage.new())
 		Tab.GLOSSARY:
