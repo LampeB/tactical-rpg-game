@@ -301,7 +301,7 @@ func _add_bar(parent: VBoxContainer, label_text: String, current: int, maximum: 
 
 
 func _add_stat_bar(parent: VBoxContainer, stat_name: String, base: int, equip: int, passive: int, total: int, max_val: int, fill_color: Color) -> void:
-	var has_bonus: bool = equip > 0 or passive > 0
+	var has_bonus: bool = equip != 0 or passive != 0
 
 	var header_row := HBoxContainer.new()
 	var lbl_name := Label.new()
@@ -324,10 +324,10 @@ func _add_stat_bar(parent: VBoxContainer, stat_name: String, base: int, equip: i
 	if has_bonus:
 		var parts: Array[String] = []
 		parts.append(str(base) + " base")
-		if equip > 0:
-			parts.append("+%d equip" % equip)
-		if passive > 0:
-			parts.append("+%d passive" % passive)
+		if equip != 0:
+			parts.append("%+d equip" % equip)
+		if passive != 0:
+			parts.append("%+d passive" % passive)
 		var detail := Label.new()
 		detail.text = "  ".join(parts)
 		UIThemes.set_font_size(detail, 14)

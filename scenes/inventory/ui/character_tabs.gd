@@ -23,12 +23,12 @@ func setup(squad: Array, roster: Dictionary) -> void:
 			continue
 		var card: PartyCard = PartyCardScene.instantiate()
 		add_child(card)
-		var hp_cur: int = char_data.max_hp
-		var mp_cur: int = char_data.max_mp
+		card.setup(char_id, char_data)
 		if GameManager.party:
-			hp_cur = GameManager.party.get_current_hp(char_id)
-			mp_cur = GameManager.party.get_current_mp(char_id)
-		card.setup(char_id, char_data, hp_cur, mp_cur)
+			var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
+			card.set_vitals(
+				GameManager.party.get_current_hp(char_id), GameManager.party.get_max_hp(char_id, tree),
+				GameManager.party.get_current_mp(char_id), GameManager.party.get_max_mp(char_id, tree))
 		card.card_pressed.connect(_on_card_pressed)
 		_cards[char_id] = card
 

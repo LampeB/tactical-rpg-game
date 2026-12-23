@@ -49,7 +49,7 @@ On `pop_scene`, the stashed scene is **restored instantly** (no `_ready()`, no r
 5. Fade in
 
 Stashing keeps the mission board alive while its mission dungeon is on top;
-its `receive_data()` refreshes the `[Done]` marks when the dungeon pops.
+its `receive_data()` refreshes the "Done" marks when the dungeon pops.
 
 Returning to the dungeon from the Esc menu's Settings or Save screens passes
 an empty `receive_data`; `dungeon_world` keeps its run (GUT

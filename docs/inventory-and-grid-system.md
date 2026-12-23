@@ -21,7 +21,8 @@ but not jewelry) based on reach patterns.
 
 The inventory element points bar shows all 7 elements with 36×36 icons
 and a centred outlined number. Icons: `assets/sprites/ui/icons/elements/`,
-dict `ELEMENT_ICONS` in `constants.gd`.
+dict `ELEMENT_ICONS` in `constants.gd`. Items on the grid show only their icon;
+the name is in the details panel on hover.
 
 ## GridTemplate (grid shape)
 

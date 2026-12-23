@@ -89,6 +89,8 @@ func can_go_back() -> bool:
 func _capture_world_backdrop() -> void:
 	if DisplayServer.get_name() == "headless" or get_viewport().get_camera_3d() == null:
 		return
+	# The Esc menu hides itself in this same frame: wait for a picture without it.
+	await RenderingServer.frame_post_draw
 	var image: Image = get_viewport().get_texture().get_image()
 	if image == null or image.is_empty():
 		return
@@ -102,7 +104,7 @@ func _push_and_change(scene_path: String, data: Dictionary) -> void:
 	## then loads the new scene.
 	_is_transitioning = true
 	DebugLogger.log_scene_change(scene_path.get_file().get_basename())
-	_capture_world_backdrop()
+	await _capture_world_backdrop()
 
 	# Fade out
 	var tween := create_tween()

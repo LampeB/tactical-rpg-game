@@ -5,8 +5,6 @@ const FONT_SIZE := 15  ## Font size used for all dynamically-created labels in t
 const _DEFAULT_BG := DesignTokens.SURFACE
 const _DEFAULT_BORDER := DesignTokens.LINE
 
-var _panel_style: StyleBoxFlat = null
-
 ## When true, the tooltip stays in its layout position instead of floating,
 ## and wears the frame of the other panels.
 var embedded: bool = false:
@@ -51,14 +49,12 @@ func _ready() -> void:
 	style.content_margin_right = 8.0
 	style.content_margin_bottom = 8.0
 	add_theme_stylebox_override("panel", style)
-	_panel_style = style
 
 
 func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid_inv: GridInventory = null, screen_pos: Vector2 = Vector2.ZERO, price: int = -1, price_label: String = "Value") -> void:
 	# When locked, don't replace the displayed item
 	if locked:
 		return
-	_reset_style()
 	# Skip rebuild if already showing the same item (prevents flicker)
 	if _current_item == item and _current_placed == placed and visible:
 		return
@@ -262,9 +258,6 @@ func show_merge_preview(current_item: ItemData, stash: Array, screen_pos: Vector
 	if not upgraded:
 		return
 
-	# Tint the tooltip frame with the upgraded rarity colour
-	_apply_rarity_style(upgraded.rarity)
-
 	# Header — upgraded item name in its rarity colour
 	var next_rarity_name: String = Constants.RARITY_NAMES.get(upgraded.rarity, "")
 	_merge_header.text = "Merges into: %s (%s)" % [upgraded.display_name, next_rarity_name]
@@ -323,7 +316,8 @@ func _add_merge_delta(stat_name: String, current_value: float, upgraded_value: f
 func show_for_cell_purchase(cost: int, can_afford: bool, screen_pos: Vector2) -> void:
 	if locked:
 		return
-	_reset_style()
+	_current_item = null
+	_current_placed = null
 	_show_header()
 	_icon.visible = false
 	_name_label.text = "Unlock Cell"
@@ -351,7 +345,6 @@ func show_for_cell_purchase(cost: int, can_afford: bool, screen_pos: Vector2) ->
 func hide_tooltip() -> void:
 	if locked:
 		return
-	_reset_style()
 	_current_item = null
 	_current_placed = null
 	_merge_shown_for = null
@@ -365,7 +358,9 @@ func hide_tooltip() -> void:
 
 ## Clear all content and show a placeholder. Used in embedded mode.
 func show_empty_state() -> void:
-	_reset_style()
+	# Forget the item, or hovering it again would skip the rebuild.
+	_current_item = null
+	_current_placed = null
 	$Scroll/Margin/VBox/Header.visible = false
 	$Scroll/Margin/VBox/HSeparator.visible = false
 	_clear_container(_stats_container)
@@ -385,29 +380,6 @@ func show_empty_state() -> void:
 func _show_header() -> void:
 	$Scroll/Margin/VBox/Header.visible = true
 	$Scroll/Margin/VBox/HSeparator.visible = true
-
-
-func _apply_rarity_style(rarity: Enums.Rarity) -> void:
-	if not _panel_style:
-		return
-	var rarity_color: Color = Constants.get_rarity_color(rarity)
-	_panel_style.border_color = rarity_color
-	_panel_style.border_width_left = 2
-	_panel_style.border_width_top = 2
-	_panel_style.border_width_right = 2
-	_panel_style.border_width_bottom = 2
-	_panel_style.bg_color = _DEFAULT_BG.lerp(rarity_color, 0.12)
-
-
-func _reset_style() -> void:
-	if not _panel_style:
-		return
-	_panel_style.bg_color = _DEFAULT_BG
-	_panel_style.border_color = _DEFAULT_BORDER
-	_panel_style.border_width_left = 1
-	_panel_style.border_width_top = 1
-	_panel_style.border_width_right = 1
-	_panel_style.border_width_bottom = 1
 
 
 func _position_at(_screen_pos: Vector2) -> void:

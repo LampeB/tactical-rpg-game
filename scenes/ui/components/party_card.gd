@@ -3,7 +3,7 @@ extends Button
 ## A single party member's card: portrait + name + class + HP/MP bars.
 ## Use as a toggle button — the active card gets the brass outline.
 ##
-## Build via `setup(char_id, char_data, hp_cur, mp_cur)` from a parent component.
+## Build via `setup()` then `set_vitals()` from a parent component.
 ## Stays a pure view; the owning rail handles selection and emits the actual
 ## "this character is now active" signal.
 
@@ -23,21 +23,18 @@ var _hp_value: Label
 var _mp_fill: ColorRect
 var _mp_value: Label
 
-var _hp_max: int = 1
-var _mp_max: int = 1
-
 
 func _init() -> void:
 	toggle_mode = true
 	text = ""
-	custom_minimum_size = Vector2(0, CARD_HEIGHT)
+	custom_minimum_size = Vector2(0, CARD_HEIGHT * UIThemes.font_scale)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	theme_type_variation = &"CardButton"
 	_build()
 	pressed.connect(func(): card_pressed.emit(character_id))
 
 
-func setup(char_id: String, char_data: CharacterData, hp_cur: int = -1, mp_cur: int = -1) -> void:
+func setup(char_id: String, char_data: CharacterData) -> void:
 	character_id = char_id
 	if not _mono_lbl:
 		_build()
@@ -50,20 +47,14 @@ func setup(char_id: String, char_data: CharacterData, hp_cur: int = -1, mp_cur: 
 	if role.is_empty():
 		role = "—"
 	_role_lbl.text = role
-	_hp_max = max(1, char_data.max_hp)
-	_mp_max = max(1, char_data.max_mp)
-	set_hp(hp_cur if hp_cur >= 0 else char_data.max_hp)
-	set_mp(mp_cur if mp_cur >= 0 else char_data.max_mp)
+	set_vitals(char_data.max_hp, char_data.max_hp, char_data.max_mp, char_data.max_mp)
 
 
-func set_hp(value: int) -> void:
-	_hp_fill.anchor_right = clampf(float(value) / float(_hp_max), 0.0, 1.0)
-	_hp_value.text = str(value)
-
-
-func set_mp(value: int) -> void:
-	_mp_fill.anchor_right = clampf(float(value) / float(_mp_max), 0.0, 1.0)
-	_mp_value.text = str(value)
+func set_vitals(hp: int, hp_max: int, mp: int, mp_max: int) -> void:
+	_hp_fill.anchor_right = clampf(float(hp) / float(maxi(1, hp_max)), 0.0, 1.0)
+	_hp_value.text = str(hp)
+	_mp_fill.anchor_right = clampf(float(mp) / float(maxi(1, mp_max)), 0.0, 1.0)
+	_mp_value.text = str(mp)
 
 
 func _build() -> void:

@@ -45,6 +45,7 @@ func test_reopening_follows_the_squad() -> void:
 	GameManager.party.squad.erase(first)
 	_menu._open()
 	assert_eq(_menu._current_character_id, GameManager.party.squad[0])
+	assert_eq(_menu._views[Menu.Tab.INVENTORY]._current_character_id, GameManager.party.squad[0])
 	assert_eq(_menu._carousel._cards.size(), GameManager.party.squad.size())
 
 
@@ -96,3 +97,26 @@ func _texts_in(root: Node) -> Array[String]:
 		if not label.is_queued_for_deletion():
 			texts.append(label.text)
 	return texts
+
+
+func test_item_details_come_back_after_a_tab_shortcut() -> void:
+	var tooltip: PanelContainer = _menu._views[Menu.Tab.INVENTORY]._item_tooltip
+	var header: Control = tooltip.get_node("Scroll/Margin/VBox/Header")
+	var item: ItemData = ItemDatabase.get_item("sword_common")
+	tooltip.show_for_item(item)
+	assert_true(header.visible)
+	_menu._open()  # what a tab key does before it opens its tab
+	assert_false(header.visible)
+	tooltip.show_for_item(item)
+	assert_true(header.visible)
+
+
+func test_summary_follows_the_backpack() -> void:
+	var hero_id: String = _menu._current_character_id
+	var inventory: GridInventory = GameManager.party.grid_inventories[hero_id]
+	for placed in inventory.get_all_placed_items().duplicate():
+		inventory.remove_item(placed)
+	EventBus.inventory_changed.emit(hero_id)
+	var base: int = GameManager.party.roster[hero_id].get_base_stat(Enums.Stat.PHYSICAL_ATTACK)
+	assert_has(_texts_in(_menu._summary), str(base))
+	assert_does_not_have(_texts_in(_menu._summary), "+11")
