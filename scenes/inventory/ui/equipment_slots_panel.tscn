@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://c5eqpslot001"]
-
-[ext_resource type="Script" uid="uid://cgchtgnx6gm04" path="res://scenes/inventory/ui/equipment_slots_panel.gd" id="1"]
-
-[node name="EquipmentSlotsPanel" type="VBoxContainer"]
-script = ExtResource("1")

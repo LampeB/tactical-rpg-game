@@ -116,6 +116,7 @@ func _ready() -> void:
 	_game_menu = _GameMenuScene.instantiate()
 	add_child(_game_menu)
 	_game_menu.can_open = _is_live
+	_game_menu.closed.connect(func() -> void: _prompt.set_meta("station", ""))  # its key may have changed
 	_player.refresh_visuals()
 	_player.rotation.y = -PI / 2.0
 	_player.position = SPAWN + Vector3(0.0, 1.0, 0.0)
@@ -170,7 +171,8 @@ func _process(_delta: float) -> void:
 	_near_station = "" if _in_house else nearest_station(_player.global_position)
 	if _prompt:
 		_prompt.visible = not _near_station.is_empty()
-		if _prompt.visible:
+		if _prompt.visible and _prompt.get_meta("station", "") != _near_station:
+			_prompt.set_meta("station", _near_station)
 			_prompt.text = "[ %s ]  %s" % [
 				InputManager.get_action_key_name("interact"), station_label(_near_station)]
 

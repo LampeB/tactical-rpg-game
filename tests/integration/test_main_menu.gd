@@ -49,6 +49,9 @@ func test_a_new_game_over_saves_asks_first() -> void:
 	assert_eq(GameManager.party, party, "nothing started yet")
 	_menu._home.move_selection(1)
 	assert_false(_menu._new_game_armed, "looking elsewhere forgets the question")
+	for row in _menu._home._rows:
+		if row.entry == MainMenu.Entry.NEW_GAME:
+			assert_eq(row.subtitle.text, "")
 
 
 func test_esc_comes_back_from_the_settings() -> void:

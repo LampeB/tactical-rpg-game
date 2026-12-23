@@ -152,7 +152,9 @@ func _open_options(section: int) -> void:
 
 
 func _on_selection_changed(at: Vector2) -> void:
-	_new_game_armed = false
+	if _new_game_armed:
+		_new_game_armed = false
+		_home.set_subtitle(Entry.NEW_GAME, "")
 	_stage.flare(0.45)
 	_sparks.spray(at, 10, Vector2(260, -60))
 

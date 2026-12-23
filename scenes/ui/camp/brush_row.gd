@@ -9,7 +9,6 @@ signal confirmed()
 const SIZE := Vector2(590, 64)
 const _NAME_AT := 24.0
 const _NAME_SIZE := 38
-const _NOTE_SIZE := 22
 const _NOTE_MARGIN := 60.0
 const _BRUSH_OVERRUN := 40.0  ## the end of the stroke is ragged
 const _RESTING_ALPHA := 0.7
@@ -17,6 +16,8 @@ const _DIM_ALPHA := 0.4
 
 ## Room for the name; the note has the rest. Set before fill().
 var name_room: float = 370.0
+## Set before fill().
+var note_size: int = 22
 
 var _brush := CubeBrush.new()
 var _words := Control.new()
@@ -44,7 +45,7 @@ func fill(text: String, note: String, variant: int, dim: bool = false) -> void:
 	var heading: Label = CampKit.fitted_title(text, Vector2(name_room, size.y), _NAME_SIZE)
 	heading.position.x = _NAME_AT
 	_words.add_child(heading)
-	_note = CampKit.label(note, _NOTE_SIZE)
+	_note = CampKit.label(note, note_size)
 	_note.size = Vector2(size.x - _NAME_AT - name_room - _NOTE_MARGIN, size.y)
 	_note.position.x = _NAME_AT + name_room
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

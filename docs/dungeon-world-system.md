@@ -363,6 +363,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Changelog
 
+- **2026-12-23** — Everything opens with the Interact key (E unless changed); the prompt shows it.
 - **2026-12-23** — The cursor is free in fights, room panels and on the way out; it stayed captured before.
 - **2026-12-20** — Special-room props are VoxelGen models (lectern, counter, bedroll, basin, altar, item table, banner, rune disc, campfire); every enemy has its own VoxelGen model.
 

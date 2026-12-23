@@ -32,6 +32,11 @@ const _MENU_KEYS := {
 	KEY_F: "finding an item",
 	KEY_TAB: "changing side",
 	KEY_ENTER: "confirming",
+	KEY_SPACE: "confirming",
+	KEY_UP: "choosing in a list",
+	KEY_DOWN: "choosing in a list",
+	KEY_LEFT: "changing a value",
+	KEY_RIGHT: "changing a value",
 	KEY_DELETE: "discarding",
 }
 
@@ -54,7 +59,7 @@ static func make_screen() -> Array[_Setting]:
 		_make("Colorblind Palette", "Rarity colours that are easier to tell apart.", _ON_OFF,
 			int(DisplayManager.colorblind_mode),
 			func(index: int) -> void: DisplayManager.set_colorblind_mode(index == 1)),
-		_make("Developer tools", "Adds the editors to the main menu.", _ON_OFF,
+		_make("Developer tools", "Adds the editors to the main menu, and the outlines of the fighters in a fight.", _ON_OFF,
 			int(DisplayManager.debug_mode),
 			func(index: int) -> void: DisplayManager.set_debug_mode(index == 1)),
 	]
