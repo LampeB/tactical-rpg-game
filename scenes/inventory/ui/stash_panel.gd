@@ -81,6 +81,7 @@ func _ready() -> void:
 	_build_buttons()
 	_sync_filter_buttons()
 	_update_sort_button_states()
+	visibility_changed.connect(_on_visibility_changed)
 
 
 func _build_buttons() -> void:
@@ -313,6 +314,13 @@ func _on_sort_pressed(key: SortKey) -> void:
 		_sort_ascending = true
 	_update_sort_button_states()
 	refresh(_cached_stash, _cached_returnable)
+
+
+## The order is shared by every list: one that comes back takes the current one.
+func _on_visibility_changed() -> void:
+	if is_visible_in_tree():
+		_update_sort_button_states()
+		refresh(_cached_stash, _cached_returnable)
 
 
 func _update_sort_button_states() -> void:

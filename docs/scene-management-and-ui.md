@@ -273,7 +273,7 @@ needs its picking disabled.
 | `first_battle` | Combat Basics | `EventBus.combat_started` |
 | `first_inventory` | Grid Inventory | Inventory page opens (`game_menu.gd`) |
 | `first_loot` | Loot Screen | Loot grid populated (`loot.gd`) |
-| `first_shop` | Shop | Shop opens (`shop_ui.gd`) |
+| `first_shop` | Shop | After the merchant's greeting (`shop_ui.gd`) |
 | `first_skill_tree` | Passive Skill Tree | Passive tree opens (`passive_tree.gd`) |
 | `first_backpack_expand` | Backpack Expansion | `EventBus.backpack_expanded` |
 | `first_quest` | Quests | `EventBus.quest_accepted` |

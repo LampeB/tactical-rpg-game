@@ -37,8 +37,8 @@ func _make_counter() -> Control:
 
 ## The search belongs to the stash: it ends when the workbench comes back.
 func show_counter(shown: bool) -> void:
-	if shown:
-		_stash_panel.leave_search()
+	if shown and _stash_panel.leave_search():
+		_stash_panel.leave_search()  # a slot's list, then the words typed
 	super(shown)
 	_clear_hover()
 
@@ -56,9 +56,9 @@ func _focus_search() -> void:
 
 
 func _on_fitting_requested(categories: Array) -> void:
+	super(categories)  # first, or the switch puts out the slot that was clicked
 	if not categories.is_empty():
 		show_counter(false)
-	super(categories)
 
 
 func _refresh_all() -> void:

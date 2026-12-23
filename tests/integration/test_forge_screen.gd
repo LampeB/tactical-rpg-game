@@ -158,3 +158,41 @@ func test_the_keys_choose_and_forge() -> void:
 	enter.pressed = true
 	_page._unhandled_key_input(enter)
 	assert_eq(_list_stash(), ["dagger_snake_fang"])
+
+
+func test_a_slot_of_the_hero_lists_then_shows_everything_again() -> void:
+	var slots: Control = _page._hero_slots
+	var categories: Array = [Enums.EquipmentCategory.HELMET]
+	slots._on_tile_clicked(categories)
+	assert_false(_page.is_counter_shown())
+	assert_true(_page._stash_panel.is_showing_fitting())
+	assert_eq(slots._listed, categories, "the slot stays lit")
+	slots._on_tile_clicked(categories)
+	assert_false(_page._stash_panel.is_showing_fitting())
+
+
+func test_a_click_on_an_ingredient_keeps_it_under_the_cursor() -> void:
+	_give(["dagger_common", "dagger_uncommon", "poison_gem_common"])
+	_select("venom_dagger")
+	var slot: Control = _bench._slots[0]
+	slot.clicked.emit()
+	assert_same(_bench._slots[0], slot)
+	assert_eq(_page._item_tooltip._current_item, _bench.picks[0].item)
+	slot.mouse_entered.emit()
+	assert_eq(_page._item_tooltip._current_item.id, "dagger_uncommon")
+
+
+func test_an_item_chosen_for_another_slot_swaps_with_it() -> void:
+	_give(["dagger_common", "dagger_uncommon", "dagger_rare"])
+	var twin := CraftingRecipeData.new()
+	var ingredient := CraftingIngredient.new()
+	ingredient.item_family = "dagger"
+	ingredient.quantity = 2
+	twin.ingredients = [ingredient]
+	twin.result_item_id = "dagger_rare"
+	_bench._recipes.append(twin)
+	_bench._add_row(_bench._recipes.size() - 1)
+	_bench.select(_bench._recipes.size() - 1)
+	_bench.choose(0, GameManager.party.stash[1], null)
+	assert_eq(_bench.picks.map(func(pick: CraftingSystem.Pick) -> String: return pick.item.id),
+		["dagger_uncommon", "dagger_common"])

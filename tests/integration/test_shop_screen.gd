@@ -1,6 +1,7 @@
 extends GutTest
 ## The merchant's screen: buying, selling and leaving with an item in hand.
 
+const StashPanelScript := preload("res://scenes/inventory/ui/stash_panel.gd")
 const ShopScene := preload("res://scenes/shop/shop_ui.tscn")
 
 var _shop: Control
@@ -238,3 +239,58 @@ func test_tab_changes_the_list() -> void:
 	assert_false(_page.is_counter_shown())
 	_shop._input(tab)
 	assert_true(_page.is_counter_shown())
+
+
+func test_a_good_does_not_merge_in_the_stash() -> void:
+	_give_dagger_twin()
+	var stash: Array = _stash().duplicate()
+	_take(0)
+	assert_false(_page._merge_in_stash({"index": 0, "item": _stash()[0]}))
+	assert_eq(_stash(), stash)
+
+
+func _give_dagger_twin() -> void:
+	var dagger: ItemData = ItemDatabase.get_item("dagger_common")
+	_stash().assign([dagger])
+	_goods().push_front(dagger)
+
+
+func test_a_good_already_paid_goes_to_the_stash() -> void:
+	var good: ItemData = _take(0)
+	assert_true(_page._pay())
+	_page._cancel_drag()
+	assert_eq(_stash().back(), good)
+	assert_does_not_have(_goods(), good)
+
+
+func test_a_drop_on_a_lit_slot_of_the_hero_equips() -> void:
+	await wait_process_frames(2)
+	var inv: GridInventory = _page._inventory()
+	for placed in inv.get_all_placed_items().duplicate():
+		inv.remove_item(placed)
+	var good: ItemData = _take(_find_good("sword_common"))
+	_page._refresh_slots()
+	var at := Vector2.INF
+	for tile in _page._hero_slots.get_children():
+		if tile is Control and _page._hero_slots.takes_held_at(tile.get_global_rect().get_center()):
+			at = tile.get_global_rect().get_center()
+	assert_ne(at, Vector2.INF)
+	_page._on_mouse_released(at)
+	assert_eq(inv.get_all_placed_items()[0].item_data, good)
+
+
+func test_esc_undoes_one_step_before_leaving() -> void:
+	_page.show_counter(false)
+	_page._focus_search()
+	_page._stash_panel._on_search_changed("sword")
+	assert_true(_page.handle_back())
+	assert_false(_page.handle_back())
+
+
+func test_the_order_chosen_on_one_list_is_the_order_of_the_other() -> void:
+	_page._counter._on_sort_pressed(StashPanelScript.SortKey.RARITY)
+	_page.show_counter(false)
+	var text: String = _page._stash_panel._sort_buttons[StashPanelScript.SortKey.RARITY].text
+	StashPanelScript._sort_primary = StashPanelScript.SortKey.NONE
+	StashPanelScript._sort_ascending = true
+	assert_string_contains(text, "▲")

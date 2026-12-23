@@ -7,14 +7,18 @@ signal clicked()
 const _RING := 4.0
 
 var _lit: bool = false
+var _tile: RecipeTile = null
 
 
 func setup(item: ItemData, owned: bool, side: float) -> void:
 	custom_minimum_size = Vector2(side, side)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if owned else Control.CURSOR_ARROW
-	var tile := RecipeTile.new(item, owned, side)
-	tile.show_behind_parent = true
-	add_child(tile)
+	if _tile:
+		remove_child(_tile)
+		_tile.queue_free()
+	_tile = RecipeTile.new(item, owned, side)
+	_tile.show_behind_parent = true
+	add_child(_tile)
 
 
 func light(on: bool) -> void:

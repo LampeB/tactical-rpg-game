@@ -23,7 +23,9 @@ var _character_id: String = ""
 var _wanted: Dictionary = {}  ## slot -> Pick chosen by the player
 var _rows: Array[BrushButton] = []
 var _states: Array[Label] = []  ## _READY or how many are missing, on each row
+var _ingredients: Array[CraftingIngredient] = []  ## one per slot
 var _slots: Array[Control] = []
+var _result: Control = null
 var _list := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _tiles: HBoxContainer = UiKit.hbox(DesignTokens.GAP_S)
@@ -135,19 +137,32 @@ func _show_selected() -> void:
 		_states[i].add_theme_color_override("font_color", DesignTokens.BONE if _recipes[i] == recipe
 			else DesignTokens.FLAME_PALE if _states[i].text == _READY else DesignTokens.BONE_DIM)
 	picks = CraftingSystem.pick_ingredients(recipe, GameManager.party, _character_id, _wanted)
+	_ingredients = CraftingSystem.list_slots(recipe)
+	if _result == null or _slots.size() != _ingredients.size():
+		_make_slots()
+	for i in range(_slots.size()):
+		var pick: CraftingSystem.Pick = picks[i]
+		_slots[i].setup(pick.item if pick else _find_sample(_ingredients[i]), pick != null, _TILE)
+	_result.setup(get_result(), can_forge(), _TILE)
+	_story.text = _tell_picks(_ingredients)
+	_action.offer("Forge it", can_forge())
+
+
+## The slots stay when the items in them change: a new one under a still cursor
+## would tell of the wrong item until the row has placed it.
+func _make_slots() -> void:
 	for child in _tiles.get_children():
 		_tiles.remove_child(child)
 		child.queue_free()
 	_slots.clear()
-	var ingredients: Array[CraftingIngredient] = CraftingSystem.list_slots(recipe)
-	for i in range(ingredients.size()):
+	for i in range(_ingredients.size()):
 		if i > 0:
 			_tiles.add_child(_make_sign("+"))
-		_add_slot(i, ingredients[i])
+		_add_slot(i)
 	_tiles.add_child(_make_sign("="))
-	_tiles.add_child(RecipeTile.new(get_result(), can_forge(), _TILE))
-	_story.text = _tell_picks(ingredients)
-	_action.offer("Forge it", can_forge())
+	_result = _Slot.new()
+	_result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tiles.add_child(_result)
 
 
 func _make_sign(text: String) -> Label:
@@ -156,15 +171,17 @@ func _make_sign(text: String) -> Label:
 	return mark
 
 
-func _add_slot(index: int, ingredient: CraftingIngredient) -> void:
+func _add_slot(index: int) -> void:
 	var slot: Control = _Slot.new()
-	var pick: CraftingSystem.Pick = picks[index]
-	slot.setup(pick.item if pick else _find_sample(ingredient), pick != null, _TILE)
-	slot.mouse_entered.connect(slot_pointed.emit.bind(ingredient, pick))
+	slot.mouse_entered.connect(_point.bind(index))
 	slot.mouse_exited.connect(slot_left.emit)
 	slot.clicked.connect(_try_next.bind(index))
 	_tiles.add_child(slot)
 	_slots.append(slot)
+
+
+func _point(index: int) -> void:
+	slot_pointed.emit(_ingredients[index], picks[index])
 
 
 ## What the recipe takes from where, or what is missing.
@@ -207,12 +224,11 @@ func _find_sample(ingredient: CraftingIngredient) -> ItemData:
 
 ## Puts the next item that fits in this slot.
 func _try_next(index: int) -> void:
-	var ingredient: CraftingIngredient = CraftingSystem.list_slots(recipe)[index]
 	var others: Array[CraftingSystem.Pick] = []
 	for i in range(picks.size()):
 		if i != index and picks[i]:
 			others.append(picks[i])
-	var free: Array[CraftingSystem.Pick] = CraftingSystem.list_free(ingredient,
+	var free: Array[CraftingSystem.Pick] = CraftingSystem.list_free(_ingredients[index],
 		GameManager.party, _character_id, others)
 	if free.size() < 2:
 		return
@@ -222,7 +238,7 @@ func _try_next(index: int) -> void:
 			current = i
 	_want(index, free[(current + 1) % free.size()])
 	AudioManager.play_sfx("item_place")
-	slot_pointed.emit(ingredient, picks[index])
+	_point(index)
 
 
 ## Keeps the other slots as they are.
@@ -238,33 +254,30 @@ func _want(index: int, pick: CraftingSystem.Pick) -> void:
 
 ## The slot at this point of the screen that takes `item`, or -1.
 func find_slot_for(item: ItemData, at: Vector2) -> int:
-	var ingredients: Array[CraftingIngredient] = CraftingSystem.list_slots(recipe) if recipe else []
 	for i in range(_slots.size()):
 		if _slots[i].get_global_rect().has_point(at) \
-				and CraftingSystem.item_matches(item, ingredients[i]):
+				and CraftingSystem.item_matches(item, _ingredients[i]):
 			return i
 	return -1
 
 
 ## Lights the slots that take the item in hand; null puts them out.
 func light_slots_for(item: ItemData) -> void:
-	var ingredients: Array[CraftingIngredient] = CraftingSystem.list_slots(recipe) if recipe else []
 	for i in range(_slots.size()):
-		_slots[i].light(item != null and CraftingSystem.item_matches(item, ingredients[i]))
+		_slots[i].light(item != null and CraftingSystem.item_matches(item, _ingredients[i]))
 
 
 ## The player's choice for a slot: this item, where it is now.
 func choose(index: int, item: ItemData, placed: GridInventory.PlacedItem) -> void:
-	var ingredient: CraftingIngredient = CraftingSystem.list_slots(recipe)[index]
-	for pick in CraftingSystem.list_picks(ingredient, GameManager.party, _character_id):
+	for pick in CraftingSystem.list_picks(_ingredients[index], GameManager.party, _character_id):
 		if is_same(pick.item, item) and pick.placed == placed:
-			_free_other_slot(index, pick)
+			_swap_out(index, pick)
 			_want(index, pick)
 			return
 
 
 ## The same item cannot be in two slots: they swap.
-func _free_other_slot(index: int, pick: CraftingSystem.Pick) -> void:
+func _swap_out(index: int, pick: CraftingSystem.Pick) -> void:
 	for i in range(picks.size()):
 		if i != index and pick.is_same_as(picks[i]):
-			picks[i] = null
+			picks[i] = picks[index]

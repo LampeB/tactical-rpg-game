@@ -64,7 +64,8 @@ static func list_picks(ingredient: CraftingIngredient, party: Party,
 
 
 ## What each slot of the recipe takes, null where nothing fits. `wanted` (slot ->
-## Pick) goes first, while the party still has it.
+## Pick) goes first, while the party still has it. Slots are filled in order: a
+## recipe asking for one family at two rarities must list the rarer one first.
 static func pick_ingredients(recipe: CraftingRecipeData, party: Party,
 		character_id: String = "", wanted: Dictionary = {}) -> Array[Pick]:
 	var slots: Array[CraftingIngredient] = list_slots(recipe)

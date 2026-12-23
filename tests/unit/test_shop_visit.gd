@@ -49,6 +49,13 @@ func test_what_was_just_bought_is_taken_back_at_its_price_and_place() -> void:
 	assert_true(_visit.list_sold().is_empty())
 
 
+func test_a_good_from_the_middle_of_the_stall_goes_back_there() -> void:
+	_shop.stock = [_make_item("sword", 100), _make_item("bow", 50), _make_item("potion", 20)]
+	_visit = ShopVisit.new(_shop)
+	_visit.take_in(_buy(1))
+	assert_eq(_list_ids(_visit), ["sword", "bow", "potion"])
+
+
 func test_what_is_sold_is_bought_back_at_the_same_price() -> void:
 	var axe: ItemData = _make_item("axe", 60)
 	assert_eq(_visit.take_in(axe), 30)
