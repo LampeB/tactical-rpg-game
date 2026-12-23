@@ -80,7 +80,16 @@ func refresh() -> void:
 		_mp.show_value(_entity.current_mp, _entity.max_mp, is_first)
 		_mp_text.text = str(_entity.current_mp)
 	_body.modulate.a = _DEAD_ALPHA if _entity.is_dead else 1.0
+	tooltip_text = _describe()
 	_refresh_marks()
+
+
+func _describe() -> String:
+	var health: String = "%s: %d of %d health" % [
+		_entity.entity_name, _entity.current_hp, _entity.max_hp]
+	if not _entity.is_player:
+		return health
+	return "%s, %d of %d mana" % [health, _entity.current_mp, _entity.max_mp]
 
 
 ## Whether it is this fighter's turn.

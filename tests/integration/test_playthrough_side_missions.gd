@@ -57,21 +57,18 @@ func _reset_tutorial_manager() -> void:
 # Automation helpers (identical to test_playthrough_atalake.gd)
 # =============================================================
 
-func _find_button_by_text(root: Node, text: String) -> Button:
-	if root is Button and (root as Button).text == text:
-		return root
-	for i in range(root.get_child_count()):
-		var found: Button = _find_button_by_text(root.get_child(i), text)
-		if found:
-			return found
-	return null
-
-
 func _find_row(table: Node, departure_id: String) -> Control:
 	for row in table._rows:
 		if row.departure.id == departure_id:
 			return row
 	return null
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	get_viewport().push_input(event)
 
 
 func _click(row: Control) -> void:
@@ -282,20 +279,26 @@ func test_hermit_warning_playthrough_hermit_is_reachable_and_completes() -> void
 	dw._try_interact()
 	assert_not_null(dw._room_panel, "walking into the NPC room and interacting must open the real NPC panel")
 
-	var hermit_btn: Button = _find_button_by_text(dw._room_panel, "Gaunt Hermit")
-	assert_not_null(hermit_btn, "the panel must list the hermit by their real display_name")
-	hermit_btn.pressed.emit()
+	assert_eq(dw._room_panel._list.answers[0].text, "Gaunt Hermit",
+		"the panel must list the hermit by their real display_name")
+	dw._room_panel._list._offered_at -= BrushList._READING_MSEC
+	dw._room_panel._list.choose(0)
 	await _wait_for_scene_manager()
 
 	var dialogue_scene: Node = get_tree().current_scene
 	assert_ne(dialogue_scene, dw,
 		"selecting the hermit must push the real dialogue_ui.tscn (real NpcRole routing)")
 
-	# The dialogue UI's own line-by-line/choice mechanics are a separate
-	# system with their own coverage — represent "the player finished
-	# reading" via the same signal dialogue_ui.gd fires on its last line.
-	EventBus.dialogue_ended.emit("hermit")
+	for i in range(40):
+		if dialogue_scene._list.answers.is_empty():
+			_press("interact")
+	dialogue_scene._list._offered_at -= BrushList._READING_MSEC
+	_press("ui_accept")
+	_press("ui_accept")
+	await _wait_for_scene_manager()
+	assert_signal_emit_count(EventBus, "dialogue_ended", 1)
 	assert_signal_emitted_with_parameters(EventBus, "quest_completed", ["hermit_warning"])
+	assert_eq(get_tree().current_scene, dw, "a double press only leaves the dialogue, not the dungeon")
 
 
 # =============================================================

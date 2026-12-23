@@ -122,8 +122,7 @@ Rules for new code:
 
 Colours, fonts, the camp pieces and the `UiKit`
 builders are described in [ui-style.md](ui-style.md). The `UIColors` autoload
-only keeps the two background colours of full screens: `BG_SCREEN` and
-`BG_DIALOGUE`.
+only keeps the background colour of full screens, `BG_SCREEN`.
 
 `SceneManager.is_transitioning()` is true during a fade: a screen that can be
 left or confirmed twice checks it first.
@@ -240,6 +239,10 @@ Esc undoes one step then leaves.
 `CampToast.say(message)` shows a line at the bottom for 3 s. The menu, the
 merchant, the forge and the loot screen show `EventBus.show_message` with it.
 
+### Over the village and the dungeons
+
+`WorldHud` (`scenes/ui/camp/world_hud.gd`): `show_prompt(what)` writes the Interact key
+and what it opens, `hide_prompt()` takes it away, `say(message)` shows a toast.
 
 ### Options
 
@@ -308,6 +311,7 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-23** — `WorldHud` (prompt and messages of the village and the dungeons), `BrushList` (answers); dialogues at the camp.
 - **2026-12-23** — One `CombatHud` for the battle scene and the dungeon; `action_menu`, `entity_status_bar`, `turn_order_bar`, `battle_log` and `dungeon_combat_hud` deleted.
 - **2026-12-23** — All stats is a page of the camp; `stats_panel` and `equipment_slots_panel` deleted; the critical chance shown counts luck.
 - **2026-12-23** — Options page and main menu in the camp; `save_load_menu`, `settings_menu` and the UI scale setting deleted.

@@ -5,4 +5,3 @@ extends Node
 const _Tokens = preload("res://scripts/utils/design_tokens.gd")
 
 const BG_SCREEN := _Tokens.SCREEN_BG
-const BG_DIALOGUE := Color(_Tokens.SCREEN_BG, 0.9)

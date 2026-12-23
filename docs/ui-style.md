@@ -1,8 +1,8 @@
 # UI style: the camp
 
 The menus take place at the party's camp at night
-([decision](decisions/2026-12-23-camp-ui.md)). Screens are redone one by one;
-the others still use the [dark oak windows](#dark-oak-windows-older-screens).
+([decision](decisions/2026-12-23-camp-ui.md)). The squad screen
+and the editors still use the [dark oak windows](#dark-oak-windows-older-screens).
 A new screen reuses the pieces below and adds no colour, font or frame of its own.
 
 ## The camp
@@ -31,6 +31,8 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   old brown tile out.
 - **A recipe** is a row of `RecipeTile`: lit when the item or gem is in place,
   hollow when it is missing, "?" when it is still to find.
+- **A choice of answers** (room, dialogue, defeat) is a `BrushList`: mouse, or arrows and
+  Enter. Esc gives the answer that leaves, when there is one.
 - **An equipment slot** is a `RecipeTile` too: lit when taken, hollow when free.
 - **Stand-ins**: the heroes at the camp wear simple clothes made of blocks
   (`camp_outfit.gd`) until their VoxelGen models have some.
@@ -96,12 +98,14 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 | Stats | camp |
 | Departure table | camp |
 | Merchant, forge, loot | the camp, with their counter or the open chest behind the fire |
-| Dialogue, squad | theme and colours; layout to redo |
+| Dialogue | the camp, with the stall of the one who speaks |
+| Squad | theme and colours; no way to open it in the alpha |
 | Combat, defeat | camp style over the arena; colour of the hero who plays |
-| Dungeon map, prompts and room panels | theme only; to redo |
+| Dungeon map, quest, prompts and room panels; village prompts | camp style over the world |
 
 ## Changelog
 
+- **2026-12-23** — Dungeon panels, map and prompts, dialogues; `BrushList`.
 - **2026-12-23** — Combat HUD; `BrushRow.name_size`.
 - **2026-12-23** — All stats page; unused `UiKit` builders deleted.
 - **2026-12-23** — Options and main menu; `BrushRow` is the line of every list.

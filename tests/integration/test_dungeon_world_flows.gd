@@ -365,3 +365,14 @@ func test_empty_event_room_shows_flavour_on_first_visit_only() -> void:
 	DungeonManager.mark_room_visited(_dw._dungeon_id, rd.id)
 	_dw._fire_room_events(rd)
 	assert_null(_dw._room_panel, "revisits must not re-show flavour text")
+
+
+func test_the_prompt_names_the_room() -> void:
+	_dw._current_room_id = "shrine"
+	_dw._set_prompt_visible(true)
+	assert_string_ends_with(_dw._world_hud.get_prompt(), _dw._find_room("shrine").display_name)
+	_dw._set_prompt_visible(false)
+	assert_false(_dw._world_hud.is_prompting())
+	_dw._current_room_id = ""
+	_dw._set_prompt_visible(true)
+	assert_string_ends_with(_dw._world_hud.get_prompt(), "Interact")

@@ -80,7 +80,7 @@ var _room_loot:         Dictionary  = {}  # room_id → Array[ItemData] (generat
 var _combat_bridge:      Node        = null
 var _room_panel:         Node        = null  # active dungeon_room_panel instance
 var _in_loot_transition: bool        = false
-var _interact_prompt:    Label       = null
+var _world_hud:          WorldHud    = null
 var _prompt_visible:     bool        = false
 var _quest_id:           String      = ""
 ## Set when the run is a mission dungeon: leaving after the boss pays the
@@ -103,8 +103,6 @@ var _pending_challenge_rd: RoomData = null
 ## is_secret rooms with a non-null unlock_condition — re-checked on story flag changes.
 var _secret_rooms:  Dictionary = {}  # room_id -> RoomData
 var _secret_locked:  Dictionary = {}  # room_id -> bool (current lock state)
-var _toast_label:    Label       = null
-var _toast_timer:    Timer       = null
 ## Fires EventBus.dungeon_completed once per run when every combat threat
 ## (rooms + embedded cells) is cleared — drives KILL_ALL quest objectives.
 var _dungeon_cleared_fired: bool = false
@@ -113,10 +111,10 @@ var _dungeon_cleared_fired: bool = false
 func _ready() -> void:
 	_setup_camera()
 	_setup_environment()
-	_setup_interact_prompt()
+	_world_hud = WorldHud.new()
+	add_child(_world_hud)
 	_setup_quest_tracker()
 	_setup_game_menu()
-	_setup_toast()
 	EventBus.story_flag_set.connect(_on_secret_room_flag_changed)
 	# A save made while this scene exists stores the run (snapshot_run).
 	DungeonManager.set_run_owner(self)
@@ -140,7 +138,7 @@ func _setup_game_menu() -> void:
 	_game_menu = _GameMenuScene.instantiate()
 	add_child(_game_menu)
 	_game_menu.can_open = _is_walking
-	_game_menu.closed.connect(_refresh_prompt_key)
+	_game_menu.closed.connect(_refresh_prompt)
 
 
 ## False during a fight, in a room's panel and while another screen opens: the
@@ -148,41 +146,6 @@ func _setup_game_menu() -> void:
 func _is_walking() -> bool:
 	return not (_combat_bridge or _room_panel or _in_loot_transition \
 		or SceneManager.is_transitioning())
-
-
-## Small bottom-of-screen fade-out notice (secret-room reveals, etc.) — same
-## per-scene toast pattern used elsewhere (loot.gd, shop_ui.gd, ...).
-func _setup_toast() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 15
-	add_child(layer)
-	_toast_label = Label.new()
-	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast_label.add_theme_font_size_override("font_size", 18)
-	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
-	_toast_label.set_anchor(SIDE_LEFT,   0.5)
-	_toast_label.set_anchor(SIDE_RIGHT,  0.5)
-	_toast_label.set_anchor(SIDE_TOP,    0.0)
-	_toast_label.set_anchor(SIDE_BOTTOM, 0.0)
-	_toast_label.set_offset(SIDE_LEFT,   -240.0)
-	_toast_label.set_offset(SIDE_RIGHT,   240.0)
-	_toast_label.set_offset(SIDE_TOP,     24.0)
-	_toast_label.set_offset(SIDE_BOTTOM,  56.0)
-	_toast_label.visible = false
-	layer.add_child(_toast_label)
-	_toast_timer = Timer.new()
-	_toast_timer.one_shot = true
-	_toast_timer.wait_time = 3.0
-	_toast_timer.timeout.connect(func(): _toast_label.visible = false)
-	add_child(_toast_timer)
-
-
-func _show_toast(text: String) -> void:
-	if not _toast_label:
-		return
-	_toast_label.text = text
-	_toast_label.visible = true
-	_toast_timer.start()
 
 
 func receive_data(data: Dictionary) -> void:
@@ -252,26 +215,6 @@ func _unhandled_input(event: InputEvent) -> void:
 # Setup
 # =============================================================
 
-func _setup_interact_prompt() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 10
-	add_child(layer)
-	_interact_prompt = Label.new()
-	_interact_prompt.add_theme_font_size_override("font_size", 20)
-	_interact_prompt.add_theme_color_override("font_color", Color(1.0, 1.0, 0.85))
-	_interact_prompt.set_anchor(SIDE_LEFT,   0.5)
-	_interact_prompt.set_anchor(SIDE_RIGHT,  0.5)
-	_interact_prompt.set_anchor(SIDE_TOP,    1.0)
-	_interact_prompt.set_anchor(SIDE_BOTTOM, 1.0)
-	_interact_prompt.set_offset(SIDE_LEFT,   -120.0)
-	_interact_prompt.set_offset(SIDE_RIGHT,   120.0)
-	_interact_prompt.set_offset(SIDE_TOP,    -70.0)
-	_interact_prompt.set_offset(SIDE_BOTTOM, -40.0)
-	_interact_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_interact_prompt.visible = false
-	layer.add_child(_interact_prompt)
-
-
 func _check_interact_prompt() -> void:
 	if _combat_bridge or _room_panel or _in_loot_transition:
 		_set_prompt_visible(false)
@@ -289,14 +232,16 @@ func _set_prompt_visible(show: bool) -> void:
 	if _prompt_visible == show:
 		return
 	_prompt_visible = show
-	if _interact_prompt:
-		_refresh_prompt_key()
-		_interact_prompt.visible = show
+	_refresh_prompt()
 
 
 ## The key may have been changed in the menu.
-func _refresh_prompt_key() -> void:
-	_interact_prompt.text = "[ %s ]  Interact" % InputManager.get_action_key_name("interact")
+func _refresh_prompt() -> void:
+	if _prompt_visible:
+		var room: RoomData = _find_room(_current_room_id)
+		_world_hud.show_prompt(room.display_name if room and not room.display_name.is_empty() else "Interact")
+	else:
+		_world_hud.hide_prompt()
 
 
 func _try_interact() -> void:
@@ -511,7 +456,7 @@ func _refresh_secret_room_locks() -> void:
 				var spec: Dictionary = specs[s]
 				room_node.unlock_door(str(spec.get("side", "")), int(spec.get("offset", 0)))
 			if was_locked:
-				_show_toast("A new path has been revealed.")
+				_world_hud.say("A new path has been revealed.")
 		_secret_locked[room_id] = locked
 
 

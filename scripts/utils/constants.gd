@@ -136,13 +136,9 @@ const COLOR_TEXT_SKILL := Color(0.525, 0.651, 0.871)  ## Skill text (indigo)
 const COLOR_TEXT_MODIFIER := Color(0.91, 0.65, 0.42)  ## Modifier text (orange)
 
 ## HP/MP bar colors
-const COLOR_HP_HIGH := Color(0.4, 1.0, 0.4)           ## High HP (green)
-const COLOR_HP_MID := Color(1.0, 0.8, 0.2)            ## Medium HP (yellow)
-const COLOR_HP_LOW := Color(1.0, 0.3, 0.3)            ## Low HP (red)
 const COLOR_MP := Color(0.4, 0.6, 1.0)                ## MP bar (blue)
 const COLOR_ARMOR := Color(0.6, 0.5, 0.3)             ## Physical armor (bronze)
 const COLOR_SPIRIT := Color(0.5, 0.3, 0.8)            ## Spirit shield (purple)
-const COLOR_DEAD := Color(0.5, 0.5, 0.5, 0.6)         ## Dead entity (grey)
 
 ## Combat feedback colors
 const COLOR_DEATH_MSG := Color(1.0, 0.5, 0.5)         ## Death message (light red)
@@ -166,11 +162,6 @@ const COLOR_LOG_DEFEAT := Color(1.0, 0.2, 0.2)        ## Defeat (bright red)
 ## Drag & drop colors
 const COLOR_DRAG_VALID := Color(0.2, 1.0, 0.2, 0.6)   ## Valid drag target (green)
 const COLOR_DRAG_INVALID := Color(1.0, 0.2, 0.2, 0.6) ## Invalid drag target (red)
-
-## Status bar highlights
-const COLOR_HIGHLIGHT_ACTIVE := Color(1.3, 1.3, 0.9)  ## Active turn (bright yellow)
-const COLOR_HIGHLIGHT_HOVER := Color(1.15, 1.15, 1.0) ## Hovered (subtle)
-const COLOR_HIGHLIGHT_TARGET := Color(1.2, 0.8, 0.8)  ## Targeted (red tint)
 
 # === FONT SIZES ===
 const FONT_SIZE_TINY := 12          ## Status icons, very small text

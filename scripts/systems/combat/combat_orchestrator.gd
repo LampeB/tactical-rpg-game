@@ -126,6 +126,7 @@ var _aimed:                CombatEntity = null  ## under the cursor, or reached 
 ## The arrows hold the aim until the mouse moves: aiming moves the camera, which makes
 ## the models slide under a cursor at rest.
 var _is_aiming_with_keys:  bool = false
+var _under_cursor:         CombatEntity = null
 
 var _log_lines: Array[String] = []
 
@@ -210,8 +211,10 @@ func _connect_hud() -> void:
 
 func _input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
-	if motion and motion.relative != Vector2.ZERO:
+	if motion and motion.relative != Vector2.ZERO and _is_aiming_with_keys:
 		_is_aiming_with_keys = false
+		if _under_cursor:
+			_point_at_entity(_under_cursor)
 	if _state == BattleState.INIT or _state == BattleState.ANIMATING:
 		return
 	var is_back: bool = (
@@ -789,11 +792,14 @@ func _on_sprite_clicked(entity: CombatEntity) -> void:
 
 
 func _on_entity_bar_mouse_entered(entity: CombatEntity) -> void:
+	_under_cursor = entity
 	if not _is_aiming_with_keys:
 		_point_at_entity(entity)
 
 
 func _on_entity_bar_mouse_exited(entity: CombatEntity) -> void:
+	if _under_cursor == entity:
+		_under_cursor = null
 	if not _is_aiming_with_keys:
 		_leave_entity(entity)
 
@@ -862,6 +868,8 @@ func _get_targets_for_hover(hovered_entity: CombatEntity) -> Array:
 
 func _update_target_highlights(hovered_entity: CombatEntity) -> void:
 	_clear_target_highlights()
+	if hud:
+		hud.turn_strip.highlight_entity(hovered_entity, true)
 	var targets: Array = _get_targets_for_hover(hovered_entity)
 	if targets.is_empty():
 		_set_entity_highlight(hovered_entity, FighterPlate.HighlightType.INVALID, false)
@@ -875,6 +883,8 @@ func _update_target_highlights(hovered_entity: CombatEntity) -> void:
 
 
 func _clear_target_highlights() -> void:
+	if hud:
+		hud.turn_strip.clear_highlights()
 	var keys: Array = _entity_bars.keys()
 	for i in range(keys.size()):
 		var entity: CombatEntity   = keys[i]

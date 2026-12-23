@@ -1,35 +1,102 @@
 extends Control
-## Dialogue UI. Receives an npc_id via receive_data(), loads the matching NpcData,
-## and walks the player through the conversation tree with typewriter text and choices.
+## A conversation at the camp: who speaks stands behind their counter, their words come
+## at the bottom, the answers on brush strokes on the right.
+## receive_data({npc_id}) picks the conversation of the moment.
 
-const TYPEWRITER_INTERVAL := 0.025  ## Seconds per character (~40 chars/sec).
+const _LETTERS_PER_SECOND := 60.0
+const _BURN_TIME := 0.6
+const _NIGHT_TOP := 0.45  ## share of the screen
+const _LEFT := 74.0
+const _WORDS_TOP := -230.0  ## from the bottom, like the rest
+const _WORDS_WIDTH := 980.0
+const _WORDS_SIZE := 31
+const _SMALLEST_WORDS := 20
+const _NAME_ROOM := Vector2(760, 84)
+const _LIST_LEFT := 1140.0
+const _LIST_BOTTOM := -90.0
+const _ROW_ROOM := Vector2(690, 64)
+const _ANSWER_WIDTH := 600.0
+const _HERO_WIDTH := 190.0  ## the rest of the line is for the price
+const _RAISE_PRICE := 1  ## gold for each fallen hero
 
-@onready var _bg: ColorRect = $BG
-@onready var _portrait: TextureRect = $VBox/PortraitRow/Portrait
-@onready var _speaker_name: Label = $VBox/PortraitRow/SpeakerName
-@onready var _dialogue_text: RichTextLabel = $VBox/DialogueBox/DialogueText
-@onready var _choices_box: VBoxContainer = $VBox/ChoicesBox
-@onready var _continue_hint: Label = $VBox/ContinueHint
+const _TAKE_LINE := "Come closer. Who is it for?"
+const _RAISE := "raise"
+const _UPGRADE := "upgrade"
+const _DONE := "done"
+const _GREET := "greet"
 
 var _npc: NpcData = null
 var _conversation: DialogueConversation = null
 var _line_index: int = 0
-var _typewriter_full: String = ""
-var _typewriter_pos: int = 0
-var _typewriter_timer: Timer = null
-var _waiting_for_input: bool = false
-var _choices_visible: bool = false
-var _resurrect_popup: AcceptDialog = null
-var _upgrade_popup: AcceptDialog = null
+var _is_typing: bool = false
+var _letters: float = 0.0
+
+var _stage := CampStage.new()
+var _name_brush := CubeBrush.new()
+var _name: Label = null
+var _words := RichTextLabel.new()
+var _list := BrushList.new()
+var _hints: Label = CampKit.hints_line()
+var _gold: Label = CampKit.gold_label()
+var _toast := CampToast.new()
+var _burn := CubeBurn.new()
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_DIALOGUE
-	_continue_hint.text = "[%s] / Click to continue" % InputManager.get_action_key_name("interact")
-	_typewriter_timer = Timer.new()
-	_typewriter_timer.wait_time = TYPEWRITER_INTERVAL
-	_typewriter_timer.timeout.connect(_on_typewriter_tick)
-	add_child(_typewriter_timer)
+	_add_layer(_stage)
+	_add_night()
+	var bottom := Control.new()  # everything below is placed from the bottom left corner
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bottom)
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_add_words(bottom)
+	_list.row_room = _ROW_ROOM
+	_list.chosen.connect(_on_chosen)
+	bottom.add_child(_list)
+	add_child(_hints)
+	_gold.visible = false
+	add_child(_gold)
+	add_child(_toast)
+	_add_layer(_burn)
+
+
+## Who speaks, and what they say.
+func _add_words(bottom: Control) -> void:
+	_name_brush.step = 11.0
+	_name_brush.position = Vector2(-60, _WORDS_TOP - _NAME_ROOM.y - 4)
+	bottom.add_child(_name_brush)
+	_name = CampKit.title("", 62)
+	_name.position = Vector2(_LEFT, _WORDS_TOP - _NAME_ROOM.y - 10)
+	bottom.add_child(_name)
+	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_words.scroll_active = false
+	_words.bbcode_enabled = true
+	_words.position = Vector2(_LEFT, _WORDS_TOP + DesignTokens.GAP_M)
+	_words.size = Vector2(_WORDS_WIDTH, -_WORDS_TOP - 70.0)
+	_words.add_theme_font_override("normal_font", CampKit.READING)
+	_words.add_theme_color_override("default_color", DesignTokens.BONE)
+	bottom.add_child(_words)
+
+
+func _add_layer(layer: Control) -> void:
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(layer)
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## Night rises from the bottom, under the words.
+func _add_night() -> void:
+	var ramp := Gradient.new()
+	ramp.colors = PackedColorArray([Color(DesignTokens.INK, 0.0), Color(DesignTokens.INK, 0.92)])
+	ramp.set_offset(1, 0.6)
+	var texture := GradientTexture2D.new()
+	texture.gradient = ramp
+	texture.fill_to = Vector2(0, 1)
+	var night := TextureRect.new()
+	night.texture = texture
+	night.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_add_layer(night)
+	night.anchor_top = _NIGHT_TOP
 
 
 func receive_data(data: Dictionary) -> void:
@@ -39,21 +106,28 @@ func receive_data(data: Dictionary) -> void:
 		DebugLogger.log_warn("DialogueUI: NPC not found: %s" % npc_id, "Dialogue")
 		SceneManager.pop_scene()
 		return
-
-	_speaker_name.text = _npc.display_name
-	if _npc.portrait:
-		_portrait.texture = _npc.portrait
-		_portrait.visible = true
-	else:
-		_portrait.visible = false
-
-	var conv := _find_first_valid_conversation()
+	var conv: DialogueConversation = _find_first_valid_conversation()
 	if not conv:
 		DebugLogger.log_warn("DialogueUI: No valid conversation for %s" % npc_id, "Dialogue")
 		SceneManager.pop_scene()
 		return
-
+	_name.text = _npc.display_name
+	_name.reset_size()
+	_name_brush.size = Vector2(_name.size.x + 170.0, _NAME_ROOM.y - 6)
+	_name_brush.paint()
+	_set_stage(npc_id)
+	_burn.reveal(_BURN_TIME)
 	_show_conversation(conv)
+
+
+func _set_stage(npc_id: String) -> void:
+	if GameManager.party:
+		_stage.set_squad(GameManager.party.squad)
+	if CampStage.has_counter(npc_id):
+		_stage.set_counter(npc_id)
+		_stage.cut(CampStage.COUNTER)
+	else:
+		_stage.cut(CampStage.WIDE)
 
 
 # === Conversation logic ===
@@ -77,13 +151,19 @@ func _find_conversation_by_id(conv_id: String) -> DialogueConversation:
 	return null
 
 
+## An empty or unknown id ends the dialogue.
+func _go_to(conv_id: String) -> void:
+	var next: DialogueConversation = _find_conversation_by_id(conv_id) if not conv_id.is_empty() else null
+	if next:
+		_show_conversation(next)
+	else:
+		_end_dialogue()
+
+
 func _show_conversation(conv: DialogueConversation) -> void:
 	_conversation = conv
 	_line_index = 0
-	_clear_choices()
-	_continue_hint.visible = false
-	_waiting_for_input = false
-	_choices_visible = false
+	_clear_answers()
 	_show_next_line()
 
 
@@ -91,180 +171,80 @@ func _show_next_line() -> void:
 	if _line_index >= _conversation.lines.size():
 		_on_all_lines_done()
 		return
-	var dl: DialogueLine = _conversation.lines[_line_index]
-	_start_typewriter(dl.text)
+	_type(_conversation.lines[_line_index].text)
 	_line_index += 1
 
 
-# === Typewriter ===
+# === Words, letter by letter ===
 
-func _start_typewriter(text: String) -> void:
-	_typewriter_full = text
-	_typewriter_pos = 0
-	_dialogue_text.text = ""
-	_waiting_for_input = false
-	_continue_hint.visible = false
-	_typewriter_timer.start()
-
-
-func _on_typewriter_tick() -> void:
-	_typewriter_pos = min(_typewriter_pos + 1, _typewriter_full.length())
-	_dialogue_text.text = _typewriter_full.substr(0, _typewriter_pos)
-	if _typewriter_pos >= _typewriter_full.length():
-		_typewriter_timer.stop()
-		_waiting_for_input = true
-		_continue_hint.visible = not _conversation.choices.is_empty() or _line_index < _conversation.lines.size()
+func _type(text: String) -> void:
+	_write(text)
+	_letters = 0.0
+	_words.visible_characters = 0
+	_is_typing = true
+	_hints.text = "%s, Enter or click  go on     Esc  leave" % InputManager.get_action_key_name("interact")
 
 
-func _skip_typewriter() -> void:
-	_typewriter_timer.stop()
-	_typewriter_pos = _typewriter_full.length()
-	_dialogue_text.text = _typewriter_full
-	_waiting_for_input = true
-	_continue_hint.visible = not _conversation.choices.is_empty() or _line_index < _conversation.lines.size()
+## A long line gets smaller letters rather than being cut at the bottom.
+func _write(text: String) -> void:
+	_words.text = text
+	var font_size: int = UIThemes.scaled_font_size(_WORDS_SIZE)
+	_words.add_theme_font_size_override("normal_font_size", font_size)
+	while _words.get_content_height() > _words.size.y and font_size > _SMALLEST_WORDS:
+		font_size -= 1
+		_words.add_theme_font_size_override("normal_font_size", font_size)
+
+
+func _process(delta: float) -> void:
+	if not _is_typing:
+		return
+	_letters += delta * _LETTERS_PER_SECOND
+	_words.visible_characters = int(_letters)
+	if _letters >= _words.get_total_character_count():
+		_finish_line()
+
+
+## The answers come with the last words.
+func _finish_line() -> void:
+	_is_typing = false
+	_words.visible_characters = -1
+	if _line_index >= _conversation.lines.size() and not _conversation.choices.is_empty():
+		_show_choices()
 
 
 # === Input ===
 
 func _input(event: InputEvent) -> void:
-	# ESC ends dialogue immediately
+	if SceneManager.is_transitioning():
+		return
 	if event.is_action_pressed("escape"):
 		get_viewport().set_input_as_handled()
 		_end_dialogue()
 		return
-
-	var is_key_advance: bool = event.is_action_pressed("interact") or \
-		(event is InputEventKey and event.keycode == KEY_SPACE and event.pressed)
-	var is_click: bool = event is InputEventMouseButton and \
-		(event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and event.pressed
-
-	# When choices are visible let mouse clicks fall through to the buttons.
-	if _choices_visible and is_click:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	var is_click: bool = click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT
+	if is_click and not _list.answers.is_empty():
+		return  # for the answers
+	var key: InputEventKey = event as InputEventKey
+	var is_space: bool = key != null and key.pressed and not key.echo and key.keycode == KEY_SPACE
+	if not (is_click or is_space or event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
 		return
-
-	if not (is_key_advance or is_click):
-		return
-
 	get_viewport().set_input_as_handled()
-
-	if not _typewriter_timer.is_stopped():
-		_skip_typewriter()
-	elif _waiting_for_input and not _choices_visible:
-		_waiting_for_input = false
-		_continue_hint.visible = false
+	if _is_typing:
+		_finish_line()
+	elif not _list.answers.is_empty():
+		_list.choose()
+	else:
 		_show_next_line()
 
 
 # === End of conversation ===
 
 func _on_all_lines_done() -> void:
-	if not _conversation.choices.is_empty():
+	if _conversation.choices.is_empty():
+		_go_to(_conversation.auto_next_id)
+	else:
 		_show_choices()
-	elif not _conversation.auto_next_id.is_empty():
-		var next := _find_conversation_by_id(_conversation.auto_next_id)
-		if next:
-			_show_conversation(next)
-		else:
-			_end_dialogue()
-	else:
-		_end_dialogue()
-
-
-# === Choices ===
-
-func _show_choices() -> void:
-	_continue_hint.visible = false
-	_waiting_for_input = false
-	_clear_choices()  # resets _choices_visible = false, clears old buttons
-	for choice in _conversation.choices:
-		var btn := Button.new()
-		btn.text = choice.text
-		btn.pressed.connect(_on_choice_selected.bind(choice))
-		_choices_box.add_child(btn)
-	_choices_box.visible = true
-	_choices_visible = true  # set last so _input lets clicks reach the buttons
-
-
-func _clear_choices() -> void:
-	_choices_visible = false
-	_choices_box.visible = false
-	for child in _choices_box.get_children():
-		child.queue_free()
-
-
-func _on_choice_selected(choice: DialogueChoice) -> void:
-	if not choice.set_flag.is_empty():
-		GameManager.set_flag(choice.set_flag, choice.set_flag_value)
-
-	# Check specific actions FIRST before falling back on next_conversation_id.
-	if choice.action == "heal_party":
-		_do_heal_party()
-		return
-	elif choice.action == "resurrect_party":
-		_do_resurrect_party()
-		return
-	elif choice.action == "respawn_enemies":
-		_do_respawn_enemies()
-		return
-	elif choice.action == "unlock_backpack_tier":
-		_do_unlock_backpack_tier()
-	elif choice.action.begins_with("give_item:"):
-		var item_id := choice.action.trim_prefix("give_item:")
-		var item: ItemData = ItemDatabase.get_item(item_id)
-		if item and GameManager.party:
-			GameManager.party.add_to_stash(item)
-			DebugLogger.log_info("Dialogue gave item: %s" % item_id, "Dialogue")
-		if not choice.next_conversation_id.is_empty():
-			var next := _find_conversation_by_id(choice.next_conversation_id)
-			if next:
-				_show_conversation(next)
-			else:
-				_end_dialogue()
-		else:
-			_end_dialogue()
-	elif choice.action.begins_with("open_shop:"):
-		var shop_id := choice.action.trim_prefix("open_shop:")
-		# replace_scene keeps the stack intact (overworld stays at stack bottom) so
-		# shop's pop_scene() returns there — one fade cycle instead of two.
-		EventBus.dialogue_ended.emit(_npc.id)
-		SceneManager.replace_scene("res://scenes/shop/shop_ui.tscn", {"shop_id": shop_id})
-	elif choice.action == "open_party_management":
-		EventBus.dialogue_ended.emit(_npc.id)
-		SceneManager.replace_scene("res://scenes/party_management/party_management_ui.tscn", {})
-	elif choice.action.begins_with("open_crafting:"):
-		var station_id := choice.action.trim_prefix("open_crafting:")
-		EventBus.dialogue_ended.emit(_npc.id)
-		SceneManager.replace_scene("res://scenes/crafting/crafting_ui.tscn", {"station_id": station_id})
-	elif choice.action.begins_with("accept_quest:"):
-		var quest_id := choice.action.trim_prefix("accept_quest:")
-		QuestManager.accept_quest(quest_id)
-		if choice.next_conversation_id.is_empty():
-			_end_dialogue()
-		else:
-			var next := _find_conversation_by_id(choice.next_conversation_id)
-			if next:
-				_show_conversation(next)
-			else:
-				_end_dialogue()
-	elif choice.action.begins_with("complete_quest:"):
-		var quest_id := choice.action.trim_prefix("complete_quest:")
-		QuestManager.complete_quest(quest_id)
-		if choice.next_conversation_id.is_empty():
-			_end_dialogue()
-		else:
-			var next := _find_conversation_by_id(choice.next_conversation_id)
-			if next:
-				_show_conversation(next)
-			else:
-				_end_dialogue()
-	elif choice.action == "end" or choice.next_conversation_id.is_empty():
-		_end_dialogue()
-	else:
-		var next := _find_conversation_by_id(choice.next_conversation_id)
-		if next:
-			_show_conversation(next)
-		else:
-			_end_dialogue()
 
 
 func _end_dialogue() -> void:
@@ -272,208 +252,217 @@ func _end_dialogue() -> void:
 	SceneManager.pop_scene()
 
 
-# === Doctor actions ===
+# === Answers ===
 
-func _do_heal_party() -> void:
+func _show_choices() -> void:
+	_list.name_room = _ANSWER_WIDTH
+	var answers: Array[BrushList.Answer] = []
+	for choice in _conversation.choices:
+		answers.append(BrushList.Answer.new(choice.text, "", choice))
+	_offer(answers)
+
+
+func _offer(answers: Array[BrushList.Answer]) -> void:
+	_list.offer(answers)
+	_list.position = Vector2(_LIST_LEFT, _LIST_BOTTOM - _list.get_height())
+	_hints.text = "Arrows  choose     Enter  confirm     Esc  leave"
+
+
+func _clear_answers() -> void:
+	_list.clear()
+	_gold.visible = false
+
+
+func _on_chosen(index: int) -> void:
+	var answer: BrushList.Answer = _list.answers[index]
+	match answer.action:
+		_RAISE:
+			_raise_hero(answer.payload)
+		_UPGRADE:
+			_upgrade_pack(answer.payload)
+		_DONE:
+			_end_dialogue()
+		_GREET:
+			_go_to("greeting")
+		_:
+			_on_choice_selected(answer.payload)
+
+
+func _on_choice_selected(choice: DialogueChoice) -> void:
+	if not choice.set_flag.is_empty():
+		GameManager.set_flag(choice.set_flag, choice.set_flag_value)
+	var parts: PackedStringArray = choice.action.split(":", true, 1)
+	var target: String = parts[1] if parts.size() > 1 else ""
+	match parts[0]:
+		"heal_party":
+			_heal_party()
+		"resurrect_party":
+			_offer_to_raise()
+		"respawn_enemies":
+			_respawn_enemies()
+		"unlock_backpack_tier":
+			_offer_packs()
+		"give_item":
+			_give_item(target)
+			_go_to(choice.next_conversation_id)
+		"accept_quest":
+			QuestManager.accept_quest(target)
+			_go_to(choice.next_conversation_id)
+		"complete_quest":
+			QuestManager.complete_quest(target)
+			_go_to(choice.next_conversation_id)
+		"open_shop":
+			_leave_for("res://scenes/shop/shop_ui.tscn", {"shop_id": target})
+		"open_crafting":
+			_leave_for("res://scenes/crafting/crafting_ui.tscn", {"station_id": target})
+		"open_party_management":
+			_leave_for("res://scenes/party_management/party_management_ui.tscn", {})
+		"end":
+			_end_dialogue()
+		_:
+			_go_to(choice.next_conversation_id)
+
+
+## Replaces the dialogue: leaving the next screen goes back to the world at once.
+func _leave_for(scene: String, data: Dictionary) -> void:
+	EventBus.dialogue_ended.emit(_npc.id)
+	SceneManager.replace_scene(scene, data)
+
+
+func _give_item(item_id: String) -> void:
+	var item: ItemData = ItemDatabase.get_item(item_id)
+	if item == null or GameManager.party == null:
+		return
+	if GameManager.party.add_to_stash(item):
+		_toast.say("%s: in your stash" % item.display_name)
+		DebugLogger.log_info("Dialogue gave item: %s" % item_id, "Dialogue")
+	else:
+		_toast.say("The stash is full")
+		DebugLogger.log_warn("No room in the stash for: %s" % item_id, "Dialogue")
+
+
+## One line of its own, after which the dialogue ends.
+func _say_last(text: String) -> void:
+	var line := DialogueLine.new()
+	line.speaker_npc_id = _npc.id if _npc else ""
+	line.text = text
+	var conv := DialogueConversation.new()
+	conv.lines.append(line)
+	_show_conversation(conv)
+
+
+## A list that spends gold, with what is left in the corner.
+func _offer_trade(answers: Array[BrushList.Answer]) -> void:
+	_write(_TAKE_LINE)
+	_list.name_room = _HERO_WIDTH
+	_gold.text = "%d gold" % GameManager.gold
+	_gold.visible = true
+	_offer(answers)
+
+
+# === Doctor ===
+
+func _heal_party() -> void:
 	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
-	var healed := 0
-	for char_id: String in GameManager.party.roster.keys():
-		var cur_hp: int = GameManager.party.get_current_hp(char_id)
-		if cur_hp <= 0:
-			continue  # Dead — heal doesn't revive
-		var max_hp: int = GameManager.party.get_max_hp(char_id, tree)
-		var max_mp: int = GameManager.party.get_max_mp(char_id, tree)
-		GameManager.party.set_current_hp(char_id, max_hp, tree)
-		GameManager.party.set_current_mp(char_id, max_mp, tree)
-		healed += 1
-	DebugLogger.log_info("Doctor healed %d characters" % healed, "Dialogue")
-	# Overwrite conversation state so the next advance ends the dialogue cleanly.
-	_conversation = DialogueConversation.new()
-	var heal_line := DialogueLine.new()
-	heal_line.speaker_npc_id = _npc.id if _npc else ""
-	heal_line.text = "Your wounds have been tended. Go in peace."
-	_conversation.lines.append(heal_line)
-	_line_index = 0
-	_clear_choices()
-	_show_next_line()
+	var party: Party = GameManager.party
+	var ids: Array = party.roster.keys()
+	for i in range(ids.size()):
+		var id: String = ids[i]
+		if party.get_current_hp(id) > 0:  # healing does not raise the fallen
+			party.set_current_hp(id, party.get_max_hp(id, tree), tree)
+			party.set_current_mp(id, party.get_max_mp(id, tree), tree)
+	_say_last("Your wounds have been tended. Go in peace.")
 
 
-func _do_resurrect_party() -> void:
-	var dead_ids: Array[String] = _get_dead_character_ids()
-	if dead_ids.is_empty():
-		_conversation = DialogueConversation.new()
-		var no_dead_line := DialogueLine.new()
-		no_dead_line.speaker_npc_id = _npc.id if _npc else ""
-		no_dead_line.text = "All of your companions are alive and well. No resurrection needed."
-		_conversation.lines.append(no_dead_line)
-		_line_index = 0
-		_clear_choices()
-		_show_next_line()
+func _get_fallen() -> Array[String]:
+	var fallen: Array[String] = []
+	var ids: Array = GameManager.party.roster.keys()
+	for i in range(ids.size()):
+		var id: String = ids[i]
+		if GameManager.party.get_current_hp(id) <= 0:
+			fallen.append(id)
+	return fallen
+
+
+func _offer_to_raise() -> void:
+	var fallen: Array[String] = _get_fallen()
+	if fallen.is_empty():
+		_say_last("All of your companions are alive and well. No resurrection needed.")
 		return
-
-	_show_resurrect_popup(dead_ids)
-
-
-func _get_dead_character_ids() -> Array[String]:
-	var dead: Array[String] = []
-	for char_id: String in GameManager.party.roster.keys():
-		if GameManager.party.get_current_hp(char_id) <= 0:
-			dead.append(char_id)
-	return dead
-
-
-func _show_resurrect_popup(dead_ids: Array[String]) -> void:
-	if _resurrect_popup and is_instance_valid(_resurrect_popup):
-		_resurrect_popup.queue_free()
-
-	_resurrect_popup = AcceptDialog.new()
-	_resurrect_popup.title = "Resurrect — 1 Gold each"
-	_resurrect_popup.dialog_hide_on_ok = false
-	_resurrect_popup.get_ok_button().text = "Done"
-	_resurrect_popup.get_ok_button().pressed.connect(_on_resurrect_done)
-
-	var vbox := VBoxContainer.new()
-	for char_id: String in dead_ids:
-		var char_data: CharacterData = GameManager.party.roster.get(char_id)
-		if not char_data:
-			continue
-		var btn := Button.new()
-		btn.text = "%s (1 Gold)" % char_data.display_name
-		btn.pressed.connect(_on_resurrect_target.bind(char_id, btn))
-		vbox.add_child(btn)
-
-	var gold_label := Label.new()
-	gold_label.name = "GoldLabel"
-	gold_label.text = "Gold: %d" % GameManager.gold
-	vbox.add_child(gold_label)
-
-	_resurrect_popup.add_child(vbox)
-	add_child(_resurrect_popup)
-	_resurrect_popup.popup_centered(Vector2i(300, 0))
+	var answers: Array[BrushList.Answer] = []
+	for id in fallen:
+		var hero: CharacterData = GameManager.party.roster[id]
+		var answer := BrushList.Answer.new(hero.display_name, _RAISE, id)
+		answer.note = "%d gold" % _RAISE_PRICE
+		answer.is_open = GameManager.gold >= _RAISE_PRICE
+		answers.append(answer)
+	answers.append(BrushList.Answer.new("Done", _DONE))
+	_offer_trade(answers)
 
 
-func _on_resurrect_target(char_id: String, btn: Button) -> void:
-	if not GameManager.spend_gold(1):
-		EventBus.show_message.emit("Not enough gold!")
+func _raise_hero(id: String) -> void:
+	if not GameManager.spend_gold(_RAISE_PRICE):
 		return
-
 	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
-	var max_hp: int = GameManager.party.get_max_hp(char_id, tree)
-	var max_mp: int = GameManager.party.get_max_mp(char_id, tree)
-	GameManager.party.set_current_hp(char_id, max_hp, tree)
-	GameManager.party.set_current_mp(char_id, max_mp, tree)
-
-	var char_data: CharacterData = GameManager.party.roster.get(char_id)
-	var char_name: String = char_data.display_name if char_data else char_id
-	DebugLogger.log_info("Doctor resurrected %s for 1 gold" % char_name, "Dialogue")
-
-	btn.disabled = true
-	btn.text = "%s — Revived!" % char_name
-
-	# Update gold display
-	var gold_label: Label = _resurrect_popup.find_child("GoldLabel", true, false)
-	if gold_label:
-		gold_label.text = "Gold: %d" % GameManager.gold
+	var party: Party = GameManager.party
+	party.set_current_hp(id, party.get_max_hp(id, tree), tree)
+	party.set_current_mp(id, party.get_max_mp(id, tree), tree)
+	_toast.say("%s stands again" % party.roster[id].display_name)
+	if _get_fallen().is_empty():
+		_say_last("They are all on their feet. Go in peace.")
+	else:
+		_offer_to_raise()
 
 
-func _on_resurrect_done() -> void:
-	if _resurrect_popup and is_instance_valid(_resurrect_popup):
-		_resurrect_popup.queue_free()
-		_resurrect_popup = null
-	_end_dialogue()
+# === Weaver ===
 
-
-# === Weaver actions ===
-
-func _do_unlock_backpack_tier() -> void:
-	if not GameManager.party:
-		_show_feedback_line("You have no companions to upgrade.")
+func _offer_packs() -> void:
+	var heroes: Array = GameManager.party.get_full_roster() if GameManager.party else []
+	if heroes.is_empty():
+		_say_last("You have no companions to upgrade.")
 		return
-	var characters: Array = GameManager.party.get_full_roster()
-	if characters.is_empty():
-		_show_feedback_line("You have no companions to upgrade.")
-		return
-	_show_upgrade_popup(characters)
+	var runes: int = GameManager.party.count_runes()
+	var answers: Array[BrushList.Answer] = []
+	for i in range(heroes.size()):
+		var hero: CharacterData = heroes[i]
+		if not hero.backpack_tiers.is_empty():
+			answers.append(_make_pack_answer(hero, runes))
+	answers.append(BrushList.Answer.new("Never mind", _GREET))
+	_offer_trade(answers)
+	_gold.text += ", %d spatial rune%s" % [runes, "" if runes == 1 else "s"]
 
 
-func _show_upgrade_popup(characters: Array) -> void:
-	if _upgrade_popup and is_instance_valid(_upgrade_popup):
-		_upgrade_popup.queue_free()
-
-	_upgrade_popup = AcceptDialog.new()
-	_upgrade_popup.title = "Upgrade Backpack"
-	_upgrade_popup.dialog_hide_on_ok = false
-	_upgrade_popup.get_ok_button().text = "Cancel"
-	_upgrade_popup.get_ok_button().pressed.connect(_on_upgrade_cancelled)
-
-	var vbox := VBoxContainer.new()
-	var total_runes: int = GameManager.party.count_runes()
-	for character in characters:
-		var char_data: CharacterData = character
-		if char_data.backpack_tiers.is_empty():
-			continue
-		var state := GameManager.party.get_or_init_backpack_state(char_data)
-		var current_tier: int = state.get("tier", 0)
-		var max_tier: int = char_data.backpack_tiers.size()
-
-		var btn := Button.new()
-		if current_tier + 1 >= max_tier:
-			btn.text = "%s — Tier %d / %d (Max)" % [char_data.display_name, current_tier + 1, max_tier]
-			btn.disabled = true
-		else:
-			var next_config: BackpackTierConfig = char_data.backpack_tiers[current_tier + 1]
-			var rune_cost: int = next_config.unlock_rune_count
-			var gold_cost: int = next_config.unlock_gold_cost
-			var can_afford: bool = GameManager.gold >= gold_cost and total_runes >= rune_cost
-			var rune_suffix: String = "s" if rune_cost != 1 else ""
-			btn.text = "%s — Tier %d → %d (%dg, %d rune%s)" % [
-				char_data.display_name, current_tier + 1, current_tier + 2,
-				gold_cost, rune_cost, rune_suffix
-			]
-			if not can_afford:
-				btn.disabled = true
-			btn.pressed.connect(_on_upgrade_target.bind(char_data.id))
-		vbox.add_child(btn)
-
-	var info_label := Label.new()
-	info_label.text = "Gold: %d | Spatial Runes: %d" % [GameManager.gold, total_runes]
-	vbox.add_child(info_label)
-
-	_upgrade_popup.add_child(vbox)
-	add_child(_upgrade_popup)
-	_upgrade_popup.popup_centered(Vector2i(400, 0))
+func _make_pack_answer(hero: CharacterData, runes: int) -> BrushList.Answer:
+	var tier: int = GameManager.party.get_or_init_backpack_state(hero).get("tier", 0)
+	var answer := BrushList.Answer.new(hero.display_name, _UPGRADE, hero.id)
+	if tier + 1 >= hero.backpack_tiers.size():
+		answer.note = "tier %d, the finest pack" % (tier + 1)
+		answer.is_open = false
+		return answer
+	var next: BackpackTierConfig = hero.backpack_tiers[tier + 1]
+	answer.note = "to tier %d: %d gold, %d rune%s" % [tier + 2, next.unlock_gold_cost, next.unlock_rune_count,
+		"" if next.unlock_rune_count == 1 else "s"]
+	answer.is_open = GameManager.gold >= next.unlock_gold_cost and runes >= next.unlock_rune_count
+	return answer
 
 
-func _on_upgrade_target(char_id: String) -> void:
-	if _upgrade_popup and is_instance_valid(_upgrade_popup):
-		_upgrade_popup.queue_free()
-		_upgrade_popup = null
-	var result := GameManager.unlock_tier_for_character(char_id)
+func _upgrade_pack(id: String) -> void:
+	var result: Dictionary = GameManager.unlock_tier_for_character(id)
 	if result.ok:
-		var char_data: CharacterData = GameManager.party.roster.get(char_id)
-		var char_name: String = char_data.display_name if char_data else char_id
-		_show_feedback_line("It is done. %s's pack has ascended to Tier %d." % [char_name, result.new_tier])
+		var hero: CharacterData = GameManager.party.roster[id]
+		_say_last("It is done. %s's pack has ascended to Tier %d." % [hero.display_name, result.new_tier])
 	else:
-		_show_feedback_line("I cannot forge a finer vessel. %s" % result.reason)
-
-
-func _on_upgrade_cancelled() -> void:
-	if _upgrade_popup and is_instance_valid(_upgrade_popup):
-		_upgrade_popup.queue_free()
-		_upgrade_popup = null
-	var greeting := _find_conversation_by_id("greeting")
-	if greeting:
-		_show_conversation(greeting)
-	else:
-		_end_dialogue()
+		_say_last("I cannot forge a finer vessel. %s" % result.reason)
 
 
 # === Hunter actions ===
 
-func _do_respawn_enemies() -> void:
+func _respawn_enemies() -> void:
 	var cleared: int = 0
 	var keys_to_remove: Array[String] = []
-	for flag_key: String in GameManager.story_flags.keys():
+	var flags: Array = GameManager.story_flags.keys()
+	for i in range(flags.size()):
+		var flag_key: String = flags[i]
 		if flag_key.begins_with("defeated_enemy_"):
 			keys_to_remove.append(flag_key)
 	for key in keys_to_remove:
@@ -481,17 +470,6 @@ func _do_respawn_enemies() -> void:
 		cleared += 1
 	DebugLogger.log_info("Hunter respawned enemies — cleared %d flags" % cleared, "Dialogue")
 	if cleared > 0:
-		_show_feedback_line("The beasts stir once more. %d creatures will roam the wilds again when you return." % cleared)
+		_say_last("The beasts stir once more. %d creatures will roam the wilds again when you return." % cleared)
 	else:
-		_show_feedback_line("The wilds are already teeming. There is nothing to drive out.")
-
-
-func _show_feedback_line(text: String) -> void:
-	_conversation = DialogueConversation.new()
-	var feedback_line := DialogueLine.new()
-	feedback_line.speaker_npc_id = _npc.id if _npc else ""
-	feedback_line.text = text
-	_conversation.lines.append(feedback_line)
-	_line_index = 0
-	_clear_choices()
-	_show_next_line()
+		_say_last("The wilds are already teeming. There is nothing to drive out.")

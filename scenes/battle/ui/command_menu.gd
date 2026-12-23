@@ -168,7 +168,7 @@ func _open_root() -> void:
 		row.fill(_WORDS[i][1], "", i, not _is_open(_WORDS[i][0]))
 		row.position = Vector2(_LEFT - 24.0 + i * _WORD_LEAN,
 			_SHEET.y - _BOTTOM - (_WORDS.size() - i) * _WORD_STEP)
-		row.mouse_exited.connect(_leave_action)
+		row.mouse_exited.connect(_on_word_left.bind(i))
 		_words.add_child(row)
 	_place_name(_WORDS.size() * _WORD_STEP)
 	_hints.text = "Arrows  choose     Enter  confirm     L  what happened"
@@ -267,11 +267,19 @@ func _select(index: int) -> void:
 
 
 func _hover_action(action: int) -> void:
-	if action == _hovered_action or not _is_open(action):
+	if action == _hovered_action:
 		return
 	_leave_action()
+	if not _is_open(action):
+		return
 	_hovered_action = action
 	category_hovered.emit(action)
+
+
+## The arrows may have gone to another action meanwhile.
+func _on_word_left(index: int) -> void:
+	if index == _selected:
+		_leave_action()
 
 
 func _leave_action() -> void:

@@ -5,7 +5,7 @@ extends Resource
 @export var id: String = ""
 @export var display_name: String = ""
 @export var sprite: Texture2D = null                    ## Overworld sprite shown on the map.
-@export var portrait: Texture2D = null                  ## Optional face texture shown in dialogue.
+@export var portrait: Texture2D = null                  ## Optional face texture (NPC editor only).
 @export_group("3D Model")
 ## Custom 3D model scene. Null = CSG placeholder from CSGCharacterFactory.
 @export var model_scene: PackedScene

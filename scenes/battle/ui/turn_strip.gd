@@ -50,10 +50,19 @@ func _add_tile(entity: CombatEntity, left: float, side: float) -> void:
 	_tiles.append(tile)
 
 
+func clear_highlights() -> void:
+	for tile in _tiles:
+		_light(tile, false)
+
+
 ## Lights every turn of a fighter.
 func highlight_entity(entity: CombatEntity, active: bool) -> void:
 	for tile in _tiles:
 		if tile.entity == entity:
-			tile.rim = DesignTokens.FLAME_SOFT if active else Color.TRANSPARENT
-			tile.scale = Vector2.ONE * (_GROWTH if active else 1.0)
-			tile.z_index = 1 if active else 0
+			_light(tile, active)
+
+
+func _light(tile: FighterTile, on: bool) -> void:
+	tile.rim = DesignTokens.FLAME_SOFT if on else Color.TRANSPARENT
+	tile.scale = Vector2.ONE * (_GROWTH if on else 1.0)
+	tile.z_index = 1 if on else 0

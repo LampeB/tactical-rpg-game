@@ -24,6 +24,9 @@ func _init() -> void:
 func say(message: String) -> void:
 	text = message
 	reset_size()
+	var half_width: float = get_combined_minimum_size().x / 2.0
+	offset_left = -half_width  # centred, whatever the last message was
+	offset_right = half_width
 	visible = true
 	modulate.a = 1.0
 	CampKit.pop(self, 1.15, 0.2)

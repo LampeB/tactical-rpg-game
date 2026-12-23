@@ -253,7 +253,7 @@ Special rooms (all but COMBAT/BOSS/ENTRANCE/EXIT/JUNCTION) need the player to
 approach the room prop and press the Interact key (E):
 
 - `INTERACT_RADIUS = 5.0` world units
-- `_setup_interact_prompt()` — CanvasLayer (layer 10) with "[ key ]  Interact" at the bottom centre
+- `WorldHud` (layer 10) shows the key and the name of the room at the bottom centre, and the short messages
 - `_check_interact_prompt()` — each frame, distance to `room_node.interactable_world_position()`
 - `_try_interact()` — dispatches to the matching `_open_*_panel()`
 - Each `RoomInstance` builds a prop per room type and registers it with `_register_interactable(local_pos)`
@@ -285,10 +285,12 @@ ITEM_DEAL and PASSAGE are never blocked.
 ### Room panel
 
 `DungeonRoomPanel` (`scenes/dungeon_world/dungeon_room_panel.gd`), a
-CanvasLayer (layer 20) built in code: `show_rest()`, `show_cure()`,
+CanvasLayer (layer 20) in the style of the camp: name of the room, a few words, the
+answers in a `BrushList`. `Esc` leaves or goes back; an event choice
+(`show_choice()`) has no way out. `show_rest()`, `show_cure()`,
 `show_shrine()`, `show_vault(has_key, is_empty)`,
-`show_item_deal(deals, squad_names)` (dark red contract theme via
-`_apply_bargain_theme()`), `show_npc(npcs)`, `show_challenge(desc)`,
+`show_item_deal(deals, squad_names)` (dark red title; a deal
+paid with a stat then asks which hero pays), `show_npc(npcs)`, `show_challenge(desc)`,
 `show_cache(is_empty)`, `show_passage(target_name)`, `show_exit(can_leave)`,
 `show_info(title, desc)`. Emits `closed(action: String, payload: Variant)`
 then frees itself. Player input is disabled while it is open.
@@ -363,6 +365,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Changelog
 
+- **2026-12-23** — Room panels, map, quest and prompt in the style of the camp; Esc leaves a room panel; the prompt names the room.
 - **2026-12-23** — Everything opens with the Interact key (E unless changed); the prompt shows it.
 - **2026-12-23** — The cursor is free in fights, room panels and on the way out; it stayed captured before.
 - **2026-12-20** — Special-room props are VoxelGen models (lectern, counter, bedroll, basin, altar, item table, banner, rune disc, campfire); every enemy has its own VoxelGen model.
