@@ -41,7 +41,7 @@ func test_the_sources_add_up() -> void:
 				continue
 			var total: float = 0.0
 			for source in line.sources:
-				assert_false(source[1].ends_with(" %"), "no share of a total at the start")
+				assert_false(source[1].contains(" of "), "no share of a total at the start")
 				total += source[1].to_float()
 			assert_eq(int(total), int(line.value), "%s of %s" % [line.name, id])
 
@@ -80,6 +80,43 @@ func test_a_passive_effect_is_told() -> void:
 	assert_string_starts_with(line.sources[0][0], node.display_name)
 
 
+func test_an_item_effect_is_told() -> void:
+	_wear([["ember_heart_pendant", Vector2i(0, 0)]])
+	assert_eq(_effects(), ["Ember Heart Pendant: " + PassiveEffects.get_description("thorns")])
+
+
+func test_only_the_first_weapon_tells_its_chances_and_its_cost() -> void:
+	_wear([["sword_common", Vector2i(0, 0)], ["megummy_gem_common", Vector2i(1, 0)],
+		["dagger_common", Vector2i(0, 5)], ["poison_gem_common", Vector2i(1, 5)]])
+	var told: String = "\n".join(_effects())
+	assert_string_contains(told, "Sword: costs 10 health per attack")
+	assert_false(told.contains("Poisoned"), "a fight reads the first weapon only")
+
+
+func test_the_best_healing_weapon_alone_is_told() -> void:
+	_wear([["sword_common", Vector2i(0, 0)], ["dagger_common", Vector2i(4, 0)]])
+	var weapons: Array = GameManager.party.grid_inventories[_HERO].get_all_placed_items()
+	var healing: Array[float] = [0.1, 0.2]
+	for i in range(weapons.size()):
+		weapons[i].item_data = weapons[i].item_data.duplicate()
+		weapons[i].item_data.innate_lifesteal_percent = healing[i]
+	assert_eq(_effects(), ["Dagger: heals 20% of the damage dealt"])
+
+
+func test_a_linked_gem_is_named_with_its_item() -> void:
+	_wear([["sword_common", Vector2i(0, 0)], ["megummy_gem_common", Vector2i(1, 0)]])
+	assert_true(_names_of(_line(_HERO, "Physical attack")).has("MeGummy, on Sword"))
+
+
+func test_a_defense_stops_at_a_hundred() -> void:
+	var hero: CharacterData = GameManager.party.roster[_HERO]
+	var before: int = hero.physical_defense
+	hero.physical_defense = 250
+	assert_eq(_line(_HERO, "Physical defense").value, "100%")
+	assert_eq(_menu._plate._value_of(HeroStats.entity_of(_HERO), Enums.Stat.PHYSICAL_DEFENSE), 100)
+	hero.physical_defense = before
+
+
 func test_no_line_for_an_unknown_hero() -> void:
 	assert_eq(HeroSheet.make("nobody").size(), 0)
 
@@ -107,6 +144,21 @@ func test_the_same_number_stays_chosen_from_one_hero_to_the_next() -> void:
 
 func _line(id: String, title: String) -> HeroSheet.Line:
 	return HeroSheet.make(id)[_NAMES.find(title)]
+
+
+func _effects() -> Array:
+	return _names_of(_line(_HERO, "Effects"))
+
+
+## Puts these in an empty backpack of the hero: [item id, cell].
+func _wear(items: Array) -> void:
+	var template := GridTemplate.new()
+	template.width = 10
+	template.height = 10
+	var inventory := GridInventory.new(template)
+	GameManager.party.grid_inventories[_HERO] = inventory
+	for entry in items:
+		assert_not_null(inventory.place_item(ItemDatabase.get_item(entry[0]), entry[1], 0), entry[0])
 
 
 func _names_of(line: HeroSheet.Line) -> Array:

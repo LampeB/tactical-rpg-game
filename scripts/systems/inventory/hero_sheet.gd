@@ -83,7 +83,7 @@ func _make_defense() -> Array[Line]:
 func _make_rest() -> Array[Line]:
 	return [
 		_first(_make_pool("Mana", Enums.Stat.MAX_MP, _entity.max_mp, "Spent by the spells.")),
-		_make_stat("Speed", Enums.Stat.SPEED, "The fastest plays first."),
+		_make_stat("Speed", Enums.Stat.SPEED, "The faster the hero, the more often they play."),
 		_make_stat("Luck", Enums.Stat.LUCK, "Each point adds 0.1% to the critical chance."),
 		_make_effects(),
 	]
@@ -126,7 +126,7 @@ func _make_pool(name: String, stat: Enums.Stat, maximum: int, about: String) -> 
 
 
 func _make_critical_chance() -> Line:
-	var line: Line = _make("Critical chance", "%d%%" % int(HeroStats.critical_chance(_entity)),
+	var line: Line = _make("Critical chance", "%d%%" % roundi(HeroStats.critical_chance(_entity)),
 		"Chance for a hit to be critical, %d%% at most." % int(Constants.MAX_CRITICAL_RATE * 100.0))
 	_add_base(line, int(Constants.BASE_CRITICAL_RATE * 100.0), "%")
 	var luck: float = _entity.get_effective_stat(Enums.Stat.LUCK) * Constants.LUCK_CRIT_SCALING * 100.0
@@ -191,15 +191,18 @@ func _add_modifiers(line: Line, stat: Enums.Stat, unit: String) -> void:
 			line.sources.append(PackedStringArray(["Gems on %s" % item.display_name,
 				_format(state.aggregate_stats[stat], unit)]))
 	for node in _passives:
-		_add_modifier_list(line, node.display_name, node.stat_modifiers, stat, unit)
+		_add_modifier_list(line, node.display_name, node.stat_modifiers, stat, unit, "% of all")
 
 
-func _add_modifier_list(line: Line, from: String, modifiers: Array, stat: Enums.Stat, unit: String) -> void:
+## `share` is the unit of a percent bonus: one from an item counts on what the gear
+## gives, one from a passive on the whole stat.
+func _add_modifier_list(line: Line, from: String, modifiers: Array, stat: Enums.Stat, unit: String,
+		share: String = "% of the gear") -> void:
 	for modifier in modifiers:
 		if modifier is StatModifier and modifier.stat == stat and modifier.value != 0.0:
 			var is_share: bool = modifier.modifier_type == Enums.ModifierType.PERCENT
 			line.sources.append(PackedStringArray([from,
-				_format(modifier.value, " %" if is_share else unit)]))
+				_format(modifier.value, share if is_share else unit)]))
 
 
 func _format(value: float, unit: String) -> String:
@@ -213,32 +216,60 @@ func _format(value: float, unit: String) -> String:
 func _make_effects() -> Line:
 	var line: Line = _make("Effects", "", "What the gear and the passives do on their own.")
 	for placed in _items:
-		if placed.item_data.item_type == Enums.ItemType.ACTIVE_TOOL:
+		var item: ItemData = placed.item_data
+		if item.item_type == Enums.ItemType.ACTIVE_TOOL:
 			for effect in _weapon_effects(placed):
-				line.sources.append(PackedStringArray(["%s: %s" % [placed.item_data.display_name, effect], ""]))
+				_add_effect(line, item.display_name, effect)
+		for effect_id in item.granted_effects:
+			_add_effect(line, item.display_name, PassiveEffects.get_description(effect_id))
 	for node in _passives:
-		var told: String = "" if node.special_effect_id.is_empty() \
-			else PassiveEffects.get_description(node.special_effect_id)
-		if not told.is_empty():
-			line.sources.append(PackedStringArray(["%s: %s" % [node.display_name, told], ""]))
+		if not node.special_effect_id.is_empty():
+			_add_effect(line, node.display_name, PassiveEffects.get_description(node.special_effect_id))
 	line.value = str(line.sources.size()) if not line.sources.is_empty() else "None"
 	return line
 
 
+func _add_effect(line: Line, from: String, effect: String) -> void:
+	if not effect.is_empty():
+		line.sources.append(PackedStringArray(["%s: %s" % [from, effect], ""]))
+
+
+## Only what a fight does: of the healing and of the extra hits, the best weapon alone
+## counts.
 func _weapon_effects(placed: GridInventory.PlacedItem) -> PackedStringArray:
 	var item: ItemData = placed.item_data
 	var state: ToolModifierState = _entity.tool_modifier_states.get(placed)
 	var effects: PackedStringArray = []
-	if item.innate_lifesteal_percent > 0.0:
-		effects.append("heals %d%% of the damage dealt" % int(item.innate_lifesteal_percent * 100.0))
-	if item.on_kill_heal_percent > 0.0:
-		effects.append("heals %d%% of health on a kill" % int(item.on_kill_heal_percent * 100.0))
+	if _is_best(placed, "innate_lifesteal_percent"):
+		effects.append("heals %d%% of the damage dealt" % roundi(item.innate_lifesteal_percent * 100.0))
+	if _is_best(placed, "on_kill_heal_percent"):
+		effects.append("heals %d%% of health on a kill" % roundi(item.on_kill_heal_percent * 100.0))
 	if item.innate_force_aoe or (state and state.force_aoe):
 		effects.append("hits every enemy")
-	if item.extra_hit_count > 0:
+	if _is_best(placed, "extra_hit_count"):
 		effects.append("%d more hit%s" % [item.extra_hit_count, "" if item.extra_hit_count == 1 else "s"])
-	if state:
-		for proc in state.status_procs:
-			effects.append("%d%% chance of %s" % [
-				int(proc.chance * 100.0), Enums.get_status_effect_name(proc.type)])
+	if state and state == _entity.get_primary_tool_modifier_state():
+		effects.append_array(_first_weapon_effects(state))
 	return effects
+
+
+## A fight reads these on the first weapon of the backpack only.
+func _first_weapon_effects(state: ToolModifierState) -> PackedStringArray:
+	var effects: PackedStringArray = []
+	for proc in state.status_procs:
+		effects.append("%d%% chance of %s" % [
+			roundi(proc.chance * 100.0), Enums.get_status_effect_name(proc.type)])
+	if state.hp_cost_per_attack > 0:
+		effects.append("costs %d health per attack" % state.hp_cost_per_attack)
+	return effects
+
+
+## Whether this weapon is the first with the highest `property`, above 0.
+func _is_best(placed: GridInventory.PlacedItem, property: String) -> bool:
+	var best: GridInventory.PlacedItem = null
+	var highest: float = 0.0
+	for other in _items:
+		if other.item_data.item_type == Enums.ItemType.ACTIVE_TOOL and other.item_data.get(property) > highest:
+			highest = other.item_data.get(property)
+			best = other
+	return best == placed

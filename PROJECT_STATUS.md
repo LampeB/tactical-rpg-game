@@ -104,7 +104,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 742 tests, all passing (2026-12-23).
+- GUT: the runner reports 747 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
@@ -138,8 +138,8 @@ Order agreed on 2026-12-21
       there; that change is not yet re-checked.
 - [ ] Interfaces redone as the party's camp
       ([decision](docs/decisions/2026-12-23-camp-ui.md)): Esc menu and
-      inventory, spells, passives, quests, options, main menu, departure table, merchant, forge and loot done
-      (2026-12-23); then the other pages; the combat and dungeon HUD. The others keep the dark oak style meanwhile.
+      inventory, spells, passives, quests, stats, options, main menu, departure table, merchant, forge and loot done
+      (2026-12-23); then the combat and dungeon HUD. The others keep the dark oak style meanwhile.
 
 ## Known gaps
 
@@ -147,6 +147,8 @@ Order agreed on 2026-12-21
   rings, axes, recipes...): the item shows its name instead.
 - The heroes at the camp wear stand-in clothes made of blocks.
 - The glossary is empty.
+- A fight reads the status chances and the health cost of gems on the first weapon
+  of the backpack only; gems of this kind on the second weapon do nothing.
 - The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and

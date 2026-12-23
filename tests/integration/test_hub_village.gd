@@ -186,9 +186,9 @@ func test_the_station_opens_with_the_chosen_key() -> void:
 
 
 func test_the_prompt_is_written_again_after_the_menu() -> void:
-	_hub._prompt.set_meta("station", "departure")
+	_hub._prompt_station = "departure"
 	_hub._game_menu.closed.emit()
-	assert_eq(_hub._prompt.get_meta("station"), "", "the key may have changed in the options")
+	assert_eq(_hub._prompt_station, "", "the key may have changed in the options")
 
 
 func test_doctor_heals_the_squad_in_place() -> void:
