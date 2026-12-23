@@ -49,6 +49,7 @@ Default multipliers: buy = 1.0×, sell = 0.5×.
 The hero is on the left, their backpack at the same place as in the game menu,
 and on the right the item under the cursor, then the **Stall** or the **Stash**
 (the two words above the list, or Tab). An item held over a word opens its list.
+A click on a slot of the hero, and F, act on the list shown.
 Prices are written on the tiles: to pay on the stall (red when the party cannot
 afford it), to receive in the stash.
 

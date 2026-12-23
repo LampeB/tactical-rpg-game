@@ -88,6 +88,7 @@ about the item the recipe gives.
 | Up / Down, or a click | chooses a recipe |
 | Cursor on an ingredient | tells about the item, and lights what fits in the backpack |
 | Click on an ingredient | tries the next item the party has for it |
+| Double click in the stash or the backpack | to its best place in the backpack, or back to the stash |
 | Drag an item on an ingredient | chooses that item |
 | Enter, or "Forge it" | melts the ingredients; the result goes to the stash, even full |
 

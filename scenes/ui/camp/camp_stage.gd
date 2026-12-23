@@ -14,6 +14,7 @@ const COUNTER := "counter"
 const _SHOTS := {
 	FAR: [Vector3(-0.6, 2.6, 8.2), Vector3(-1.5, 1.1, 0), 40.0],
 	COUNTER: [Vector3(-0.75, 1.7, -0.75), Vector3(-0.5, 1.25, -3.6), 46.0],
+	SPOILS: [Vector3(-0.5, 2.3, -1.3), Vector3(-0.5, 0.55, -3.6), 46.0],
 	WIDE: [Vector3(-0.75, 1.3, 5.0), Vector3(-0.95, 0.95, 0), 42.0],
 	"warrior": [Vector3(-0.62, 1.4, 2.75), Vector3(-0.44, 1.17, 0), 38.0],
 	"mage": [Vector3(1.12, 1.1, 0.42), Vector3(1.1, 0.86, -1.35), 45.0],
@@ -40,10 +41,17 @@ const _CART := ["village/cart", Vector3(-0.9, 0, -3.3), 14.0, 1.0]
 ## Who can stand there: [model, position, turn in degrees, scale].
 const MERCHANT := "merchant"
 const SMITH := "smith"
+## Or what the party found (also the name of its shot).
+const SPOILS := "spoils"
 const _COUNTERS := {
 	MERCHANT: [
 		["village/market_stall", Vector3(-0.5, 0, -3.9), 0.0, 1.0],
 		["village/keeper_merchant", Vector3(-0.5, 0, -4.4), 0.0, 1.0],
+	],
+	SPOILS: [
+		["kit/chest_open", Vector3(-0.5, 0, -3.6), 0.0, 1.6],
+		["village/crates", Vector3(-2.2, 0, -4.3), 25.0, 1.0],
+		["kit/barrel", Vector3(1.2, 0, -4.2), 0.0, 1.0],
 	],
 	SMITH: [
 		["village/forge", Vector3(0.1, 0, -4.4), 0.0, 1.0],
@@ -51,6 +59,9 @@ const _COUNTERS := {
 	],
 }
 const _LANTERN_AT := Vector3(-0.3, 2.1, -2.6)
+## From the open chest.
+const _GLOW_AT := Vector3(-0.5, 1.0, -3.4)
+const _OPENING_TIME := 0.5
 const _TREES: Array[Vector2] = [Vector2(-5.2, -3.2), Vector2(-3.4, -5.6), Vector2(-0.4, -7.2),
 	Vector2(2.6, -5.6), Vector2(5.0, -4.0), Vector2(6.6, -1.2), Vector2(-7.4, -1.0),
 	Vector2(-6.4, -6.4), Vector2(4.6, -7.6), Vector2(1.0, -9.4), Vector2(8.0, -5.0),
@@ -142,18 +153,25 @@ func _plant_sword(shown: bool) -> void:
 	_sword.visible = shown
 
 
-## Puts someone and their counter behind the fire: MERCHANT or SMITH.
+## Puts something behind the fire: MERCHANT, SMITH or SPOILS.
 func set_counter(kind: String) -> void:
 	if _cart:
 		_cart.visible = false
 	for prop in _COUNTERS[kind]:
-		_put(prop[0], prop[1], prop[2], prop[3])
+		_open(_put(prop[0], prop[1], prop[2], prop[3]))
 	var lantern := OmniLight3D.new()
 	lantern.light_color = Color("ffb066")
 	lantern.light_energy = 1.6
 	lantern.omni_range = 4.0
-	lantern.position = _LANTERN_AT
+	lantern.position = _GLOW_AT if kind == SPOILS else _LANTERN_AT
 	_world.add_child(lantern)
+
+
+## Plays the opening of a prop that has one (chest).
+func _open(prop: Node3D) -> void:
+	var player: AnimationPlayer = prop.get_node_or_null("AnimationPlayer") if prop else null
+	if player and player.has_animation("open"):
+		player.play("open", -1, player.get_animation("open").length / _OPENING_TIME)
 
 
 ## A short move of the hero: chosen, or given a new item.
@@ -177,7 +195,7 @@ func _place(id: String) -> Array:
 # Camera and fire
 # ---------------------------------------------------------------------------
 
-## Puts the camera on a shot at once: WIDE, FAR or a character id.
+## Puts the camera on a shot at once: WIDE, FAR, COUNTER, SPOILS or a character id.
 func cut(shot: String) -> void:
 	if _camera_tween:
 		_camera_tween.kill()
@@ -189,7 +207,7 @@ func cut(shot: String) -> void:
 	_light_hero(shot)
 
 
-## Moves the camera to a shot: WIDE, FAR or a character id.
+## Moves the camera to a shot, named as for cut().
 func go(shot: String, time: float) -> void:
 	if _camera_tween:
 		_camera_tween.kill()

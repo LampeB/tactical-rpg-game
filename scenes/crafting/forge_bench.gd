@@ -224,12 +224,8 @@ func _find_sample(ingredient: CraftingIngredient) -> ItemData:
 
 ## Puts the next item that fits in this slot.
 func _try_next(index: int) -> void:
-	var others: Array[CraftingSystem.Pick] = []
-	for i in range(picks.size()):
-		if i != index and picks[i]:
-			others.append(picks[i])
 	var free: Array[CraftingSystem.Pick] = CraftingSystem.list_free(_ingredients[index],
-		GameManager.party, _character_id, others)
+		GameManager.party, _character_id, _list_others(index))
 	if free.size() < 2:
 		return
 	var current: int = 0
@@ -276,8 +272,21 @@ func choose(index: int, item: ItemData, placed: GridInventory.PlacedItem) -> voi
 			return
 
 
-## The same item cannot be in two slots: they swap.
+## The same item cannot be in two slots: they swap, unless there is another copy.
 func _swap_out(index: int, pick: CraftingSystem.Pick) -> void:
+	var free: Array[CraftingSystem.Pick] = CraftingSystem.list_free(_ingredients[index],
+		GameManager.party, _character_id, _list_others(index))
+	if free.any(pick.is_same_as):
+		return
 	for i in range(picks.size()):
 		if i != index and pick.is_same_as(picks[i]):
 			picks[i] = picks[index]
+
+
+## What the other slots use.
+func _list_others(index: int) -> Array[CraftingSystem.Pick]:
+	var others: Array[CraftingSystem.Pick] = []
+	for i in range(picks.size()):
+		if i != index and picks[i]:
+			others.append(picks[i])
+	return others

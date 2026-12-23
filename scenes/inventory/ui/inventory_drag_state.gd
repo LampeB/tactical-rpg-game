@@ -4,7 +4,7 @@ extends RefCounted
 ## No Node dependencies, no signals, no visual logic.
 
 enum State { IDLE, DRAGGING }
-## COUNTER: the merchant's stall (scenes/inventory/counter/shop_panel.gd).
+## COUNTER: the merchant's stall or the spoils (scenes/inventory/counter/).
 enum Source { NONE, GRID, STASH, COUNTER }
 
 var state: State = State.IDLE

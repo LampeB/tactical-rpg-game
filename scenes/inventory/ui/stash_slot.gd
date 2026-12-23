@@ -7,12 +7,12 @@ signal double_clicked(index: int)
 signal hovered(item: ItemData, global_pos: Vector2)
 signal exited()
 signal use_requested(index: int)
-signal discard_requested(index: int)
 
 const _PADDING := 7.0
 const _EDGE := 2.0
 const _PRICE_SIZE := 18
 const _PRICE_HEIGHT := 21.0
+const _LEFT_ALPHA := 0.5
 
 var item_data: ItemData
 var index: int
@@ -20,6 +20,7 @@ var _is_returnable: bool = false  ## sold a moment ago: a wide pale edge
 var _upgradeable: bool = false
 var _price: int = -1  ## -1: no price
 var _affordable: bool = true
+var _stays: bool = false
 
 
 func _ready() -> void:
@@ -40,6 +41,13 @@ func show_price(price: int, affordable: bool) -> void:
 	queue_redraw()
 
 
+## The party does not take it.
+func show_left() -> void:
+	_stays = true
+	modulate.a = _LEFT_ALPHA
+	queue_redraw()
+
+
 func _draw() -> void:
 	if item_data == null:
 		return
@@ -49,21 +57,23 @@ func _draw() -> void:
 		else ItemArt.edge(item_data))
 	ItemArt.draw_tile(self, tile.grow(-_EDGE * (2.0 if _upgradeable or _is_returnable else 1.0)),
 		DesignTokens.CELL_VALID if _upgradeable else ItemArt.fill(item_data))
-	if _price < 0:
+	if _price < 0 and not _stays:
 		ItemArt.draw_picture(self, item_data, tile.grow(-_PADDING))
 		return
 	var picture: Rect2 = tile.grow(-_PADDING)
 	picture.size.y -= _PRICE_HEIGHT - _PADDING
 	ItemArt.draw_picture(self, item_data, picture)
-	_draw_price()
+	if _stays:
+		_draw_strip("left", DesignTokens.BONE)
+	else:
+		_draw_strip(str(_price), DesignTokens.FLAME_PALE if _affordable else DesignTokens.LOSS)
 
 
-func _draw_price() -> void:
+func _draw_strip(text: String, color: Color) -> void:
 	var strip := Rect2(_EDGE, size.y - _PRICE_HEIGHT - _EDGE, size.x - 2 * _EDGE, _PRICE_HEIGHT)
 	draw_rect(strip, Color(DesignTokens.INK, 0.72))
-	draw_string(CampKit.READING, strip.position + Vector2(0, _PRICE_HEIGHT - 5), str(_price),
-		HORIZONTAL_ALIGNMENT_CENTER, strip.size.x, _PRICE_SIZE,
-		DesignTokens.FLAME_PALE if _affordable else DesignTokens.LOSS)
+	draw_string(CampKit.READING, strip.position + Vector2(0, _PRICE_HEIGHT - 5), text,
+		HORIZONTAL_ALIGNMENT_CENTER, strip.size.x, _PRICE_SIZE, color)
 
 
 func _gui_input(event: InputEvent) -> void:

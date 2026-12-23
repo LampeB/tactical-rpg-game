@@ -88,22 +88,6 @@ ESC leaves the current screen (except during battles):
 - Departure table → back to the hub
 - Hub → opens the game menu (ESC goes back one step in it)
 
-### Unified 3-column layout
-
-The loot screen still has the old layout:
-
-```text
-LEFT (content)      | CENTER (player 1.2) | RIGHT (0.8-1.0)
-Screen-specific     | Character tabs      | ItemTooltip (embedded)
-content area        | Player grid         | ─────────
-                    | [DiscardZone]       | StashPanel
-```
-
-- **ItemTooltip** with `embedded = true` stays in the layout (no floating
-  CanvasLayer) and shows "Hover an item to see details" when idle
-- **DiscardZone**: PanelContainer drop target, highlights red on drag hover, asks for confirmation
-- Wireframe reference: [ui_layouts.md](ui_layouts.md)
-
 ## UIThemes (static utility)
 
 `scripts/utils/ui_themes.gd` — `class_name UIThemes`:
@@ -272,7 +256,7 @@ needs its picking disabled.
 | --- | --- | --- |
 | `first_battle` | Combat Basics | `EventBus.combat_started` |
 | `first_inventory` | Grid Inventory | Inventory page opens (`game_menu.gd`) |
-| `first_loot` | Loot Screen | Loot grid populated (`loot.gd`) |
+| `first_loot` | Loot screen | After the greeting (`loot.gd`) |
 | `first_shop` | Shop | After the merchant's greeting (`shop_ui.gd`) |
 | `first_skill_tree` | Passive Skill Tree | Passive tree opens (`passive_tree.gd`) |
 | `first_backpack_expand` | Backpack Expansion | `EventBus.backpack_expanded` |

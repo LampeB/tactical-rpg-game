@@ -9,13 +9,15 @@ and as mission rewards (`gold_reward`, paid once,
 [mission loop](hub-and-missions.md#rewards)), and spent on backpack
 upgrades, passive-tree nodes, crafting and shops. There is no XP: gold buys
 all progression ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)). Loot is generated from weighted tables
-after each battle and displayed on a Tetris-style loot grid.
+after each battle and listed on the loot screen.
 
 **Key files:**
 
 - `scripts/resources/loot_table.gd`, `scripts/resources/loot_entry.gd`
 - `scripts/systems/loot/loot_generator.gd`
-- `scenes/loot/loot.gd` — post-battle loot grid UI (3-column layout with embedded tooltip and DiscardZone)
+- `scenes/loot/loot.gd` — loot screen (a `CounterScreen`, [the camp](scene-management-and-ui.md))
+- `scenes/inventory/counter/loot_panel.gd` — its page: the inventory with the spoils in place of the stash
+- `scripts/utils/loot_haul.gd` — what was found, and what stays behind (`LootHaul`)
 
 ## Loot tables
 
@@ -48,15 +50,32 @@ LootGenerator.generate_loot(encounter, enemies) -> Array[ItemData]
   3. Always include guaranteed_drops
 ```
 
-## Post-battle loot grid
+## The loot screen
 
-After victory, loot is placed on a **Tetris-style grid** (not a list):
+After a victory, or when a vault or a cache is opened, the chest opens by the fire
+and the inventory page comes with the **spoils** in place of the stash
+([decision](decisions/2026-12-23-loot-screen.md)). All that was found is listed,
+the rarest first.
 
-- Grid shape defined by `EncounterData.loot_grid_template`
-- Items placed one by one, highest rarity first
-- Items that don't fit are **discarded** (no auto-stash)
-- The player drags items from the loot grid into their inventory or stash
-- Unclaimed items are lost when the screen closes
+**Everything goes to the stash when the party leaves**, except what the player
+marked to be left there.
+
+| Gesture on the spoils | Effect |
+| --- | --- |
+| Right click | leaves the item there, or takes it after all |
+| Double click | to its best place in the hero's backpack |
+| Drag | to the backpack, a slot of the hero or the stash; merges with a twin |
+| Delete, item in hand | leaves it there |
+| Enter, Esc or the button | the party goes with what it keeps |
+
+- An item of the party dropped on the spoils becomes one of them: it goes back
+  to the stash on leaving, unless it is marked.
+- The stash holds 100 items. When what is kept does not fit, the party cannot
+  leave: the button tells how many items to leave.
+- The rest works as in the inventory ([controls](scene-management-and-ui.md#inventory-controls)).
+- `EncounterData.loot_grid_template`, `ChestData.loot_grid_template` and
+  `data/loot_grids/` belonged to the old loot grid and are not read any more. They
+  go with the rework of the combat screens, which still pass the first one.
 
 ## Chest loot
 
@@ -76,7 +95,7 @@ the live chain (the old overworld `chest_marker.gd` was deleted).
 @export var loot_table: LootTable             # Rolled via LootGenerator.roll_table()
 @export var guaranteed_items: Array[ItemData]
 @export var gold_reward: int
-@export var loot_grid_template: GridTemplate  # null = default 8x5
+@export var loot_grid_template: GridTemplate  # not read any more
 @export var unlock_flag: String               # Story flag required to open
 @export var one_time_only: bool = true        # Persists opened state
 @export var visual_type: String = "wooden"    # wooden/iron/gold/ornate
@@ -86,7 +105,7 @@ the live chain (the old overworld `chest_marker.gd` was deleted).
 
 ```text
 LootGenerator.roll_table(chest_data.loot_table) + chest_data.guaranteed_items
-→ passed to the loot screen with source: "chest" (shows "Chest Loot" title)
+→ passed to the loot screen with source: "chest" (titled "Chest")
 ```
 
 ### Persistence (when chests are spawned)
@@ -110,3 +129,7 @@ Loot is generated once per room on first open and cached in
 The loot is pushed to the standard `loot.tscn` screen with `source: "dungeon"`.
 After taking, the room's loot cache is set to `[]` — items do not respawn. The
 room remains re-interactable and shows an "emptied" state panel.
+
+## Changelog
+
+- **2026-12-23** — The loot screen is the inventory page with the spoils; what is not refused goes to the stash instead of being lost.

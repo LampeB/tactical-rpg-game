@@ -58,10 +58,6 @@ func get_center_cell_offset() -> Vector2i:
 	return _anchor_cell
 
 
-func set_valid(_is_valid: bool) -> void:
-	modulate.a = 0.9
-
-
 func set_reach_visible(show_reach: bool) -> void:
 	if _reach_container:
 		_reach_container.visible = show_reach

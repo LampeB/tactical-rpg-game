@@ -9,7 +9,6 @@ signal filter_changed()
 signal item_hovered(item: ItemData, global_pos: Vector2)
 signal item_exited()
 signal item_use_requested(item: ItemData, index: int)
-signal item_discard_requested(item: ItemData, index: int)
 signal background_clicked()
 
 const HeroSlots := preload("res://scenes/inventory/ui/hero_slots.gd")
@@ -38,6 +37,8 @@ static var _sort_ascending: bool = true
 var price_of := Callable()
 ## The prices are to pay: what the party cannot afford is written in red.
 var for_sale: bool = false
+## The places given to refresh() are what the party leaves (loot).
+var marks_left: bool = false
 
 var _search: String = ""
 ## Slot categories asked by the hero's slots, empty for all.
@@ -202,7 +203,9 @@ func refresh(stash: Array, returnable_indices: Dictionary = {}) -> void:
 		var is_returnable: bool = returnable_indices.has(original_index)
 		var slot: PanelContainer = StashSlotScene.instantiate()
 		_item_list.add_child(slot)
-		slot.setup(item, original_index, is_returnable)
+		slot.setup(item, original_index, is_returnable and not marks_left)
+		if marks_left and is_returnable:
+			slot.show_left()
 		if price_of.is_valid():
 			var price: int = price_of.call(item)
 			slot.show_price(price, not for_sale or price <= GameManager.gold)
@@ -212,7 +215,6 @@ func refresh(stash: Array, returnable_indices: Dictionary = {}) -> void:
 		slot.hovered.connect(func(it: ItemData, pos: Vector2) -> void: item_hovered.emit(it, pos))
 		slot.exited.connect(func() -> void: item_exited.emit())
 		slot.use_requested.connect(_on_slot_use_requested.bind(item))
-		slot.discard_requested.connect(_on_slot_discard_requested.bind(item))
 		_slots.append(slot)
 
 	_update_count_label(visible_count, stash.size())
@@ -229,7 +231,7 @@ func highlight_displaced_item(stash_index: int) -> void:
 func clear_displaced_highlights() -> void:
 	## Removes displaced item highlights from all stash slots.
 	for slot in _slots:
-		slot.modulate = Color.WHITE
+		slot.modulate = Color(Color.WHITE, slot.modulate.a)
 
 
 func highlight_drop_target(highlighted: bool) -> void:
@@ -274,10 +276,6 @@ func _on_slot_clicked(index: int, item: ItemData) -> void:
 
 func _on_slot_use_requested(index: int, item: ItemData) -> void:
 	item_use_requested.emit(item, index)
-
-
-func _on_slot_discard_requested(index: int, item: ItemData) -> void:
-	item_discard_requested.emit(item, index)
 
 
 func _gui_input(event: InputEvent) -> void:

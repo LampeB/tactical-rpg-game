@@ -24,6 +24,5 @@ func receive_data(data: Dictionary) -> void:
 	AudioManager.play_music("town_shop")
 
 
-func _on_greeted() -> void:
-	super()
+func _on_shown() -> void:
 	TutorialManager.show_tutorial("first_shop")

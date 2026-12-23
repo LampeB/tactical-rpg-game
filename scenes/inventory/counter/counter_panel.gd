@@ -3,6 +3,7 @@ extends "res://scenes/inventory/inventory_panel.gd"
 ## at the same place, and a counter that shares the place of the stash. Two
 ## words above it choose the one to show; an item held over a word opens it.
 
+const _StashPanelScene := preload("res://scenes/inventory/ui/stash_panel.tscn")
 const _WORD_SIZE := 34
 ## Room of the lists, against 1.1 for what is told of the item.
 const _LIST_SHARE := 1.5
@@ -40,8 +41,23 @@ func _get_counter_name() -> String:
 	return ""
 
 
-## Shows the counter, or the stash.
+## A list like the stash, for what lies on the counter.
+func _make_list() -> PanelContainer:
+	var list: PanelContainer = _StashPanelScene.instantiate()
+	list.bare = true
+	list.set_label_prefix(_get_counter_name(), false)
+	list.item_hovered.connect(_on_stash_item_hovered)
+	list.item_exited.connect(_on_hover_exited)
+	list.filter_changed.connect(_on_filter_changed)
+	list.ready.connect(list.hide_title)
+	return list
+
+
+## Shows the counter, or the stash. What a hero's slot listed ends with the list.
 func show_counter(shown: bool) -> void:
+	var before: PanelContainer = _shown_list()
+	if shown != _counter.visible and before.visible and before.is_showing_fitting():
+		before.show_fitting([])
 	_counter.visible = shown
 	_stash_panel.visible = not shown
 	_counter_word.light(shown)
@@ -60,11 +76,15 @@ func forget_dialog_esc() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if not _drag.is_dragging():
-		return
-	if _is_over(_stash_word) and is_counter_shown():
+	if _drag.is_dragging():
+		_open_list_at(get_global_mouse_position())
+
+
+## An item held over a word opens its list.
+func _open_list_at(at: Vector2) -> void:
+	if _is_over(_stash_word, at) and is_counter_shown():
 		show_counter(false)
-	elif _is_over(_counter_word) and not is_counter_shown():
+	elif _is_over(_counter_word, at) and not is_counter_shown():
 		show_counter(true)
 
 
