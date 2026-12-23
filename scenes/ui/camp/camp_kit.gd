@@ -41,7 +41,8 @@ static func title(text: String, size: int, color: Color = DesignTokens.BONE) -> 
 static func fitted_title(text: String, room: Vector2, size: int) -> Label:
 	var font_size: int = size
 	while font_size > _SMALLEST_SIZE \
-			and TITLE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room.x:
+			and TITLE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				UIThemes.scaled_font_size(font_size)).x > room.x:
 		font_size -= 2
 	var l: Label = title(text, font_size)
 	l.custom_minimum_size = room

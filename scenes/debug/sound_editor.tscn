@@ -1,13 +1,13 @@
-[gd_scene format=3 uid="uid://c5savldmnu01"]
+[gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scenes/menus/save_load_menu.gd" id="1_script"]
+[ext_resource type="Script" path="res://scenes/debug/sound_editor.gd" id="1"]
 
-[node name="SaveLoadMenu" type="Control"]
+[node name="SoundEditor" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_script")
+script = ExtResource("1")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -21,31 +21,30 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = 24.0
-offset_right = -40.0
-offset_bottom = -24.0
-theme_override_constants/separation = 16
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+theme_override_constants/separation = 12
 
 [node name="TopBar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
 
-[node name="TitleLabel" type="Label" parent="VBox/TopBar"]
+[node name="Title" type="Label" parent="VBox/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-text = "Load Game"
+theme_override_font_sizes/font_size = 24
+text = "Sounds"
 
 [node name="CloseButton" type="Button" parent="VBox/TopBar"]
 layout_mode = 2
-custom_minimum_size = Vector2(40, 0)
-text = "×"
+text = "Close [Esc]"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="SlotList" type="VBoxContainer" parent="VBox/ScrollContainer"]
+[node name="Sounds" type="VBoxContainer" parent="VBox/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 4

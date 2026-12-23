@@ -168,32 +168,23 @@ A page of the camp: see [scene-management-and-ui.md](scene-management-and-ui.md#
 
 ## 11. Main Menu
 
-Centered button stack.
-
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
+│ Legend of the                                                        │
+│ VALLEY'S END                                                         │
 │                                                                      │
-│                                                                      │
-│                         TACTICAL RPG                                 │
-│                                                                      │
-│                         [Continue]                                   │
-│                         [Load Game]                                  │
-│                         [New Game]                                   │
-│                         ─────────                                    │
-│                         [Inventory]  (dev)                           │
-│                         [Squad]      (dev)                           │
-│                         [Tree Editor](dev)                           │
-│                         [Item Editor](dev)                           │
-│                         [NPC Editor] (dev)                           │
-│                         ─────────                                    │
-│                         [Settings]                                   │
-│                         [Quit]                                       │
-│                                                                      │
+│ ███ Continue                        (the camp, 3D)                   │
+│     From the last save                                               │
+│     New game                                                         │
+│     Load                                                             │
+│     Settings                                                         │
+│     Quit                                                             │
+│ hints                                                                │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
 **Scene**: `scenes/main_menu/main_menu.tscn`
-**Components**: none
+**Components**: CampStage, camp_home, options_page
 
 
 ---
@@ -223,69 +214,28 @@ The camp fills the screen; a page lies over it. Inventory page:
 
 ---
 
-## 13. Save/Load Menu
-
-Scrollable slot list.
+## 13. Options
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ Load Game                                                     [X]    │
-├──────────────────────────────────────────────────────────────────────┤
+│ Options                                                              │
+│ Q ▓Save▓ Load  Screen  Sound  Keys  Leave E                          │
 │                                                                      │
-│  ┌────────────────────────────────────────────────────────────────┐  │
-│  │ Slot 1 — Kael Lv.5  |  Starting Town  |  2h 15m  |  Mar 2      │  │
-│  │   [save_0] [save_1] [save_2]                                   │  │
-│  ├────────────────────────────────────────────────────────────────┤  │
-│  │ Slot 2 — Kael Lv.3  |  Dark Cave      |  1h 02m  |  Mar 1      │  │
-│  │   [save_0] [save_1]                                            │  │
-│  ├────────────────────────────────────────────────────────────────┤  │
-│  │ Slot 3 — Empty                                                 │  │
-│  ├────────────────────────────────────────────────────────────────┤  │
-│  │ Auto-Save — Kael Lv.5  |  Starting Town  |  2h 14m             │  │
-│  │   [auto_0] [auto_1] [auto_2]                                   │  │
-│  └────────────────────────────────────────────────────────────────┘  │
+│ ███ Quick save   23 Dec 14:32          23 Dec 14:32                  │
+│     Slot one     Empty                 The village                   │
+│     Slot two     22 Dec 20:10          Kael, Lyra, Vex               │
+│     ...                                2h 10m played   235 gold      │
 │                                                                      │
+│                                        ███ Save        Erase         │
+│ hints                                                       235 gold │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-**Scene**: `scenes/menus/save_load_menu.tscn`
-**Components**: none (slots generated dynamically)
+Screen, Sound and Keys: the setting and its value on the left, what it does on the
+right.
 
-
----
-
-## 14. Settings
-
-Centered modal with keybind list.
-
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│                                                                      │
-│          ┌────────────────────────────────────────────────┐          │
-│          │               Settings                         │          │
-│          │ ──────────────────────────────────────         │          │
-│          │ Keyboard Shortcuts                             │          │
-│          │                                                │          │
-│          │  Move Up .............. W                      │          │
-│          │  Move Down ............ S                      │          │
-│          │  Move Left ............ A                      │          │
-│          │  Move Right ........... D                      │          │
-│          │  Interact ............. E                      │          │
-│          │  Inventory ............ I                      │          │
-│          │  ...                                           │          │
-│          │ ──────────────────────────────────────         │          │
-│          │      [Reset All to Defaults]  [Back]           │          │
-│          └────────────────────────────────────────────────┘          │
-│                                                                      │
-│          ┌─ Rebind Popup (overlay) ──┐                               │
-│          │     Press a key...        │                               │
-│          │         [W]               │                               │
-│          └───────────────────────────┘                               │
-└──────────────────────────────────────────────────────────────────────┘
-```
-
-**Scene**: `scenes/settings/settings_menu.tscn`
-**Components**: none
+**Scene**: a page of `game_menu.tscn` and `main_menu.tscn`
+**Components**: saves_page, settings_page, setting_row, leave_page, BrushRow
 
 
 ---

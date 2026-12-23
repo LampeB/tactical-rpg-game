@@ -47,6 +47,7 @@ const _HeroPlate := preload("res://scenes/menus/camp/hero_plate.gd")
 const _SpellsPage := preload("res://scenes/menus/camp/spells/spells_page.gd")
 const _PassivesPage := preload("res://scenes/menus/camp/passives/passives_page.gd")
 const _QuestsPage := preload("res://scenes/menus/camp/quests_page.gd")
+const _OptionsPage := preload("res://scenes/menus/camp/options/options_page.gd")
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
 ## Room left on the sides of a page: beside the hero, or around the fire.
 const _HERO_PAGE_LEFT := 660.0
@@ -110,8 +111,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if _is_open:
+	if _is_open:  # another scene comes: a game was loaded, or left
 		_show_world(true)
+		get_tree().paused = false
 
 
 # ---------------------------------------------------------------------------
@@ -360,6 +362,8 @@ func _shade(left: float, right: float) -> void:
 func _refresh_view(tab: int) -> void:
 	if tab in CHARACTER_TABS and _views.has(tab):
 		_views[tab].setup_embedded(_current_character_id)
+	elif tab == Tab.OPTIONS:
+		_views[tab].open(_OptionsPage.Section.SAVE)
 
 
 func _create_view(tab: int) -> Control:
@@ -386,7 +390,7 @@ func _create_view(tab: int) -> Control:
 			return _place_view(_QuestsPage.new())
 		Tab.GLOSSARY:
 			return _create_glossary_placeholder()
-	return _create_options_view()
+	return _create_options()
 
 
 func _add_view(path: String) -> Control:
@@ -397,6 +401,20 @@ func _place_view(view: Control) -> Control:
 	_content_area.add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return view
+
+
+func _create_options() -> Control:
+	var options: Control = _OptionsPage.new()
+	var sections: Array[int] = []
+	sections.assign(_OptionsPage.Section.values())
+	options.setup(sections)
+	options.message_requested.connect(_toast.say)
+	options.hints_changed.connect(func(text: String) -> void:
+		_hints.text = text + "     " + _HINT_BACK)
+	options.saved.connect(func(at: Vector2) -> void:
+		_stage.flare()
+		_sparks.spray(at, 40, Vector2(300, -240)))
+	return _place_view(options)
 
 
 func _create_glossary_placeholder() -> Control:
@@ -484,7 +502,7 @@ func _refresh_subtitles() -> void:
 	_home.set_subtitle(Tab.QUESTS,
 		quests[0].display_name if not quests.is_empty() else "No quest in progress")
 	_home.set_subtitle(Tab.GLOSSARY, "Still to be written")
-	_home.set_subtitle(Tab.OPTIONS, "Save, load, sound, screen")
+	_home.set_subtitle(Tab.OPTIONS, "Save, load, settings, leave")
 
 
 func _summarise_spells() -> String:
@@ -504,61 +522,13 @@ func _refresh_gold() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Options
-# ---------------------------------------------------------------------------
-
-func _create_options_view() -> Control:
-	var container := Control.new()
-	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_content_area.add_child(container)
-
-	var opt_list: VBoxContainer = UiKit.vbox(DesignTokens.GAP_M)
-	opt_list.custom_minimum_size = Vector2(420, 0)
-	container.add_child(opt_list)
-
-	for opt in [["Quick Save", "quick_save"], ["Save to Slot", "save"], ["Load", "load"], ["Settings", "settings"], ["Quit to Menu", "quit"]]:
-		var btn := Button.new()
-		btn.text = opt[0]
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		UIThemes.set_font_size(btn, 24)
-		btn.custom_minimum_size = Vector2(0, 56)
-		btn.pressed.connect(_on_option_pressed.bind(opt[1]))
-		opt_list.add_child(btn)
-
-	return container
-
-
-func _on_option_pressed(option: String) -> void:
-	match option:
-		"quick_save":
-			if SaveManager.auto_save():
-				_toast.say("Game saved!")
-			else:
-				_toast.say("Nothing to save.")
-		"save":
-			_close()
-			SceneManager.push_scene("res://scenes/menus/save_load_menu.tscn", {"mode": "save"})
-		"load":
-			_close()
-			SceneManager.push_scene("res://scenes/menus/save_load_menu.tscn", {"mode": "load"})
-		"settings":
-			_close()
-			SceneManager.push_scene("res://scenes/settings/settings_menu.tscn")
-		"quit":
-			SaveManager.auto_save()
-			GameManager.is_game_started = false
-			_close()
-			SceneManager.clear_stack()
-			SceneManager.replace_scene("res://scenes/main_menu/main_menu.tscn")
-
-
-# ---------------------------------------------------------------------------
 # Input
 # ---------------------------------------------------------------------------
 
 ## Keys of the open menu, before the controls get them.
 func _input(event: InputEvent) -> void:
-	if not _is_open or not event.is_pressed() or _is_typing() or TutorialManager.is_showing():
+	if not _is_open or not event.is_pressed() or _is_typing() or TutorialManager.is_showing() \
+			or SceneManager.is_transitioning():
 		return
 	if _current_tab == HOME:
 		_home_input(event)
@@ -598,6 +568,8 @@ func _is_typing() -> bool:
 
 func _shortcut_input(event: InputEvent) -> void:
 	if not event is InputEventKey or event.echo:
+		return
+	if _is_open and SceneManager.is_transitioning():
 		return
 	if event.pressed:
 		# This Esc closes the tutorial: its release must leave the menu alone.

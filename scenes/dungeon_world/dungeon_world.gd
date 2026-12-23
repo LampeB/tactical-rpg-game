@@ -140,6 +140,7 @@ func _setup_game_menu() -> void:
 	_game_menu = _GameMenuScene.instantiate()
 	add_child(_game_menu)
 	_game_menu.can_open = _is_walking
+	_game_menu.closed.connect(_refresh_prompt_key)
 
 
 ## False during a fight, in a room's panel and while another screen opens: the
@@ -243,9 +244,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _game_menu:
 			_game_menu.toggle()
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_E and _prompt_visible:
-			_try_interact()
+	if event.is_action_pressed("interact") and _prompt_visible:
+		_try_interact()
 
 
 # =============================================================
@@ -257,7 +257,6 @@ func _setup_interact_prompt() -> void:
 	layer.layer = 10
 	add_child(layer)
 	_interact_prompt = Label.new()
-	_interact_prompt.text = "[ E ]  Interact"
 	_interact_prompt.add_theme_font_size_override("font_size", 20)
 	_interact_prompt.add_theme_color_override("font_color", Color(1.0, 1.0, 0.85))
 	_interact_prompt.set_anchor(SIDE_LEFT,   0.5)
@@ -291,7 +290,13 @@ func _set_prompt_visible(show: bool) -> void:
 		return
 	_prompt_visible = show
 	if _interact_prompt:
+		_refresh_prompt_key()
 		_interact_prompt.visible = show
+
+
+## The key may have been changed in the menu.
+func _refresh_prompt_key() -> void:
+	_interact_prompt.text = "[ %s ]  Interact" % InputManager.get_action_key_name("interact")
 
 
 func _try_interact() -> void:

@@ -7,7 +7,7 @@ signal chosen(entry: int)
 ## The cursor or the arrows reached another entry.
 signal selection_changed(at: Vector2)
 
-const _LIST_AT := Vector2(128, 210)
+const _LIST_X := 128.0
 const _ROW_HEIGHT := 104.0
 const _SUBTITLE_ROOM := 34.0
 const _TEXT_SIZE := 78
@@ -28,16 +28,23 @@ class Row:
 	var move: Tween  ## up or down
 
 
+## Top of the list. Set before setup().
+var list_top: float = 210.0
+
 var _rows: Array[Row] = []
 var _selected: int = -1
 var _tags: Dictionary = {}  ## character id -> Control
 var _stage: CampStage
 
 
-## `entries`: [[key, title], ...] in order.
+## `entries`: [[key, title], ...] in order. Called again, it changes the list.
 func setup(entries: Array, stage: CampStage) -> void:
 	_stage = stage
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for row in _rows:
+		row.node.queue_free()
+	_rows.clear()
+	_selected = -1
 	for i in range(entries.size()):
 		_rows.append(_make_row(i, entries[i][0], entries[i][1]))
 
@@ -53,7 +60,7 @@ func appear(squad: Array, entry: int) -> void:
 	visible = true
 	_make_tags(squad)
 	for i in range(_rows.size()):
-		CampKit.slide_in(_rows[i].node, _LIST_AT.x, 190.0, 0.03 * i)
+		CampKit.slide_in(_rows[i].node, _LIST_X, 190.0, 0.03 * i)
 	_selected = -1
 	for i in range(_rows.size()):
 		if _rows[i].entry == entry:
@@ -77,7 +84,7 @@ func _make_row(index: int, entry: int, text: String) -> Row:
 	var row := Row.new()
 	row.entry = entry
 	row.node = Control.new()
-	row.node.position = _LIST_AT + Vector2(0, index * _ROW_HEIGHT)
+	row.node.position = Vector2(_LIST_X, list_top + index * _ROW_HEIGHT)
 	row.node.size = Vector2(620, _ROW_HEIGHT - 6)
 	row.node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	row.node.mouse_entered.connect(_select.bind(index))
@@ -113,7 +120,7 @@ func _select(index: int) -> void:
 	_selected = index
 	for i in range(_rows.size()):
 		_show_selected(_rows[i], i == index)
-		var top: float = _LIST_AT.y + i * _ROW_HEIGHT + (_SUBTITLE_ROOM if i > index else 0.0)
+		var top: float = list_top + i * _ROW_HEIGHT + (_SUBTITLE_ROOM if i > index else 0.0)
 		if _rows[i].move:
 			_rows[i].move.kill()
 		_rows[i].move = _rows[i].node.create_tween()
@@ -121,7 +128,7 @@ func _select(index: int) -> void:
 		_rows[i].move.tween_property(_rows[i].node, "position:y", top, 0.24)
 	if not first:
 		AudioManager.play_sfx("button_click")
-	selection_changed.emit(Vector2(700, _LIST_AT.y + index * _ROW_HEIGHT + 50))
+	selection_changed.emit(Vector2(700, list_top + index * _ROW_HEIGHT + 50))
 
 
 func _show_selected(row: Row, on: bool) -> void:

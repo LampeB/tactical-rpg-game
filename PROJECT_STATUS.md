@@ -104,7 +104,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 701 tests, all passing (2026-12-23).
+- GUT: the runner reports 730 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
@@ -138,7 +138,7 @@ Order agreed on 2026-12-21
       there; that change is not yet re-checked.
 - [ ] Interfaces redone as the party's camp
       ([decision](docs/decisions/2026-12-23-camp-ui.md)): Esc menu and
-      inventory, spells, passives, quests, departure table, merchant, forge and loot done
+      inventory, spells, passives, quests, options, main menu, departure table, merchant, forge and loot done
       (2026-12-23); then the other pages; the combat and dungeon HUD. The others keep the dark oak style meanwhile.
 
 ## Known gaps
@@ -154,7 +154,7 @@ Order agreed on 2026-12-21
   old lunge tweens; the humanoid enemies use the hero clips. Melee weapons are a placeholder
   sword; bows and staves show nothing. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
-- Debug buttons are visible in the menus.
+- The "Developer tools" setting, which lists the editors in the main menu, is open to every player.
 
 ## Open questions
 

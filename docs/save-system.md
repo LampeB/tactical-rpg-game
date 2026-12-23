@@ -59,7 +59,9 @@ user://saves/
 }
 ```
 
-Used by the save/load menu without loading the full save.
+Used by the list of saves without loading the full save. `location` is the mission or
+quest of the open dungeon, else "The village"; saves made before 2026-12-23 say
+"Overworld".
 
 ## Serialized state
 
@@ -108,7 +110,7 @@ Used by the save/load menu without loading the full save.
    and replays each id in `completed_missions` through `mark_mission_complete`
 5. `map_id` sets `GameManager.current_map_id` (battle background lookup)
 6. `dungeon_run` goes to `DungeonManager.set_pending_run()`
-7. The Continue / Load flow in `main_menu.gd` / `save_load_menu.gd` then calls
+7. The Continue / Load flow in `main_menu.gd` / `options_page.gd` then calls
    `SceneManager.replace_scene("res://scenes/hub/hub.tscn")`; the hub's
    `_ready()` takes the pending run, if any, and pushes `dungeon_world.tscn`
    with `{resume_run}`, so the player is back in the dungeon
@@ -123,8 +125,8 @@ dungeon, in the same room
   `DungeonManager.set_run_owner()` (a weak reference). On save,
   `DungeonManager.snapshot_active_run()` calls its `snapshot_run()`; once the
   scene is freed there is no run, so a save in the hub stores `{}`. A save
-  from the Esc menu (quick save, or the save screen pushed on top) still
-  sees the stashed dungeon.
+  from the Esc menu is made over the dungeon, so it always
+  has it.
 - A procedural dungeon is not saved room by room: `DungeonGenerator`
   records its recipe on the `DungeonData` (`generator_template`,
   `generator_seed`, `generator_boss`) and the same recipe rebuilds the same
@@ -159,8 +161,7 @@ dungeon, in the same room
 
 ## Auto-save triggers
 
-- `GameManager.new_game()` — after initial setup
-- Esc menu Quick Save and Quit to Menu — `SaveManager.auto_save()`; inside a
+- Esc menu, Options: Quick save, and Leave (main menu or desktop) — `SaveManager.auto_save()`; inside a
   dungeon they keep the open run, so Continue goes back into it
 - (Planned) after mission completion — currently the player saves manually on returning to the hub
 
@@ -176,12 +177,20 @@ The old `user://save.json` (pre-v5) is imported to slot_0 on first run.
 `_playtime_accumulator` tracks seconds since the last save. Started on
 `new_game()` or `load_*`, added to the total on each save, shown in the slot metadata.
 
-## Save/load menu
+## The list of saves
 
-`scenes/menus/save_load_menu.tscn` — pushed via SceneManager with
-`{mode: "save" or "load"}`. Auto-save card first, then slots 1–5. Each card
-shows label, timestamp, playtime, gold and squad names; manual slots have a
-Delete button.
+`scenes/menus/camp/options/saves_page.gd`, in the options of the game menu and of the
+main menu. The quick save comes first, then the five slots; the chosen one shows its
+date, place, squad, time played and gold.
+
+- **Save**: Enter writes in the chosen line, the quick save to begin with. A line keeps
+  its last saves (3 for the quick save, 5 for a slot), so writing over one loses nothing
+  at once.
+- **Load**: opens on the last game played. Left and Right choose an earlier save of the
+  line.
+- **Erase** (Delete key) asks once more; the quick save cannot be erased.
+
+`SaveManager.saves_dir` is the folder of the saves; tests point it elsewhere.
 
 ## Related pages
 
@@ -194,5 +203,6 @@ Delete button.
 
 ## Changelog
 
+- **2026-12-23** — The list of saves is a page of the camp; a save tells its place; leaving to the desktop saves too.
 - **2026-12-23** — v13 `known_recipes`; an older save knows what its backpacks make.
 - **2026-12-22** — v12 `dungeon_run`: a save made in a dungeon reopens it at the same place on load.

@@ -1,6 +1,6 @@
 extends Node
 ## Manages display settings (window mode, resolution, vsync, brightness,
-## shadow quality, UI scale) and persists them.
+## shadow quality, font size) and persists them.
 
 signal graphics_changed
 
@@ -22,12 +22,10 @@ var resolution: Vector2i = Vector2i(1920, 1080)
 var vsync_enabled: bool = true
 var brightness: float = 1.0         ## 0.5 – 1.5
 var shadow_quality: int = 2         ## 0=Off, 1=Low, 2=Medium, 3=High
-var ui_scale: int = 100             ## 75, 100, 125, 150
 var font_scale: int = 100           ## 80, 100, 120, 140
 var colorblind_mode: bool = false    ## Use colorblind-safe rarity palette
 var debug_mode: bool = false         ## Show developer/debug menus (editors in main menu, etc.)
 
-const UI_SCALE_OPTIONS := [75, 100, 125, 150]
 const FONT_SCALE_OPTIONS := [80, 100, 120, 140]
 const SHADOW_ATLAS_SIZES := [1024, 2048, 4096, 8192]
 
@@ -65,7 +63,6 @@ func load_settings() -> void:
 	vsync_enabled = bool(data.get("vsync", true))
 	brightness = float(data.get("brightness", 1.0))
 	shadow_quality = int(data.get("shadow_quality", 2))
-	ui_scale = int(data.get("ui_scale", 100))
 	font_scale = int(data.get("font_scale", 100))
 	colorblind_mode = bool(data.get("colorblind_mode", false))
 	debug_mode = bool(data.get("debug_mode", false))
@@ -80,7 +77,6 @@ func save_settings() -> void:
 		"vsync": vsync_enabled,
 		"brightness": brightness,
 		"shadow_quality": shadow_quality,
-		"ui_scale": ui_scale,
 		"font_scale": font_scale,
 		"colorblind_mode": colorblind_mode,
 		"debug_mode": debug_mode,
@@ -124,12 +120,6 @@ func set_shadow_quality(quality: int) -> void:
 	save_settings()
 
 
-func set_ui_scale(scale_percent: int) -> void:
-	ui_scale = scale_percent
-	_apply_ui_scale()
-	save_settings()
-
-
 func set_colorblind_mode(enabled: bool) -> void:
 	colorblind_mode = enabled
 	Constants.colorblind_palette = enabled
@@ -164,7 +154,6 @@ func _apply_current() -> void:
 	_apply_window_mode()
 	_apply_resolution()
 	_apply_shadow_quality()
-	_apply_ui_scale()
 	_apply_font_scale()
 	Constants.colorblind_palette = colorblind_mode
 
@@ -206,12 +195,6 @@ func _apply_vsync() -> void:
 func _apply_shadow_quality() -> void:
 	var atlas_size: int = SHADOW_ATLAS_SIZES[clampi(shadow_quality, 0, 3)]
 	RenderingServer.directional_shadow_atlas_set_size(atlas_size, true)
-
-
-func _apply_ui_scale() -> void:
-	var factor := ui_scale / 100.0
-	var base := Vector2i(1920, 1080)
-	get_window().content_scale_size = Vector2i(int(base.x / factor), int(base.y / factor))
 
 
 func _apply_font_scale() -> void:

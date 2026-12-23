@@ -31,6 +31,7 @@ func load_bindings() -> void:
 	custom_bindings = {}
 
 	# Deserialize and apply bindings
+	data.erase("escape")  # could be changed once; every screen now relies on Esc
 	for action_name in data.keys():
 		var events_data: Array = data[action_name]
 		var events: Array[InputEvent] = []
@@ -118,7 +119,15 @@ func get_action_keycode(action_name: String) -> int:
 ## Gets human-readable key name for an action, respecting keyboard layout.
 ## Checks key_label → keycode → physical_keycode (converted via OS layout).
 func get_action_key_name(action_name: String) -> String:
-	var events := InputMap.action_get_events(action_name)
+	return _name_key(InputMap.action_get_events(action_name))
+
+
+## The same, for the key the game comes with.
+func get_default_key_name(action_name: String) -> String:
+	return _name_key(_get_default_action_events(action_name))
+
+
+func _name_key(events: Array) -> String:
 	if events.is_empty() or not (events[0] is InputEventKey):
 		return "None"
 	var event: InputEventKey = events[0] as InputEventKey

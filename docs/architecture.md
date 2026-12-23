@@ -69,7 +69,7 @@ The game is a turn-based, hub-based RPG. Three architectural principles run thro
 The departure table is a station of the walkable 3D hub
 ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
 
-1. **Main Menu** — New Game / Continue / Load Game / Settings.
+1. **Main Menu** — Continue / New game / Load / Settings / Quit.
 2. **Hub** — a walkable market square (`scenes/hub/hub.tscn`, Node3D); see
    [hub-and-missions.md](hub-and-missions.md#3d-hub) for its stations.
 3. **Departure table** — missions, story and contracts on a relief map → Set out.
@@ -158,7 +158,7 @@ res://
 │   ├── utils/                     # Constants, Enums, MissionLauncher, RandomEncounterGenerator,
 │                                  #   VoxelGenModel, VoxelGenHall, ModelAnimator, PoseAnimPlayer
 ├── scenes/
-│   ├── main_menu/                 # Title + Continue / Load / New Game / Settings
+│   ├── main_menu/                 # The camp, the title and the first list
 │   ├── hub/                       # hub.tscn + departure/ (departure table, relief map)
 │   ├── dungeon_world/             # 3D dungeon: generation, rooms, in-room combat, minimap, quest tracker
 │   ├── dungeon/                   # Older 2D grid dungeon
@@ -169,8 +169,7 @@ res://
 │   ├── dialogue/                  # Dialogue UI (used by NPC interactions)
 │   ├── shop/                      # Shop interface
 │   ├── crafting/                  # Crafting station UI
-│   ├── menus/                     # game_menu + camp/ (its pages), save_load_menu
-│   ├── settings/                  # Settings menu
+│   ├── menus/                     # game_menu + camp/ (its pages, options included)
 │   ├── shared/                    # environment_3d.tscn + starry sky shader
 │   └── item_editor/, tree_editor/, npc_editor/, backpack_editor/, debug/
 ├── tools/                         # Offline scripts (Python, GDScript) and the animation preview

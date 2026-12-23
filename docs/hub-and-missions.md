@@ -69,7 +69,7 @@ service stall has its keeper standing behind it. Everything is laid out in
 Walk up to a station: within `INTERACT_RADIUS` (2.6 m, ground plane) the
 prompt `[E] <label>` shows, and E calls `use_station(id)`. Esc opens the game
 menu (inventory, spells, passives, stats, quests, glossary, options: save,
-load, settings, quit).
+load, settings, leave). The key of the prompt is the one set for Interact.
 
 | Station | Asset | Target |
 | --- | --- | --- |
