@@ -70,6 +70,7 @@ func test_village_assets_are_all_loaded() -> void:
 			assets.append(st["keeper"])
 	for it in HubScript.SCENERY:
 		assets.append(it["asset"])
+	assets.append_array(_HouseBuilder.INTERIOR_PROPS)
 	assets.append_array(["path_tile", "cobble_tile", "hk_wall", "hk_wall_window",
 		"hk_wall_door", "hk_wall_up", "hk_wall_up_window", "hk_floor", "hk_roof_d6",
 		"hk_gable_d6"])
@@ -186,7 +187,11 @@ func test_stalls_have_their_keeper_behind_them() -> void:
 
 
 func test_entering_a_house_hides_its_roof() -> void:
-	var house: Dictionary = _hub._houses[0]
+	var house: Dictionary = {}
+	for h in _hub._houses:
+		if h["door"]:
+			house = h
+			break
 	var root: Node3D = house["root"]
 	_hub._player.global_position = root.global_position + Vector3(0.0, 0.1, 0.0)
 	_hub._update_houses()
@@ -196,7 +201,8 @@ func test_entering_a_house_hides_its_roof() -> void:
 	assert_true((house["upper"] as Node3D).visible, "outside: the house is whole")
 
 
-## A capsule the size of the leader (dungeon_player CAP_R 0.3) at `at`.
+## A capsule of the leader's radius (dungeon_player CAP_R 0.3) at `at`,
+## from 0.15 m up: it clears the floor step, see test_floor_step_is_climbable.
 func _capsule_hits(at: Vector3) -> int:
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.3
@@ -227,3 +233,27 @@ func test_every_door_can_be_walked_through() -> void:
 		assert_eq(_capsule_hits(door), 0, "the doorway at %s is open" % door)
 		assert_eq(_capsule_hits(inside), 0, "the room behind the door at %s is free" % door)
 	assert_eq(doors, 16, "every ring house opening on the square has a door")
+
+
+func test_floor_step_is_climbable() -> void:
+	# A 0.3 m capsule climbs a step while the contact on its rounded bottom is
+	# under the 45 degree floor angle: height < r * (1 - cos 45).
+	var limit: float = 0.3 * (1.0 - cos(deg_to_rad(45.0)))
+	assert_lt(_HouseBuilder.FLOOR_TOP, limit, "the doorway step stays climbable")
+
+
+func test_streets_are_closed_at_the_blockers() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var b: float = HubScript.BLOCK_AT
+	for p in [Vector3(0, 0, b), Vector3(0, 0, -b), Vector3(b, 0, 0), Vector3(-b, 0, 0)]:
+		assert_gt(_capsule_hits(p), 0, "a wall closes the street at %s" % p)
+
+
+func test_no_station_through_a_wall() -> void:
+	# inside the east house at z = 9, a step from the weaver's stall
+	_hub._player.global_position = Vector3(12.55, 0.1, 6.55)
+	_hub._update_houses()
+	assert_true(_hub._in_house)
+	_hub._process(0.0)
+	assert_eq(_hub._near_station, "", "no prompt from inside a house")

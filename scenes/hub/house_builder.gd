@@ -4,7 +4,7 @@ extends RefCounted
 ## RoomInstance assembles a dungeon room from the dungeon kit.
 ##
 ## A house is a footprint of `cells` (2 m cells: x = width along the front,
-## y = depth 2 or 3), `floors` storeys of 3 m, windows, a thatched gable roof.
+## y = depth, 3 cells: the kit ships 6 m roof and gable pieces only), `floors` storeys of 3 m, windows, a thatched gable roof.
 ## With `door` it has an open doorway in front (+Z, turned by `yaw`) in cell
 ## cells.x / 2 (the middle cell, or the one right of the middle on an even
 ## width) and its ground storey can be entered: plank floor, a few props.
@@ -15,6 +15,8 @@ extends RefCounted
 const VILLAGE_DIR := "res://assets/voxelgen/village/"
 const KIT_DIR := "res://assets/voxelgen/kit/"
 const CELL := 2.0
+## Every house is 3 cells (6 m) deep: hk_roof_d6 / hk_gable_d6.
+const DEPTH_CELLS := 3
 const STOREY := 3.0
 const THICK := 0.25
 ## Roof rise per metre of run and eave overhang, as in house_kit.py.
@@ -93,7 +95,9 @@ static func build(parent: Node3D, body: StaticBody3D, spec: Dictionary) -> Dicti
 
 	# roof: one slope piece per cell on each side, gables on the two ends
 	var top: float = floors * STOREY
-	var depth_class: String = "d4" if cells.y <= 2 else "d6"
+	if cells.y != DEPTH_CELLS:
+		push_error("[HouseBuilder] houses are %d cells deep, got %d" % [DEPTH_CELLS, cells.y])
+	var depth_class: String = "d6"
 	var run: float = hd + OVER
 	var roof_y: float = top - SLOPE * OVER
 	for i in range(cells.x):

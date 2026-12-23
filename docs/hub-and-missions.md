@@ -8,7 +8,8 @@ Out of battle, the player walks a single hub scene and opens its services.
 Missions and quests launch battles or dungeons, then return to the hub. The
 hub fronts the existing systems (combat, grid inventory, shops, crafting,
 passive tree, save/load). Since 2026-12-22 it is a walkable third-person
-outdoor village ([decision](decisions/2026-12-21-3d-hub-in-alpha.md),
+3D hub, a town's market square since 2026-12-23
+([decision](decisions/2026-12-21-3d-hub-in-alpha.md),
 [village](decisions/2026-12-22-hub-outdoor-village.md)).
 
 **Key files:**
@@ -46,7 +47,7 @@ service stall has its keeper standing behind it. Everything is laid out in
   house kit (`hk_*` pieces, VoxelGen `library/house_kit.py`) on a 2 m grid,
   the way `RoomInstance` assembles a dungeon room: half-timbered walls with
   windows, an open doorway in the middle of the front, 1 or 2 storeys of 3 m,
-  a thatched gable roof (6 m deep), plank floor, two or three dungeon kit
+  a thatched gable roof (every house is 6 m deep, `DEPTH_CELLS`), plank floor, two or three dungeon kit
   props inside (with collision). The 16 ring houses whose front opens on the
   square have an open doorway and can be entered; the four corner houses
   (their front is against the next house) and the 12 street houses (beyond
@@ -58,8 +59,9 @@ service stall has its keeper standing behind it. Everything is laid out in
   weaver, doctor and blacksmith have a keeper (`keeper_*`, VoxelGen
   `library/keepers.py`) `KEEPER_BACK` metres behind the stall.
 - `SCENERY`: the well, a cart, crates, barrels and a tree (kept clear of the
-  doors), and the street blockers. Only service stalls stand on the square,
-  so every stall has a keeper and a prompt.
+  doors), and the street blockers. The only stalls on the square are the
+  service stalls, so every stall has a keeper and a prompt. No prompt is
+  offered while the leader is inside a house (no station through a wall).
 - Ground: 2 m tiles in one MultiMesh per kind over one flat collision slab;
   `ground_kind(x, z)` puts cobbles on the square and dirt in the streets
   (the spawn, `SPAWN`, is in the west street); houses have their own floor.

@@ -71,7 +71,7 @@ The mission board is a station of the walkable 3D hub
 ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
 
 1. **Main Menu** — New Game / Continue / Load Game / Settings.
-2. **Hub** — a walkable outdoor village (`scenes/hub/hub.tscn`, Node3D); see
+2. **Hub** — a walkable market square (`scenes/hub/hub.tscn`, Node3D); see
    [hub-and-missions.md](hub-and-missions.md#3d-hub) for its stations.
 3. **Mission Board** — list of missions, click → briefing.
 4. **Mission Briefing** — preview boss + rewards → Start.

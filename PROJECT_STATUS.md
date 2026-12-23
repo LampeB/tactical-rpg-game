@@ -95,7 +95,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 496 tests, all passing (2026-12-23).
+- GUT: the runner reports 499 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
@@ -121,10 +121,11 @@ Order agreed on 2026-12-21
       follow camera pulled in front of walls, party shown. Not yet checked in
       the editor by Thomas. The wall proximity shader stays unused for now.
 - [x] Walkable third-person 3D hub, reusing the dungeon movement and camera
-      (2026-12-22, outdoor village,
+      (2026-12-22, outdoor village; 2026-12-23, market square with walk-in
+      houses and stall keepers,
       [decision](docs/decisions/2026-12-22-hub-outdoor-village.md)): it opens
       the mission board, shops and NPCs. Not yet checked in the editor by
-      Thomas.
+      Thomas (interiors, camera in small rooms).
 
 ## Known gaps
 

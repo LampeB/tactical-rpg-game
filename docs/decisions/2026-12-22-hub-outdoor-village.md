@@ -20,7 +20,8 @@ follow camera were ready; the hub's look was not decided.
 ## Decision
 
 Option 1. The village art is made in VoxelGen (`library/village.py`, 15
-assets), so the "only VoxelGen art" rule
+assets at first; the house kit, carts, crates and keepers came on
+2026-12-23), so the "only VoxelGen art" rule
 ([decision](2026-12-20-voxelgen-only.md)) holds.
 
 ## Consequences

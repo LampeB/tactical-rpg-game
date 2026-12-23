@@ -1,6 +1,7 @@
 extends Node3D
-## Walkable 3D hub (decision 2026-12-21-3d-hub-in-alpha): an outdoor village
-## (Thomas, 2026-12-22) built from VoxelGen assets (assets/voxelgen/village/),
+## Walkable 3D hub (decision 2026-12-21-3d-hub-in-alpha): a town's market
+## square (Thomas, 2026-12-22 and 2026-12-23) closed by walk-in houses, built
+## from VoxelGen assets (assets/voxelgen/village/),
 ## walked in third person like the dungeon (same player body and follow
 ## camera). Each service is a station on the square: walk up to it and press
 ## E. Esc opens the game menu (party, inventory, save, load, settings, quit).
@@ -92,6 +93,8 @@ var _body: StaticBody3D = null
 var _scenes: Dictionary = {}
 ## Built houses (HouseBuilder.build results), see _update_houses().
 var _houses: Array[Dictionary] = []
+## True while the leader is inside a house (set by _update_houses()).
+var _in_house: bool = false
 var _game_menu: CanvasLayer = null
 var _prompt: Label = null
 var _gold_label: Label = null
@@ -158,7 +161,8 @@ func _process(_delta: float) -> void:
 	# so this only runs once play has resumed.
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_near_station = nearest_station(_player.global_position)
+	# no station through a wall: none is offered from inside a house
+	_near_station = "" if _in_house else nearest_station(_player.global_position)
 	if _prompt:
 		_prompt.visible = not _near_station.is_empty()
 		if _prompt.visible and _prompt.get_meta("station", "") != _near_station:
@@ -344,10 +348,13 @@ static func _spec(pos: Vector3, yaw: float, cells: Vector2i, floors: int, house_
 ## follow camera sees the room from above.
 func _update_houses() -> void:
 	var at: Vector3 = _player.global_position
+	_in_house = false
 	for i in range(_houses.size()):
 		var h: Dictionary = _houses[i]
 		var up: Node3D = h["upper"]
-		up.visible = not _HouseBuilder.inside(h, at)
+		var inside: bool = _HouseBuilder.inside(h, at)
+		up.visible = not inside
+		_in_house = _in_house or inside
 
 
 ## Ground tiles (one MultiMesh per kind) over one flat collision slab:
