@@ -97,6 +97,15 @@ func play_entrance() -> void:
 	_grid_panel.play_entrance()
 
 
+## Lights an item and its links as if the cursor were on it, until it moves.
+func point_at(placed: GridInventory.PlacedItem) -> void:
+	await get_tree().process_frame  # the cell size is settled one frame later
+	if not is_visible_in_tree():
+		return
+	_grid_panel.show_hover_feedback(placed)
+	_item_tooltip.show_for_item(placed.item_data, placed, _inventory())
+
+
 ## Esc: puts down the item in hand, or leaves the search. False: nothing to undo.
 func handle_back() -> bool:
 	if _dialog_esc:

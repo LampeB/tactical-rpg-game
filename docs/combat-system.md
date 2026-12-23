@@ -146,6 +146,9 @@ graph TD
 
 ### Skill use
 
+A hero can use the spells assembled in their backpack when the fight starts
+([spell-recipes.md](spell-recipes.md)).
+
 1. **MP cost** deducted (or all MP if `use_all_mp`)
 2. **Cooldown** set if `cooldown_turns > 0`
 3. **Damage phase** — `physical_scaling + magical_scaling` applied
@@ -514,6 +517,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-23** — Heroes cast the spells assembled in their backpack ([spell-recipes.md](spell-recipes.md)); element points are gone.
 - **2026-12-20** — Dynamic combat camera (menu, target choice, action shots), ready stances and the battle capture tool.
 - **2026-12-20** — The dynamic camera moves to `BattleCameraDirector` and also runs in dungeon combat; wider impact and target-focus shots.
 - **2026-12-20** — Dungeon shots raised over the party, wider dungeon home shot (fov 68); fainter hover outline (0.12) and target-choice highlight (0.1) so close shots do not burn the model (all combats); target-focus shot frames the whole head (all combats).

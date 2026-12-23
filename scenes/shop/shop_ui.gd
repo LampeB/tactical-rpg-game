@@ -108,6 +108,7 @@ func _ready() -> void:
 	_discard_zone.gui_input.connect(_on_discard_zone_input)
 
 	_drag_preview.visible = false
+	add_child(SpellBanner.new())
 	_item_tooltip.embedded = true
 	_item_tooltip.show_empty_state()
 	_refresh_sold_panel()

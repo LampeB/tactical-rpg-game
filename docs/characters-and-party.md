@@ -126,6 +126,7 @@ Starter items are added to the stash. Starting gold: 100.
 
 - [Inventory & Grid System](inventory-and-grid-system.md) — `grid_inventories` per character
 - [Backpack Tier System](backpack-tier-system.md) — `backpack_states` per character
+- [Spell recipes](spell-recipes.md) — `known_recipes` per character
 - [Passive Skill Tree](passive-skill-tree.md) — `unlocked_passives` per character
 - [Combat System](combat-system.md) — CombatEntity built from CharacterData + inventory + passives
 - [Save System](save-system.md) — all party state serialized to JSON

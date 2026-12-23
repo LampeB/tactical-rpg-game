@@ -54,5 +54,4 @@ item_type = 2
 rarity = 2
 shape = ExtResource("7_17baj")
 conditional_modifier_rules = Array[ExtResource("1_nn1kw")]([SubResource("Resource_reika"), SubResource("Resource_17baj"), SubResource("Resource_l3atx")])
-element_points = { 2: 3 }
 base_price = 61

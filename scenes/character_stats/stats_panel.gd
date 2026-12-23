@@ -225,7 +225,6 @@ func _build_view() -> void:
 
 	_add_section_header(right, "Active Skills")
 
-	var element_points: Dictionary = inv.get_element_points() if inv else {}
 	var has_skills: bool = false
 
 	for skill in char_data.innate_skills:
@@ -233,41 +232,14 @@ func _build_view() -> void:
 			_add_skill_row(right, skill, true)
 			has_skills = true
 
-	var table: ElementSkillTable = ElementSkillSystem.get_table()
-	if table:
-		var innate_ids: Array[String] = []
-		for skill in char_data.innate_skills:
-			if skill is SkillData:
-				innate_ids.append(skill.id)
-		var unlocked: Array[SkillData] = table.get_unlocked_skills(element_points)
-		for skill in unlocked:
-			if skill.id not in innate_ids:
+	if inv:
+		for skill in SpellBook.get_castable_skills(inv):
+			if skill not in char_data.innate_skills:
 				_add_skill_row(right, skill, false)
 				has_skills = true
 
 	if not has_skills:
 		_add_faded(right, "No active skills")
-
-	_add_section_header(right, "Element Points")
-
-	var elements: Array = [
-		[Enums.Element.FIRE, "Fire"], [Enums.Element.WATER, "Water"],
-		[Enums.Element.AIR, "Air"], [Enums.Element.EARTH, "Earth"],
-		[Enums.Element.PLANT, "Plant"], [Enums.Element.LIGHT, "Light"],
-		[Enums.Element.DARK, "Dark"],
-	]
-	var has_elements: bool = false
-	for elem_info in elements:
-		var elem: int = elem_info[0]
-		var pts: int = element_points.get(elem, 0)
-		if pts <= 0:
-			continue
-		has_elements = true
-		var color: Color = Constants.ELEMENT_COLORS.get(elem, DesignTokens.TEXT_DIM)
-		_add_kv_row(right, elem_info[1], str(pts), color)
-
-	if not has_elements:
-		_add_faded(right, "No element gems equipped")
 
 	_add_section_header(right, "Passive Abilities")
 
@@ -347,7 +319,7 @@ func _add_skill_row(parent: VBoxContainer, skill: SkillData, is_innate: bool) ->
 	row.add_child(name_lbl)
 
 	var source_lbl := Label.new()
-	source_lbl.text = "(innate)" if is_innate else "(element)"
+	source_lbl.text = "(innate)" if is_innate else "(recipe)"
 	UIThemes.set_font_size(source_lbl, 14)
 	source_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_FAINT)
 	row.add_child(source_lbl)

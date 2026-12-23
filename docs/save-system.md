@@ -65,7 +65,7 @@ Used by the save/load menu without loading the full save.
 
 | Field | Source |
 | --- | --- |
-| version | Save format version (11) |
+| version | Save format version (13) |
 | gold | `GameManager.gold` |
 | story_flags | `GameManager.story_flags` |
 | current_location | `GameManager.current_location_name` |
@@ -78,6 +78,7 @@ Used by the save/load menu without loading the full save.
 | grid_inventories | Per-character placed items (item_id, pos, rotation) |
 | backpack_states | Per-character `{tier, purchased_cells}` |
 | unlocked_passives | Per-character unlocked node IDs |
+| known_recipes | `Party.known_recipes`: per-character skill IDs of the [spell recipes](spell-recipes.md) assembled once |
 | character_vitals | Per-character `{current_hp, current_mp}` |
 | playtime_seconds | Accumulated play time |
 | quest_items | `Party.quest_items` (item_id → count; keys cast to `str`, values to `int` on load) |
@@ -193,4 +194,5 @@ Delete button.
 
 ## Changelog
 
+- **2026-12-23** — v13 `known_recipes`; an older save knows what its backpacks make.
 - **2026-12-22** — v12 `dungeon_run`: a save made in a dungeon reopens it at the same place on load.

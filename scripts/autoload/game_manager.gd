@@ -20,6 +20,7 @@ var preloaded_battle_arena_rotation: float = 0.0
 func _ready() -> void:
 	EventBus.item_database_reloaded.connect(_on_item_database_reloaded)
 	EventBus.inventory_changed.connect(_on_inventory_changed)
+	EventBus.inventory_changed.connect(_discover_spells)
 	DebugLogger.log_info("GameManager ready", "GameManager")
 
 
@@ -36,6 +37,22 @@ func _on_inventory_changed(character_id: String) -> void:
 	# Clamp down (removed equipment) or keep current
 	party.character_vitals[character_id]["current_hp"] = clampi(old_hp, 0, new_max_hp)
 	party.character_vitals[character_id]["current_mp"] = clampi(old_mp, 0, new_max_mp)
+
+## The hero whose backpack changed ("": any of them) learns the recipes that are
+## now assembled in it.
+func _discover_spells(character_id: String) -> void:
+	if not party:
+		return
+	for id in ([character_id] if character_id else party.roster.keys()):
+		var learned: Array[SpellRecipe] = party.learn_recipes(id)
+		if learned.is_empty():
+			continue
+		if not party.unseen_recipes.has(id):
+			party.unseen_recipes[id] = []
+		for recipe in learned:
+			party.unseen_recipes[id].append(recipe.skill.id)
+		EventBus.spells_discovered.emit(id, learned)
+
 
 func new_game() -> void:
 	# A run read from an earlier load must not reopen in the new game.
@@ -128,6 +145,8 @@ func new_game() -> void:
 		party.backpack_states[char_id] = {"tier": starter_tiers[char_id], "purchased_cells": []}
 
 	_auto_equip_starter_loadouts()
+	for char_id in party.roster:
+		party.learn_recipes(char_id)
 
 	EventBus.gold_changed.emit(gold)
 	SaveManager._playtime_accumulator = 0.0
@@ -159,7 +178,11 @@ func _auto_equip_starter_loadouts() -> void:
 				party.remove_from_stash(item)
 
 
+## Gems go where they link: the starting staff and its gem already make a spell.
 func _try_place_in_grid(inv, item) -> bool:
+	if item.item_type == Enums.ItemType.MODIFIER:
+		var place: Dictionary = ItemPlacer.find_best(inv, item)
+		return not place.is_empty() and inv.place_item(item, place["pos"], place["rotation"]) != null
 	var has_shape: bool = item.shape != null
 	var same_dims: bool = not has_shape or item.shape.get_width() == item.shape.get_height()
 	var rotations: Array = [0] if same_dims else [0, 1]

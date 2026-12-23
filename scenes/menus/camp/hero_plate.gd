@@ -19,7 +19,6 @@ var _changes: Dictionary = {}  ## stat -> change Label
 var _brush := CubeBrush.new()
 var _name: Label
 var _pack: Label
-var _elements: HBoxContainer
 var _hp: Dictionary = {}
 var _mp: Dictionary = {}
 
@@ -35,9 +34,6 @@ func _ready() -> void:
 	_name = CampKit.title("", _NAME_SIZE)
 	_name.position = Vector2(40, -34)
 	add_child(_name)
-	_elements = UiKit.hbox(DesignTokens.GAP_M)
-	_elements.position = Vector2(8, -44)
-	add_child(_elements)
 	_pack = CampKit.label("", 23, DesignTokens.FLAME_PALE)
 	_pack.position = Vector2(8, 150)
 	add_child(_pack)
@@ -123,22 +119,10 @@ func _value_of(entity: CombatEntity, stat: Enums.Stat) -> int:
 
 func _refresh_backpack() -> void:
 	var inventory: GridInventory = GameManager.party.grid_inventories.get(_character_id)
-	for child in _elements.get_children():
-		child.queue_free()
 	if inventory == null:
 		return
 	var template: GridTemplate = inventory.grid_template
 	_pack.text = "%s, %d cells" % [template.display_name, template.get_total_active_cells()]
-	var points: Dictionary = inventory.get_element_points()
-	for element in points:
-		var icon := TextureRect.new()
-		icon.texture = Constants.ELEMENT_ICONS.get(element)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.custom_minimum_size = Vector2(28, 28)
-		icon.tooltip_text = "%s points of the gems: they unlock the skills" \
-			% Constants.ELEMENT_NAMES.get(element, "?")
-		_elements.add_child(icon)
-		_elements.add_child(CampKit.label(str(points[element]), 20))
 
 
 func _add_stats() -> void:

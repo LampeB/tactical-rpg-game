@@ -12,10 +12,11 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   or a hero, `strike(id)` makes a hero move, `flare()` makes the fire jump.
 - **No window**: text and grids lie on the night. A side shade makes them readable.
 - **Selected** is a brush stroke of orange cubes (`CubeBrush`; `BrushButton` for
-  a filter or a small choice). Nothing else is orange, except weapons.
+  a filter or a small choice), in the hero's colour for what is theirs (name,
+  spells). Nothing else is orange, except weapons.
 - **Every action answers**: a chosen entry, a landed item or a new hero sends
   sparks (`EmberSparks`) and moves the fire. Nothing lasts more than 0.8 s or
-  stops the player's input.
+  stops the player's input. The banner of a new spell stays 2 s to be read.
 - **Fonts** (`CampKit`): Almendra for names and titles, Newsreader for reading and
   for every number (Almendra's digits look Roman), Texturina for small choices.
 - **Items** are drawn by `ItemArt` everywhere: a cut-corner tile coloured by kind
@@ -23,6 +24,8 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   outline for the rarity, the picture. An item without a picture shows its name.
   New pictures are transparent PNGs; `python tools/cut_item_tiles.py` cuts the
   old brown tile out.
+- **A recipe** is a row of `RecipeTile`: lit when the item or gem is in place,
+  hollow when it is missing, "?" when it is still to find.
 - **Stand-ins**: the heroes at the camp wear simple clothes made of blocks
   (`camp_outfit.gd`) until their VoxelGen models have some.
 
@@ -98,8 +101,8 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 
 | Screens | State (2026-12-23) |
 | --- | --- |
-| Esc menu, inventory | camp |
-| Skills, stats, quests, options | inside the camp, old content |
+| Esc menu, inventory, spells | camp |
+| Stats, quests, options | inside the camp, old content |
 | Mission board | dark oak, new layout |
 | Shop, forge, loot | theme and colours; layout to redo |
 | Settings, saves, guild board, travel map, dialogue, squad, passives, main menu | theme and colours; layout to redo |
@@ -107,5 +110,6 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 
 ## Changelog
 
+- **2026-12-23** — Spells page, recipe tiles, new spell banner.
 - **2026-12-23** — The camp: Esc menu and inventory.
 - **2026-12-23** — Page created with the dark oak style.

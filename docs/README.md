@@ -32,6 +32,7 @@ archive.
 | [inventory-and-grid-system.md](inventory-and-grid-system.md) | Grid inventory |
 | [backpack-tier-system.md](backpack-tier-system.md) | Backpack tiers |
 | [items-and-equipment.md](items-and-equipment.md) | Items, rarities, equipment |
+| [spell-recipes.md](spell-recipes.md) | Spells made by an item and its linked gems, how heroes learn them |
 | [gem_design.md](gem_design.md) | Gem modifiers |
 | [loot-and-economy.md](loot-and-economy.md) | Loot tables, gold, prices |
 | [shop-system.md](shop-system.md) | Shops |

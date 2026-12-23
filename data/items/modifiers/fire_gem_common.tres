@@ -51,7 +51,4 @@ item_type = 2
 shape = ExtResource("4")
 modifier_reach_pattern = Array[Vector2i]([Vector2i(0, -1)])
 conditional_modifier_rules = Array[ExtResource("3")]([SubResource("Resource_jkccc"), SubResource("Resource_3uqip"), SubResource("Resource_o1056")])
-element_points = {
-0: 3
-}
 base_price = 30

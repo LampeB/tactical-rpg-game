@@ -23,3 +23,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-22 | [The 3D hub is an outdoor village](2026-12-22-hub-outdoor-village.md) |
 | 2026-12-23 | [One interface style: dark oak (overridden the same day)](2026-12-23-dark-oak-ui.md) |
 | 2026-12-23 | [The menus are the party's camp, with the energy of Persona](2026-12-23-camp-ui.md) |
+| 2026-12-23 | [A spell is an item and its linked gems, found by combining](2026-12-23-spell-recipes.md) |

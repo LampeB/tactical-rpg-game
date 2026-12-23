@@ -80,6 +80,7 @@ func _ready() -> void:
 		_character_tabs.character_selected.connect(_on_character_selected)
 
 	_drag_preview.visible = false
+	add_child(SpellBanner.new())
 	_item_tooltip.embedded = false
 
 	_back_btn.pressed.connect(_on_close)

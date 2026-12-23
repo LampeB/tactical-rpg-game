@@ -173,7 +173,7 @@ res://
 │   ├── dialogue/                  # Dialogue UI (used by NPC interactions)
 │   ├── shop/                      # Shop interface
 │   ├── crafting/                  # Crafting station UI
-│   ├── menus/                     # save_load_menu
+│   ├── menus/                     # game_menu + camp/ (its pages), save_load_menu
 │   ├── settings/                  # Settings menu
 │   ├── shared/                    # environment_3d.tscn + starry sky shader
 │   └── item_editor/, tree_editor/, npc_editor/, backpack_editor/, debug/
