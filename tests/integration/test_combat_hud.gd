@@ -87,7 +87,7 @@ func test_arrows_and_enter_open_the_aim() -> void:
 func test_two_weapons_are_a_list() -> void:
 	var dagger: ItemData = load("res://data/items/weapons/dagger_common.tres")
 	var bag: GridInventory = _hero.grid_inventory
-	for cell: Vector2i in bag.grid_template.get_active_cells():
+	for cell in bag.grid_template.get_active_cells():
 		if _hero.get_equipped_weapons().size() < 2:
 			bag.place_item(dagger, cell, 0)
 	assert_eq(_hero.get_equipped_weapons().size(), 2)

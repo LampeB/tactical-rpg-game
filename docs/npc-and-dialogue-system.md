@@ -121,7 +121,7 @@ all others render left-aligned with the NPC's display name as label.
 - Words come letter by letter; a click, Enter, Space or the Interact key ends the line, then
   goes to the next one.
 - The answers come with the last line, in a `BrushList`. Esc leaves.
-- Raising the fallen and the Weaver's packs are lists of heroes with their price, not
+- Raising the fallen (1 gold each) and the Weaver's packs are lists of heroes with their price, not
   windows: what cannot be paid is dim.
 - An item that is given shows a toast, also when the stash is full.
 

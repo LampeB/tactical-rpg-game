@@ -348,7 +348,9 @@ func _offer_trade(answers: Array[BrushList.Answer]) -> void:
 func _heal_party() -> void:
 	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
 	var party: Party = GameManager.party
-	for id: String in party.roster.keys():
+	var ids: Array = party.roster.keys()
+	for i in range(ids.size()):
+		var id: String = ids[i]
 		if party.get_current_hp(id) > 0:  # healing does not raise the fallen
 			party.set_current_hp(id, party.get_max_hp(id, tree), tree)
 			party.set_current_mp(id, party.get_max_mp(id, tree), tree)
@@ -357,7 +359,9 @@ func _heal_party() -> void:
 
 func _get_fallen() -> Array[String]:
 	var fallen: Array[String] = []
-	for id: String in GameManager.party.roster.keys():
+	var ids: Array = GameManager.party.roster.keys()
+	for i in range(ids.size()):
+		var id: String = ids[i]
 		if GameManager.party.get_current_hp(id) <= 0:
 			fallen.append(id)
 	return fallen
@@ -439,7 +443,9 @@ func _upgrade_pack(id: String) -> void:
 func _respawn_enemies() -> void:
 	var cleared: int = 0
 	var keys_to_remove: Array[String] = []
-	for flag_key: String in GameManager.story_flags.keys():
+	var flags: Array = GameManager.story_flags.keys()
+	for i in range(flags.size()):
+		var flag_key: String = flags[i]
 		if flag_key.begins_with("defeated_enemy_"):
 			keys_to_remove.append(flag_key)
 	for key in keys_to_remove:

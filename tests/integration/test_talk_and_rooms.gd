@@ -165,8 +165,8 @@ func test_without_gold_no_pack() -> void:
 	_talk_to("weaver")
 	GameManager.gold = 0
 	_talk._offer_packs()
-	for answer: BrushList.Answer in _talk._list.answers.slice(0, -1):
-		assert_false(answer.is_open)
+	for i in range(_talk._list.answers.size() - 1):
+		assert_false(_talk._list.answers[i].is_open)
 
 
 func test_the_doctor_raises_the_fallen_one_by_one() -> void:
@@ -185,7 +185,8 @@ func test_the_doctor_raises_the_fallen_one_by_one() -> void:
 
 
 func test_everyone_who_talks_can_be_shown() -> void:
-	for npc_id: String in ["weaver", "hermit", "doctor"]:
+	var npc_ids: Array[String] = ["weaver", "hermit", "doctor"]
+	for npc_id in npc_ids:
 		_talk_to(npc_id)
 		assert_eq(_talk._name.text, NpcDatabase.get_npc(npc_id).display_name)
 		_talk.free()

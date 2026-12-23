@@ -26,7 +26,8 @@ func _ready() -> void:
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_key_brush.step = 9.0
 	_prompt.add_child(_key_brush)
-	for label: Label in [_key, _words]:
+	var labels: Array[Label] = [_key, _words]
+	for label in labels:
 		label.add_theme_constant_override("outline_size", 8)
 		label.add_theme_color_override("font_outline_color", DesignTokens.INK)
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
