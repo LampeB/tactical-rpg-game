@@ -81,7 +81,7 @@ func test_dungeon_completed_progresses_kill_all_objective() -> void:
 	# itself proof the fix worked: nothing reachable before this session ever
 	# emitted dungeon_completed or listened for KILL_ALL, so this quest could
 	# never complete at all. Watch EventBus.quest_completed for durable proof.
-	# dungeon_id mirrors travel_map.gd's real run-id scheme: "<quest_id>_<ticks>".
+	# dungeon_id mirrors the real run-id scheme of Departures.prepare: "<quest_id>_<ticks>".
 	QuestManager.accept_quest("task_clean_basement")
 	assert_true(QuestManager.is_quest_active("task_clean_basement"))
 	watch_signals(EventBus)

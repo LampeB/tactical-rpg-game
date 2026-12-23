@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MapLocationData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/map_location_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "deep_woods"
+display_name = "Deep Woods"
+map_position = Vector2(0.13, 0.36)
+landmark = "clearing"

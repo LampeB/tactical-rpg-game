@@ -1,9 +1,9 @@
 class_name MissionLauncher
 extends RefCounted
-## Helpers for the mission loop: board → mission dungeon → boss →
+## Helpers for the mission loop: departure table → mission dungeon → boss →
 ## exit → rewards. See docs/hub-and-missions.md ("Mission loop").
 ##
-## The scene pushes live in mission_board.gd and dungeon_world.gd; the
+## The scene pushes live in departure_table.gd and dungeon_world.gd; the
 ## data building and the outcome rules are here so GUT can test them.
 ##
 ## build_battle_data() / resolve_encounter() launch a single mission battle

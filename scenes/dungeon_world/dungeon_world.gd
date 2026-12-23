@@ -1,7 +1,7 @@
 extends Node3D
 ## Root scene for the 3D isometric dungeon world.
 ## Loads DungeonData, spawns RoomInstance nodes on a grid, reveals rooms as the player enters.
-## The travel map pushes it with {dungeon_id, quest_id}; the mission board
+## The departure table pushes it with {dungeon_id, quest_id}; a mission
 ## opens it with {dungeon_id, quest_id: "", mission_id} (MissionLauncher); the
 ## hub reopens a saved run with {resume_run} (snapshot_run / _resume_run).
 ## For F6 testing: set debug_dungeon_id in the editor and run the scene directly.
@@ -146,7 +146,7 @@ func _setup_game_menu() -> void:
 ## menu stays shut and the cursor free.
 func _is_walking() -> bool:
 	return not (_combat_bridge or _room_panel or _in_loot_transition \
-		or SceneManager._is_transitioning)
+		or SceneManager.is_transitioning())
 
 
 ## Small bottom-of-screen fade-out notice (secret-room reveals, etc.) — same
@@ -209,16 +209,19 @@ func receive_data(data: Dictionary) -> void:
 		_quest_tracker.setup(_quest_id)
 
 
+## Held while walking, free for a fight, a room's panel and the next screen.
+func get_wanted_cursor() -> Input.MouseMode:
+	return Input.MOUSE_MODE_CAPTURED if _is_walking() else Input.MOUSE_MODE_VISIBLE
+
+
 func _process(delta: float) -> void:
+	# Checked here rather than by every caller. The game menu pauses the tree
+	# and frees the cursor itself.
+	if Input.mouse_mode != get_wanted_cursor():
+		Input.mouse_mode = get_wanted_cursor()
 	if not _combat_bridge and not _in_loot_transition and not _room_panel:
 		# Snapped to the pivot: the leader stays at the same place on screen.
 		_sync_follow_camera()
-		# Self-healing mouse capture. The game menu pauses the tree, so this
-		# only runs once normal play has resumed — whatever released the
-		# cursor, it comes back here rather than needing every caller to
-		# remember.
-		if _is_walking() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_check_room_entry()
 	_check_interact_prompt()
 	# No material reads this since the kit walls (PR 7); it stays for the

@@ -4,13 +4,6 @@ extends Node
 ## replace_scene frees the current scene (full rebuild on next visit).
 
 const FADE_DURATION := 0.15
-## Size the world is shrunk to, then enlarged from, to blur it behind a screen.
-const BACKDROP_BLUR_SIZE := Vector2i(96, 54)
-const BACKDROP_SIZE := Vector2i(480, 270)
-
-## Blurred picture of the 3D scene the current screen was opened from, or null
-## (opened from the main menu). ScreenFrame shows it behind its window.
-var world_backdrop: Texture2D = null
 
 var _scene_stack: Array[Dictionary] = []  ## [{node: Node, path: String}]
 var _transition_overlay: ColorRect
@@ -80,25 +73,14 @@ func clear_stack() -> void:
 		if stashed_node and is_instance_valid(stashed_node):
 			stashed_node.queue_free()
 	_scene_stack.clear()
-	world_backdrop = null
+
+## True while a screen is replaced by another.
+func is_transitioning() -> bool:
+	return _is_transitioning
+
 
 func can_go_back() -> bool:
 	return not _scene_stack.is_empty()
-
-
-## Keeps a blurred picture of the 3D scene on screen. A screen pushed from
-## another screen (no 3D camera) keeps the picture taken before it.
-func _capture_world_backdrop() -> void:
-	if DisplayServer.get_name() == "headless" or get_viewport().get_camera_3d() == null:
-		return
-	# The Esc menu hides itself in this same frame: wait for a picture without it.
-	await RenderingServer.frame_post_draw
-	var image: Image = get_viewport().get_texture().get_image()
-	if image == null or image.is_empty():
-		return
-	image.resize(BACKDROP_BLUR_SIZE.x, BACKDROP_BLUR_SIZE.y, Image.INTERPOLATE_TRILINEAR)
-	image.resize(BACKDROP_SIZE.x, BACKDROP_SIZE.y, Image.INTERPOLATE_CUBIC)
-	world_backdrop = ImageTexture.create_from_image(image)
 
 
 func _push_and_change(scene_path: String, data: Dictionary) -> void:
@@ -106,7 +88,6 @@ func _push_and_change(scene_path: String, data: Dictionary) -> void:
 	## then loads the new scene.
 	_is_transitioning = true
 	DebugLogger.log_scene_change(scene_path.get_file().get_basename())
-	await _capture_world_backdrop()
 
 	# Fade out
 	var tween := create_tween()

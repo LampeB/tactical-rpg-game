@@ -4,7 +4,7 @@
 
 ## Overview
 
-**Version 12** save system with multi-slot ring buffer history and auto-save.
+**Version 13** save system with multi-slot ring buffer history and auto-save.
 Each slot keeps a rolling history of saves. Legacy single-file saves are
 auto-migrated.
 

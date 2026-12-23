@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MapLocationData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/map_location_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "old_ruins"
+display_name = "Old Ruins"
+map_position = Vector2(0.85, 0.8)
+landmark = "ruins"
+dungeon_id = "salvage_run"

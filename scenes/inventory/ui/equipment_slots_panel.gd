@@ -1,7 +1,6 @@
 extends VBoxContainer
 ## What a hero wears: one marker per armour slot, then hands and rings in use.
 
-const MAX_RINGS := 10
 const _ARMOR_SLOTS: Array[Array] = [
 	["Helmet", Enums.EquipmentCategory.HELMET],
 	["Chest", Enums.EquipmentCategory.CHESTPLATE],
@@ -37,7 +36,7 @@ func refresh() -> void:
 	add_child(counts)
 	for row in [
 		UiKit.stat_row("Hands", "%d / %d" % [_inventory.get_used_hand_slots(), _inventory.get_available_hand_slots()]),
-		UiKit.stat_row("Rings", "%d / %d" % [_count_rings(_inventory), MAX_RINGS]),
+		UiKit.stat_row("Rings", "%d / %d" % [_count_rings(_inventory), GridInventory.MAX_RINGS]),
 	]:
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		counts.add_child(row)

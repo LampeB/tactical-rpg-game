@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MapLocationData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/map_location_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "moonberry_forest"
+display_name = "Moonberry Forest"
+map_position = Vector2(0.25, 0.15)
+landmark = "clearing"
+dungeon_id = "forest"

@@ -12,6 +12,7 @@ signal item_use_requested(item: ItemData, index: int)
 signal item_discard_requested(item: ItemData, index: int)
 signal background_clicked()
 
+const HeroSlots := preload("res://scenes/inventory/ui/hero_slots.gd")
 const StashSlotScene: PackedScene = preload("res://scenes/inventory/ui/stash_slot.tscn")
 
 ## Filter words, in order. The item types with none (blueprints) always show.
@@ -34,6 +35,8 @@ static var _sort_ascending: bool = true
 @export var bare: bool = false
 
 var _search: String = ""
+## Slot categories asked by the hero's slots, empty for all.
+var _fitting: Array = []
 var _type_buttons: Dictionary = {}  ## ItemType -> BrushButton
 var _sort_buttons: Dictionary = {}  ## SortKey -> BrushButton
 var _all_button: BrushButton
@@ -100,7 +103,23 @@ func _build_buttons() -> void:
 func matches(item: ItemData) -> bool:
 	if not _filter_active.get(item.item_type, true):
 		return false
+	if not _fitting.is_empty() and not HeroSlots.get_slot_category(item) in _fitting:
+		return false
 	return _search.is_empty() or item.display_name.containsn(_search)
+
+
+## Lists only what takes one of these slots; empty lists everything again.
+func show_fitting(categories: Array) -> void:
+	_fitting = categories
+	_find.clear()
+	_search = ""
+	for type in _filter_active:
+		_filter_active[type] = true
+	_apply_filters()
+
+
+func is_showing_fitting() -> bool:
+	return not _fitting.is_empty()
 
 
 func focus_search() -> void:
@@ -117,6 +136,9 @@ func _input(event: InputEvent) -> void:
 
 ## Leaves the search, and empties it. False when there was nothing to leave.
 func leave_search() -> bool:
+	if is_showing_fitting():
+		show_fitting([])
+		return true
 	if not _find.has_focus() and _search.is_empty():
 		return false
 	_find.release_focus()
@@ -327,6 +349,7 @@ func _compare_by_key(a: ItemData, b: ItemData, key: SortKey) -> int:
 
 func _on_filter_solo(item_type: Enums.ItemType) -> void:
 	# Left click: solo this filter
+	_fitting = []
 	for type in _filter_active.keys():
 		_filter_active[type] = (type == item_type)
 	_apply_filters()
@@ -352,6 +375,7 @@ func _on_filter_input(event: InputEvent, item_type: Enums.ItemType, btn: Button)
 
 func _on_all_pressed() -> void:
 	# Activate all filters
+	_fitting = []
 	for type in _filter_active.keys():
 		_filter_active[type] = true
 	_apply_filters()
@@ -360,7 +384,7 @@ func _on_all_pressed() -> void:
 func _sync_filter_buttons() -> void:
 	## With every type shown, only "all" is lit; otherwise the shown types are.
 	var all_active: bool = not _filter_active.values().has(false)
-	_all_button.light(all_active)
+	_all_button.light(all_active and not is_showing_fitting())
 	for type in _type_buttons:
 		_type_buttons[type].light(_filter_active[type] and not all_active)
 

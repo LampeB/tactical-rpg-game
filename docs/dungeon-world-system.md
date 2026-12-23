@@ -31,11 +31,11 @@ combat. Two subsystems toggle:
 - **Navigation mode**: PlayerController active
 - **Combat mode**: PlayerController disabled, the combat camera director takes the camera, BattleOverlay fades in
 
-The travel map launches it with
+The departure table launches it with
 `SceneManager.push_scene("res://scenes/dungeon_world/dungeon_world.tscn", {dungeon_id, quest_id})`,
 the same data contract as the old `dungeon.tscn`. The hub reopens a saved run
-with `{resume_run}` ([save system](save-system.md#dungeon-run)). The mission board
-pushes it with `mission_id`; leaving at the exit then calls
+with `{resume_run}` ([save system](save-system.md#dungeon-run)). For a mission,
+`mission_id` is added; leaving at the exit then calls
 `MissionLauncher.finish_mission` ([mission loop](hub-and-missions.md#mission-loop)).
 
 ### Input freeze on transition
@@ -163,7 +163,7 @@ so BattleSprites spawn where each member stood and walk to their slots.
   behind the party never puts the camera inside a model
   (`dungeon_player.hide_models_near`). A camera high above the party hides
   no one.
-- `_setup_camera()` captures the mouse; `_process()` re-captures it once play resumes; ESC releases it before opening the menu.
+- `_setup_camera()` captures the mouse; `_process()` keeps it as `get_wanted_cursor()` says: held while walking, free in a fight, in a room's panel and while another screen opens; ESC releases it before opening the menu.
 - Yaw on the body (`rotate_y`), pitch on `dungeon_player.look_pitch`,
   starting at `PITCH_DEFAULT = -0.35` (looking a little down) and clamped to
   `[PITCH_MIN = -1.2, PITCH_MAX = 0.2]` rad. `MOUSE_SENS = 0.0022` rad/px.
@@ -363,6 +363,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Changelog
 
+- **2026-12-23** — The cursor is free in fights, room panels and on the way out; it stayed captured before.
 - **2026-12-20** — Special-room props are VoxelGen models (lectern, counter, bedroll, basin, altar, item table, banner, rune disc, campfire); every enemy has its own VoxelGen model.
 
 - **2026-12-20** — Dungeon combat uses the dynamic combat camera (`BattleCameraDirector`).

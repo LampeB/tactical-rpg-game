@@ -6,6 +6,8 @@ extends RefCounted
 const TITLE: FontFile = preload("res://assets/ui/fonts/almendra.ttf")
 const READING: FontFile = preload("res://assets/ui/fonts/newsreader.ttf")
 const _SMALL_CAPS: FontFile = preload("res://assets/ui/fonts/texturina.ttf")
+## Free room on the left of a camp screen.
+const SCREEN_MARGIN := 74.0
 const _SMALL_WEIGHT := 600
 const _SMALLEST_SIZE := 18
 
@@ -46,6 +48,51 @@ static func fitted_title(text: String, room: Vector2, size: int) -> Label:
 	l.size = room
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l
+
+
+## Night coming from one side of the screen, so that the text on it reads well.
+static func side_shade(from_left: bool) -> TextureRect:
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	ramp.colors = PackedColorArray([Color(DesignTokens.INK, 0.9), Color(DesignTokens.INK, 0.75),
+		Color(DesignTokens.INK, 0.0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = ramp
+	texture.fill_from = Vector2(0.0 if from_left else 1.0, 0.0)
+	texture.fill_to = Vector2(1.0 if from_left else 0.0, 0.0)
+	var shade := TextureRect.new()
+	shade.texture = texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return shade
+
+
+## What is printed on the key at this position of a QWERTY keyboard.
+static func key_name(key: Key) -> String:
+	if DisplayServer.get_name() == "headless":  # it knows no keyboard
+		return OS.get_keycode_string(key)
+	var label: Key = DisplayServer.keyboard_get_keycode_from_physical(key)
+	return OS.get_keycode_string(label if label != KEY_NONE else key)
+
+
+## The keys that work now, along the bottom of the screen.
+static func hints_line(text: String = "") -> Label:
+	var hints: Label = label(text, 22, DesignTokens.BONE_DIM)
+	hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	hints.offset_left = SCREEN_MARGIN
+	hints.offset_top = -50.0
+	return hints
+
+
+## The party's gold, in the bottom right corner.
+static func gold_label() -> Label:
+	var gold: Label = label("", 28, DesignTokens.FLAME_PALE)
+	gold.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	gold.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	gold.offset_right = -40.0
+	gold.offset_top = -54.0
+	return gold
 
 
 ## Slides `node` in from `offset` px on the left while it appears.

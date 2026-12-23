@@ -13,3 +13,4 @@ enemy_count_min = 1
 enemy_count_max = 2
 gold_reward = 20
 dungeon_template = "basement"
+map_location_id = "village_outskirts"

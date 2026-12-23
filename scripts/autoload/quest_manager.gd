@@ -297,7 +297,7 @@ func _on_combat_ended(victory: bool, defeated_enemy_ids: Array) -> void:
 ## is cleared (see DungeonWorld.is_dungeon_fully_cleared). Progresses
 ## KILL_ALL objectives — "clear everything hostile in THIS dungeon run".
 ## Scoped to the triggering quest only: a generated run's id is always
-## "<quest_id>_<ticks>" (see travel_map.gd _enter_dungeon), and an authored
+## "<quest_id>_<ticks>" (see Departures.prepare), and an authored
 ## dungeon's id equals dungeon_template directly — either way, an unrelated
 ## active quest's KILL_ALL must not complete just because some OTHER
 ## dungeon the player is also mid-run in happened to clear.
@@ -407,7 +407,7 @@ func _get_active_objectives(quest: QuestData) -> Array:
 	return phase.objectives
 
 
-## Public read access (HUD tracker, journal): objectives of the active phase.
+## Public read access (HUD tracker, departure table): objectives of the active phase.
 func get_active_objectives(quest_id: String) -> Array:
 	var quest: QuestData = get_quest(quest_id)
 	if not quest:

@@ -1,7 +1,7 @@
 extends GutTest
 ## Scripted E2E playthrough for the 3 new procedural side missions — same
-## methodology as test_playthrough_atalake.gd (real Hub -> Guild Board ->
-## Travel Map -> dungeon navigation, real signals, no shortcut method calls).
+## methodology as test_playthrough_atalake.gd (real Hub -> departure
+## table -> dungeon navigation, real signals, no shortcut method calls).
 ##
 ## Every objective is driven through the REAL dispatch chain a player's
 ## actions go through: real room-entry detection, real event firing, real
@@ -67,21 +67,18 @@ func _find_button_by_text(root: Node, text: String) -> Button:
 	return null
 
 
-func _find_by_meta(root: Node, key: String, value: Variant) -> Control:
-	if root is Control and root.has_meta(key) and root.get_meta(key) == value:
-		return root
-	for i in range(root.get_child_count()):
-		var found: Control = _find_by_meta(root.get_child(i), key, value)
-		if found:
-			return found
+func _find_row(table: Node, departure_id: String) -> Control:
+	for row in table._rows:
+		if row.departure.id == departure_id:
+			return row
 	return null
 
 
-func _click_via_gui_input(control: Control) -> void:
+func _click(row: Control) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
-	control.gui_input.emit(event)
+	row._gui_input(event)
 
 
 func _wait_for_scene_manager() -> void:
@@ -92,47 +89,24 @@ func _wait_for_scene_manager() -> void:
 	await get_tree().process_frame
 
 
-## Real Hub -> Guild Board -> accept -> dismiss first-quest tutorial if shown
-## -> back to Hub -> Travel Map -> click the auto-synthesized Task pin ->
-## confirm Travel. Returns the real dungeon_world instance now current_scene.
+## Real Hub -> departure table -> Contracts -> click the line -> Set out, with
+## the first-quest tutorial closed on the way. Returns the real dungeon_world
+## instance, now current_scene.
 func _accept_task_and_travel(quest_id: String) -> Node:
-	_hub.use_station("guild_board")
+	_hub.use_station("departure")
 	await _wait_for_scene_manager()
-	var guild_board: Node = get_tree().current_scene
-
-	var quest_row: Control = _find_by_meta(guild_board, "quest_id", quest_id)
-	assert_not_null(quest_row, "'%s' must be listed on the Guild Board" % quest_id)
-	_click_via_gui_input(quest_row)
-	await get_tree().process_frame
-
-	var accept_btn: Button = _find_button_by_text(guild_board, "Accept Task")
-	assert_not_null(accept_btn, "repeatable quests show 'Accept Task' (not 'Accept Quest')")
-	accept_btn.pressed.emit()
-	assert_true(QuestManager.is_quest_active(quest_id))
-
-	if TutorialManager._is_showing:
-		TutorialManager._dismiss()
-
-	var back_btn: Button = _find_button_by_text(guild_board, "< Back")
-	back_btn.pressed.emit()
-	await _wait_for_scene_manager()
-
-	_hub.use_station("travel_map")
-	await _wait_for_scene_manager()
-	var travel_map: Node = get_tree().current_scene
-	await get_tree().process_frame  # travel_map's _refresh_pins awaits a frame for canvas size
-
-	var pin: Button = travel_map._pin_buttons.get("task_%s" % quest_id)
-	assert_not_null(pin, "accepting a repeatable task must synthesize its Travel Map pin")
-	assert_false(pin.disabled)
-	pin.pressed.emit()
-	await get_tree().process_frame
-
-	var travel_btn: Button = _find_button_by_text(travel_map, "Travel")
-	assert_not_null(travel_btn)
-	travel_btn.pressed.emit()
-	await _wait_for_scene_manager()
-
+	var table: Node = get_tree().current_scene
+	table._group_buttons[Departures.Group.CONTRACTS].pressed.emit()
+	var row: Control = _find_row(table, quest_id)
+	assert_not_null(row, "'%s' must be listed among the contracts" % quest_id)
+	_click(row)
+	assert_eq(table._action.text, "Set out")
+	table._action.pressed.emit()
+	assert_true(QuestManager.is_quest_active(quest_id), "setting out accepts the contract")
+	while get_tree().current_scene == table or SceneManager.is_transitioning():
+		if TutorialManager.is_showing():
+			TutorialManager._dismiss()
+		await get_tree().process_frame
 	return get_tree().current_scene
 
 

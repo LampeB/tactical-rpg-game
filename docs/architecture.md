@@ -9,19 +9,18 @@ The target is the alpha described in [PROJECT_STATUS.md](../PROJECT_STATUS.md)
 and decided in [decisions/2026-12-19-alpha-plan.md](decisions/2026-12-19-alpha-plan.md).
 Where this page and those two disagree, they win.
 
-- **Loop (alpha target)**: main menu → hub (walkable market square) → mission board →
+- **Loop (alpha target)**: main menu → hub (walkable market square) → departure table →
   3D dungeon world → turn-based combat, 4 heroes against N →
   loot, gold → back to the hub, save. No XP: progression is bought with gold
   ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)).
 - **Loop (today)**: main menu → hub (walkable market square) → a station:
-  the mission board (→ the mission's dungeon) or the guild board
-  (accept a quest or task) → travel map → 3D dungeon world → combat in rooms
+  the departure table (missions, story, contracts) → 3D dungeon world → combat in rooms
   → back to the hub.
 - **Exploration**: `scenes/dungeon_world/` is a persistent 3D dungeon with
   procedural generation, room instancing, special rooms, in-room combat, a
   minimap and a quest tracker; navigation is third person since 2026-12-22
   ([dungeon-world-system.md](dungeon-world-system.md)). Dungeons launch from
-  the mission board, guild board tasks and the travel map.
+  the departure table.
   The older 2D grid dungeon (`scenes/dungeon/`,
   [dungeon-exploration-system.md](dungeon-exploration-system.md)) still exists.
 - **Camera**: combat uses a framed third-person camera with cinematic shots
@@ -67,24 +66,22 @@ The game is a turn-based, hub-based RPG. Three architectural principles run thro
 
 ## Mission loop
 
-The mission board is a station of the walkable 3D hub
+The departure table is a station of the walkable 3D hub
 ([decision](decisions/2026-12-21-3d-hub-in-alpha.md)).
 
 1. **Main Menu** — New Game / Continue / Load Game / Settings.
 2. **Hub** — a walkable market square (`scenes/hub/hub.tscn`, Node3D); see
    [hub-and-missions.md](hub-and-missions.md#3d-hub) for its stations.
-3. **Mission Board** — list of missions, briefing of the selected one (boss, reward) → Start.
+3. **Departure table** — missions, story and contracts on a relief map → Set out.
 4. **Mission dungeon** — a procedural dungeon from the mission's template,
    explored room by room; combat rooms fight in place (turn-based ATB) with
    loot after each victory.
 5. **Boss** — the last room fights the mission's encounter; beating it
    unseals the exit.
 6. **Leave** — mission marked complete, gold paid once, back
-   to the mission board.
+   to the departure table.
 
-The hub also has a Guild Board (quests and repeatable tasks), a Travel Map
-and a Journal; accepted quests and tasks are entered from the Travel Map,
-which launches the dungeon world. See [hub-and-missions.md](hub-and-missions.md) and
+Story quests and contracts leave from the same table. See [hub-and-missions.md](hub-and-missions.md) and
 [dungeon-world-system.md](dungeon-world-system.md).
 
 ## Autoloads (singletons)
@@ -162,7 +159,7 @@ res://
 │                                  #   VoxelGenModel, VoxelGenHall, ModelAnimator, PoseAnimPlayer
 ├── scenes/
 │   ├── main_menu/                 # Title + Continue / Load / New Game / Settings
-│   ├── hub/                       # hub.tscn + mission_board.tscn + guild_board.tscn + travel_map.tscn
+│   ├── hub/                       # hub.tscn + departure/ (departure table, relief map)
 │   ├── dungeon_world/             # 3D dungeon: generation, rooms, in-room combat, minimap, quest tracker
 │   ├── dungeon/                   # Older 2D grid dungeon
 │   ├── battle/                    # Combat scene + battle UI + attack cinematic
@@ -189,25 +186,22 @@ res://
 graph TD
     MM["Main Menu"] --> HUB["Hub"]
     MM --> SL["Save/Load Menu"]
-    HUB --> GB["Guild Board"]
-    HUB --> MAP["Travel Map"]
-    MAP --> DW["Dungeon World"]
+    HUB --> DEP["Departure table"]
+    DEP --> DW["Dungeon World"]
     DW --> B["Battle (in the room)"]
     B --> LOOT["Loot Screen"]
     LOOT --> DW
-    HUB --> MB["Mission Board"]
     HUB --> CS["Game menu (party camp)"]
     HUB --> SHOP["Shop (Merchant)"]
     HUB --> CRAFT["Crafting (Blacksmith)"]
     HUB --> MM
-    MB --> DW
     CS --> PT["Passive Tree"]
     CS --> SKILL["Skill Tree"]
 ```
 
 **Stashing model:** `push_scene` keeps the previous scene alive (detached).
 `pop_scene` re-adds it to the tree without re-running `_ready()` and calls its
-`receive_data()`; the mission board refreshes its "Done" marks there.
+`receive_data()`; the departure table lists its group again there.
 
 ## Data flow examples
 
@@ -222,12 +216,12 @@ graph TD
 
 ### Launching a mission
 
-1. Mission Board (hub notice board station) → select a mission
-2. Start mission → `MissionLauncher.build_dungeon(mission, run_id)` generates the mission's dungeon (template rooms, mission encounter as the boss)
+1. Departure table (hub station) → select a mission
+2. Set out → `Departures.prepare()` → `MissionLauncher.build_dungeon(mission, run_id)` generates the mission's dungeon (template rooms, mission encounter as the boss)
 3. `DungeonManager.register_generated_dungeon(dungeon)`
 4. `SceneManager.push_scene(dungeon_world.tscn, {dungeon_id, quest_id: "", mission_id})`
 5. Boss cleared → exit opens → Leave → `MissionLauncher.finish_mission(mission_id, true)` (completion, gold)
-6. Pop: dungeon → mission board (refreshed) → hub
+6. Pop: dungeon → departure table (refreshed) → hub
 
 See [hub-and-missions.md](hub-and-missions.md#mission-loop).
 

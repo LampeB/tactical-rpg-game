@@ -29,7 +29,7 @@ func get_all() -> Array:
 	return _missions.values()
 
 
-## Missions the board offers to start: unlocked and not completed yet.
+## Missions that can be started: unlocked and not completed yet.
 ## Unlocks read GameManager.completed_missions; pass that same list.
 func get_available(completed_ids: Array[String]) -> Array:
 	var result: Array = []
@@ -52,7 +52,7 @@ func is_unlocked(mission: MissionData) -> bool:
 
 
 ## Display names of the required missions not completed yet (the id when the
-## mission is unknown), for the board's "Locked" line.
+## mission is unknown), for the departure table's "Locked" line.
 func get_missing_requirements(mission: MissionData) -> Array[String]:
 	var missing: Array[String] = []
 	for i in range(mission.required_missions.size()):
@@ -64,7 +64,7 @@ func get_missing_requirements(mission: MissionData) -> Array[String]:
 	return missing
 
 
-## Board text for a locked mission: what is still missing.
+## Text for a locked mission: what is still missing.
 func get_lock_reason(mission: MissionData) -> String:
 	var missing: Array[String] = get_missing_requirements(mission)
 	if not missing.is_empty():

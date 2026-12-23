@@ -7,7 +7,7 @@ var gold: int = 0
 var story_flags: Dictionary = {}
 ## Mission ids the player has completed (set by MissionLauncher.finish_mission
 ## when the party leaves a mission dungeon after its boss).
-## Used by Mission Board to filter / mark missions and by save system.
+## Used by the departure table to mark missions and by save system.
 var completed_missions: Array[String] = []
 var is_game_started: bool = false
 var current_location_name: String = "Overworld"

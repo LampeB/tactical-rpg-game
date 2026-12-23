@@ -101,14 +101,14 @@ func test_station_frees_the_cursor_for_its_screen() -> void:
 	# Input.mouse_mode always reads VISIBLE headless, so check the hub's own
 	# cursor policy instead.
 	assert_true(_hub.wants_captured_cursor(), "the live hub holds the cursor")
-	_hub.use_station("mission_board")
+	_hub.use_station("departure")
 	assert_false(_hub.wants_captured_cursor(), "the pushed screen is mouse-driven")
 	await get_tree().process_frame
 	assert_false(_hub.wants_captured_cursor(), "not during the fade either")
 	assert_false(_hub._prompt.visible, "no prompt during the fade")
 	while SceneManager._is_transitioning:
 		await get_tree().process_frame
-	assert_ne(get_tree().current_scene, _hub, "the mission board replaced the hub")
+	assert_ne(get_tree().current_scene, _hub, "the departure table replaced the hub")
 	get_tree().current_scene.queue_free()
 
 

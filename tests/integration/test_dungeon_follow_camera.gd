@@ -30,6 +30,18 @@ func _pivot() -> Vector3:
 	return _dw._player.global_position + Vector3(0.0, _FollowCamera.PIVOT_HEIGHT, 0.0)
 
 
+func test_cursor_is_held_only_while_walking() -> void:
+	# Input.mouse_mode always reads VISIBLE headless: check the policy.
+	assert_eq(_dw.get_wanted_cursor(), Input.MOUSE_MODE_CAPTURED)
+	_dw._open_exit_panel()
+	assert_eq(_dw.get_wanted_cursor(), Input.MOUSE_MODE_VISIBLE, "its choices are clicked")
+	_dw._room_panel.closed.emit("exit_stay", null)
+	assert_eq(_dw.get_wanted_cursor(), Input.MOUSE_MODE_CAPTURED)
+	SceneManager._is_transitioning = true
+	assert_eq(_dw.get_wanted_cursor(), Input.MOUSE_MODE_VISIBLE, "free for the next screen")
+	SceneManager._is_transitioning = false
+
+
 func test_offset_is_behind_and_above_when_looking_down() -> void:
 	var flat: Vector3 = _FollowCamera.offset(0.0, 0.0, 5.0)
 	assert_almost_eq(flat, Vector3(0.0, 0.0, 5.0), Vector3.ONE * 0.001, "behind = +Z at yaw 0")
