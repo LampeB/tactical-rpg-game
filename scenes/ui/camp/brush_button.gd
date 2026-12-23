@@ -4,6 +4,7 @@ extends Button
 ## pressed (toggle) and lit when hovered. Used for filters and small choices.
 
 const _MARGIN := Vector2(6, 1)
+const _CUBE := 7.0
 
 var brush: CubeBrush
 
@@ -20,7 +21,6 @@ func _init(label_text: String = "", font_size: int = 20) -> void:
 	add_theme_color_override("font_pressed_color", DesignTokens.BONE)
 	add_theme_color_override("font_hover_pressed_color", DesignTokens.BONE)
 	brush = CubeBrush.new()
-	brush.step = 7.0
 	brush.show_behind_parent = true
 	add_child(brush)
 	toggled.connect(_on_toggled)
@@ -43,8 +43,9 @@ func _padding() -> StyleBoxEmpty:
 
 
 func _fit_brush() -> void:
-	brush.position = Vector2(-4, 0)
-	brush.size = Vector2(size.x - 6, size.y)
+	brush.step = size.y / maxf(1.0, roundf(size.y / _CUBE))  # whole cubes, top to bottom
+	brush.position = Vector2(-8, 0)
+	brush.size = Vector2(size.x + 14, size.y)
 
 
 func _on_toggled(on: bool) -> void:

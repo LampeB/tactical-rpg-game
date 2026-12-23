@@ -171,9 +171,9 @@ func _process(_delta: float) -> void:
 	_near_station = "" if _in_house else nearest_station(_player.global_position)
 	if _prompt:
 		_prompt.visible = not _near_station.is_empty()
-		if _prompt.visible and _prompt.get_meta("station", "") != _near_station:
-			_prompt.set_meta("station", _near_station)
-			_prompt.text = "[ E ]  %s" % station_label(_near_station)
+		if _prompt.visible:
+			_prompt.text = "[ %s ]  %s" % [
+				InputManager.get_action_key_name("interact"), station_label(_near_station)]
 
 
 ## The hub holds the cursor only while it is the current scene and no
@@ -194,8 +194,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _game_menu:
 			_game_menu.toggle()
 		return
-	if event is InputEventKey and event.pressed and not event.echo \
-			and event.keycode == KEY_E and not _near_station.is_empty() and _is_live():
+	if event.is_action_pressed("interact") and not _near_station.is_empty() and _is_live():
 		use_station(_near_station)
 
 

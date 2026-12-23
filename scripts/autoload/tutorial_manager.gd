@@ -23,7 +23,7 @@ const TUTORIALS: Dictionary = {
 	},
 	"first_skill_tree": {
 		"title": "Passives",
-		"body": "Click a passive to see the way to it, what it changes and its price, then press [b]Learn it[/b].\n\nEvery passive a hero learns makes their next one 10 gold dearer.",
+		"body": "Click a passive to see the way to it, what it changes and its price, then press [b]Learn it[/b]. A double click learns the whole way at once, for good.\n\nEvery passive a hero learns makes their next one 10 gold dearer.",
 	},
 	"first_backpack_expand": {
 		"title": "Backpack Expansion",
@@ -31,7 +31,7 @@ const TUTORIALS: Dictionary = {
 	},
 	"first_quest": {
 		"title": "Quests",
-		"body": "You've accepted a quest! Press [b]{action:open_quest_log}[/b] to open the Quest Log and track your objectives.\n\nIt ends, and pays, as soon as every objective is done.",
+		"body": "You've accepted a quest! Press [b]{action:open_quest_log}[/b] to open the Quests page and follow its goals.\n\nIt ends, and pays, as soon as every objective is done.",
 	},
 }
 

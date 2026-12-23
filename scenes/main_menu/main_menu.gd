@@ -1,100 +1,235 @@
 extends Control
+## Main menu: the camp of the game, seen from further, with the title over it.
 
-@onready var _confirm_dialog: ConfirmationDialog = $ConfirmNewGame
+enum Entry { CONTINUE, NEW_GAME, LOAD, SETTINGS, TOOLS, QUIT }
+
+const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
+const _OptionsPage := preload("res://scenes/menus/camp/options/options_page.gd")
+const _HUB := "res://scenes/hub/hub.tscn"
+const _TITLES := {
+	Entry.CONTINUE: "Continue",
+	Entry.NEW_GAME: "New game",
+	Entry.LOAD: "Load",
+	Entry.SETTINGS: "Settings",
+	Entry.TOOLS: "Tools",
+	Entry.QUIT: "Quit",
+}
+## Editors, listed under Tools when the settings show them: [name, scene].
+const _TOOLS: Array[Array] = [
+	["Passive tree", "res://scenes/tree_editor/tree_editor.tscn"],
+	["Items", "res://scenes/item_editor/item_editor.tscn"],
+	["Villagers", "res://scenes/npc_editor/npc_editor.tscn"],
+	["Backpacks", "res://scenes/backpack_editor/backpack_editor.tscn"],
+	["Tweaks", "res://scenes/debug/tweaks_editor.tscn"],
+	["Sounds", "res://scenes/debug/sound_editor.tscn"],
+]
+const _SQUAD: Array[String] = ["warrior", "mage", "rogue"]
+const _LIST_TOP := 356.0
+const _PAGE_SIDE := 250.0
+const _CAMERA_TIME := 0.75
+const _BURN_TIME := 0.7
+const _HINTS := "Up / Down  choose     Enter  open"
+
+var _stage := CampStage.new()
+var _shade: TextureRect = CampKit.side_shade(true)
+var _front := Control.new()  ## title and list
+var _home: Control = _CampHome.new()
+var _options: Control = _OptionsPage.new()
+var _hints: Label = CampKit.hints_line()
+var _sparks := EmberSparks.new()
+var _toast := CampToast.new()
+var _burn := CubeBurn.new()
+var _in_tools: bool = false
+var _new_game_armed: bool = false  ## chosen once, over existing saves
 
 
 func _ready() -> void:
-	$VBoxContainer/ContinueButton.pressed.connect(_on_continue_pressed)
-	$VBoxContainer/LoadGameButton.pressed.connect(_on_load_game_pressed)
-	$VBoxContainer/NewGameButton.pressed.connect(_on_new_game_pressed)
-	$VBoxContainer/TreeEditorButton.pressed.connect(_on_tree_editor_pressed)
-	$VBoxContainer/ItemEditorButton.pressed.connect(_on_item_editor_pressed)
-	$VBoxContainer/NpcEditorButton.pressed.connect(_on_npc_editor_pressed)
-	$VBoxContainer/BackpackEditorButton.pressed.connect(_on_backpack_editor_pressed)
-	# Heightmap editor removed — use Godot's scene editor with @tool nodes instead
-	$VBoxContainer/TweaksEditorButton.pressed.connect(_on_tweaks_editor_pressed)
-	$VBoxContainer/SettingsButton.pressed.connect(_on_settings_pressed)
-	$VBoxContainer/QuitButton.pressed.connect(_on_quit_pressed)
-	_confirm_dialog.confirmed.connect(_start_new_game)
-
-	_update_button_states()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_add_layer(_stage)
+	add_child(_shade)
+	_shade.anchor_right = 0.6
+	_add_layer(_front)
+	_add_title()
+	_home.list_top = _LIST_TOP
+	_add_layer(_home, _front)
+	_home.chosen.connect(_on_chosen)
+	_home.selection_changed.connect(_on_selection_changed)
+	_add_options()
+	add_child(_hints)
+	_add_layer(_sparks)
+	add_child(_toast)
+	_add_layer(_burn)
+	_stage.set_squad(_SQUAD)
+	_stage.cut(CampStage.FAR)
+	_show_home(Entry.CONTINUE)
+	_burn.reveal(_BURN_TIME)
 	AudioManager.play_music("main_menu")
 
 
-func _notification(what: int) -> void:
-	# Refresh button visibility when returning from settings (debug mode may have changed)
-	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
-		_update_button_states()
+## {"page": "load"}: opens on the saves (defeat in a fight).
+func receive_data(data: Dictionary) -> void:
+	if data.get("page", "") == "load":
+		_open_options(_OptionsPage.Section.LOAD)
 
 
-func _update_button_states() -> void:
-	var has_game := GameManager.is_game_started
-	var has_save := SaveManager.has_any_save()
-	$VBoxContainer/ContinueButton.visible = has_game or has_save
-	$VBoxContainer/LoadGameButton.visible = has_save
-
-	# Developer/editor buttons are only visible when debug mode is enabled in settings
-	var debug: bool = DisplayManager.debug_mode
-	$VBoxContainer/TreeEditorButton.visible = debug
-	$VBoxContainer/ItemEditorButton.visible = debug
-	$VBoxContainer/NpcEditorButton.visible = debug
-	$VBoxContainer/BackpackEditorButton.visible = debug
-	$VBoxContainer/TweaksEditorButton.visible = debug
-	$VBoxContainer/DebugSpacer.visible = debug
+func _add_layer(layer: Control, parent: Control = self) -> void:
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(layer)
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-func _on_continue_pressed() -> void:
+func _add_title() -> void:
+	var above: Label = CampKit.title("Legend of the", 64, DesignTokens.FLAME_PALE)
+	above.position = Vector2(CampKit.SCREEN_MARGIN + 6.0, 56)
+	_front.add_child(above)
+	var title: Label = CampKit.title("Valley's End", 168)
+	title.position = Vector2(CampKit.SCREEN_MARGIN, 96)
+	_front.add_child(title)
+
+
+func _add_options() -> void:
+	var sections: Array[int] = [_OptionsPage.Section.LOAD, _OptionsPage.Section.SCREEN,
+		_OptionsPage.Section.SOUND, _OptionsPage.Section.KEYS]
+	_options.setup(sections)
+	add_child(_options)
+	_options.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_options.offset_left = _PAGE_SIDE
+	_options.offset_top = 110.0
+	_options.offset_right = -_PAGE_SIDE
+	_options.offset_bottom = -76.0
+	_options.hints_changed.connect(func(text: String) -> void: _hints.text = text + "     Esc  back")
+	_options.message_requested.connect(_toast.say)
+
+
+# ---------------------------------------------------------------------------
+# List and pages
+# ---------------------------------------------------------------------------
+
+func _show_home(entry: Entry) -> void:
+	_in_tools = false
+	_new_game_armed = false
+	_front.visible = true
+	_options.visible = false
+	_hints.text = _HINTS
+	_shade.anchor_right = 0.6
+	var entries: Array = []
+	for id in _TITLES:
+		if _is_offered(id):
+			entries.append([id, _TITLES[id]])
+	_home.setup(entries, _stage)
+	_home.set_subtitle(Entry.CONTINUE, "From the last save")
+	_home.appear([], entry if _is_offered(entry) else Entry.NEW_GAME)
+	_stage.go(CampStage.WIDE, _CAMERA_TIME)
+
+
+func _is_offered(entry: Entry) -> bool:
+	match entry:
+		Entry.CONTINUE, Entry.LOAD:
+			return SaveManager.has_any_save()
+		Entry.TOOLS:
+			return DisplayManager.debug_mode
+	return true
+
+
+func _show_tools() -> void:
+	_in_tools = true
+	var entries: Array = []
+	for i in range(_TOOLS.size()):
+		entries.append([i, _TOOLS[i][0]])
+	_home.setup(entries, _stage)
+	_home.appear([], 0)
+	_hints.text = _HINTS + "     Esc  back"
+
+
+func _open_options(section: int) -> void:
+	_front.visible = false
+	_options.visible = true
+	_options.open(section)
+	_shade.anchor_right = 1.6
+	_stage.go(CampStage.FAR, _CAMERA_TIME)
+
+
+func _on_selection_changed(at: Vector2) -> void:
+	_new_game_armed = false
+	_stage.flare(0.45)
+	_sparks.spray(at, 10, Vector2(260, -60))
+
+
+func _on_chosen(entry: int) -> void:
+	if SceneManager.is_transitioning():
+		return
+	AudioManager.play_sfx("item_place")
+	_stage.flare()
+	if _in_tools:
+		SceneManager.push_scene(_TOOLS[entry][1])
+		return
+	match entry:
+		Entry.CONTINUE:
+			_continue()
+		Entry.NEW_GAME:
+			_start_new_game()
+		Entry.LOAD:
+			_open_options(_OptionsPage.Section.LOAD)
+		Entry.SETTINGS:
+			_open_options(_OptionsPage.Section.SCREEN)
+		Entry.TOOLS:
+			_show_tools()
+		Entry.QUIT:
+			get_tree().quit()
+
+
+func _continue() -> void:
 	if not SaveManager.load_most_recent():
+		_toast.say("No save can be read.")
 		return
 	SaveManager.start_playtime_tracking()
-	SceneManager.clear_stack()
-	SceneManager.replace_scene("res://scenes/hub/hub.tscn")
+	_enter_hub()
 
 
-func _on_load_game_pressed() -> void:
-	SceneManager.push_scene("res://scenes/menus/save_load_menu.tscn", {"mode": "load"})
-
-
-func _on_new_game_pressed() -> void:
-	if SaveManager.has_any_save():
-		_confirm_dialog.popup_centered()
-	else:
-		_start_new_game()
-
-
+## Over existing saves, the first choice only asks.
 func _start_new_game() -> void:
+	if SaveManager.has_any_save() and not _new_game_armed:
+		_new_game_armed = true
+		_home.set_subtitle(Entry.NEW_GAME, "Once more to start over. Your saves are kept.")
+		return
 	GameManager.new_game()
+	_enter_hub()
+
+
+func _enter_hub() -> void:
 	SceneManager.clear_stack()
-	SceneManager.replace_scene("res://scenes/hub/hub.tscn")
+	SceneManager.replace_scene(_HUB)
 
 
-func _on_tree_editor_pressed() -> void:
-	SceneManager.push_scene("res://scenes/tree_editor/tree_editor.tscn")
+# ---------------------------------------------------------------------------
+# Keys
+# ---------------------------------------------------------------------------
+
+func _input(event: InputEvent) -> void:
+	if not event.is_pressed() or SceneManager.is_transitioning():
+		return
+	if event.is_action("ui_cancel"):
+		if event.is_echo() or not _go_back():
+			return
+	elif _options.visible:
+		return
+	elif event.is_action("move_down") or event.is_action("ui_down"):
+		_home.move_selection(1)
+	elif event.is_action("move_up") or event.is_action("ui_up"):
+		_home.move_selection(-1)
+	elif event.is_action("ui_accept") and not event.is_echo():
+		_home.confirm()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
-func _on_item_editor_pressed() -> void:
-	SceneManager.push_scene("res://scenes/item_editor/item_editor.tscn")
-
-
-func _on_npc_editor_pressed() -> void:
-	SceneManager.push_scene("res://scenes/npc_editor/npc_editor.tscn")
-
-
-func _on_backpack_editor_pressed() -> void:
-	SceneManager.push_scene("res://scenes/backpack_editor/backpack_editor.tscn")
-
-
-
-
-
-
-func _on_tweaks_editor_pressed() -> void:
-	SceneManager.push_scene("res://scenes/debug/tweaks_editor.tscn")
-
-
-func _on_settings_pressed() -> void:
-	SceneManager.push_scene("res://scenes/settings/settings_menu.tscn")
-
-
-func _on_quit_pressed() -> void:
-	get_tree().quit()
+func _go_back() -> bool:
+	if _options.visible:
+		_show_home(Entry.LOAD if _options.section == _OptionsPage.Section.LOAD else Entry.SETTINGS)
+	elif _in_tools:
+		_show_home(Entry.TOOLS)
+	else:
+		return false
+	AudioManager.play_sfx("menu_close")
+	return true

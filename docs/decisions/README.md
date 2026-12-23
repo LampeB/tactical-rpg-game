@@ -27,3 +27,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-23 | [One departure table instead of three boards](2026-12-23-departure-table.md) |
 | 2026-12-23 | [What is found goes to the stash](2026-12-23-loot-screen.md) |
 | 2026-12-23 | [The merchant and the smith are the inventory with a counter](2026-12-23-merchant-and-forge.md) |
+| 2026-12-23 | [The main menu is the camp, and the UI scale setting goes](2026-12-23-main-menu-and-options.md) |

@@ -6,7 +6,8 @@ const SAVE_VERSION := 13  # +known_recipes
 const MAX_SLOTS := 5
 const MAX_HISTORY := 5
 const AUTO_HISTORY := 3
-const SAVES_DIR := "user://saves/"
+## Folder of the saves; the tests use another one.
+var saves_dir: String = "user://saves/"
 const LEGACY_SAVE_PATH := "user://save.json"
 
 var _playtime_accumulator: float = 0.0
@@ -15,7 +16,7 @@ var _is_tracking_playtime: bool = false
 
 func _ready() -> void:
 	@warning_ignore("return_value_discarded")
-	DirAccess.make_dir_recursive_absolute(SAVES_DIR)
+	DirAccess.make_dir_recursive_absolute(saves_dir)
 	_migrate_legacy_save()
 	DebugLogger.log_info("SaveManager ready", "SaveManager")
 
@@ -144,13 +145,25 @@ func delete_slot(slot_index: int) -> bool:
 	return true
 
 
+## Where the party is, for the list of saves: its mission or quest, or the village.
+func _describe_place() -> String:
+	var run: Dictionary = DungeonManager.snapshot_active_run()
+	if run.is_empty():
+		return "The village"
+	var mission: MissionData = MissionDatabase.get_mission(str(run.get("mission_id", "")))
+	if mission:
+		return mission.display_name
+	var quest: QuestData = QuestManager.get_quest(str(run.get("quest_id", "")))
+	return quest.display_name if quest else "A dungeon"
+
+
 # === Path Helpers ===
 
 func _slot_dir(slot_index: int) -> String:
-	return SAVES_DIR + "slot_%d/" % slot_index
+	return saves_dir + "slot_%d/" % slot_index
 
 func _auto_dir() -> String:
-	return SAVES_DIR + "auto/"
+	return saves_dir + "auto/"
 
 func _meta_path(dir: String) -> String:
 	return dir + "meta.json"
@@ -184,7 +197,7 @@ func _save_to_dir(dir: String, max_history: int) -> bool:
 		"timestamp": Time.get_datetime_string_from_system(),
 		"playtime_seconds": _playtime_accumulator,
 		"gold": GameManager.gold,
-		"location": GameManager.current_location_name,
+		"location": _describe_place(),
 		"squad_names": squad_names,
 	}
 

@@ -50,11 +50,8 @@ On `pop_scene`, the stashed scene is **restored instantly** (no `_ready()`, no r
 
 Stashing keeps the departure table alive while its dungeon is on top.
 
-Returning to the dungeon from the Esc menu's Settings or Save screens passes
-an empty `receive_data`; `dungeon_world` keeps its run (GUT
-`test_empty_receive_data_keeps_the_dungeon`). The bug noted on 2026-12-19
-was in the legacy `scripts/systems/dungeon/dungeon_scene.gd`, which no scene
-reaches any more.
+An empty `receive_data` leaves `dungeon_world` as it is (GUT
+`test_empty_receive_data_keeps_the_dungeon`).
 
 ### replace_scene (full change)
 
@@ -143,8 +140,7 @@ left or confirmed twice checks it first.
 | Loot | push from battle or from the dungeon world after a victory | `{loot, gold, source, title}` |
 | Shop | push from hub (market stall station) | `{shop_id}` |
 | Crafting | push from hub (forge station) | `{station_id}` |
-| Save/Load | push from main menu, or from the Esc game menu (Options) | `{mode: "save"/"load"}` |
-| Settings | push from main menu, or from the Esc game menu (Options) | — |
+| Main menu | replace, from the options (Leave) and after a defeat | `{page: "load"}` opens it on the saves |
 
 ## Game menu (ESC): the camp
 
@@ -159,7 +155,8 @@ squad around the fire (`CampStage`) and the list of pages (`camp/camp_home.gd`).
 | Passives | `camp/passives/passives_page.gd`: the tree, the way to a passive and its price ([passive-skill-tree.md](passive-skill-tree.md#the-page)) | T |
 | All stats | `stats_panel.tscn`, opened from the hero's stats or its key | C |
 | Quests | `camp/quests_page.gd`: under way, to take, done, with the lines and the brief of the [departure table](hub-and-missions.md#departure-table) | J |
-| Glossary, Options | an empty note; save, load, settings, quit | G, O |
+| Glossary | an empty note | G |
+| Options | `camp/options/options_page.gd`: save, load, screen, sound, keys, leave ([below](#options)) | O |
 
 Inventory, Spells, Passives and All stats are about one hero: the camera goes to them,
 their names are at the top left (Q and E by position, so A and E on AZERTY), their stats at the bottom left
@@ -231,6 +228,30 @@ Esc undoes one step then leaves.
 `CampToast.say(message)` shows a line at the bottom for 3 s. The menu, the
 merchant, the forge and the loot screen show `EventBus.show_message` with it.
 
+
+### Options
+
+`camp/options/options_page.gd` shows one word per section, changed with Q and E. The
+main menu uses the same page without Save and Leave.
+
+- **Save, Load** (`saves_page.gd`): the quick save and the five slots, see
+  [save-system.md](save-system.md#the-list-of-saves).
+- **Screen, Sound, Keys** (`settings_page.gd`): one line per setting
+  (`setting_row.gd`), changed with Left and Right, applied and stored at once. The
+  list is in `game_settings.gd`: add a setting there. For a key, Enter waits for the
+  new one (Esc keeps the old one); a key used twice is allowed and said.
+- **Leave** (`leave_page.gd`): main menu or desktop, after a quick save.
+
+When a game is loaded or left, the menu stays on screen and the game stays paused
+until the next scene replaces it: nothing moves behind the fade.
+
+## Main menu
+
+`scenes/main_menu/main_menu.gd`: the same camp, the title, and a list made with
+`camp_home.gd`. Continue and Load show only when there is a save. A new game asks
+once more when there is one. Tools (the editors, and `scenes/debug/sound_editor.tscn`
+for the volume of each sound) show when Developer tools is on in the settings.
+
 ## Battle background pre-load
 
 The VoxelGen combat test scene and the battle capture tool call
@@ -275,6 +296,7 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-23** — Options page and main menu in the camp; `save_load_menu`, `settings_menu` and the UI scale setting deleted.
 - **2026-12-23** — Passives and Quests are pages of the camp; `passive_tree`, `quest_log_ui` and `character_tabs` deleted.
 - **2026-12-23** — Merchant and forge: the inventory page with a counter; `CampToast`; an item can be dropped on a slot of the hero.
 - **2026-12-23** — The hero's slots on the inventory page; departure table; `ScreenFrame` and `world_backdrop` deleted.

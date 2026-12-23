@@ -300,7 +300,7 @@ func _show_defeat_screen() -> void:
 	load_btn.disabled = not SaveManager.has_any_save()
 	load_btn.pressed.connect(func() -> void:
 		SceneManager.clear_stack()
-		SceneManager.replace_scene("res://scenes/menus/save_load_menu.tscn", {"mode": "load"})
+		SceneManager.replace_scene("res://scenes/main_menu/main_menu.tscn", {"page": "load"})
 	)
 	vbox.add_child(load_btn)
 

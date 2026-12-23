@@ -83,6 +83,7 @@ func test_resume_puts_the_party_back_with_its_progress() -> void:
 	dw._player.position = dw._room_world_pos(junction.id) + Vector3(0.5, 1.0, 0.0)
 	dw._current_room_id = junction.id
 
+	assert_eq(SaveManager._describe_place(), _mission.display_name)
 	# Through DungeonManager and JSON, as SaveManager does.
 	var run: Dictionary = JSON.parse_string(JSON.stringify(DungeonManager.snapshot_active_run()))
 	assert_eq(str(run.dungeon_id), "run_save")

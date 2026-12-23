@@ -123,6 +123,7 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 
 ## Puts the squad around the fire. Heroes already there keep their place.
+## Without a game (main menu), they are the ones it starts with.
 func set_squad(squad: Array) -> void:
 	for id in _heroes.keys():
 		if not id in squad:
@@ -131,7 +132,8 @@ func set_squad(squad: Array) -> void:
 	_plant_sword("warrior" in squad)
 	for i in range(squad.size()):
 		var id: String = squad[i]
-		var data: CharacterData = GameManager.party.roster.get(id)
+		var data: CharacterData = GameManager.party.roster.get(id) if GameManager.party \
+			else CharacterDatabase.get_character(id)
 		if _heroes.has(id) or data == null:
 			continue
 		var place: Array = _place(id)
