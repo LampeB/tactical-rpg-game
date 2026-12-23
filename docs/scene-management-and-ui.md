@@ -90,7 +90,7 @@ ESC leaves the current screen (except during battles):
 
 ### Unified 3-column layout
 
-The loot, shop and crafting screens share one layout:
+The loot screen still has the old layout:
 
 ```text
 LEFT (content)      | CENTER (player 1.2) | RIGHT (0.8-1.0)
@@ -101,7 +101,7 @@ content area        | Player grid         | ─────────
 
 - **ItemTooltip** with `embedded = true` stays in the layout (no floating
   CanvasLayer) and shows "Hover an item to see details" when idle
-- **DiscardZone** (loot, shop): PanelContainer drop target, highlights red on drag hover, asks for confirmation
+- **DiscardZone**: PanelContainer drop target, highlights red on drag hover, asks for confirmation
 - Wireframe reference: [ui_layouts.md](ui_layouts.md)
 
 ## UIThemes (static utility)
@@ -198,7 +198,8 @@ taken slot shows its item, a free one is hollow.
 - The cursor on a taken slot lights its item in the backpack.
 - A click on a slot lists in the stash, and lights in the backpack, only what
   fits it; a second click or Esc shows everything again.
-- While an item is in hand, the slots that take it light up.
+- While an item is in hand, the slots that take it light up; dropped on one, it
+  goes to its best place in the backpack.
 
 ### Inventory controls
 
@@ -211,6 +212,17 @@ taken slot shows its item, a free one is hollow.
 | Delete, item in hand | discards it, after a confirmation |
 | F | finds by name; the filters also dim the backpack |
 | Tab | goes to the spells and back |
+
+### The counter: merchant and forge
+
+`CounterScreen` (`scenes/ui/camp/counter_screen.gd`) is a screen of its own around
+an inventory page: it greets with the keeper behind their counter
+(`CampStage.set_counter()`) and the name of the place, then goes to the hero. The
+page is `scenes/inventory/counter/counter_panel.gd`, which extends the inventory
+page with a second list in place of the stash: `shop_panel.gd`
+([shop](shop-system.md#the-screen)) and `forge_panel.gd`
+([forge](crafting-system.md#the-screen)). Tab changes list, Q and E change hero,
+Esc undoes one step then leaves.
 
 ### Lifecycle
 
@@ -232,8 +244,8 @@ taken slot shows its item, a free one is hollow.
 
 ### Toast notifications
 
-`show_toast(message: String)` shows a box at the bottom for
-`TOAST_DURATION_SEC` (3 s). The menu shows `EventBus.show_message` while it is open.
+`CampToast.say(message)` shows a line at the bottom for 3 s. The menu, the
+merchant and the forge show `EventBus.show_message` with it.
 
 ## Battle background pre-load
 
@@ -261,7 +273,7 @@ needs its picking disabled.
 | `first_battle` | Combat Basics | `EventBus.combat_started` |
 | `first_inventory` | Grid Inventory | Inventory page opens (`game_menu.gd`) |
 | `first_loot` | Loot Screen | Loot grid populated (`loot.gd`) |
-| `first_shop` | Shop | Shop opens (`shop_ui.gd`) |
+| `first_shop` | Shop | After the merchant's greeting (`shop_ui.gd`) |
 | `first_skill_tree` | Passive Skill Tree | Passive tree opens (`passive_tree.gd`) |
 | `first_backpack_expand` | Backpack Expansion | `EventBus.backpack_expanded` |
 | `first_quest` | Quests | `EventBus.quest_accepted` |
@@ -279,6 +291,7 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-23** — Merchant and forge: the inventory page with a counter; `CampToast`; an item can be dropped on a slot of the hero.
 - **2026-12-23** — The hero's slots on the inventory page; departure table; `ScreenFrame` and `world_backdrop` deleted.
 - **2026-12-23** — Spells page and `SpellBanner`; `character_skills` deleted.
 - **2026-12-23** — The game menu is the party's camp; inventory page with double click, right click, search and stats preview; `character_hub` and `character_stats.tscn` deleted ([decision](decisions/2026-12-23-camp-ui.md)).

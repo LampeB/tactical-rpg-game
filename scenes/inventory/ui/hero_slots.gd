@@ -48,6 +48,7 @@ class SlotTile:
 
 	var outline := Color.TRANSPARENT
 	var taken: bool
+	var takes_held: bool = false  ## the item in hand goes here
 
 	func _init(shown: ItemData, is_taken: bool, side: float) -> void:
 		taken = is_taken
@@ -85,6 +86,14 @@ func show_slots(inventory: GridInventory, held: ItemData) -> void:
 	_add_body(inventory)
 	_add_hands(inventory)
 	_add_rings(inventory)
+
+
+## True when the slot at this point of the screen takes the item in hand.
+func takes_held_at(at: Vector2) -> bool:
+	for child in get_children():
+		if child is SlotTile and child.takes_held and child.get_global_rect().has_point(at):
+			return true
+	return false
 
 
 ## The stash no longer lists what fits a slot.
@@ -143,7 +152,8 @@ func _add_tile(at: Vector2, side: float, placed: GridInventory.PlacedItem, pictu
 		shown = ItemDatabase.get_item(picture)  # too small to write a name
 	var tile := SlotTile.new(shown, placed != null, side)
 	tile.position = at
-	if _held and get_slot_category(_held) in categories:
+	tile.takes_held = _held != null and get_slot_category(_held) in categories
+	if tile.takes_held:
 		tile.outline = DesignTokens.FLAME if placed == null else DesignTokens.FLAME_PALE
 	elif _listed == categories:
 		tile.outline = DesignTokens.FLAME_PALE

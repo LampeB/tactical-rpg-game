@@ -14,7 +14,7 @@ but not jewelry) based on reach patterns.
 - `scripts/resources/grid_template.gd` — grid shape definition
 - `scripts/systems/inventory/grid_inventory.gd` — item placement state
 - `scripts/systems/inventory/tool_modifier_state.gd` — gem adjacency bonuses
-- Undo: handled inside each screen (`scenes/shop/shop_ui.gd`, `scenes/loot/loot.gd`, `scenes/crafting/crafting_ui.gd`), no shared undo system
+- Undo: handled inside each page (`inventory_panel.gd` and the pages that extend it, `scenes/loot/loot.gd`), no shared undo system
 - `scenes/inventory/ui/grid_panel.gd` — grid UI rendering (dynamic cell sizing, from 25 px up to `max_cell_size`: 45 by default, 100 in the game menu, centred via `_grid_origin`)
 - `scenes/inventory/ui/grid_cell.gd` — individual cell with state-driven coloring
 - `scenes/inventory/ui/drag_preview.gd` — floating ghost preview during drag (syncs `cell_size` from the grid)
@@ -127,7 +127,7 @@ Example: L-shape = `[(0,0), (0,1), (0,2), (1,2)]`
 
 ### Single-item swap
 
-Loot, shop and crafting screens. The inventory page instead sends every item
+Loot screen. The inventory page, the merchant and the forge instead send every item
 in the way to the stash, however many they are.
 
 When placement fails because **exactly one item** blocks the target cells:

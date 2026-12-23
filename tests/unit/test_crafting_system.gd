@@ -191,3 +191,49 @@ func test_can_craft_does_not_reuse_same_item_for_two_ingredient_slots() -> void:
 	])
 	assert_false(CraftingSystem.can_craft(r, party),
 		"One sword must not be consumed twice for two separate ingredient slots")
+
+
+# === pick_ingredients and consume ===
+
+func test_the_lowest_rarity_goes_first() -> void:
+	var party := Party.new()
+	party.stash.assign([_make_item("sword_b", Enums.Rarity.RARE), _make_item("sword_a")])
+	var r := _make_recipe([_make_ingredient("sword", Enums.Rarity.COMMON, 2)])
+	var picks: Array[CraftingSystem.Pick] = CraftingSystem.pick_ingredients(r, party)
+	assert_eq(picks[0].item.id, "sword_a")
+	assert_eq(picks[1].item.id, "sword_b")
+
+
+func test_two_equal_items_that_share_their_data_count_twice() -> void:
+	var party := Party.new()
+	var sword := _make_item("sword_common")
+	party.stash.assign([sword, sword])
+	var r := _make_recipe([_make_ingredient("sword", Enums.Rarity.COMMON, 2)])
+	assert_true(CraftingSystem.can_craft(r, party))
+	CraftingSystem.consume(CraftingSystem.pick_ingredients(r, party), party)
+	assert_eq(party.stash.size(), 0)
+
+
+func test_the_wanted_item_is_taken_and_the_other_slot_finds_another() -> void:
+	var party := Party.new()
+	party.stash.assign([_make_item("sword_a"), _make_item("sword_b")])
+	var r := _make_recipe([_make_ingredient("sword", Enums.Rarity.COMMON, 2)])
+	var first: CraftingSystem.Pick = CraftingSystem.pick_ingredients(r, party)[0]
+	var picks: Array[CraftingSystem.Pick] = CraftingSystem.pick_ingredients(r, party, "", {1: first})
+	assert_eq(picks[1].item.id, "sword_a")
+	assert_eq(picks[0].item.id, "sword_b")
+
+
+func test_the_stash_goes_first_then_the_hero_shown_then_the_others() -> void:
+	var party := Party.new()
+	party.stash.assign([_make_item("sword_spare", Enums.Rarity.RARE)])
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	for id in ["one", "two"]:
+		var template := GridTemplate.new()
+		template.width = 4
+		template.height = 4
+		party.grid_inventories[id] = GridInventory.new(template)
+		assert_not_null(party.grid_inventories[id].place_item(sword, Vector2i.ZERO, 0))
+	var order: Array = CraftingSystem.list_picks(_make_ingredient("sword"), party, "two").map(
+		func(pick: CraftingSystem.Pick) -> String: return pick.character_id)
+	assert_eq(order, ["", "two", "one"])

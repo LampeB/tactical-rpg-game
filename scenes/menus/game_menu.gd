@@ -46,7 +46,6 @@ const _HeroTabs := preload("res://scenes/menus/camp/hero_tabs.gd")
 const _HeroPlate := preload("res://scenes/menus/camp/hero_plate.gd")
 const _SpellsPage := preload("res://scenes/menus/camp/spells/spells_page.gd")
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
-const TOAST_DURATION_SEC := 3.0
 ## Room left on the sides of a page: beside the hero, or around the fire.
 const _HERO_PAGE_LEFT := 660.0
 const _WIDE_PAGE_SIDE := 250.0
@@ -91,9 +90,7 @@ var _gold: Label
 var _sparks: EmberSparks
 var _burn: CubeBurn
 var _banner: SpellBanner
-var _toast_bg: PanelContainer
-var _toast_label: Label
-var _toast_timer: Timer
+var _toast := CampToast.new()
 
 
 func _ready() -> void:
@@ -102,7 +99,6 @@ func _ready() -> void:
 	if GameManager.party and not GameManager.party.squad.is_empty():
 		_current_character_id = GameManager.party.squad[0]
 	_build_ui()
-	_build_toast()
 	_root.visible = false
 	EventBus.show_message.connect(_on_message)
 	EventBus.spells_discovered.connect(_on_spells_discovered)
@@ -137,6 +133,7 @@ func _build_ui() -> void:
 	_root.add_child(_sparks)
 	_banner = SpellBanner.new()
 	_root.add_child(_banner)
+	_root.add_child(_toast)
 	_burn = _full_rect(CubeBurn.new())
 	_root.add_child(_burn)
 
@@ -255,14 +252,7 @@ func _close() -> void:
 
 func _on_message(message: String) -> void:
 	if _is_open:
-		show_toast(message)
-
-
-func show_toast(message: String) -> void:
-	_toast_label.text = message
-	_toast_bg.visible = true
-	_toast_timer.stop()
-	_toast_timer.start(TOAST_DURATION_SEC)
+		_toast.say(message)
 
 
 # ---------------------------------------------------------------------------
@@ -535,9 +525,9 @@ func _on_option_pressed(option: String) -> void:
 	match option:
 		"quick_save":
 			if SaveManager.auto_save():
-				show_toast("Game saved!")
+				_toast.say("Game saved!")
 			else:
-				show_toast("Nothing to save.")
+				_toast.say("Nothing to save.")
 		"save":
 			_close()
 			SceneManager.push_scene("res://scenes/menus/save_load_menu.tscn", {"mode": "save"})
@@ -643,30 +633,3 @@ func _go_back() -> void:
 		open_tab(Tab.INVENTORY)
 	else:
 		_show_home()
-
-
-# ---------------------------------------------------------------------------
-# Toast notification
-# ---------------------------------------------------------------------------
-
-func _build_toast() -> void:
-	_toast_bg = UiKit.panel(&"PopupBox")
-	_toast_bg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_toast_bg.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_toast_bg.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_toast_bg.offset_top = -16.0
-	_toast_bg.offset_bottom = -16.0
-	_toast_bg.visible = false
-	add_child(_toast_bg)
-
-	_toast_label = UiKit.label("", 20)
-	_toast_bg.add_child(_toast_label)
-
-	_toast_timer = Timer.new()
-	_toast_timer.one_shot = true
-	add_child(_toast_timer)
-	_toast_timer.timeout.connect(_on_toast_timeout)
-
-
-func _on_toast_timeout() -> void:
-	_toast_bg.visible = false

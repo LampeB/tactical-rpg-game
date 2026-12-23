@@ -12,6 +12,9 @@ const _STATS: Array[Array] = [
 	["Resistance", Enums.Stat.MAGICAL_DEFENSE], ["Critical", Enums.Stat.CRITICAL_RATE],
 ]
 
+## False where the stats lead nowhere (merchant, forge). Set before _ready().
+var has_stats_page: bool = true
+
 var _character_id: String = ""
 var _shown: Dictionary = {}  ## stat -> value without the dragged item
 var _values: Dictionary = {}  ## stat -> value Label
@@ -129,9 +132,10 @@ func _add_stats() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.position = Vector2(8, 216)
-	grid.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	grid.tooltip_text = "All stats"
-	grid.gui_input.connect(_on_stats_input)
+	if has_stats_page:
+		grid.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		grid.tooltip_text = "All stats"
+		grid.gui_input.connect(_on_stats_input)
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 0)
 	add_child(grid)

@@ -19,7 +19,7 @@ const TUTORIALS: Dictionary = {
 	},
 	"first_shop": {
 		"title": "Shop",
-		"body": "Drag items from the merchant's grid to your inventory to buy them. Drag your items onto the merchant's grid to sell.\n\nYou can buy back sold items before leaving.",
+		"body": "Double click an item of the stall to buy it, or one of yours to sell it. You can also drag them: the backpack, the stall and the stash all take a drop.\n\nWhat you sell stays on the stall at the same price until you leave.",
 	},
 	"first_skill_tree": {
 		"title": "Passive Skill Tree",

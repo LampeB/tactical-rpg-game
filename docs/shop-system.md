@@ -6,15 +6,17 @@
 
 Shops are reached from the hub's market stall station (it pushes `shop_ui` with
 `shop_id: "merchant_general"`), from a dungeon NPC room, or through a
-shopkeeper NPC's dialogue. The shop UI supports drag-and-drop buy/sell with
-session tracking and buy-back.
+shopkeeper NPC's dialogue. The screen is the inventory page with the merchant's
+stall in place of the stash ([decision](decisions/2026-12-23-merchant-and-forge.md)).
 
 **Key files:**
 
 - `scripts/resources/shop_data.gd` — shop definition
 - `scripts/utils/shop_system.gd` — pricing logic
 - `scripts/autoload/shop_database.gd` — shop registry
-- `scenes/shop/shop_ui.gd` — shop interface
+- `scripts/utils/shop_visit.gd` — one visit: goods on the stall, prices, buy-back, stock flags
+- `scenes/shop/shop_ui.gd` — the screen (`CounterScreen`)
+- `scenes/inventory/counter/shop_panel.gd` — its page: buying and selling by drag or double click
 
 ## ShopData
 
@@ -37,43 +39,41 @@ Shop files live in `data/shops/*.tres`, loaded by the `ShopDatabase` autoload.
 
 ```text
 Buy price  = (price_overrides[id] or base_price) × buy_multiplier
-Sell price = (price_overrides[id] or base_price) × sell_multiplier
+Sell price = base_price × sell_multiplier
 ```
 
 Default multipliers: buy = 1.0×, sell = 0.5×.
 
-## Shop UI layout
+## The screen
 
-3-column layout with an embedded tooltip (no floating CanvasLayer):
+The hero is on the left, their backpack at the same place as in the game menu,
+and on the right the item under the cursor, then the **Stall** or the **Stash**
+(the two words above the list, or Tab). An item held over a word opens its list.
+Prices are written on the tiles: to pay on the stall (red when the party cannot
+afford it), to receive in the stash.
 
-```text
-LEFT (Merchant 1.0)  | CENTER (Player 1.2) | RIGHT (0.8)
-Merchant grid (10x7) | Character tabs      | ItemTooltip (embedded)
-                     | Player grid         | ─────────
-Sold panel           | DiscardZone         | StashPanel
-(buy-back items)     | [x Discard]         |
-```
+| Input | Does |
+| --- | --- |
+| Double click on the stall | **buys**, for the best place in the backpack, or for the stash when none fits |
+| Double click in the backpack or the stash | **sells** |
+| Drag from the stall | buys where it is dropped: backpack, slot of the hero, stash |
+| Drag to the stall | sells |
+| Drag between backpack and stash | moves, for free, as in the inventory |
 
-## Drag & drop operations
+Nothing is paid before the drop, nor for a drop that is refused; Delete puts a
+good back on the stall. A good dropped
+on its twin in the backpack is bought and merged when the party has the
+catalyst. The other keys are those of the
+[inventory](scene-management-and-ui.md#inventory-controls).
 
-| From | To | Action |
-| --- | --- | --- |
-| Merchant grid | Player grid/stash | **BUY** — gold deducted |
-| Player grid/stash | Merchant grid | **SELL** — gold received |
-| Sold panel | Player grid/stash | **BUY-BACK** — at the original price |
-| Same side | Same side | **REPOSITION** — free movement |
+## One visit
 
-**Upgrade highlights:** when a drag begins, `highlight_upgradeable_items()` is
-called once on the player grid and the stash (items that
-`ItemUpgradeSystem.can_upgrade()` with the dragged item). `_end_drag()` clears
-them with `clear_upgradeable_highlights()`. One call per drag, not per frame.
+`ShopVisit` is made when the screen opens:
 
-## Session tracking
-
-- `_purchase_prices`: maps item → gold paid (full refund on immediate resell)
-- `_sold_log`: array of `{item, name, price}` — items available for buy-back
-- The merchant inventory is a separate `GridInventory` (not party-owned)
-- Switching character updates the player grid reference
+- What was **bought** during the visit is taken back at the price paid, and
+  returns to its place in the stock.
+- What was **sold** during the visit stays on the stall, first and with a pale edge, and is
+  bought back at the same price. It is gone when the screen closes.
 
 ## Permanent stock removal
 
@@ -85,17 +85,9 @@ Flag key: "shop_<shop_id>_slot_<index>"
 ```
 
 - Each stock item gets a `shop_slot_index` meta via `set_meta()` on the duplicated `ItemData`
-- **Buying** marks the slot as purchased (`_mark_item_purchased`)
-- **Selling back** a merchant-origin item restores the slot (`_unmark_item_purchased`)
+- **Buying** marks the slot as purchased (`ShopVisit.pay_for()`)
+- **Selling back** a merchant-origin item restores the slot (`ShopVisit.take_in()`) in the same visit
 - A **reset** clears all `shop_`-prefixed flags, restoring all inventories
-
-Helpers in `shop_ui.gd`: `_slot_flag()`, `_is_slot_purchased()`, `_mark_item_purchased()`, `_unmark_item_purchased()`.
-
-## Merchant grid setup
-
-- `skip_equipment_checks = true` on the merchant `GridInventory` so equipment slot limits don't block placement
-- **Bin-packing sort**: items sorted largest-first (by cell count) before greedy top-left placement
-- Grid size: 10×7 (70 cells)
 
 ## Entry flows
 
@@ -103,7 +95,7 @@ Helpers in `shop_ui.gd`: `_slot_flag()`, `_is_slot_purchased()`, `_mark_item_pur
 
 1. The player presses E at the hub's market stall (`use_station("merchant")`)
 2. `SceneManager.push_scene("shop_ui", {shop_id: "merchant_general"})`
-3. ShopUI loads `data/shops/<shop_id>.tres`
+3. The screen loads `data/shops/<shop_id>.tres`
 4. On close: `SceneManager.pop_scene()` → back to the hub
 
 **NPC dialogue:**
@@ -126,7 +118,7 @@ A dungeon-exclusive shop in NPC rooms that reference `dungeon_merchant`.
 
 **Entry flow:** the player interacts with the NPC room → the NPC panel lists
 NPCs → selects the merchant → `dungeon_world.gd` reads `npc_data.shop_id` and
-calls `SceneManager.push_scene("shop.tscn", {shop_id: "travelling_merchant"})`.
+calls `SceneManager.push_scene("shop_ui.tscn", {shop_id: "travelling_merchant"})`.
 Returning from the shop re-enables dungeon player input.
 
 ## Related pages
@@ -136,3 +128,7 @@ Returning from the shop re-enables dungeon player input.
 - [Loot & Economy](loot-and-economy.md) — gold sinks and sources
 - [Inventory & Grid System](inventory-and-grid-system.md) — drag-and-drop on grids
 - [Scene Management & UI](scene-management-and-ui.md) — the `replace_scene` pattern
+
+### Changelog
+
+- **2026-12-23** — The stall replaces the merchant grid and the sold panel; a double click buys or sells; merging at the merchant's asks for the catalyst, as in the inventory.

@@ -34,6 +34,11 @@ static var _sort_ascending: bool = true
 ## No panel of its own: the list lies on the camp (game menu).
 @export var bare: bool = false
 
+## Item -> gold written on its tile (merchant).
+var price_of := Callable()
+## The prices are to pay: what the party cannot afford is written in red.
+var for_sale: bool = false
+
 var _search: String = ""
 ## Slot categories asked by the hero's slots, empty for all.
 var _fitting: Array = []
@@ -76,6 +81,7 @@ func _ready() -> void:
 	_build_buttons()
 	_sync_filter_buttons()
 	_update_sort_button_states()
+	visibility_changed.connect(_on_visibility_changed)
 
 
 func _build_buttons() -> void:
@@ -116,6 +122,11 @@ func show_fitting(categories: Array) -> void:
 	for type in _filter_active:
 		_filter_active[type] = true
 	_apply_filters()
+
+
+## The list is named elsewhere (counter_panel.gd): the search takes the room.
+func hide_title() -> void:
+	_name_label.visible = false
 
 
 func is_showing_fitting() -> bool:
@@ -192,6 +203,9 @@ func refresh(stash: Array, returnable_indices: Dictionary = {}) -> void:
 		var slot: PanelContainer = StashSlotScene.instantiate()
 		_item_list.add_child(slot)
 		slot.setup(item, original_index, is_returnable)
+		if price_of.is_valid():
+			var price: int = price_of.call(item)
+			slot.show_price(price, not for_sale or price <= GameManager.gold)
 		slot.clicked.connect(_on_slot_clicked.bind(item))
 		if item_double_clicked.has_connections():
 			slot.double_clicked.connect(func(at: int) -> void: item_double_clicked.emit(item, at))
@@ -242,10 +256,12 @@ func highlight_drop_target(highlighted: bool) -> void:
 
 
 func is_mouse_over() -> bool:
-	return get_global_rect().has_point(get_global_mouse_position())
+	return is_visible_in_tree() and get_global_rect().has_point(get_global_mouse_position())
 
 
 func get_item_at_global_pos(pos: Vector2) -> Dictionary:
+	if not $VBox/ScrollContainer.get_global_rect().has_point(pos):  # scrolled out of sight
+		return {}
 	for slot in _slots:
 		if slot.get_global_rect().has_point(pos):
 			return {"item": slot.item_data, "index": slot.index}
@@ -298,6 +314,13 @@ func _on_sort_pressed(key: SortKey) -> void:
 		_sort_ascending = true
 	_update_sort_button_states()
 	refresh(_cached_stash, _cached_returnable)
+
+
+## The order is shared by every list: one that comes back takes the current one.
+func _on_visibility_changed() -> void:
+	if is_visible_in_tree():
+		_update_sort_button_states()
+		refresh(_cached_stash, _cached_returnable)
 
 
 func _update_sort_button_states() -> void:
@@ -412,21 +435,3 @@ func clear_upgradeable_highlights() -> void:
 		var slot: PanelContainer = _slots[i]
 		if slot.has_method("set_upgradeable_highlight"):
 			slot.set_upgradeable_highlight(false)
-
-
-func highlight_matching_ingredient(ingredient: CraftingIngredient) -> void:
-	## Highlights stash items that match a crafting ingredient (cyan tint).
-	if not ingredient:
-		clear_ingredient_highlights()
-		return
-	for slot in _slots:
-		if slot.has_method("set_ingredient_highlight"):
-			var matches: bool = CraftingSystem.item_matches(slot.item_data, ingredient)
-			slot.set_ingredient_highlight(matches)
-
-
-func clear_ingredient_highlights() -> void:
-	## Clears all ingredient highlights from stash slots.
-	for slot in _slots:
-		if slot.has_method("set_ingredient_highlight"):
-			slot.set_ingredient_highlight(false)

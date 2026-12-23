@@ -4,7 +4,8 @@ extends RefCounted
 ## No Node dependencies, no signals, no visual logic.
 
 enum State { IDLE, DRAGGING }
-enum Source { NONE, GRID, STASH }
+## COUNTER: the merchant's stall (scenes/inventory/counter/shop_panel.gd).
+enum Source { NONE, GRID, STASH, COUNTER }
 
 var state: State = State.IDLE
 var source: Source = Source.NONE
@@ -13,7 +14,7 @@ var rotation: int = 0
 var source_pos: Vector2i = Vector2i.ZERO
 var source_rotation: int = 0
 var source_placed: GridInventory.PlacedItem = null
-var source_stash_index: int = -1
+var source_stash_index: int = -1  ## or its index on the counter
 var started_frame: int = 0
 var last_preview_grid_pos: Vector2i = Vector2i(-999, -999)
 
@@ -46,6 +47,17 @@ func start_from_stash(stash_item: ItemData, index: int, frame: int) -> void:
 	source_stash_index = index
 	started_frame = frame
 	last_preview_grid_pos = Vector2i(-999, -999)
+
+
+func start_from_counter(good: ItemData, index: int, frame: int) -> void:
+	start_from_stash(good, index, frame)
+	source = Source.COUNTER
+
+
+## What was on the counter is now the party's: it falls back to the end of the stash.
+func own(stash_size: int) -> void:
+	source = Source.STASH
+	source_stash_index = stash_size
 
 
 func reset() -> void:

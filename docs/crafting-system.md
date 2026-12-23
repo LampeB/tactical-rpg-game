@@ -15,8 +15,10 @@ NPC's dialogue.
 - `scripts/resources/crafting_recipe_data.gd`
 - `scripts/resources/crafting_station_data.gd`
 - `scripts/resources/crafting_ingredient.gd`
-- `scripts/utils/crafting_system.gd` — validation logic
-- `scenes/crafting/crafting_ui.gd` — crafting interface
+- `scripts/utils/crafting_system.gd` — which items a recipe takes, and taking them
+- `scenes/crafting/crafting_ui.gd` — the screen (`CounterScreen`)
+- `scenes/inventory/counter/forge_panel.gd` — its page: the inventory with the workbench
+- `scenes/crafting/forge_bench.gd` — the workbench: recipes, ingredients, action
 
 ## Data resources
 
@@ -67,38 +69,32 @@ matching uses ID prefixes, so `"iron_sword"` matches family `"iron_sword"` and
 ## Blueprint system
 
 1. **Blueprint item**: `item_type = BLUEPRINT`, `id` must equal the recipe's `unlock_flag`
-2. Blueprints appear in the stash with a **"Learn"** button
-3. "Learn" calls `GameManager.set_flag(item.id, true)` → recipe unlocked, blueprint consumed
+2. A right click on a blueprint, in the stash or a backpack, learns it (`ItemUse`)
+3. That calls `GameManager.set_flag(item.id, true)` → recipe unlocked, blueprint consumed
 4. `ItemDatabase` scans `data/items/blueprints/` for blueprint items
 
-## Crafting UI layout
+## The screen
 
-3-column layout with an embedded tooltip (no floating CanvasLayer):
+The inventory page with the **Workbench** in place of the stash
+([decision](decisions/2026-12-23-merchant-and-forge.md)); the words above it, or
+Tab, show the stash instead. Known recipes are listed with "ready" or how many
+ingredients are missing. Under them, the ingredients of the selected recipe,
+what it gives, a line that says what is melted and from where (or what is
+missing), and **Forge it**. With nothing under the cursor, the top right tells
+about the item the recipe gives.
 
-```text
-LEFT (Station 1.0)  | CENTER (Player 1.2) | RIGHT (1.0)
-Recipe icon list    | Character tabs      | ItemTooltip (embedded)
-Ingredient slots    | Player grid         | ─────────
-Result + Craft btn  |                     | StashPanel
-Output zone         |                     |
-```
+| Input | Does |
+| --- | --- |
+| Up / Down, or a click | chooses a recipe |
+| Cursor on an ingredient | tells about the item, and lights what fits in the backpack |
+| Click on an ingredient | tries the next item the party has for it |
+| Drag an item on an ingredient | chooses that item |
+| Enter, or "Forge it" | melts the ingredients; the result goes to the stash, even full |
 
-## Crafting workflow
-
-1. Select a recipe from the icon list (✓/✗ badge shows craftability at a glance)
-2. Ingredient slots appear based on the recipe
-3. **Drag** matching items from the player grid/stash **into** each slot — or click **Auto-fill** to pull the lowest-rarity matching items
-4. **Hover** an empty ingredient slot to highlight matching items in the grid (cyan) and stash
-5. The Craft button enables when all ingredients are present
-6. Click **Craft** → items consumed, the result appears in the output zone
-7. **Drag** the result from the output zone **into** the player inventory
-
-**Auto-fill search order**: current character grid → other characters' grids
-→ stash. Prefers the lowest rarity that satisfies the requirement.
-
-**Slot origins tracking**: `_slot_origins` remembers where each ingredient
-came from (grid position + rotation, or stash index) so items can be returned
-when switching recipes.
+**Which items are melted** (`CraftingSystem.pick_ingredients()`): the stash before
+what is worn, then the hero shown, then the others; in each, the lowest rarity
+first. Nothing moves before "Forge it": leaving, or changing recipe, has nothing
+to give back.
 
 ## Entry flows
 
@@ -106,7 +102,7 @@ when switching recipes.
 
 1. The player presses E at the hub's forge (`use_station("blacksmith")`)
 2. `SceneManager.push_scene("crafting_ui", {station_id: "blacksmith"})`
-3. CraftingUI loads `data/crafting/<station_id>.tres`
+3. The screen loads `data/crafting/<station_id>.tres`
 4. On close: `SceneManager.pop_scene()` → back to the hub
 
 **NPC dialogue:**
@@ -122,3 +118,7 @@ when switching recipes.
 - [Items & Equipment](items-and-equipment.md) — blueprints, ingredients, crafted results
 - [Loot & Economy](loot-and-economy.md) — crafted item values
 - [Inventory & Grid System](inventory-and-grid-system.md) — drag-and-drop in the crafting UI
+
+### Changelog
+
+- **2026-12-23** — The workbench: ingredients are chosen on their own and stay in place until forged; the stash goes first, before the backpacks; the result goes to the stash.

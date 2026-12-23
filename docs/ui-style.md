@@ -16,7 +16,8 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   spells). Nothing else is orange, except weapons.
 - **Every action answers**: a chosen entry, a landed item or a new hero sends
   sparks (`EmberSparks`) and moves the fire. Nothing lasts more than 0.8 s or
-  stops the player's input. The banner of a new spell stays 2 s to be read.
+  stops the player's input, except the greeting of a merchant or a smith (0.6 s
+  on the way in). The banner of a new spell stays 2 s to be read.
 - **Fonts** (`CampKit`): Almendra for names and titles, Newsreader for reading and
   for every number (Almendra's digits look Roman), Texturina for small choices.
 - **The main action** of a screen is one `BrushAction`: `offer(word, enabled)`.
@@ -93,12 +94,14 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 | Esc menu, inventory, spells | camp |
 | Stats, quests, options | inside the camp, old content |
 | Departure table | camp |
-| Shop, forge, loot | theme and colours; layout to redo |
+| Merchant, forge | the camp, with their counter behind the fire |
+| Loot | theme and colours; layout to redo |
 | Settings, saves, dialogue, squad, passives, main menu | theme and colours; layout to redo |
 | Combat and dungeon HUD | theme only; to redo |
 
 ## Changelog
 
+- **2026-12-23** — Merchant and forge: `CounterScreen`, `CampToast`, prices on the item tiles.
 - **2026-12-23** — Departure table, `BrushAction`, equipment slots; `ScreenFrame`, `ModelView` and `KbdChip` deleted.
 - **2026-12-23** — Spells page, recipe tiles, new spell banner.
 - **2026-12-23** — The camp: Esc menu and inventory.
