@@ -70,7 +70,6 @@ class PlacedItem:
 | `get_item_at(cell)` | PlacedItem | Fast lookup via `_cell_map` |
 | `get_placement_failure_reason()` | String | Human-readable error |
 | `get_blocking_items(item, pos, rot)` | Array | Unique PlacedItems blocking placement; empty if any cell is out of bounds |
-| `can_place_ignoring(item, pos, rot, ignored)` | bool | Validates placement as if `ignored` were absent (for swap checks) |
 
 ### Placement validation
 

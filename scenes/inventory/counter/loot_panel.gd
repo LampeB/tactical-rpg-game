@@ -12,6 +12,7 @@ const _ACTION_SIZE := 42
 var _haul: LootHaul = null
 var _action := BrushAction.new(_ACTION_ROOM)
 var _held_stays: bool = false  ## the item in hand was marked to be left
+var _gone: bool = false
 
 
 func _ready() -> void:
@@ -148,8 +149,10 @@ func _put_back_on_counter() -> void:
 # ---------------------------------------------------------------------------
 
 ## Sends what is kept to the stash and goes. A stash too full stops the party:
-## the player chooses what stays.
+## the player chooses what stays. Only once: the page stays up while it fades.
 func depart() -> void:
+	if _gone:
+		return
 	if _drag.is_dragging():
 		_cancel_drag()
 	var kept: int = _haul.count_kept()
@@ -159,12 +162,14 @@ func depart() -> void:
 		EventBus.show_message.emit("The stash is full: right click %d to leave here" % over)
 		AudioManager.play_sfx("error_invalid")
 		return
+	_gone = true
 	if kept > 0:
 		EventBus.stash_changed.emit()
 	departed.emit()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if is_visible_in_tree() and not _drag.is_dragging() and event.is_action_pressed("ui_accept"):
+	if is_visible_in_tree() and not _drag.is_dragging() and event.is_pressed() \
+			and not event.is_echo() and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		depart()
 		get_viewport().set_input_as_handled()

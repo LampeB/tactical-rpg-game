@@ -358,17 +358,6 @@ func clear_hover_feedback() -> void:
 	_last_purchasable_cell = Vector2i(-1, -1)
 
 
-## Legacy methods — delegate to new system for backward compatibility
-func highlight_modifier_connections(placed: GridInventory.PlacedItem) -> void:
-	show_hover_feedback(placed)
-
-func clear_highlights() -> void:
-	clear_hover_feedback()
-
-func clear_item_highlights() -> void:
-	clear_hover_feedback()
-
-
 # ---------------------------------------------------------------------------
 # Upgrade & Ingredient Highlights
 # ---------------------------------------------------------------------------

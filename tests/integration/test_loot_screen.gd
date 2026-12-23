@@ -54,11 +54,11 @@ func _take(id: String) -> ItemData:
 	return item
 
 
-func _press(action: String) -> void:
-	var event := InputEventAction.new()
-	event.action = action
+func _press(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
 	event.pressed = true
-	_page._unhandled_key_input(event)
+	get_viewport().push_input(event)
 
 
 func test_the_screen_tells_what_was_won() -> void:
@@ -68,9 +68,28 @@ func test_the_screen_tells_what_was_won() -> void:
 
 
 func test_what_is_left_untouched_goes_to_the_stash_on_leaving() -> void:
-	_press("ui_accept")
+	await wait_seconds(0.8)  # the greeting
+	_press(KEY_ENTER)
 	assert_eq(_stash().size(), 4)
 	assert_signal_emitted(_page, "departed")
+
+
+func test_the_party_goes_only_once() -> void:
+	await wait_seconds(0.8)
+	watch_signals(EventBus)
+	_press(KEY_ENTER)
+	_press(KEY_ENTER)
+	_page.depart()
+	assert_signal_emit_count(_page, "departed", 1)
+	assert_signal_emit_count(EventBus, "loot_screen_closed", 1)
+
+
+func test_enter_in_the_search_and_space_do_not_leave() -> void:
+	await wait_seconds(0.8)
+	_press(KEY_SPACE)
+	_page._focus_search()
+	_press(KEY_ENTER)
+	assert_signal_not_emitted(_page, "departed")
 
 
 func test_a_right_click_leaves_an_item_and_takes_it_again() -> void:

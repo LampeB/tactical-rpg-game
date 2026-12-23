@@ -95,7 +95,6 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 | Stats, quests, options | inside the camp, old content |
 | Departure table | camp |
 | Merchant, forge, loot | the camp, with their counter or the open chest behind the fire |
-| Loot | theme and colours; layout to redo |
 | Settings, saves, dialogue, squad, passives, main menu | theme and colours; layout to redo |
 | Combat and dungeon HUD | theme only; to redo |
 
