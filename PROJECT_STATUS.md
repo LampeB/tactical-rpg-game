@@ -61,8 +61,7 @@ started on 2026-12-21 with the mission loop.
 - [ ] Dead code: `DayNightCycle` autoload, dead EventBus
       signals, old test files.
 - [ ] Debug buttons behind a build flag.
-- [ ] Known bugs: stop at the first uncleared combat room, combat log `[INIT]` /
-      `[TURN]` / `[STATUS]` lines, missing `data/chests/`.
+- [ ] Known bugs: stop at the first uncleared combat room, missing `data/chests/`.
 - [ ] Out-of-scope Notion tasks set to Canceled.
 - [ ] Music in OGG, Git LFS, one history rewrite (needs Thomas's go at that
       moment). LFS also takes `assets/voxelgen/**/*.glb`.
@@ -104,7 +103,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 772 tests, all passing (2026-12-23).
+- GUT: the runner reports 778 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 

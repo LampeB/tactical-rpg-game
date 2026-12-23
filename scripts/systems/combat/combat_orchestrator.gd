@@ -123,6 +123,9 @@ var _pending_target_type:  int       = -1
 var _pending_item:         ItemData  = null
 var _pending_weapon:       ItemData  = null
 var _aimed:                CombatEntity = null  ## under the cursor, or reached with the arrows
+## The arrows hold the aim until the mouse moves: aiming moves the camera, which makes
+## the models slide under a cursor at rest.
+var _is_aiming_with_keys:  bool = false
 
 var _log_lines: Array[String] = []
 
@@ -198,7 +201,7 @@ func _connect_hud() -> void:
 	menu.submenu_unhovered.connect(_on_submenu_unhovered)
 	hud.turn_strip.entity_hovered.connect(_on_entity_bar_mouse_entered)
 	hud.turn_strip.entity_unhovered.connect(_on_entity_bar_mouse_exited)
-	hud.announce(_encounter_data.display_name, FighterTile.ENEMY_COLOR, ENCOUNTER_NAME_TIME)
+	hud.announce(_encounter_data.display_name, DesignTokens.ENEMY, ENCOUNTER_NAME_TIME)
 
 
 # =============================================================
@@ -206,6 +209,9 @@ func _connect_hud() -> void:
 # =============================================================
 
 func _input(event: InputEvent) -> void:
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	if motion and motion.relative != Vector2.ZERO:
+		_is_aiming_with_keys = false
 	if _state == BattleState.INIT or _state == BattleState.ANIMATING:
 		return
 	var is_back: bool = (
@@ -228,7 +234,7 @@ func _input(event: InputEvent) -> void:
 ## The arrows go from one valid target to the next, Enter strikes the aimed one.
 func _aim_with_keys(event: InputEvent) -> bool:
 	if event.is_action_pressed("ui_accept"):
-		if _aimed:
+		if _aimed and not _get_targets_for_hover(_aimed).is_empty():
 			_on_sprite_clicked(_aimed)
 		else:
 			_aim_next(1)
@@ -249,8 +255,9 @@ func _aim_next(step: int) -> void:
 	var index: int = targets.find(_aimed)
 	index = posmod(index + step, targets.size()) if index >= 0 else 0
 	if _aimed:
-		_on_entity_bar_mouse_exited(_aimed)
-	_on_entity_bar_mouse_entered(targets[index])
+		_leave_entity(_aimed)
+	_point_at_entity(targets[index])
+	_is_aiming_with_keys = true
 
 
 ## Every fighter the pending action can be aimed at; only one when it reaches them all.
@@ -583,7 +590,7 @@ func _on_category_unhovered(action_type: int) -> void:
 
 
 func _on_menu_returned_to_root() -> void:
-	# The Back button stays visible during target selection: leave it cleanly
+	# Emitted by a menu that is still open while a target is chosen: leave it cleanly
 	if _state == BattleState.TARGET_SELECT:
 		_exit_target_selection()
 	if _state != BattleState.PLAYER_ACTION:
@@ -725,6 +732,13 @@ func _enter_target_selection() -> void:
 		hud.menu.show_selection_info(_describe_pending_action())
 
 
+func _drop_aim() -> void:
+	_is_aiming_with_keys = false
+	if _aimed:
+		_highlight_entity_all(_aimed, false)
+		_aimed = null
+
+
 func _describe_pending_action() -> String:
 	if _pending_item:
 		return _pending_item.display_name
@@ -734,9 +748,7 @@ func _describe_pending_action() -> String:
 
 
 func _exit_target_selection() -> void:
-	if _aimed:
-		_highlight_entity_all(_aimed, false)
-		_aimed = null
+	_drop_aim()
 	_clear_target_highlights()
 	_clear_pending_action()
 	_state = BattleState.PLAYER_ACTION
@@ -777,6 +789,16 @@ func _on_sprite_clicked(entity: CombatEntity) -> void:
 
 
 func _on_entity_bar_mouse_entered(entity: CombatEntity) -> void:
+	if not _is_aiming_with_keys:
+		_point_at_entity(entity)
+
+
+func _on_entity_bar_mouse_exited(entity: CombatEntity) -> void:
+	if not _is_aiming_with_keys:
+		_leave_entity(entity)
+
+
+func _point_at_entity(entity: CombatEntity) -> void:
 	if _aimed and _aimed != entity:  # reached with the arrows: the cursor takes over
 		_highlight_entity_all(_aimed, false)
 	_highlight_entity_all(entity, true)
@@ -788,8 +810,10 @@ func _on_entity_bar_mouse_entered(entity: CombatEntity) -> void:
 			target_hovered.emit(hovered[0])
 
 
-func _on_entity_bar_mouse_exited(_entity: CombatEntity) -> void:
-	_highlight_entity_all(_entity, false)
+func _leave_entity(entity: CombatEntity) -> void:
+	if _state == BattleState.TARGET_SELECT and _aimed and _aimed != entity:
+		return  # the aim is already on another one
+	_highlight_entity_all(entity, false)
 	if _state == BattleState.TARGET_SELECT:
 		_aimed = null
 		_clear_target_highlights()
@@ -872,9 +896,7 @@ func _set_entity_highlight(entity: CombatEntity, highlight_type: FighterPlate.Hi
 # =============================================================
 
 func _execute_player_action(targets: Array) -> void:
-	if _aimed:
-		_highlight_entity_all(_aimed, false)
-		_aimed = null
+	_drop_aim()
 	_clear_target_highlights()
 	if hud:
 		hud.menu.hide_menu()

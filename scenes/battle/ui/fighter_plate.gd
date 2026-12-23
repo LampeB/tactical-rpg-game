@@ -19,12 +19,6 @@ const _NUMBER_WIDTH := 56.0
 const _RISE := 16.0  ## how far the plate of who plays comes up
 const _LOW_HEALTH := 0.3
 const _DEAD_ALPHA := 0.4
-const _STATUS_COLORS := {
-	Enums.StatusEffectType.BURN: Color("d9481a"),
-	Enums.StatusEffectType.POISONED: Color("3f8f35"),
-	Enums.StatusEffectType.CHILLED: Color("2f6fc4"),
-	Enums.StatusEffectType.SHOCKED: Color("a8851a"),
-}
 
 var _entity: CombatEntity
 var _body := Control.new()  ## everything drawn: it moves, the plate does not
@@ -74,7 +68,8 @@ func setup(entity: CombatEntity, face: Texture2D) -> void:
 func refresh() -> void:
 	if _entity == null:
 		return
-	_hp.show_value(_entity.current_hp, _entity.max_hp, _shown_hp < 0)
+	var is_first: bool = _shown_hp < 0
+	_hp.show_value(_entity.current_hp, _entity.max_hp, is_first)
 	_hp_text.text = str(_entity.current_hp)
 	var is_low: bool = _entity.current_hp <= _entity.max_hp * _LOW_HEALTH
 	_hp.color = DesignTokens.FLAME if is_low else DesignTokens.MOSS
@@ -82,7 +77,7 @@ func refresh() -> void:
 		_shake()
 	_shown_hp = _entity.current_hp
 	if _mp:
-		_mp.show_value(_entity.current_mp, _entity.max_mp)
+		_mp.show_value(_entity.current_mp, _entity.max_mp, is_first)
 		_mp_text.text = str(_entity.current_mp)
 	_body.modulate.a = _DEAD_ALPHA if _entity.is_dead else 1.0
 	_refresh_marks()
@@ -164,7 +159,7 @@ func _refresh_marks() -> void:
 		if effect.duration_turns > 0:
 			var title: String = Enums.get_status_effect_name(effect.effect_type)
 			_add_mark("%s %d" % [title, effect.duration_turns],
-				_STATUS_COLORS.get(effect.effect_type, DesignTokens.CELL_INVALID), title)
+				DesignTokens.STATUS_COLORS.get(effect.effect_type, DesignTokens.CELL_INVALID), title)
 
 
 func _is_good(data: StatusEffectData) -> bool:

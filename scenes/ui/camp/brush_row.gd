@@ -57,11 +57,6 @@ func fill(text: String, note: String, variant: int, dim: bool = false) -> void:
 	_words.modulate.a = _resting_alpha
 
 
-## Colour of the stroke; the flame unless a hero has theirs.
-func tint(color: Color) -> void:
-	_brush.color = color
-
-
 func select(on: bool) -> void:
 	if on:
 		_brush.paint()

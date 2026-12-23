@@ -22,7 +22,8 @@ Option 2.
   and the name of its spell takes its place.
 - Portraits are pictures of the fighters' own 3D models, taken once per fight.
 - Everything can be played with the keyboard: arrows and Enter also choose the target.
-- Fleeing asks for a second press. The log is hidden until L is pressed and leaves out
+- Defend no longer asks for a confirmation: one press ends the turn. Fleeing asks for a
+  second press. The log is hidden until L is pressed and leaves out
   the technical notes, which stay in the log file.
 - The rules of the fight and the combat camera do not change.
 

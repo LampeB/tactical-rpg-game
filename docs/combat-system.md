@@ -330,6 +330,7 @@ orchestrator (`hud`), which works without one in the tests.
 
 **Keys.** Arrows and Enter choose an action, then a line, then the target: the first
 arrow (or Enter) aims at the first valid target, Enter strikes the one that is aimed at.
+The arrows hold the aim until the mouse moves.
 Esc or a right click goes back. The mouse does the same with one click.
 
 ## Battle animations

@@ -2,7 +2,6 @@ class_name FighterTile
 extends Control
 ## Portrait of a fighter on a cut-corner tile of their colour.
 
-const ENEMY_COLOR := Color("5e1c1c")
 const _RIM := 3.0
 
 var entity: CombatEntity
@@ -26,7 +25,7 @@ func _init(fighter: CombatEntity, face: Texture2D, side: float) -> void:
 static func color_of(fighter: CombatEntity) -> Color:
 	if fighter.is_player and fighter.character_data:
 		return DesignTokens.hero_accent(fighter.character_data.id)
-	return ENEMY_COLOR
+	return DesignTokens.ENEMY
 
 
 func _draw() -> void:

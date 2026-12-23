@@ -24,14 +24,15 @@ const _WORD_ROOM := Vector2(330, 64)
 const _WORD_SIZE := 52
 const _WORD_STEP := 62.0
 const _WORD_LEAN := 13.0  ## each word starts a little further right than the one above
-const _LINE_ROOM := Vector2(470, 50)
+const _LINE_ROOM := Vector2(510, 50)
 const _LINE_SIZE := 34
 const _LINES_SHOWN := 7
+const _SHEET := Vector2(1920, 1080)  ## laid out for this, in the bottom left corner
 const _LEFT := 74.0
 const _BOTTOM := 66.0
 const _NAME_HEIGHT := 78.0
 const _NOTE_HEIGHT := 46.0  ## under the name of what is aimed
-const _PARTY_HEIGHT := 280.0  ## the text beside a short list stays over the party
+const _PARTY_HEIGHT := 330.0  ## the text beside a short list stays over the party
 const _DETAIL_WIDTH := 440.0
 const _FLEE_ASK := "Once more to flee"
 const _READING_MSEC := 400  ## a double click has not read the question
@@ -57,6 +58,7 @@ var _selected: int = -1
 var _hovered_action: int = -1
 var _flee_asked_at: int = -1
 
+var _sheet := Control.new()
 var _shade: TextureRect
 var _name_brush := CubeBrush.new()
 var _name: Label = CampKit.title("", 60)
@@ -74,13 +76,17 @@ func _ready() -> void:
 	_shade.anchor_right = 0.55
 	_shade.modulate.a = 0.75
 	add_child(_shade)
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheet.size = _SHEET
+	add_child(_sheet)
+	_sheet.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE)
 	_name_brush.step = 12.0
-	add_child(_name_brush)
-	add_child(_name)
+	_sheet.add_child(_name_brush)
+	_sheet.add_child(_name)
 	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_words)
+	_sheet.add_child(_words)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(_scroll)
+	_sheet.add_child(_scroll)
 	var margin := MarginContainer.new()  # room for the brushes, which overrun their line
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_theme_constant_override("margin_left", 34)
@@ -92,7 +98,7 @@ func _ready() -> void:
 	_detail.size.x = _DETAIL_WIDTH
 	_detail.add_theme_constant_override("outline_size", 8)
 	_detail.add_theme_color_override("font_outline_color", DesignTokens.INK)
-	add_child(_detail)
+	_sheet.add_child(_detail)
 	_hints = CampKit.hints_line()
 	add_child(_hints)
 	visible = false
@@ -131,13 +137,13 @@ func show_selection_info(selected_name: String) -> void:
 	_name.text = selected_name
 	_place_name(_NOTE_HEIGHT)
 	_detail.text = "Choose a target"
-	_detail.position = Vector2(_LEFT, size.y - _BOTTOM - _NOTE_HEIGHT)
+	_detail.position = Vector2(_LEFT, _SHEET.y - _BOTTOM - _NOTE_HEIGHT)
 	_hints.text = "Click or arrows  aim     Enter  strike     Esc  back"
 
 
-## Back to the first list, from a sub-list or from the aim.
+## Back to the first list. The fight itself leaves the aim.
 func go_back() -> void:
-	if _page != Page.LIST and _page != Page.AIM:
+	if _page != Page.LIST:
 		return
 	AudioManager.play_sfx("button_click")
 	_open_root()
@@ -161,7 +167,7 @@ func _open_root() -> void:
 		row.name_room = _WORD_ROOM.x - 40.0
 		row.fill(_WORDS[i][1], "", i, not _is_open(_WORDS[i][0]))
 		row.position = Vector2(_LEFT - 24.0 + i * _WORD_LEAN,
-			size.y - _BOTTOM - (_WORDS.size() - i) * _WORD_STEP)
+			_SHEET.y - _BOTTOM - (_WORDS.size() - i) * _WORD_STEP)
 		row.mouse_exited.connect(_leave_action)
 		_words.add_child(row)
 	_place_name(_WORDS.size() * _WORD_STEP)
@@ -186,7 +192,7 @@ func _open_list(choices: Array[Choice]) -> void:
 	_choices = choices
 	for i in range(choices.size()):
 		var row: BrushRow = _make_row(_LINE_ROOM, _LINE_SIZE, i)
-		row.name_room = 330.0
+		row.name_room = 290.0
 		row.note_size = 26
 		row.fill(choices[i].name, choices[i].note, i, not choices[i].usable)
 		row.mouse_filter = Control.MOUSE_FILTER_PASS  # the wheel scrolls the list
@@ -195,11 +201,11 @@ func _open_list(choices: Array[Choice]) -> void:
 	var height: float = mini(choices.size(), _LINES_SHOWN) * _LINE_ROOM.y
 	_scroll.visible = true
 	_scroll.size = Vector2(_LINE_ROOM.x + 80.0, height)
-	_scroll.position = Vector2(_LEFT - 58.0, size.y - _BOTTOM - height)
+	_scroll.position = Vector2(_LEFT - 58.0, _SHEET.y - _BOTTOM - height)
 	_scroll.scroll_vertical = 0
 	_place_name(height)
 	_detail.position = Vector2(_LEFT + _LINE_ROOM.x + 60.0,
-		minf(size.y - _BOTTOM - height, size.y - _PARTY_HEIGHT))
+		minf(_SHEET.y - _BOTTOM - height, _SHEET.y - _PARTY_HEIGHT))
 	_hints.text = "Arrows  choose     Enter  confirm     Esc  back"
 	_select(0)
 
@@ -228,7 +234,7 @@ func _clear() -> void:
 ## The name stands over a list this high.
 func _place_name(list_height: float) -> void:
 	_name.reset_size()
-	_name.position = Vector2(_LEFT, size.y - _BOTTOM - list_height - _NAME_HEIGHT - 8.0)
+	_name.position = Vector2(_LEFT, _SHEET.y - _BOTTOM - list_height - _NAME_HEIGHT - 8.0)
 	_name_brush.position = _name.position + Vector2(-60, 8)
 	_name_brush.size = Vector2(_name.size.x + 100.0, 60)
 
@@ -340,7 +346,8 @@ func _forget_flee() -> void:
 
 func _list_weapons(weapons: Array) -> Array[Choice]:
 	var choices: Array[Choice] = []
-	for weapon: ItemData in weapons:
+	for i in range(weapons.size()):
+		var weapon: ItemData = weapons[i]
 		var choice := Choice.new()
 		choice.name = weapon.display_name
 		choice.weapon = weapon
@@ -353,7 +360,9 @@ func _list_weapons(weapons: Array) -> Array[Choice]:
 
 func _list_skills() -> Array[Choice]:
 	var choices: Array[Choice] = []
-	for skill: SkillData in _entity.get_available_skills():
+	var skills: Array = _entity.get_available_skills()
+	for i in range(skills.size()):
+		var skill: SkillData = skills[i]
 		var choice := Choice.new()
 		choice.name = skill.display_name
 		choice.skill = skill
@@ -399,6 +408,8 @@ func _list_items() -> Array[Choice]:
 		choices.append(choice)
 	for choice in choices:
 		choice.note = "x%d" % counts[choice.item.id]
+		if choice.skill.heal_amount > 0:  # potions of every rarity have the same name
+			choice.note = "%d HP  %s" % [choice.skill.heal_amount, choice.note]
 	return choices
 
 

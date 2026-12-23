@@ -218,5 +218,5 @@ func _on_combat_finished(result: Dictionary) -> void:
 	else:
 		if _cam_config and _cam_config.defeat:
 			_cam_director.apply_preset(_cam_config.defeat)
-		_hud.queue_free()
-		add_child(DefeatScreen.new())
+		_hud.visible = false  # the models can still be pointed at
+		add_child(DefeatScreen.new(SaveManager.has_any_save()))

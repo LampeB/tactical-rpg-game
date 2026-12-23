@@ -51,6 +51,12 @@ func _press(action: String) -> void:
 	get_viewport().push_input(event)
 
 
+func _move_mouse() -> void:
+	var event := InputEventMouseMotion.new()
+	event.relative = Vector2(3, 0)
+	get_viewport().push_input(event)
+
+
 func _row_names(menu: CommandMenu) -> Array:
 	return menu._choices.map(func(choice: CommandMenu.Choice) -> String: return choice.name)
 
@@ -126,7 +132,7 @@ func test_the_same_potion_is_one_line() -> void:
 	_hud.menu.show_for_entity(_hero, true)
 	_hud.menu._activate(_ITEMS)
 	assert_eq(_row_names(_hud.menu), [potion.display_name])
-	assert_eq(_hud.menu._choices[0].note, "x2")
+	assert_eq(_hud.menu._choices[0].note, "30 HP  x2")
 	_hud.menu._activate(0)
 	assert_eq(_orch._pending_item, potion)
 	assert_eq(_hud.menu._name.text, potion.display_name)
@@ -195,9 +201,47 @@ func test_enter_strikes_only_what_is_aimed() -> void:
 func test_the_cursor_takes_over_from_the_arrows() -> void:
 	_hud.menu._activate(_ATTACK)
 	_press("ui_right")
+	_move_mouse()
 	_orch._on_entity_bar_mouse_entered(_enemies[1])
 	assert_eq(_orch._aimed, _enemies[1])
 	assert_eq(_highlight_of(_enemies[0]), FighterPlate.HighlightType.NONE)
+
+
+func test_leaving_another_fighter_keeps_the_aim() -> void:
+	_hud.menu._activate(_ATTACK)
+	_orch._on_entity_bar_mouse_entered(_enemies[0])
+	_press("ui_right")
+	_move_mouse()
+	_orch._on_entity_bar_mouse_exited(_enemies[0])
+	assert_eq(_orch._aimed, _enemies[1])
+	assert_eq(_highlight_of(_enemies[1]), FighterPlate.HighlightType.PRIMARY)
+
+
+func test_a_model_sliding_under_a_still_cursor_does_not_take_the_aim() -> void:
+	_hud.menu._activate(_ATTACK)
+	_press("ui_right")
+	_orch._on_entity_bar_mouse_entered(_hero)
+	assert_eq(_orch._aimed, _enemies[0])
+	_orch._on_entity_bar_mouse_exited(_enemies[0])
+	assert_eq(_orch._aimed, _enemies[0])
+
+
+func test_enter_on_a_wrong_target_aims_at_a_right_one() -> void:
+	_hud.menu._activate(_ATTACK)
+	_orch._on_entity_bar_mouse_entered(_hero)
+	_press("ui_accept")
+	assert_eq(_orch._aimed, _enemies[0])
+
+
+func test_what_each_action_can_be_aimed_at() -> void:
+	var party: Array = _orch._combat_manager.player_entities
+	party[1].is_dead = true
+	_orch._pending_target_type = Enums.TargetType.SINGLE_ALLY
+	assert_eq(_orch._list_aimable(), party, "a heal raises the fallen")
+	_orch._pending_target_type = Enums.TargetType.SELF
+	assert_eq(_orch._list_aimable(), [_hero])
+	_orch._pending_target_type = Enums.TargetType.ALL_ENEMIES
+	assert_eq(_orch._list_aimable(), [_enemies[0]], "one press reaches them all")
 
 
 func test_leaving_the_aim_puts_the_light_out() -> void:
@@ -263,8 +307,29 @@ func test_l_opens_the_log() -> void:
 
 
 func test_the_defeat_offers_a_save_only_when_there_is_one() -> void:
-	var screen := DefeatScreen.new()
-	add_child_autofree(screen)
-	assert_eq(screen._choices.has(DefeatScreen._LOAD), SaveManager.has_any_save())
-	_press("ui_up")
-	assert_eq(screen._selected, screen._rows.size() - 1)
+	for can_load: bool in [true, false]:
+		var screen := DefeatScreen.new(can_load)
+		add_child(screen)
+		assert_eq(screen._choices.has(DefeatScreen._LOAD), can_load)
+		assert_eq(screen._rows.size(), 3 if can_load else 2)
+		_press("ui_up")
+		assert_eq(screen._selected, screen._rows.size() - 1)
+		screen.free()
+
+
+func test_the_mana_gauge_opens_without_a_loss() -> void:
+	_hero.current_mp = 1
+	var plate := FighterPlate.new()
+	add_child_autofree(plate)
+	plate.setup(_hero, null)
+	assert_eq(plate._mp._ghost, plate._mp._share)
+
+
+func test_the_battle_scene_shows_the_defeat() -> void:
+	var battle: Control = load("res://scenes/battle/battle.tscn").instantiate()
+	add_child_autofree(battle)
+	battle._hud = CombatHud.new()
+	battle.add_child(battle._hud)
+	battle._on_combat_finished({"victory": false})
+	assert_false(battle._hud.visible)
+	assert_eq(battle.get_children().filter(func(node: Node) -> bool: return node is DefeatScreen).size(), 1)

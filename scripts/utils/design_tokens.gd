@@ -53,6 +53,13 @@ const HERO_ACCENTS := {
 	"mage": Color("2f5be0"),
 	"rogue": Color("a3264a"),
 }
+const ENEMY := Color("5e1c1c")          ## Portrait and brush of every enemy
+const STATUS_COLORS := {                ## Ailments put by gems
+	Enums.StatusEffectType.BURN: Color("d9481a"),
+	Enums.StatusEffectType.POISONED: Color("3f8f35"),
+	Enums.StatusEffectType.CHILLED: Color("2f6fc4"),
+	Enums.StatusEffectType.SHOCKED: Color("a8851a"),
+}
 
 # === Inventory grid ===
 const GRID_BACKING := Color("090810db")

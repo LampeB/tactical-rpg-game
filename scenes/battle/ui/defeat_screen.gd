@@ -16,13 +16,13 @@ var _choices: PackedStringArray = [_LOAD, _MENU, _DESKTOP]
 var _selected: int = -1
 
 
-func _init() -> void:
+func _init(can_load: bool) -> void:
 	layer = 20
+	if not can_load:
+		_choices.remove_at(0)
 
 
 func _ready() -> void:
-	if not SaveManager.has_any_save():
-		_choices.remove_at(0)
 	var night := ColorRect.new()  # also stops the clicks meant for the arena
 	night.color = Color(DesignTokens.INK, 0.8)
 	night.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
