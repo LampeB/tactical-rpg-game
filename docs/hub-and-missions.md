@@ -51,9 +51,10 @@ service stall has its keeper standing behind it. Everything is laid out in
   props inside (with collision). The 16 ring houses whose front opens on the
   square have an open doorway and can be entered; the four corner houses
   (their front is against the next house) and the 12 street houses (beyond
-  the blockers) are closed facades. While the leader is inside a house, its `upper` node (upper
-  storey, ceiling, roof, gables) is hidden so the camera sees the room
-  (`_update_houses()`).
+  the blockers) are closed facades. Houses stay whole while the leader is inside (Thomas,
+  2026-12-23: the roof does not vanish): the follow camera comes in to
+  `INDOOR_CAMERA_DISTANCE` (2.5 m) and an open house's ceiling collides, so
+  the camera is pulled in under it and stays in the room (`_update_houses()`).
 - `STATIONS`: one per service, each a VoxelGen asset facing the square (the
   asset's front is +Z, turned by `yaw`) with a collision box. The merchant,
   weaver, doctor and blacksmith have a keeper (`keeper_*`, VoxelGen
@@ -415,3 +416,4 @@ hall.
 - **2026-12-22** — Mission unlock conditions: `required_missions`, `unlock_conditions`; the 3 missions form a chain.
 - **2026-12-22** — The hub is a walkable outdoor village of VoxelGen assets; each service is a station, opened with E ([decision](decisions/2026-12-22-hub-outdoor-village.md)). The mission board is reachable from the hub again.
 - **2026-12-23** — The hub becomes a market square closed by 32 houses (16 can be entered) built from a VoxelGen house kit; streets blocked by carts; a keeper behind each service stall ([decision](decisions/2026-12-22-hub-outdoor-village.md)).
+- **2026-12-23** — Inside a house the roof stays; the camera comes closer (2.5 m) and stays under the ceiling instead (Thomas's editor test). The camera jumps once at the doorway (no smoothing).

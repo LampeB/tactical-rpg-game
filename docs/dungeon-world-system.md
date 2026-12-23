@@ -146,7 +146,7 @@ so BattleSprites spawn where each member stood and walk to their slots.
 | --- | --- |
 | Projection | `PROJECTION_PERSPECTIVE`, fov 75, near 0.05 |
 | Pivot | `PIVOT_HEIGHT = 1.6` above the leader's feet (capsule `CAP_H = 1.8`) |
-| Distance | `DISTANCE = 5.0` behind the pivot, along the view's yaw and pitch |
+| Distance | `DISTANCE = 5.0` behind the pivot, along the view's yaw and pitch; `sync()` takes a shorter `max_distance` (the hub uses 2.5 m inside a house) |
 | Driven by | `scenes/dungeon_world/follow_camera.gd` (`sync()`), called every frame by `_sync_follow_camera()`; the 3D hub uses it too |
 | Parenting | **Sibling** of the player, not a child |
 | Smoothing | None: the leader stays at the same place on screen |
@@ -371,3 +371,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-21** — Mission runs: `mission_id` in the scene data; leaving at the exit after the boss pays the mission rewards.
 - **2026-12-22** — Save and resume: `snapshot_run()` / `{resume_run}`; procedural dungeons keep their generator recipe (template, seed, boss).
 - **2026-12-22** — Third-person navigation: follow camera behind the party leader, pulled in front of walls; party models shown, followers spread sideways.
+- **2026-12-23** — `follow_camera.gd` `sync()` takes an optional `max_distance` (the hub brings the camera to 2.5 m inside a house).
