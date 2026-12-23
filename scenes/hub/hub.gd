@@ -1,6 +1,7 @@
 extends Node3D
-## Walkable 3D hub (decision 2026-12-21-3d-hub-in-alpha): an outdoor village
-## (Thomas, 2026-12-22) built from VoxelGen assets (assets/voxelgen/village/),
+## Walkable 3D hub (decision 2026-12-21-3d-hub-in-alpha): a town's market
+## square (Thomas, 2026-12-22 and 2026-12-23) closed by walk-in houses, built
+## from VoxelGen assets (assets/voxelgen/village/),
 ## walked in third person like the dungeon (same player body and follow
 ## camera). Each service is a station on the square: walk up to it and press
 ## E. Esc opens the game menu (party, inventory, save, load, settings, quit).
@@ -92,6 +93,8 @@ var _body: StaticBody3D = null
 var _scenes: Dictionary = {}
 ## Built houses (HouseBuilder.build results), see _update_houses().
 var _houses: Array[Dictionary] = []
+## True while the leader is inside a house (set by _update_houses()).
+var _in_house: bool = false
 var _game_menu: CanvasLayer = null
 var _prompt: Label = null
 var _gold_label: Label = null
@@ -158,7 +161,8 @@ func _process(_delta: float) -> void:
 	# so this only runs once play has resumed.
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_near_station = nearest_station(_player.global_position)
+	# no station through a wall: none is offered from inside a house
+	_near_station = "" if _in_house else nearest_station(_player.global_position)
 	if _prompt:
 		_prompt.visible = not _near_station.is_empty()
 		if _prompt.visible and _prompt.get_meta("station", "") != _near_station:
@@ -305,6 +309,7 @@ static func keeper_position(st: Dictionary) -> Vector3:
 static func house_specs() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ring_c: float = PLAZA_HALF + RING_DEPTH / 2.0
+	var depth: int = _HouseBuilder.DEPTH_CELLS
 	# widths in cells along each half side: 16 m on N/S (corners included), 10 m on W/E
 	var long_side: Array = [[-15.0, 3], [-10.0, 2], [-5.0, 3], [5.0, 3], [10.0, 2], [15.0, 3]]
 	var short_side: Array = [[-9.0, 3], [-4.0, 2], [4.0, 2], [9.0, 3]]
@@ -312,13 +317,13 @@ static func house_specs() -> Array[Dictionary]:
 	for e in long_side:
 		var floors: int = 1 + (n % 3 + 1) % 2
 		var door: bool = absf(e[0]) < PLAZA_HALF
-		out.append(_spec(Vector3(e[0], 0.0, -ring_c), 0.0, Vector2i(e[1], 3), floors, n, door))
-		out.append(_spec(Vector3(-e[0], 0.0, ring_c), PI, Vector2i(e[1], 3), 3 - floors, n + 1, door))
+		out.append(_spec(Vector3(e[0], 0.0, -ring_c), 0.0, Vector2i(e[1], depth), floors, n, door))
+		out.append(_spec(Vector3(-e[0], 0.0, ring_c), PI, Vector2i(e[1], depth), 3 - floors, n + 1, door))
 		n += 2
 	for e in short_side:
 		var floors: int = 1 + n % 2
-		out.append(_spec(Vector3(-ring_c, 0.0, -e[0]), PI / 2.0, Vector2i(e[1], 3), floors, n, true))
-		out.append(_spec(Vector3(ring_c, 0.0, e[0]), -PI / 2.0, Vector2i(e[1], 3), 3 - floors, n + 1, true))
+		out.append(_spec(Vector3(-ring_c, 0.0, -e[0]), PI / 2.0, Vector2i(e[1], depth), floors, n, true))
+		out.append(_spec(Vector3(ring_c, 0.0, e[0]), -PI / 2.0, Vector2i(e[1], depth), 3 - floors, n + 1, true))
 		n += 2
 	# streets: flanking houses face the street, the end house faces the square
 	var flank_c: float = PLAZA_HALF + RING_DEPTH + 4.0
@@ -327,9 +332,9 @@ static func house_specs() -> Array[Dictionary]:
 		var yaw: float = k * PI / 2.0
 		var rot := Basis(Vector3.UP, yaw)
 		# in this street's frame the street runs towards -Z, the square is +Z
-		out.append(_spec(rot * Vector3(-5.0, 0.0, -flank_c), yaw + PI / 2.0, Vector2i(4, 3), 2, n, false))
-		out.append(_spec(rot * Vector3(5.0, 0.0, -flank_c), yaw - PI / 2.0, Vector2i(4, 3), 1 + k % 2, n + 1, false))
-		out.append(_spec(rot * Vector3(0.0, 0.0, -end_c), yaw, Vector2i(4, 3), 2, n + 2, false))
+		out.append(_spec(rot * Vector3(-5.0, 0.0, -flank_c), yaw + PI / 2.0, Vector2i(4, depth), 2, n, false))
+		out.append(_spec(rot * Vector3(5.0, 0.0, -flank_c), yaw - PI / 2.0, Vector2i(4, depth), 1 + k % 2, n + 1, false))
+		out.append(_spec(rot * Vector3(0.0, 0.0, -end_c), yaw, Vector2i(4, depth), 2, n + 2, false))
 		n += 3
 	return out
 
@@ -344,10 +349,13 @@ static func _spec(pos: Vector3, yaw: float, cells: Vector2i, floors: int, house_
 ## follow camera sees the room from above.
 func _update_houses() -> void:
 	var at: Vector3 = _player.global_position
+	_in_house = false
 	for i in range(_houses.size()):
 		var h: Dictionary = _houses[i]
 		var up: Node3D = h["upper"]
-		up.visible = not _HouseBuilder.inside(h, at)
+		var inside: bool = _HouseBuilder.inside(h, at)
+		up.visible = not inside
+		_in_house = _in_house or inside
 
 
 ## Ground tiles (one MultiMesh per kind) over one flat collision slab:
