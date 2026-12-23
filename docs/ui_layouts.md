@@ -6,45 +6,6 @@ Reference wireframes for every screen. Edit this file to communicate layout chan
 
 ---
 
-## 1. Character Stats
-
-3-column layout. Right panel top slot toggles between passives list and embedded tooltip on hover.
-
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│ [< Back]           Character              Gold: 181                  │
-├──────────────────────────────────────────────────────────────────────┤
-│ [Kael] [Lyra] [Vex]                        (character tabs)          │
-├──────────────────┬─────────────────────┬─────────────────────────────┤
-│  LEFT (1.0)      │  CENTER (1.2)       │  RIGHT (1.0)                │
-│                  │                     │                             │
-│  Kael            │  "Inventory"        │  ┌─ TopSlot ──────────────┐ │
-│  Warrior Lv.5    │                     │  │ Unlocked Passives      │ │
-│  description...  │  ┌───────────────┐  │  │ ─────────────────      │ │
-│                  │  │               │  │  │ +2 STR                 │ │
-│  HP: 90/90 ████  │  │  Grid Panel   │  │  │ +5% Crit               │ │
-│  MP: 26/30 ███░  │  │  (inventory)  │  │  │ ...                    │ │
-│                  │  │               │  │  │                        │ │
-│  ───────────     │  │               │  │  │ (OR: Item Tooltip      │ │
-│  Skills          │  └───────────────┘  │  │  when hovering)        │ │
-│  - Slash         │                     │  └────────────────────────┘ │
-│  - Shield Bash   │                     │  ─────────────────────────  │
-│  ───────────     │                     │  ┌─ Stash ────────────────┐ │
-│  STR: 12         │                     │  │ Stash (3/100)          │ │
-│  DEX: 8          │                     │  │ [Tools][Gear][Gems]    │ │
-│  INT: 5          │                     │  │ [Sort: Name|Type|Rar]  │ │
-│  ...             │                     │  │ item list...           │ │
-│                  │                     │  └────────────────────────┘ │
-│  [Advanced Stats]│                     │                             │
-└──────────────────┴─────────────────────┴─────────────────────────────┘
-```
-
-**Scene**: `scenes/character_stats/character_stats.tscn`
-**Components**: character_tabs, grid_panel, item_tooltip (embedded), stash_panel, drag_preview
-
-
----
-
 ## 2. Loot Screen
 
 3-column layout. Right panel has always-visible embedded tooltip (empty state placeholder when nothing hovered) + stash.
@@ -394,27 +355,25 @@ Centered button stack.
 
 ## 12. Game Menu (Esc)
 
-`ScreenFrame` over the live scene ([ui-style.md](ui-style.md)). The hero cards
-stay in the Inventory and Skills tabs. "All stats" replaces the middle and right
-columns with the full sheet and the summary with "Back to the inventory".
+The camp fills the screen; a page lies over it. Inventory page:
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ Party  [Inventory][Skills][Passives][Quests][Glossary][Options]  181 │
-├────────────────┬───────────────────────────────┬─────────────────────┤
-│ [Kael  HP MP]  │ Kael's backpack       6 items │ Item details        │
-│ [Lyra  HP MP]  │      element points           │ (hovered item)      │
-│ [Vex   HP MP]  │                               ├─────────────────────┤
-│ Stats          │          Grid Panel           │ Stash (23/100)      │
-│ Equipment      │          (inventory)          │ filters, sort       │
-│ [All stats]    │                               │ items               │
-├────────────────┴───────────────────────────────┴─────────────────────┤
-│ Drag  Move an item   Right click  Rotate it   Esc  Back to the game  │
+│ Q  Kael  Lyra  Vex  E                              Item under the    │
+│                                                    cursor            │
+│   (hero, 3D)            ┌─────────────────┐                          │
+│                         │                 │                          │
+│                         │    backpack     │        Stash 23/100 Find │
+│ KAEL                    │                 │        filters           │
+│ Worn Satchel, 20 cells  │                 │        sort              │
+│ HP ▬▬▬  MP ▬▬▬          └─────────────────┘        items             │
+│ main stats                                                           │
+│ key hints                                                   100 gold │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
 **Scene**: `scenes/menus/game_menu.tscn`, `scenes/inventory/inventory_panel.tscn`
-**Components**: screen_frame, character_tabs, hero_summary, grid_panel, item_tooltip (embedded), stash_panel, drag_preview
+**Components**: camp_stage, camp_home, hero_tabs, hero_plate, grid_panel, item_tooltip (bare), stash_panel (bare), drag_preview
 
 
 ---
@@ -482,35 +441,6 @@ Centered modal with keybind list.
 
 **Scene**: `scenes/settings/settings_menu.tscn`
 **Components**: none
-
-
----
-
-## 15. Character Hub
-
-Tab-switching container. Loads Stats or Skills view dynamically.
-
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│ [< Back]           Character              Gold: 0                    │
-├──────────────────────────────────────────────────────────────────────┤
-│ [Kael] [Lyra] [Vex]                                                  │
-├──────────────────────────────────────────────────────────────────────┤
-│ [Stats]  [Skills]                                                    │
-├──────────────────────────────────────────────────────────────────────┤
-│                                                                      │
-│              (ViewContainer — loads CharacterStats                   │
-│               or SkillsView based on selected tab)                   │
-│                                                                      │
-│                                                                      │
-│                                                                      │
-│                                                                      │
-│                                                                      │
-└──────────────────────────────────────────────────────────────────────┘
-```
-
-**Scene**: `scenes/character_hub/character_hub.tscn`
-**Components**: character_tabs
 
 
 ---

@@ -21,4 +21,5 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-22 | [Fail fast: no PR on hold, fix forward](2026-12-22-fail-fast-no-held-pr.md) |
 | 2026-12-22 | [Loading a save made in a dungeon resumes it, in the same room](2026-12-22-load-resumes-dungeon.md) |
 | 2026-12-22 | [The 3D hub is an outdoor village](2026-12-22-hub-outdoor-village.md) |
-| 2026-12-23 | [One interface style: dark oak](2026-12-23-dark-oak-ui.md) |
+| 2026-12-23 | [One interface style: dark oak (overridden the same day)](2026-12-23-dark-oak-ui.md) |
+| 2026-12-23 | [The menus are the party's camp, with the energy of Persona](2026-12-23-camp-ui.md) |

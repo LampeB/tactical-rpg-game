@@ -139,6 +139,8 @@ func _setup_quest_tracker() -> void:
 func _setup_game_menu() -> void:
 	_game_menu = _GameMenuScene.instantiate()
 	add_child(_game_menu)
+	_game_menu.can_open = func() -> bool:
+		return not (_combat_bridge or _room_panel or _in_loot_transition)
 
 
 ## Small bottom-of-screen fade-out notice (secret-room reveals, etc.) — same

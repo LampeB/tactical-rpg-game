@@ -1,5 +1,5 @@
 extends GutTest
-## Game menu: the stats page inside the inventory, the hero shared by the tabs
+## Game menu: the camp, its pages and the inventory page
 ## (docs/scene-management-and-ui.md, "Game menu").
 
 const Menu = preload("res://scenes/menus/game_menu.gd")
@@ -8,64 +8,128 @@ var _menu: CanvasLayer
 
 
 func before_each() -> void:
+	_close_tutorials()  # one may be left by the test of another scene
 	GameManager.new_game()
+	for id in ["first_inventory", "first_skill_tree"]:
+		GameManager.set_flag("tutorial_" + id, true)
 	_menu = load("res://scenes/menus/game_menu.tscn").instantiate()
 	add_child_autofree(_menu)
 	_menu._open()
 
 
 func after_each() -> void:
+	_menu._close()
+	_close_tutorials()
 	get_tree().paused = false
 
 
-func test_all_stats_opens_the_stats_as_a_page_of_the_inventory() -> void:
+# --- The camp and its pages -------------------------------------------------
+
+func test_opens_on_the_camp_with_the_squad_around_the_fire() -> void:
+	assert_eq(_menu._current_tab, Menu.HOME)
+	assert_true(_menu._home.visible)
+	assert_false(_menu._page.visible)
+	for id in GameManager.party.squad:
+		assert_true(_menu._stage._heroes.has(id), "%s is at the camp" % id)
+
+
+func test_an_entry_opens_its_page_and_esc_comes_back() -> void:
+	_menu._home.confirm()
 	assert_eq(_menu._current_tab, Menu.Tab.INVENTORY)
-	assert_false(_menu._tab_buttons.has(Menu.Tab.STATS), "the stats have no tab button")
-	_menu._summary.all_stats_requested.emit()
+	assert_false(_menu._home.visible)
+	_tap(KEY_ESCAPE)
+	assert_eq(_menu._current_tab, Menu.HOME)
+	assert_true(_menu.is_open())
+	_tap(KEY_ESCAPE)
+	assert_false(_menu.is_open())
+
+
+func test_the_camp_comes_back_on_the_page_just_left() -> void:
+	_menu.open_tab(Menu.Tab.QUESTS)
+	_menu._go_back()
+	assert_eq(_menu._home.selected_entry(), Menu.Tab.QUESTS)
+
+
+func test_every_page_opens_and_leaves_the_others_hidden() -> void:
+	for tab in [Menu.Tab.INVENTORY, Menu.Tab.SKILLS, Menu.Tab.STATS, Menu.Tab.QUESTS,
+			Menu.Tab.GLOSSARY, Menu.Tab.OPTIONS]:
+		_menu.open_tab(tab)
+		for other in _menu._views:
+			assert_eq(_menu._views[other].visible, other == tab)
+
+
+func test_a_page_already_built_does_not_take_esc_from_the_next_one() -> void:
+	_menu.open_tab(Menu.Tab.QUESTS)
+	_menu.open_tab(Menu.Tab.SKILLS)
+	_tap(KEY_ESCAPE)
+	assert_eq(_menu._current_tab, Menu.HOME)
+
+
+func test_all_stats_is_a_page_of_the_inventory() -> void:
+	_menu.open_tab(Menu.Tab.INVENTORY)
+	_menu._plate.all_stats_requested.emit()
 	assert_eq(_menu._current_tab, Menu.Tab.STATS)
-	assert_true(_menu._tab_buttons[Menu.Tab.INVENTORY].button_pressed)
-	assert_false(_menu._summary.visible)
-	_menu._back_to_inventory.pressed.emit()
+	_menu._go_back()
 	assert_eq(_menu._current_tab, Menu.Tab.INVENTORY)
-	assert_true(_menu._summary.visible)
 
 
-func test_hero_chosen_in_a_tab_is_shown_in_the_next_one() -> void:
+func test_page_key_opens_its_page_and_closes_the_menu_again() -> void:
+	_menu._close()
+	_menu._use_shortcut(Menu.Tab.INVENTORY)
+	assert_eq(_menu._current_tab, Menu.Tab.INVENTORY)
+	_menu._use_shortcut(Menu.Tab.INVENTORY)
+	assert_false(_menu.is_open())
+
+
+func test_page_key_is_refused_when_the_scene_says_so() -> void:
+	_menu._close()
+	_menu.can_open = func() -> bool: return false
+	_menu._use_shortcut(Menu.Tab.INVENTORY)
+	assert_false(_menu.is_open())
+
+
+func test_the_world_is_drawn_again_once_closed() -> void:
+	assert_true(get_viewport().disable_3d)
+	_menu._close()
+	assert_false(get_viewport().disable_3d)
+
+
+func test_first_visit_explains_the_inventory_and_leaves_the_game_paused() -> void:
+	GameManager.story_flags.erase("tutorial_first_inventory")
+	_menu.open_tab(Menu.Tab.INVENTORY)
+	assert_true(TutorialManager.is_showing())
+	_tap(KEY_ESCAPE)
+	assert_false(TutorialManager.is_showing())
+	assert_eq(_menu._current_tab, Menu.Tab.INVENTORY, "that Esc only closed the tooltip")
+	assert_true(get_tree().paused)
+
+
+# --- Heroes -----------------------------------------------------------------
+
+func test_hero_chosen_on_a_page_is_shown_on_the_next_one() -> void:
 	var other: String = GameManager.party.squad[1]
 	_menu.open_tab(Menu.Tab.SKILLS)
-	_menu._select_character(other)
+	_tap(KEY_E)
+	assert_eq(_menu._current_character_id, other)
 	_menu.open_tab(Menu.Tab.INVENTORY)
 	assert_eq(_menu._views[Menu.Tab.INVENTORY]._current_character_id, other)
-	assert_eq(_menu._summary._character_id, other)
+	assert_eq(_menu._plate._character_id, other)
+
+
+func test_q_goes_around_the_squad() -> void:
+	_menu.open_tab(Menu.Tab.INVENTORY)
+	_tap(KEY_Q)
+	assert_eq(_menu._current_character_id, GameManager.party.squad.back())
 
 
 func test_reopening_follows_the_squad() -> void:
 	var first: String = GameManager.party.squad[0]
 	_menu._close()
 	GameManager.party.squad.erase(first)
-	_menu._open()
+	_menu.open_tab(Menu.Tab.INVENTORY)
 	assert_eq(_menu._current_character_id, GameManager.party.squad[0])
 	assert_eq(_menu._views[Menu.Tab.INVENTORY]._current_character_id, GameManager.party.squad[0])
-	assert_eq(_menu._carousel._cards.size(), GameManager.party.squad.size())
-
-
-func test_tab_already_open_stays_lit() -> void:
-	_menu._tab_buttons[Menu.Tab.INVENTORY].set_pressed_no_signal(false)
-	_menu.open_tab(Menu.Tab.INVENTORY)
-	assert_true(_menu._tab_buttons[Menu.Tab.INVENTORY].button_pressed)
-
-
-func test_passives_tab_is_not_left_lit() -> void:
-	# Hold the push to the passive tree: only the menu is under test.
-	SceneManager._is_transitioning = true
-	_menu._tab_buttons[Menu.Tab.PASSIVES].button_pressed = true
-	_menu._tab_buttons[Menu.Tab.PASSIVES].pressed.emit()
-	SceneManager._pending_request = {}
-	SceneManager._is_transitioning = false
-	assert_false(_menu.is_open())
-	_menu._open()
-	assert_false(_menu._tab_buttons[Menu.Tab.PASSIVES].button_pressed)
-	assert_true(_menu._tab_buttons[Menu.Tab.INVENTORY].button_pressed)
+	assert_false(_menu._stage._heroes.has(first))
 
 
 func test_stat_passives_count_in_the_summary_and_the_full_stats() -> void:
@@ -73,12 +137,12 @@ func test_stat_passives_count_in_the_summary_and_the_full_stats() -> void:
 	var node: PassiveNodeData = _first_node_with(Enums.Stat.PHYSICAL_ATTACK)
 	GameManager.party.unlock_passive(hero_id, node.id)
 	_menu._close()
-	_menu._open()
+	_menu.open_tab(Menu.Tab.INVENTORY)
 	var entity: CombatEntity = CombatEntity.from_character(GameManager.party.roster[hero_id],
 		GameManager.party.grid_inventories[hero_id],
 		GameManager.party.get_passive_bonuses(hero_id, PassiveTreeDatabase.get_passive_tree()))
 	var total: String = str(int(entity.get_effective_stat(Enums.Stat.PHYSICAL_ATTACK)))
-	assert_has(_texts_in(_menu._summary), total)
+	assert_has(_texts_in(_menu._plate), total)
 	_menu.open_tab(Menu.Tab.STATS)
 	assert_has(_texts_in(_menu._views[Menu.Tab.STATS]), total)
 
@@ -99,56 +163,152 @@ func _texts_in(root: Node) -> Array[String]:
 	return texts
 
 
-func test_item_details_come_back_after_a_tab_shortcut() -> void:
-	var tooltip: PanelContainer = _menu._views[Menu.Tab.INVENTORY]._item_tooltip
+# --- Inventory page ---------------------------------------------------------
+
+func test_item_details_come_back_after_a_page_change() -> void:
+	var tooltip: PanelContainer = _inventory_page()._item_tooltip
 	var header: Control = tooltip.get_node("Scroll/Margin/VBox/Header")
 	var item: ItemData = ItemDatabase.get_item("sword_common")
 	tooltip.show_for_item(item)
 	assert_true(header.visible)
-	_menu._open()  # what a tab key does before it opens its tab
+	_menu.open_tab(Menu.Tab.SKILLS)
+	_menu.open_tab(Menu.Tab.INVENTORY)
 	assert_false(header.visible)
 	tooltip.show_for_item(item)
 	assert_true(header.visible)
 
 
-func test_summary_follows_an_item_put_back_in_the_stash() -> void:
-	var panel: Control = _menu._views[Menu.Tab.INVENTORY]
-	var hero_id: String = _menu._current_character_id
-	var inventory: GridInventory = GameManager.party.grid_inventories[hero_id]
-	var attack: String = str(int(CombatEntity.from_character(GameManager.party.roster[hero_id],
-		inventory).get_effective_stat(Enums.Stat.PHYSICAL_ATTACK)))
-	assert_has(_texts_in(_menu._summary), attack)
-	for placed in inventory.get_all_placed_items().duplicate():
+func test_plate_follows_an_item_put_back_in_the_stash() -> void:
+	var panel: Control = _inventory_page()
+	var worn: int = _shown(Enums.Stat.PHYSICAL_ATTACK)
+	for placed in _backpack().get_all_placed_items().duplicate():
 		panel._start_drag_from_grid(placed)
 		panel._return_to_stash()
-	await get_tree().process_frame  # the old rows are freed
-	var base: int = GameManager.party.roster[hero_id].get_base_stat(Enums.Stat.PHYSICAL_ATTACK)
-	assert_ne(str(base), attack, "the starting gear gives attack")
-	assert_has(_texts_in(_menu._summary), str(base))
-	assert_does_not_have(_texts_in(_menu._summary), attack)
+	var base: int = _hero().get_base_stat(Enums.Stat.PHYSICAL_ATTACK)
+	assert_ne(base, worn, "the starting gear gives attack")
+	assert_eq(_shown(Enums.Stat.PHYSICAL_ATTACK), base)
 
 
-func test_hero_card_follows_hp_gear_put_back_in_the_stash() -> void:
-	var hero_id: String = _menu._current_character_id
+func test_plate_follows_the_hp_of_gear_put_back_in_the_stash() -> void:
+	var panel: Control = _inventory_page()
+	var worn: GridInventory.PlacedItem = _wear_hp_amulet(30.0)
 	var party: Party = GameManager.party
-	var inventory: GridInventory = party.grid_inventories[hero_id]
-	for placed in inventory.get_all_placed_items().duplicate():
-		inventory.remove_item(placed)
-	var amulet: ItemData = ItemDatabase.get_item("gold_medallion_uncommon").duplicate()
-	var bonus := StatModifier.new()
-	bonus.value = 30.0
-	amulet.stat_modifiers = [bonus] as Array[StatModifier]
-	var worn: GridInventory.PlacedItem = null
-	for cell in inventory.grid_template.get_active_cells():
-		if worn == null:
-			worn = inventory.place_item(amulet, cell, 0)
-	assert_not_null(worn)
+	var hero_id: String = _menu._current_character_id
 	party.character_vitals[hero_id]["current_hp"] = party.get_max_hp(hero_id)
 	EventBus.inventory_changed.emit(hero_id)
-	var card: PartyCard = _menu._carousel._cards[hero_id]
-	var worn_hp: int = int(card._hp_value.text)
-	var panel: Control = _menu._views[Menu.Tab.INVENTORY]
+	var before: int = party.get_current_hp(hero_id)
 	panel._start_drag_from_grid(worn)
 	panel._return_to_stash()
-	assert_eq(int(card._hp_value.text), worn_hp - 30)
-	assert_eq(int(card._hp_value.text), party.get_current_hp(hero_id))
+	assert_eq(party.get_current_hp(hero_id), before - 30)
+	assert_has(_texts_in(_menu._plate), "HP %d / %d" % [before - 30, before - 30])
+
+
+func test_double_click_equips_and_puts_back() -> void:
+	var panel: Control = _inventory_page()
+	var party: Party = GameManager.party
+	var count: int = _backpack().get_all_placed_items().size()
+	var index: int = _stash_index_of_a_fitting_item()
+	var item: ItemData = party.stash[index]
+	panel._on_stash_item_double_clicked(item, index)
+	var placed: GridInventory.PlacedItem = _backpack().get_all_placed_items().back()
+	assert_eq(placed.item_data, item)
+	assert_does_not_have(party.stash, item)
+	panel._on_grid_cell_double_clicked(placed.get_occupied_cells()[0])
+	assert_eq(_backpack().get_all_placed_items().size(), count)
+	assert_has(party.stash, item)
+
+
+func test_item_in_hand_goes_back_when_the_menu_closes() -> void:
+	var panel: Control = _inventory_page()
+	var item: ItemData = GameManager.party.stash[2]
+	panel._start_drag_from_stash(item, 2)
+	_menu._close()
+	assert_false(panel._drag.is_dragging())
+	assert_eq(GameManager.party.stash[2], item)
+
+
+func test_esc_puts_down_the_item_in_hand_before_leaving() -> void:
+	var panel: Control = _inventory_page()
+	panel._start_drag_from_stash(GameManager.party.stash[0], 0)
+	_tap(KEY_ESCAPE)
+	assert_false(panel._drag.is_dragging())
+	assert_eq(_menu._current_tab, Menu.Tab.INVENTORY)
+
+
+func test_stats_preview_leaves_the_backpack_alone() -> void:
+	var panel: Control = _inventory_page()
+	var before: Array = _backpack().get_all_placed_items().duplicate()
+	var index: int = _stash_index_of_a_fitting_item()
+	var place: Dictionary = ItemPlacer.find_best(_backpack(), GameManager.party.stash[index])
+	watch_signals(panel)
+	panel._start_drag_from_stash(GameManager.party.stash[index], index)
+	panel._drag.rotation = place["rotation"]
+	panel._preview_at(_backpack(), place["pos"])
+	assert_signal_emitted(panel, "stats_previewed")
+	assert_eq(_backpack().get_all_placed_items(), before)
+
+
+func test_right_click_drinks_a_potion_only_when_hurt() -> void:
+	var panel: Control = _inventory_page()
+	var party: Party = GameManager.party
+	var potion: ItemData = ItemDatabase.get_item("potion_common")
+	party.stash.append(potion)
+	panel._on_stash_item_use_requested(potion, party.stash.size() - 1)
+	assert_has(party.stash, potion, "a hero in full health keeps it")
+	var count: int = party.stash.size()
+	party.character_vitals[_menu._current_character_id]["current_hp"] = 10
+	panel._on_stash_item_use_requested(potion, party.stash.size() - 1)
+	assert_eq(party.stash.size(), count - 1)
+	assert_gt(party.get_current_hp(_menu._current_character_id), 10)
+
+
+# --- Helpers ----------------------------------------------------------------
+
+func _close_tutorials() -> void:
+	while TutorialManager.is_showing():
+		TutorialManager._dismiss()
+
+
+func _inventory_page() -> Control:
+	_menu.open_tab(Menu.Tab.INVENTORY)
+	return _menu._views[Menu.Tab.INVENTORY]
+
+
+func _hero() -> CharacterData:
+	return GameManager.party.roster[_menu._current_character_id]
+
+
+func _backpack() -> GridInventory:
+	return GameManager.party.grid_inventories[_menu._current_character_id]
+
+
+func _shown(stat: Enums.Stat) -> int:
+	return _menu._plate.get_shown_stats()[stat]
+
+
+func _stash_index_of_a_fitting_item() -> int:
+	for i in range(GameManager.party.stash.size()):
+		if not ItemPlacer.find_best(_backpack(), GameManager.party.stash[i]).is_empty():
+			return i
+	return -1
+
+
+func _wear_hp_amulet(amount: float) -> GridInventory.PlacedItem:
+	for placed in _backpack().get_all_placed_items().duplicate():
+		_backpack().remove_item(placed)
+	var amulet: ItemData = ItemDatabase.get_item("gold_medallion_uncommon").duplicate()
+	var bonus := StatModifier.new()
+	bonus.value = amount
+	amulet.stat_modifiers = [bonus] as Array[StatModifier]
+	var place: Dictionary = ItemPlacer.find_best(_backpack(), amulet)
+	return _backpack().place_item(amulet, place["pos"], place["rotation"])
+
+
+## Press and release, through the viewport like a real key.
+func _tap(key: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = pressed
+		get_viewport().push_input(event)

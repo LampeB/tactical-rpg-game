@@ -106,7 +106,8 @@ Example: L-shape = `[(0,0), (0,1), (0,2), (1,2)]`
 - Cells are normalized to non-negative coordinates after rotation
 - **Reach patterns always rotate through all 4 orientations**, independent of
   `rotation_states` (so 1×1 gems can still rotate their reach)
-- **Rotation keybind**: right-click during drag (ESC cancels the drag)
+- **Rotation keybind**: R or right-click during drag (ESC cancels the drag); all
+  the controls: [game menu](scene-management-and-ui.md#inventory-controls)
 - The rotation preview updates immediately without requiring mouse movement
 - **Click-relative drag anchor**: `DragPreview` has an `_anchor_cell: Vector2i`
   property. When picking up an item by clicking a specific cell, the cursor
@@ -118,9 +119,9 @@ Example: L-shape = `[(0,0), (0,1), (0,2), (1,2)]`
   normalize as `ItemShape.get_rotated_cells()`. `get_center_cell_offset()`
   returns `_anchor_cell` so all grid handlers use the anchor for
   placement/hover checks.
-- **Item tooltip**: anchored to the right-center of the screen (fixed
-  position, does not follow the cursor). It stays visible while dragging the
-  hovered item.
+- **Item details**: at the top right of the page (fixed). While dragging they
+  tell why the item cannot go where the cursor is, and the hero's stats show
+  what it would change (computed on a copy of the backpack).
 
 ### Single-item swap
 

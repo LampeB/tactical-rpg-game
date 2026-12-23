@@ -168,7 +168,7 @@ res://
 │   ├── battle/                    # Combat scene + battle UI + attack cinematic
 │   ├── loot/                      # Post-battle loot grid
 │   ├── inventory/                 # Tetris grid UI
-│   ├── character_stats/           # Stats + grid inventory + stash + passive tree access
+│   ├── character_stats/           # Full stats page of the game menu
 │   ├── passive_tree/              # Skill tree viewer
 │   ├── dialogue/                  # Dialogue UI (used by NPC interactions)
 │   ├── shop/                      # Shop interface

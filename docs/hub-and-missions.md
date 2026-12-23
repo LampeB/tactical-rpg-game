@@ -81,7 +81,7 @@ load, settings, quit).
 | `weaver` | `tailor_stall` | `push` dialogue_ui.tscn with `{npc_id: "weaver"}` (backpack upgrades) |
 | `doctor` | `herb_stall` | In place: heals the active squad to full, shows a toast |
 | `blacksmith` | `forge` | `push` crafting_ui.tscn with `{station_id: "blacksmith"}` |
-| `party` | `campfire` (dungeon kit) | `push` character_hub.tscn |
+| `party` | `campfire` (dungeon kit) | opens the [game menu](scene-management-and-ui.md#game-menu-esc-the-camp) |
 
 Tests drive the hub through `use_station(id)`; `nearest_station(pos)`,
 `station_world_position(id)` and `station_label(id)` expose the layout
@@ -420,3 +420,4 @@ hall.
 - **2026-12-23** — The hub becomes a market square closed by 32 houses (16 can be entered) built from a VoxelGen house kit; streets blocked by carts; a keeper behind each service stall ([decision](decisions/2026-12-22-hub-outdoor-village.md)).
 - **2026-12-23** — Inside a house the roof stays; the camera comes closer (2.5 m) and stays under the ceiling instead (Thomas's editor test). The camera jumps once at the doorway (no smoothing).
 - **2026-12-23** — The briefing is part of the mission board; `mission_briefing.tscn` is deleted ([decision](decisions/2026-12-23-dark-oak-ui.md)).
+- **2026-12-23** — The "Party camp" station opens the game menu ([decision](decisions/2026-12-23-camp-ui.md)).

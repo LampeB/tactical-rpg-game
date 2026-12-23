@@ -11,7 +11,7 @@ const TUTORIALS: Dictionary = {
 	},
 	"first_inventory": {
 		"title": "Grid Inventory",
-		"body": "Each character has a grid backpack. Drag items from the stash on the right into the grid.\n\nPress [b]{action:rotate_item}[/b] to rotate items while dragging.",
+		"body": "Each character has a grid backpack. Drag items from the stash on the right into the grid, or double click one to put it in its best place.\n\nPress [b]{action:rotate_item}[/b] to rotate items while dragging.",
 	},
 	"first_loot": {
 		"title": "Loot Screen",
@@ -44,9 +44,12 @@ var _dismiss_btn: Button
 var _is_showing: bool = false
 var _current_id: String = ""
 var _queue: Array[String] = []
+## Whether the game was already paused (game menu) when the tooltip appeared.
+var _was_paused: bool = false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # it pauses the game, and takes keys
 	_build_ui()
 	_canvas.visible = false
 
@@ -77,6 +80,8 @@ func show_tutorial(tutorial_id: String) -> void:
 func _display(tutorial_id: String) -> void:
 	var data: Dictionary = TUTORIALS[tutorial_id]
 	_current_id = tutorial_id
+	if not _is_showing:
+		_was_paused = get_tree().paused
 	_is_showing = true
 
 	_title_label.text = data["title"]
@@ -94,9 +99,6 @@ func _display(tutorial_id: String) -> void:
 func _dismiss() -> void:
 	if not _is_showing:
 		return
-	_canvas.visible = false
-	_is_showing = false
-
 	# Mark as shown
 	GameManager.set_flag(FLAG_PREFIX + _current_id)
 	_current_id = ""
@@ -107,7 +109,13 @@ func _dismiss() -> void:
 		_display(next_id)
 		return
 
-	get_tree().paused = false
+	_canvas.visible = false
+	_is_showing = false
+	get_tree().paused = _was_paused
+
+
+func is_showing() -> bool:
+	return _is_showing
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -126,7 +134,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
 	_canvas = CanvasLayer.new()
-	_canvas.layer = 99
+	_canvas.layer = 120  # over the game menu (100) and its dragged item (110)
 	_canvas.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_canvas)
 

@@ -1,27 +1,33 @@
 extends Control
-## Inventory panel — backpack grid, item details and stash, with drag and drop.
-## Used in the game menu's Inventory tab. Lighter than character_stats.gd.
+## Inventory page of the game menu: the backpack in the middle, the item under
+## the cursor and the stash on the right, with drag and drop.
 
-@onready var _grid_panel: Control = $Content/CenterPanel/VBox/GridArea/GridCentering/GridPanel
-@onready var _element_bar: HBoxContainer = $Content/CenterPanel/VBox/ElementBar
-@onready var _stash_panel: PanelContainer = $Content/RightPanel/StashPanel
-@onready var _item_tooltip: PanelContainer = $Content/RightPanel/ItemTooltip
+## The stats the hero would have with the dragged item where the cursor is.
+signal stats_previewed(entity: CombatEntity)
+signal preview_ended()
+## An item landed in the backpack, at this point of the screen.
+signal item_landed(at: Vector2)
+
+const _NO_CELL := Vector2i(-999, -999)
+
+@onready var _grid_area: Control = $GridArea
+@onready var _grid_panel: Control = $GridArea/GridCentering/GridPanel
+@onready var _stash_panel: PanelContainer = $RightPanel/StashPanel
+@onready var _item_tooltip: PanelContainer = $RightPanel/ItemTooltip
 @onready var _drag_preview: Control = $DragLayer/DragPreview
-@onready var _heading: VBoxContainer = $Content/CenterPanel/VBox/Heading
 
 var _current_character_id: String = ""
 var _drag := InventoryDragState.new()
-var _tooltips_enabled: bool = true
-var _last_hovered_grid_pos: Variant = null
-var _last_hovered_stash_item: Variant = null
-var _last_hovered_stash_global_pos: Vector2 = Vector2.ZERO
 var _discard_dialog: ConfirmationDialog
+## Why the dragged item cannot go under the cursor, "" when it can.
+var _refusal: String = ""
 var _pending_discard_item: ItemData = null
-var _pending_discard_index: int = -1
 
 
 func _ready() -> void:
-	_grid_panel.space_source = $Content/CenterPanel/VBox/GridArea
+	_grid_panel.space_source = _grid_area
+	_item_tooltip.embedded = true
+	_item_tooltip.bare = true
 
 	# Grid interaction
 	_grid_panel.cell_clicked.connect(_on_grid_cell_clicked)
@@ -29,8 +35,12 @@ func _ready() -> void:
 	_grid_panel.cell_released.connect(_on_grid_cell_released)
 	_grid_panel.cell_hovered.connect(_on_grid_cell_hovered)
 	_grid_panel.cell_exited.connect(_on_hover_exited)
+	_grid_panel.cell_double_clicked.connect(_on_grid_cell_double_clicked)
 
 	# Stash interaction
+	_stash_panel.item_double_clicked.connect(_on_stash_item_double_clicked)
+	_stash_panel.item_use_requested.connect(_on_stash_item_use_requested)
+	_stash_panel.filter_changed.connect(func() -> void: _grid_panel.set_filter(_stash_panel.matches))
 	if GameManager.party:
 		_stash_panel.refresh(GameManager.party.stash)
 	_stash_panel.item_clicked.connect(_on_stash_item_clicked)
@@ -48,56 +58,45 @@ func _ready() -> void:
 	EventBus.stash_changed.connect(_on_stash_changed)
 
 
+func _notification(what: int) -> void:
+	# Closed or left with an item in hand: it goes back where it was.
+	if what == NOTIFICATION_VISIBILITY_CHANGED and _drag.is_dragging() \
+			and not is_visible_in_tree():
+		_cancel_drag()
+
+
 func setup_embedded(character_id: String) -> void:
+	if _drag.is_dragging():
+		_cancel_drag()
 	_current_character_id = character_id
-	_item_tooltip.embedded = true
+	_item_tooltip.locked = false
 	_item_tooltip.show_empty_state()
 	_refresh_all()
 
 
 func _refresh_all() -> void:
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+	var inv: GridInventory = _inventory()
 	if inv:
 		_grid_panel.setup(inv)
-		_update_element_bar(inv)
-		_update_heading(inv)
 	if GameManager.party:
 		_stash_panel.refresh(GameManager.party.stash)
 
 
-# ---------------------------------------------------------------------------
-# Heading & Element Bar
-# ---------------------------------------------------------------------------
-
-func _update_heading(inv: GridInventory) -> void:
-	for child in _heading.get_children():
-		child.queue_free()
-	var hero: CharacterData = GameManager.party.roster.get(_current_character_id)
-	if hero:
-		var count: int = inv.get_all_placed_items().size()
-		_heading.add_child(UiKit.section("%s's backpack" % hero.display_name,
-			"%d item%s" % [count, "" if count == 1 else "s"]))
+## The backpack opens: cells, then items.
+func play_entrance() -> void:
+	_grid_panel.play_entrance()
 
 
-func _update_element_bar(inv: GridInventory) -> void:
-	for child in _element_bar.get_children():
-		child.queue_free()
-	var element_points: Dictionary = inv.get_element_points() if inv else {}
-	# All 7 elements, in Enums.Element order
-	for element_id in range(7):
-		var points: int = element_points.get(element_id, 0)
-		var entry: HBoxContainer = UiKit.hbox(6)
-		entry.tooltip_text = "%s: %d" % [Constants.ELEMENT_NAMES.get(element_id, "?"), points]
-		var icon := TextureRect.new()
-		icon.texture = Constants.ELEMENT_ICONS.get(element_id)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(28, 28)
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		entry.add_child(icon)
-		entry.add_child(UiKit.label(str(points), 17, &"BoldLabel"))
-		entry.modulate.a = 1.0 if points > 0 else 0.45
-		_element_bar.add_child(entry)
+## Esc: puts down the item in hand, or leaves the search. False: nothing to undo.
+func handle_back() -> bool:
+	if _drag.is_dragging():
+		_cancel_drag()
+		return true
+	return _stash_panel.leave_search()
+
+
+func _inventory() -> GridInventory:
+	return GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
 
 
 # ---------------------------------------------------------------------------
@@ -111,8 +110,25 @@ func _input(event: InputEvent) -> void:
 		if not event.pressed:
 			_clear_hover()
 
-	if _drag.is_dragging():
-		if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if not is_visible_in_tree():
+		return
+	if not _drag.is_dragging():
+		if event is InputEventKey and event.is_pressed() and event.keycode == KEY_F \
+				and not get_viewport().gui_get_focus_owner() is LineEdit:
+			_stash_panel.focus_search()
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("rotate_item"):
+		_rotate_dragged_item()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.is_pressed() and event.keycode == KEY_DELETE:
+		_ask_to_discard_dragged()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			_rotate_dragged_item()
+			get_viewport().set_input_as_handled()
+		elif not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			if _drag.is_same_frame_release(Engine.get_process_frames()):
 				return
 			_on_mouse_released()
@@ -133,9 +149,9 @@ func _on_mouse_released() -> void:
 		_try_place_item(grid_pos)
 		if _drag.is_dragging():
 			_cancel_drag()
-	elif over_stash:
+	elif over_stash and _drag.source == InventoryDragState.Source.GRID:
 		_return_to_stash()
-	else:
+	else:  # from the stash to the stash: it keeps its place in the list
 		_cancel_drag()
 
 
@@ -145,18 +161,11 @@ func _on_mouse_released() -> void:
 
 func _on_grid_cell_clicked(grid_pos: Vector2i, button: int) -> void:
 	if button == MOUSE_BUTTON_RIGHT:
-		if _drag.is_dragging():
-			_rotate_dragged_item()
-		else:
-			var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
-			if inv:
-				var placed: GridInventory.PlacedItem = inv.get_item_at(grid_pos)
-				if placed and placed.item_data.item_type == Enums.ItemType.CONSUMABLE and placed.item_data.use_skill:
-					pass  # TODO: consumable use
+		_use_from_backpack(grid_pos)
 		return
 	if button != MOUSE_BUTTON_LEFT:
 		return
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+	var inv: GridInventory = _inventory()
 	if not inv:
 		return
 	if not _drag.is_dragging() and not inv.grid_template.is_cell_active(grid_pos):
@@ -172,7 +181,7 @@ func _on_grid_cell_pressed(grid_pos: Vector2i, button: int) -> void:
 	_stash_panel.clear_displaced_highlights()
 	if button != MOUSE_BUTTON_LEFT or _drag.is_dragging():
 		return
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+	var inv: GridInventory = _inventory()
 	if not inv:
 		return
 	var placed: GridInventory.PlacedItem = inv.get_item_at(grid_pos)
@@ -190,18 +199,15 @@ func _on_grid_cell_released(grid_pos: Vector2i, button: int) -> void:
 
 
 func _on_grid_cell_hovered(grid_pos: Vector2i) -> void:
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+	var inv: GridInventory = _inventory()
 	if not inv:
 		return
 	if _drag.is_dragging():
 		return
 	var placed: GridInventory.PlacedItem = inv.get_item_at(grid_pos)
 	if placed:
-		_last_hovered_grid_pos = grid_pos
-		_last_hovered_stash_item = null
 		_grid_panel.show_hover_feedback(placed)
-		if _tooltips_enabled:
-			_item_tooltip.show_for_item(placed.item_data, placed, inv, get_global_mouse_position())
+		_item_tooltip.show_for_item(placed.item_data, placed, inv, get_global_mouse_position())
 	elif not inv.grid_template.is_cell_active(grid_pos):
 		var char_data: CharacterData = GameManager.party.roster.get(_current_character_id)
 		if char_data and not char_data.backpack_tiers.is_empty():
@@ -209,8 +215,7 @@ func _on_grid_cell_hovered(grid_pos: Vector2i) -> void:
 			if BackpackUpgradeSystem.get_purchasable_cells(char_data, state).has(grid_pos):
 				var cost := BackpackUpgradeSystem.get_next_cell_cost(char_data, state)
 				_grid_panel.set_cell_purchasable(grid_pos)
-				if _tooltips_enabled:
-					_item_tooltip.show_for_cell_purchase(cost, GameManager.gold >= cost, get_global_mouse_position())
+				_item_tooltip.show_for_cell_purchase(cost, GameManager.gold >= cost, get_global_mouse_position())
 				return
 		_clear_hover()
 	else:
@@ -223,8 +228,6 @@ func _on_hover_exited() -> void:
 
 
 func _clear_hover() -> void:
-	_last_hovered_grid_pos = null
-	_last_hovered_stash_item = null
 	_grid_panel.clear_hover_feedback()
 	_item_tooltip.hide_tooltip()
 
@@ -249,9 +252,7 @@ func _on_stash_item_clicked(item: ItemData, index: int) -> void:
 
 func _on_stash_item_hovered(item: ItemData, global_pos: Vector2) -> void:
 	if not _drag.is_dragging():
-		_last_hovered_stash_item = item
-		_last_hovered_stash_global_pos = global_pos
-		var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+		var inv: GridInventory = _inventory()
 		_item_tooltip.show_for_item(item, null, inv, global_pos)
 
 
@@ -260,21 +261,26 @@ func _on_stash_background_clicked() -> void:
 		_return_to_stash()
 
 
-func _on_stash_discard_requested(item: ItemData, index: int) -> void:
+func _on_stash_discard_requested(item: ItemData, _index: int) -> void:
 	_pending_discard_item = item
-	_pending_discard_index = index
-	_discard_dialog.dialog_text = "Discard %s?" % item.display_name
+	_discard_dialog.dialog_text = "Discard %s? This cannot be undone." % item.display_name
 	_discard_dialog.popup_centered()
 
 
 func _on_discard_confirmed() -> void:
-	if _pending_discard_item and _pending_discard_index >= 0:
-		if _pending_discard_index < GameManager.party.stash.size():
-			GameManager.party.stash.remove_at(_pending_discard_index)
-			_stash_panel.refresh(GameManager.party.stash)
-			EventBus.stash_changed.emit()
+	var item: ItemData = _pending_discard_item
 	_pending_discard_item = null
-	_pending_discard_index = -1
+	if item == null:
+		return
+	if item in GameManager.party.stash:
+		GameManager.party.stash.erase(item)
+		EventBus.stash_changed.emit()
+		return
+	for placed in _inventory().get_all_placed_items():
+		if placed.item_data == item:
+			_inventory().remove_item(placed)
+			EventBus.inventory_changed.emit(_current_character_id)
+			return
 
 
 func _on_stash_changed() -> void:
@@ -284,10 +290,69 @@ func _on_stash_changed() -> void:
 
 func _on_inventory_changed(_char_id: String) -> void:
 	_grid_panel.refresh()
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
-	if inv:
-		_update_element_bar(inv)
-		_update_heading(inv)
+
+
+# ---------------------------------------------------------------------------
+# Double click, right click, Delete
+# ---------------------------------------------------------------------------
+
+## From the backpack to the stash.
+func _on_grid_cell_double_clicked(grid_pos: Vector2i) -> void:
+	var inv: GridInventory = _inventory()
+	var placed: GridInventory.PlacedItem = inv.get_item_at(grid_pos) if inv else null
+	if placed and not _drag.is_dragging():
+		_start_drag_from_grid(placed, grid_pos)
+		_return_to_stash()
+		if _drag.is_dragging():  # the stash is full
+			_cancel_drag()
+
+
+## From the stash to its best place in the backpack.
+func _on_stash_item_double_clicked(item: ItemData, index: int) -> void:
+	var inv: GridInventory = _inventory()
+	if inv == null or _drag.is_dragging():
+		return
+	var place: Dictionary = ItemPlacer.find_best(inv, item)
+	if place.is_empty():
+		EventBus.show_message.emit(ItemPlacer.explain_refusal(inv, item))
+		AudioManager.play_sfx("error_invalid")
+		return
+	_start_drag_from_stash(item, index)
+	_drag.rotation = place["rotation"]
+	_try_place_item(place["pos"])
+
+
+func _use_from_backpack(grid_pos: Vector2i) -> void:
+	var inv: GridInventory = _inventory()
+	var placed: GridInventory.PlacedItem = inv.get_item_at(grid_pos) if inv else null
+	if placed and _use(placed.item_data):
+		inv.remove_item(placed)
+		EventBus.inventory_changed.emit(_current_character_id)
+
+
+func _on_stash_item_use_requested(item: ItemData, index: int) -> void:
+	if _use(item):
+		GameManager.party.stash.remove_at(index)
+		EventBus.stash_changed.emit()
+		EventBus.inventory_changed.emit(_current_character_id)
+
+
+func _use(item: ItemData) -> bool:
+	if _drag.is_dragging() or not ItemUse.can_use(item):
+		return false
+	var result: Dictionary = ItemUse.use_on(item, _current_character_id)
+	EventBus.show_message.emit(result["message"])
+	AudioManager.play_sfx("heal_spell" if result["used"] else "error_invalid")
+	return result["used"]
+
+
+## The item goes back to its place first: "Cancel" then has nothing to undo.
+func _ask_to_discard_dragged() -> void:
+	var item: ItemData = _drag.item
+	_cancel_drag()
+	_pending_discard_item = item
+	_discard_dialog.dialog_text = "Discard %s? This cannot be undone." % item.display_name
+	_discard_dialog.popup_centered()
 
 
 # ---------------------------------------------------------------------------
@@ -295,7 +360,7 @@ func _on_inventory_changed(_char_id: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _start_drag_from_grid(placed: GridInventory.PlacedItem, clicked_pos: Vector2i = Vector2i(-1, -1)) -> void:
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+	var inv: GridInventory = _inventory()
 	if not inv:
 		return
 	_drag.start_from_grid(placed, Engine.get_process_frames())
@@ -308,11 +373,7 @@ func _start_drag_from_grid(placed: GridInventory.PlacedItem, clicked_pos: Vector
 	_drag_preview.cell_size = _grid_panel.cell_size
 	_drag_preview.setup(_drag.item, _drag.rotation, anchor)
 
-	var mouse_grid_pos: Vector2i = _grid_panel.world_to_grid(get_global_mouse_position()) - _drag_preview.get_center_cell_offset()
-	_drag.last_preview_grid_pos = mouse_grid_pos
-	_grid_panel.show_placement_preview(_drag.item, mouse_grid_pos, _drag.rotation)
-	var can_place: bool = inv.can_place(_drag.item, mouse_grid_pos, _drag.rotation)
-	_drag_preview.set_valid(can_place)
+	AudioManager.play_sfx("item_pickup")
 
 
 func _start_drag_from_stash(item: ItemData, index: int) -> void:
@@ -324,17 +385,11 @@ func _start_drag_from_stash(item: ItemData, index: int) -> void:
 	_drag_preview.cell_size = _grid_panel.cell_size
 	_drag_preview.setup(_drag.item, _drag.rotation)
 
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
-	if inv:
-		var mouse_grid_pos: Vector2i = _grid_panel.world_to_grid(get_global_mouse_position()) - _drag_preview.get_center_cell_offset()
-		_drag.last_preview_grid_pos = mouse_grid_pos
-		_grid_panel.show_placement_preview(_drag.item, mouse_grid_pos, _drag.rotation)
-		var can_place: bool = inv.can_place(_drag.item, mouse_grid_pos, _drag.rotation)
-		_drag_preview.set_valid(can_place)
+	AudioManager.play_sfx("item_pickup")
 
 
 func _try_place_item(grid_pos: Vector2i) -> void:
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+	var inv: GridInventory = _inventory()
 	if not inv:
 		return
 
@@ -349,11 +404,15 @@ func _try_place_item(grid_pos: Vector2i) -> void:
 	if inv.can_place(_drag.item, grid_pos, _drag.rotation):
 		var item: ItemData = _drag.item
 		var was_from_stash: bool = (_drag.source == InventoryDragState.Source.STASH)
+		var moved: bool = was_from_stash or grid_pos != _drag.source_pos \
+			or _drag.rotation != _drag.source_rotation
 		var placed: GridInventory.PlacedItem = inv.place_item(item, grid_pos, _drag.rotation)
 		if not placed:
 			return
 		_end_drag()
 		_grid_panel.refresh()
+		if moved:
+			_announce_landing(placed)
 		EventBus.item_placed.emit(_current_character_id, item, grid_pos)
 		EventBus.inventory_changed.emit(_current_character_id)
 		if was_from_stash:
@@ -395,9 +454,14 @@ func _try_place_item(grid_pos: Vector2i) -> void:
 	_stash_panel.refresh(GameManager.party.stash)
 	for di in range(displaced_items.size()):
 		_stash_panel.highlight_displaced_item(first_displaced_idx + di)
+	_announce_landing(placed)
 	EventBus.item_placed.emit(_current_character_id, item, grid_pos)
 	EventBus.inventory_changed.emit(_current_character_id)
 	EventBus.stash_changed.emit()
+
+
+func _announce_landing(placed: GridInventory.PlacedItem) -> void:
+	item_landed.emit(_grid_panel.get_item_center(placed))
 
 
 func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.PlacedItem) -> void:
@@ -452,7 +516,7 @@ func _cancel_drag() -> void:
 		_end_drag()
 		return
 	if _drag.source == InventoryDragState.Source.GRID:
-		var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+		var inv: GridInventory = _inventory()
 		if inv:
 			inv.place_item(_drag.item, _drag.source_pos, _drag.source_rotation)
 			_grid_panel.refresh()
@@ -467,13 +531,13 @@ func _rotate_dragged_item() -> void:
 		return
 	_drag.rotate_cw()
 	_drag_preview.rotate_cw()
-	_drag.last_preview_grid_pos = Vector2i(-999, -999)
+	_drag.last_preview_grid_pos = _NO_CELL - Vector2i.ONE  # shown again next frame
 	EventBus.item_rotated.emit(_current_character_id, _drag.item)
 
 
 func _update_drag_preview() -> void:
 	_stash_panel.highlight_drop_target(_stash_panel.is_mouse_over())
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+	var inv: GridInventory = _inventory()
 	if not inv or not _drag.item:
 		return
 
@@ -489,18 +553,12 @@ func _update_drag_preview() -> void:
 				break
 
 	_drag_preview.set_reach_visible(not over_active)
-
+	var target: Vector2i = _NO_CELL
 	if over_active:
-		var grid_pos: Vector2i = _grid_panel.world_to_grid(mouse_pos) - _drag_preview.get_center_cell_offset()
-		if grid_pos != _drag.last_preview_grid_pos:
-			_drag.last_preview_grid_pos = grid_pos
-			_grid_panel.show_placement_preview(_drag.item, grid_pos, _drag.rotation)
-			var placeable: bool = inv.can_place(_drag.item, grid_pos, _drag.rotation)
-			_drag_preview.set_valid(placeable)
-	else:
-		if _drag.last_preview_grid_pos != Vector2i(-999, -999):
-			_drag.last_preview_grid_pos = Vector2i(-999, -999)
-			_grid_panel.clear_placement_preview()
+		target = _grid_panel.world_to_grid(mouse_pos) - _drag_preview.get_center_cell_offset()
+	if target != _drag.last_preview_grid_pos:
+		_drag.last_preview_grid_pos = target
+		_preview_at(inv, target)
 
 	_grid_panel.highlight_upgradeable_items(_drag.item)
 	_stash_panel.highlight_upgradeable_items(_drag.item)
@@ -518,12 +576,48 @@ func _update_drag_preview() -> void:
 			merge_candidate = stash_item
 	if merge_candidate:
 		_item_tooltip.show_merge_preview(_drag.item, GameManager.party.stash, get_global_mouse_position())
+	elif _refusal.is_empty():
+		_item_tooltip.show_for_item(_drag.item)
 	else:
-		_item_tooltip.hide_tooltip()
+		_item_tooltip.show_refusal(_drag.item, _refusal)
+
+
+## Colours the cells under the dragged item, and announces the stats it would give.
+func _preview_at(inv: GridInventory, target: Vector2i) -> void:
+	_refusal = ""
+	if target == _NO_CELL:
+		_grid_panel.clear_placement_preview()
+		preview_ended.emit()
+		return
+	_grid_panel.show_placement_preview(_drag.item, target, _drag.rotation)
+	var entity: CombatEntity = _entity_with(inv, target)
+	if entity:
+		stats_previewed.emit(entity)
+	else:
+		_refusal = _grid_panel.last_failure_reason
+		if _refusal.is_empty():
+			_refusal = "It cannot replace what is here"
+		preview_ended.emit()
+
+
+## The hero with the dragged item at `target` in place of what is there, or
+## null when it cannot go there. Tried on a copy of the backpack.
+func _entity_with(inv: GridInventory, target: Vector2i) -> CombatEntity:
+	var blockers: Array = inv.get_blocking_items(_drag.item, target, _drag.rotation)
+	var trial := GridInventory.new(inv.grid_template)
+	for placed in inv.get_all_placed_items():
+		if not placed in blockers:
+			trial.place_item(placed.item_data, placed.grid_position, placed.rotation)
+	if trial.place_item(_drag.item, target, _drag.rotation) == null:
+		return null
+	return HeroStats.entity_of(_current_character_id, trial)
 
 
 func _end_drag() -> void:
 	_drag.reset()
+	_refusal = ""
+	preview_ended.emit()
+	_item_tooltip.hide_tooltip()
 	_drag_preview.hide_preview()
 	_stash_panel.highlight_drop_target(false)
 	_stash_panel.clear_upgradeable_highlights()

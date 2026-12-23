@@ -5,11 +5,9 @@ extends Control
 enum QuestTab { ACTIVE, COMPLETED, AVAILABLE }
 
 @onready var _bg: ColorRect = $BG
-@onready var _title_label: Label = $VBox/TopBar/TitleLabel
 @onready var _tab_active: Button = $VBox/TopBar/TabActive
 @onready var _tab_completed: Button = $VBox/TopBar/TabCompleted
 @onready var _tab_available: Button = $VBox/TopBar/TabAvailable
-@onready var _back_btn: Button = $VBox/Content/LeftPanel/LeftBody/BackButton
 @onready var _quest_list: VBoxContainer = $VBox/Content/LeftPanel/LeftBody/QuestScroll/QuestList
 @onready var _detail_panel: VBoxContainer = $VBox/Content/RightPanel/DetailScroll/DetailContent
 
@@ -25,7 +23,6 @@ func _ready() -> void:
 	_tab_active.pressed.connect(func() -> void: _switch_tab(QuestTab.ACTIVE))
 	_tab_completed.pressed.connect(func() -> void: _switch_tab(QuestTab.COMPLETED))
 	_tab_available.pressed.connect(func() -> void: _switch_tab(QuestTab.AVAILABLE))
-	_back_btn.pressed.connect(_on_close)
 
 	EventBus.quest_progressed.connect(_on_quest_progressed)
 	EventBus.quest_completed.connect(_on_quest_completed)
@@ -44,12 +41,6 @@ func receive_data(data: Dictionary) -> void:
 		var quest: QuestData = QuestManager.get_quest(highlight_id)
 		if quest:
 			_select_quest(quest)
-
-
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("escape"):
-		_on_close()
-		get_viewport().set_input_as_handled()
 
 
 # === Tabs ===
@@ -395,7 +386,3 @@ func _on_quest_accepted(_quest_id: String) -> void:
 		_refresh_quest_list()
 		_selected_quest = null
 		_clear_detail()
-
-
-func _on_close() -> void:
-	SceneManager.pop_scene()

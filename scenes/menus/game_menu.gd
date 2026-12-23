@@ -1,8 +1,7 @@
 extends CanvasLayer
-## Unified game menu — tabs in the title bar, hero cards on the left and the
-## current view. The full stats have no tab: the hero summary opens them.
-## Persistent ESC-key overlay instantiated once by hub.gd and kept alive.
-## Opened/closed via toggle(); never freed until the hub scene exits.
+## The game menu (docs/scene-management-and-ui.md): the party's camp at night,
+## a list of pages over it, and a page for each. hub.gd and dungeon_world.gd
+## each keep one instance alive and open it with toggle().
 
 signal closed
 
@@ -16,20 +15,21 @@ enum Tab {
 	OPTIONS,
 }
 
-## Tabs that show the hero cards
-const CHARACTER_TABS: Array[int] = [Tab.INVENTORY, Tab.SKILLS, Tab.PASSIVES, Tab.STATS]
+## Pages about one hero, chosen with Q and E.
+const CHARACTER_TABS: Array[int] = [Tab.INVENTORY, Tab.SKILLS, Tab.STATS]
 
-## Tab buttons. STATS has none: it opens from the hero summary or its key.
-const TAB_NAMES: Dictionary = {
-	Tab.INVENTORY: "Inventory",
-	Tab.SKILLS: "Skills",
-	Tab.PASSIVES: "Passives",
-	Tab.QUESTS: "Quests",
-	Tab.GLOSSARY: "Glossary",
-	Tab.OPTIONS: "Options",
-}
+## Entries of the camp, in order. STATS has none: it opens from the hero's
+## stats or its key.
+const _ENTRIES: Array[Array] = [
+	[Tab.INVENTORY, "Inventory"],
+	[Tab.SKILLS, "Skills"],
+	[Tab.PASSIVES, "Passives"],
+	[Tab.QUESTS, "Quests"],
+	[Tab.GLOSSARY, "Glossary"],
+	[Tab.OPTIONS, "Options"],
+]
 
-## Tab shortcut actions (from project Input Map)
+## Shortcut actions (project Input Map)
 const TAB_ACTIONS: Dictionary = {
 	Tab.INVENTORY: "open_inventory",
 	Tab.SKILLS: "open_skills",
@@ -39,93 +39,153 @@ const TAB_ACTIONS: Dictionary = {
 	Tab.GLOSSARY: "open_glossary",
 	Tab.OPTIONS: "open_options",
 }
+## The camp itself, when no page is open.
+const HOME := -1
 
-var _current_tab: int = -1
+const _HeroTabs := preload("res://scenes/menus/camp/hero_tabs.gd")
+const _HeroPlate := preload("res://scenes/menus/camp/hero_plate.gd")
+const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
+const TOAST_DURATION_SEC := 3.0
+const _PAGE_MARGIN := 74.0
+## Room left on the sides of a page: beside the hero, or around the fire.
+const _HERO_PAGE_LEFT := 660.0
+const _WIDE_PAGE_SIDE := 250.0
+const _CAMERA_TIME := 0.75
+const _BURN_TIME := 0.7
+const _FIRE_AT := Vector2(0.6, 0.62)
+const _HINT_BACK := "Esc  back to the fire"
+const _HINTS := {
+	HOME: "Esc  back to the game",
+	Tab.INVENTORY: "Drag  move     R  turn     F  find     Double click  best place     " \
+		+ "Right click  use     Delete  discard     Tab  skills     " + _HINT_BACK,
+	Tab.SKILLS: "Tab  inventory     " + _HINT_BACK,
+}
+
+## Set by a scene where the menu must sometimes stay shut (a fight): returns
+## false to refuse the shortcuts.
+var can_open := Callable()
+
+var _current_tab: int = HOME
 var _current_character_id: String = ""
-var _views: Dictionary = {}  # Tab → Control
-var _tab_buttons: Dictionary = {}  # Tab → Button
-
-# UI references
-var _frame: Control  # ScreenFrame
-var _rail: VBoxContainer  # hero cards, then the summary
-var _carousel: VBoxContainer  # character_tabs instance
-var _summary: PanelContainer  # hero_summary instance
-var _back_to_inventory: Button
-var _content_area: Control
+var _views: Dictionary = {}  # Tab -> Control
 var _is_open: bool = false
-## True between an Esc press that opened the menu and that key's release.
+## True between an Esc press that did something else and that key's release.
 var _swallow_esc_release: bool = false
+## Whether the world behind was drawn before the menu hid it.
+var _world_was_hidden: bool = false
+
+var _root: Control
+var _stage: CampStage = null  ## built the first time the menu opens
+var _shade_left: TextureRect
+var _shade_right: TextureRect
+var _home: Control  # camp_home.gd
+var _page: Control  ## everything a page shows
+var _hero_tabs: HBoxContainer  # hero_tabs.gd
+var _plate: Control  # hero_plate.gd
+var _page_title: Label
+var _content_area: Control
+var _hints: Label
+var _gold: Label
+var _sparks: EmberSparks
+var _burn: CubeBurn
 var _toast_bg: PanelContainer
 var _toast_label: Label
 var _toast_timer: Timer
-
-const _CharacterTabsScene := preload("res://scenes/inventory/ui/character_tabs.tscn")
-const _ScreenFrameScene := preload("res://scenes/ui/components/screen_frame.tscn")
-const _HeroSummaryScene := preload("res://scenes/inventory/ui/hero_summary.tscn")
-const TOAST_DURATION_SEC := 3.0
-const RAIL_WIDTH := 330
-const _HINT_CLOSE: Array = ["Esc", "Back to the game"]
-const _HINTS_INVENTORY: Array = [["Drag", "Move an item"], ["Right click", "Rotate it"],
-	["Ctrl", "Lock the details"], _HINT_CLOSE]
 
 
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
-
 	if GameManager.party and not GameManager.party.squad.is_empty():
 		_current_character_id = GameManager.party.squad[0]
-
 	_build_ui()
 	_build_toast()
+	_root.visible = false
+	EventBus.show_message.connect(_on_message)
+	EventBus.gold_changed.connect(func(_amount: int) -> void: _refresh_gold())
 
-	# Start hidden — hub instantiates this once and keeps it alive
-	_frame.visible = false
 
+func _exit_tree() -> void:
+	if _is_open:
+		_show_world(true)
+
+
+# ---------------------------------------------------------------------------
+# Building
+# ---------------------------------------------------------------------------
 
 func _build_ui() -> void:
-	_frame = _ScreenFrameScene.instantiate()
-	_frame.overlay = true
-	_frame.title = "Party"
-	add_child(_frame)
-	_build_tab_buttons()
-
-	var columns: HBoxContainer = UiKit.hbox(DesignTokens.GAP_L)
-	_frame.body.add_child(columns)
-
-	_rail = UiKit.vbox(DesignTokens.GAP_M)
-	_rail.custom_minimum_size = Vector2(RAIL_WIDTH, 0)
-	columns.add_child(_rail)
-	_carousel = _CharacterTabsScene.instantiate()
-	_rail.add_child(_carousel)
-	_carousel.character_selected.connect(_select_character)
-	_summary = _HeroSummaryScene.instantiate()
-	_rail.add_child(_summary)
-	_summary.all_stats_requested.connect(open_tab.bind(Tab.STATS))
-	_back_to_inventory = Button.new()
-	_back_to_inventory.text = "Back to the inventory"
-	_back_to_inventory.pressed.connect(open_tab.bind(Tab.INVENTORY))
-	_rail.add_child(_back_to_inventory)
-
-	_content_area = Control.new()
-	_content_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_content_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_content_area.clip_contents = true
-	columns.add_child(_content_area)
+	_root = _full_rect(Control.new())
+	_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_root)
+	_shade_left = _make_shade(true)
+	_shade_right = _make_shade(false)
+	_home = _full_rect(_CampHome.new())
+	_root.add_child(_home)
+	_home.chosen.connect(_on_entry_chosen)
+	_home.selection_changed.connect(_on_home_selection_changed)
+	_build_page()
+	_hints = CampKit.label("", 22, DesignTokens.BONE_DIM)
+	_hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_hints.offset_left = _PAGE_MARGIN
+	_hints.offset_top = -50.0
+	_root.add_child(_hints)
+	_gold = CampKit.label("", 28, DesignTokens.FLAME_PALE)
+	_gold.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_gold.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_gold.offset_right = -40.0
+	_gold.offset_top = -54.0
+	_root.add_child(_gold)
+	_sparks = _full_rect(EmberSparks.new())
+	_root.add_child(_sparks)
+	_burn = _full_rect(CubeBurn.new())
+	_root.add_child(_burn)
 
 
-func _build_tab_buttons() -> void:
-	for tab_id in TAB_NAMES:
-		var btn := Button.new()
-		btn.text = TAB_NAMES[tab_id]
-		btn.toggle_mode = true
-		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		btn.pressed.connect(open_tab.bind(tab_id))
-		var events: Array = InputMap.action_get_events(TAB_ACTIONS[tab_id])
-		if not events.is_empty() and events[0] is InputEventKey:
-			btn.tooltip_text = "Key: %s" % OS.get_keycode_string(events[0].keycode)
-		_frame.header.add_child(btn)
-		_tab_buttons[tab_id] = btn
+func _build_page() -> void:
+	_page = _full_rect(Control.new())
+	_root.add_child(_page)
+	_plate = _HeroPlate.new()
+	_page.add_child(_plate)
+	_plate.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_plate.offset_left = _PAGE_MARGIN
+	_plate.offset_top = -366.0
+	_plate.all_stats_requested.connect(open_tab.bind(Tab.STATS))
+	_hero_tabs = _HeroTabs.new()
+	_hero_tabs.position = Vector2(_PAGE_MARGIN, 46)
+	_page.add_child(_hero_tabs)
+	_hero_tabs.hero_selected.connect(_select_character)
+	_page_title = CampKit.title("", 64)
+	_page_title.position.y = 28
+	_page.add_child(_page_title)
+	_content_area = _full_rect(Control.new())
+	_page.add_child(_content_area)
+
+
+func _full_rect(control: Control) -> Control:
+	control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return control
+
+
+## Night coming from one side of the screen, so that the text on it reads well.
+func _make_shade(from_left: bool) -> TextureRect:
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	ramp.colors = PackedColorArray([Color(DesignTokens.INK, 0.9), Color(DesignTokens.INK, 0.75),
+		Color(DesignTokens.INK, 0.0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = ramp
+	texture.fill_from = Vector2(0.0 if from_left else 1.0, 0.0)
+	texture.fill_to = Vector2(1.0 if from_left else 0.0, 0.0)
+	var shade := TextureRect.new()
+	shade.texture = texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_full_rect(shade)
+	shade.anchor_left = 0.0 if from_left else 0.28
+	shade.anchor_right = 0.55 if from_left else 1.0
+	_root.add_child(shade)
+	return shade
 
 
 # ---------------------------------------------------------------------------
@@ -143,21 +203,67 @@ func toggle() -> void:
 		_open()
 
 
+## Opens on the camp.
 func _open() -> void:
-	_is_open = true
-	# The menu is mouse-driven, whichever key opened it (Esc or a tab
-	# shortcut); the hub and the dungeon capture the cursor again once closed.
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# Opened by an Esc press (hub, dungeon): the menu closes on an Esc
-	# release, so that same key's release must not close it at once.
-	_swallow_esc_release = Input.is_key_pressed(KEY_ESCAPE)
-	_frame.visible = true
-	get_tree().paused = true
+	_show_menu()
+	_show_home()
+
+
+func _show_menu() -> void:
+	if not _is_open:
+		_is_open = true
+		# The menu is mouse-driven, whichever key opened it (Esc or a page
+		# shortcut); the hub and the dungeon capture the cursor again once closed.
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		# Opened by an Esc press (hub, dungeon): the menu closes on an Esc
+		# release, so that same key's release must not close it at once.
+		_swallow_esc_release = Input.is_key_pressed(KEY_ESCAPE)
+		_root.visible = true
+		get_tree().paused = true
+		_show_world(false)
+		_build_stage()
+		_stage.cut(CampStage.FAR)
+		_stage.flare()
+		_burn.reveal(_BURN_TIME, _FIRE_AT)
+		AudioManager.play_sfx("menu_open")
+	_refresh_gold()
 	_refresh_party()
-	if _current_tab == -1:
-		open_tab(Tab.INVENTORY)
+
+
+func _build_stage() -> void:
+	if _stage:
+		return
+	_stage = CampStage.new()
+	_root.add_child(_stage)
+	_root.move_child(_stage, 0)
+	_full_rect(_stage)
+	_home.setup(_ENTRIES, _stage)
+
+
+## The world behind is covered by the camp: it is not drawn meanwhile.
+func _show_world(shown: bool) -> void:
+	var viewport: Viewport = get_viewport()
+	if shown:
+		viewport.disable_3d = _world_was_hidden
 	else:
-		_refresh_view(_current_tab)
+		_world_was_hidden = viewport.disable_3d
+		viewport.disable_3d = true
+
+
+func _close() -> void:
+	if not _is_open:
+		return
+	_is_open = false
+	_root.visible = false
+	_show_world(true)
+	get_tree().paused = false
+	AudioManager.play_sfx("menu_close")
+	closed.emit()
+
+
+func _on_message(message: String) -> void:
+	if _is_open:
+		show_toast(message)
 
 
 func show_toast(message: String) -> void:
@@ -167,184 +273,245 @@ func show_toast(message: String) -> void:
 	_toast_timer.start(TOAST_DURATION_SEC)
 
 
+# ---------------------------------------------------------------------------
+# Camp and pages
+# ---------------------------------------------------------------------------
+
+func _show_home() -> void:
+	var from: int = _current_tab if _current_tab != HOME else Tab.INVENTORY
+	_hide_view(_current_tab)
+	_current_tab = HOME
+	_page.visible = false
+	_hints.text = _HINTS[HOME]
+	_shade(1.0, 0.0)
+	_refresh_subtitles()
+	_home.appear(GameManager.party.squad, Tab.INVENTORY if from == Tab.STATS else from)
+	_stage.go(CampStage.WIDE, 1.2)
+
+
+func _on_entry_chosen(entry: int) -> void:
+	AudioManager.play_sfx("item_place")
+	_stage.flare()
+	_sparks.spray(Vector2(420, 260 + 104 * _entry_index(entry)), 46, Vector2(700, -180))
+	open_tab(entry)
+
+
+func _on_home_selection_changed(at: Vector2) -> void:
+	_stage.flare(0.45)
+	_sparks.spray(at, 10, Vector2(260, -60))
+
+
+func _entry_index(entry: int) -> int:
+	for i in range(_ENTRIES.size()):
+		if _ENTRIES[i][0] == entry:
+			return i
+	return 0
+
+
 func open_tab(tab: int) -> void:
 	if tab == Tab.PASSIVES:
-		_sync_tab_buttons()  # the click lit "Passives", which is a screen, not a tab
 		_close()
-		SceneManager.push_scene("res://scenes/passive_tree/passive_tree.tscn")
+		SceneManager.push_scene("res://scenes/passive_tree/passive_tree.tscn",
+			{"character_id": _current_character_id})
 		return
-
+	_show_menu()
 	if tab == _current_tab:
-		_sync_tab_buttons()
 		return
-
-	# Hide current view
-	if _views.has(_current_tab):
-		_views[_current_tab].visible = false
-
+	var hero_was_shown: bool = _current_tab in CHARACTER_TABS
+	_hide_view(_current_tab)
 	_current_tab = tab
-
-	_sync_tab_buttons()
-	_rail.visible = tab in CHARACTER_TABS
-	_summary.visible = tab != Tab.STATS
-	_back_to_inventory.visible = tab == Tab.STATS
-	_frame.set_hints(_HINTS_INVENTORY if tab == Tab.INVENTORY else [_HINT_CLOSE])
-
-	# Create or show view
-	if _views.has(tab):
-		_refresh_view(tab)
-	else:
+	_home.visible = false
+	_page.visible = true
+	_lay_out_page(tab)
+	if not _views.has(tab):
 		_views[tab] = _create_view(tab)
+	_refresh_view(tab)
 	_views[tab].visible = true
+	_page.modulate.a = 0.0
+	create_tween().tween_property(_page, "modulate:a", 1.0, 0.25)
+	if tab in CHARACTER_TABS and not hero_was_shown:
+		_present_hero(true)
+	elif tab not in CHARACTER_TABS:
+		_stage.go(CampStage.FAR, _CAMERA_TIME)
+	if tab == Tab.INVENTORY:
+		_views[tab].play_entrance()
+		TutorialManager.show_tutorial("first_inventory")
 
 
-## The full stats are a page of the inventory: its button stays lit.
-func _sync_tab_buttons() -> void:
-	var lit: int = Tab.INVENTORY if _current_tab == Tab.STATS else _current_tab
-	for tab_id in _tab_buttons:
-		_tab_buttons[tab_id].set_pressed_no_signal(tab_id == lit)
+func _hide_view(tab: int) -> void:
+	if _views.has(tab):
+		_views[tab].visible = false
 
 
-## Views are kept: show the current hero in one that comes back on screen.
+func _lay_out_page(tab: int) -> void:
+	var hero_page: bool = tab in CHARACTER_TABS
+	_hero_tabs.visible = hero_page
+	_plate.visible = hero_page
+	_hints.text = _HINTS.get(tab, _HINT_BACK)
+	_page_title.text = "" if tab == Tab.INVENTORY else "All stats" if tab == Tab.STATS \
+		else str(_ENTRIES[_entry_index(tab)][1])
+	var left: float = _HERO_PAGE_LEFT if hero_page else _WIDE_PAGE_SIDE
+	_page_title.position.x = left
+	_shade(0.45 if hero_page else 1.0, 0.8 if tab == Tab.INVENTORY else 1.0)
+	if tab == Tab.INVENTORY:  # lays itself out on the whole screen
+		_content_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		return
+	_content_area.offset_left = left
+	_content_area.offset_top = 124.0
+	_content_area.offset_right = -40.0 if hero_page else -_WIDE_PAGE_SIDE
+	_content_area.offset_bottom = -76.0
+
+
+func _shade(left: float, right: float) -> void:
+	var tween: Tween = create_tween().set_parallel()
+	tween.tween_property(_shade_left, "modulate:a", left, 0.4)
+	tween.tween_property(_shade_right, "modulate:a", right, 0.4)
+
+
+## Shows the current hero in a view that comes back on screen.
 func _refresh_view(tab: int) -> void:
-	if tab in CHARACTER_TABS and _views.has(tab) and _views[tab].has_method("setup_embedded"):
+	if tab in CHARACTER_TABS and _views.has(tab):
 		_views[tab].setup_embedded(_current_character_id)
 
 
 func _create_view(tab: int) -> Control:
-	var view: Control = null
 	match tab:
 		Tab.INVENTORY:
-			view = load("res://scenes/inventory/inventory_panel.tscn").instantiate()
-			_content_area.add_child(view)
-			view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			view.setup_embedded(_current_character_id)
+			var panel: Control = _add_view("res://scenes/inventory/inventory_panel.tscn")
+			panel.stats_previewed.connect(_plate.show_preview)
+			panel.preview_ended.connect(_plate.clear_preview)
+			panel.item_landed.connect(_on_item_landed)
+			return panel
 		Tab.SKILLS:
-			view = load("res://scenes/character_skills/character_skills.tscn").instantiate()
-			_content_area.add_child(view)
-			view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			if view.has_method("setup_embedded"):
-				view.setup_embedded(_current_character_id)
+			return _add_view("res://scenes/character_skills/character_skills.tscn")
 		Tab.STATS:
-			view = load("res://scenes/character_stats/stats_panel.tscn").instantiate()
-			_content_area.add_child(view)
-			view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			view.setup_embedded(_current_character_id)
+			return _add_view("res://scenes/character_stats/stats_panel.tscn")
 		Tab.QUESTS:
-			view = load("res://scenes/menus/quest_log_ui.tscn").instantiate()
-			_content_area.add_child(view)
-			view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			return _add_view("res://scenes/menus/quest_log_ui.tscn")
 		Tab.GLOSSARY:
-			view = _create_glossary_placeholder()
-		Tab.OPTIONS:
-			view = _create_options_view()
+			return _create_glossary_placeholder()
+	return _create_options_view()
+
+
+func _add_view(path: String) -> Control:
+	var view: Control = load(path).instantiate()
+	_content_area.add_child(view)
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return view
 
 
 func _create_glossary_placeholder() -> Control:
-	var container := Control.new()
-	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_content_area.add_child(container)
-
-	var hbox := HBoxContainer.new()
-	hbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hbox.add_theme_constant_override("separation", 8)
-	container.add_child(hbox)
-
-	# Category list
-	var cat_list := VBoxContainer.new()
-	cat_list.custom_minimum_size = Vector2(160, 0)
-	hbox.add_child(cat_list)
-
-	var cat_title := Label.new()
-	cat_title.text = "Categories"
-	cat_title.theme_type_variation = &"TitleLabel"
-	UIThemes.set_font_size(cat_title, 22)
-	cat_list.add_child(cat_title)
-
-	for cat in ["Items", "Enemies", "Mechanics", "Lore", "Elements"]:
-		var btn := Button.new()
-		btn.text = cat
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		cat_list.add_child(btn)
-
-	# Content
-	var content := Label.new()
-	content.text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
-	content.autowrap_mode = TextServer.AUTOWRAP_WORD
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.theme_type_variation = &"DimLabel"
-	hbox.add_child(content)
-
-	return container
+	var note: Label = CampKit.label("Nothing is written here yet.", 30, DesignTokens.BONE_DIM)
+	_content_area.add_child(note)
+	return note
 
 
 # ---------------------------------------------------------------------------
 # Heroes
 # ---------------------------------------------------------------------------
 
-## Hero cards and summary, from the party as it is now (HP, squad).
+## Heroes at the camp and on the open page, from the party as it is now.
 func _refresh_party() -> void:
 	if GameManager.party == null or GameManager.party.squad.is_empty():
 		return
 	if not _current_character_id in GameManager.party.squad:
 		_current_character_id = GameManager.party.squad[0]
-	_carousel.setup(GameManager.party.squad, GameManager.party.roster)
-	_carousel.select(_current_character_id)
-	_summary.setup(_current_character_id)
+	_stage.set_squad(GameManager.party.squad)
+	_hero_tabs.setup(GameManager.party.squad, GameManager.party.roster)
+	_hero_tabs.select(_current_character_id)
+	_plate.setup(_current_character_id)
 
 
 func _select_character(char_id: String) -> void:
 	if char_id == _current_character_id:
 		return
 	_current_character_id = char_id
-	_carousel.select(char_id)
-	_summary.setup(char_id)
+	_hero_tabs.select(char_id)
 	_refresh_view(_current_tab)
+	if _current_tab in CHARACTER_TABS:
+		AudioManager.play_sfx("zone_transition")
+		_present_hero(false)
+		if _current_tab == Tab.INVENTORY:
+			_views[Tab.INVENTORY].play_entrance()
 
+
+## The hero before (-1) or after (1) the current one.
+func _cycle_character(step: int) -> void:
+	var squad: Array = GameManager.party.squad
+	_select_character(squad[posmod(squad.find(_current_character_id) + step, squad.size())])
+
+
+## The camera goes to the hero, who moves; their name lands on the page.
+func _present_hero(from_camp: bool) -> void:
+	_stage.go(_current_character_id, _CAMERA_TIME if from_camp else _CAMERA_TIME * 0.8)
+	_stage.strike(_current_character_id)
+	_plate.setup(_current_character_id, true)
+
+
+func _on_item_landed(at: Vector2) -> void:
+	var before: Dictionary = _plate.get_shown_stats()
+	_plate.refresh()
+	_plate.celebrate(before)
+	_stage.flare()
+	_stage.strike(_current_character_id)
+	_sparks.spray(at, 40, Vector2(300, -240))
+
+
+# ---------------------------------------------------------------------------
+# Short facts under the entries of the camp
+# ---------------------------------------------------------------------------
+
+func _refresh_subtitles() -> void:
+	var stash: int = GameManager.party.stash.size()
+	_home.set_subtitle(Tab.INVENTORY, "Backpacks, and %d item%s in the stash" % [
+		stash, "" if stash == 1 else "s"])
+	var skills: int = 0
+	for id in GameManager.party.squad:
+		skills += _count_skills(id)
+	_home.set_subtitle(Tab.SKILLS, "%d skill%s ready" % [skills, "" if skills == 1 else "s"])
+	_home.set_subtitle(Tab.PASSIVES, "%d gold to spend" % GameManager.gold)
+	var quests: Array = QuestManager.get_active_quests()
+	_home.set_subtitle(Tab.QUESTS,
+		quests[0].display_name if not quests.is_empty() else "No quest in progress")
+	_home.set_subtitle(Tab.GLOSSARY, "What you have met so far")
+	_home.set_subtitle(Tab.OPTIONS, "Save, load, sound, screen")
+
+
+func _count_skills(character_id: String) -> int:
+	var hero: CharacterData = GameManager.party.roster.get(character_id)
+	var inventory: GridInventory = GameManager.party.grid_inventories.get(character_id)
+	var table: ElementSkillTable = ElementSkillSystem.get_table()
+	if hero == null or inventory == null or table == null:
+		return 0
+	return hero.innate_skills.size() \
+		+ table.get_unlocked_skills(inventory.get_element_points()).size()
+
+
+func _refresh_gold() -> void:
+	_gold.text = "%d gold" % GameManager.gold
+
+
+# ---------------------------------------------------------------------------
+# Options
+# ---------------------------------------------------------------------------
 
 func _create_options_view() -> Control:
 	var container := Control.new()
 	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_content_area.add_child(container)
 
-	var hbox := HBoxContainer.new()
-	hbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hbox.add_theme_constant_override("separation", 8)
-	container.add_child(hbox)
-
-	# Options buttons list (like glossary categories)
-	var opt_list := VBoxContainer.new()
-	opt_list.custom_minimum_size = Vector2(180, 0)
-	opt_list.add_theme_constant_override("separation", 4)
-	hbox.add_child(opt_list)
-
-	var opt_title := Label.new()
-	opt_title.text = "Options"
-	opt_title.theme_type_variation = &"TitleLabel"
-	UIThemes.set_font_size(opt_title, 22)
-	opt_list.add_child(opt_title)
-
-	var sep := HSeparator.new()
-	opt_list.add_child(sep)
+	var opt_list: VBoxContainer = UiKit.vbox(DesignTokens.GAP_M)
+	opt_list.custom_minimum_size = Vector2(420, 0)
+	container.add_child(opt_list)
 
 	for opt in [["Quick Save", "quick_save"], ["Save to Slot", "save"], ["Load", "load"], ["Settings", "settings"], ["Quit to Menu", "quit"]]:
 		var btn := Button.new()
 		btn.text = opt[0]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(0, 36)
+		UIThemes.set_font_size(btn, 24)
+		btn.custom_minimum_size = Vector2(0, 56)
 		btn.pressed.connect(_on_option_pressed.bind(opt[1]))
 		opt_list.add_child(btn)
-
-	# Right side placeholder
-	var info := Label.new()
-	info.text = "Select an option from the list."
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.theme_type_variation = &"DimLabel"
-	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hbox.add_child(info)
 
 	return container
 
@@ -377,36 +544,92 @@ func _on_option_pressed(option: String) -> void:
 # Input
 # ---------------------------------------------------------------------------
 
-func _shortcut_input(event: InputEvent) -> void:
-	if not event is InputEventKey or event.echo or event.pressed:
+## Keys of the open menu, before the controls get them.
+func _input(event: InputEvent) -> void:
+	if not _is_open or not event.is_pressed() or _is_typing() or TutorialManager.is_showing():
 		return
+	if _current_tab == HOME:
+		_home_input(event)
+		return
+	var key: InputEventKey = event as InputEventKey
+	if key == null or key.echo:
+		return
+	if key.keycode == KEY_TAB and _current_tab in [Tab.INVENTORY, Tab.SKILLS]:
+		open_tab(Tab.SKILLS if _current_tab == Tab.INVENTORY else Tab.INVENTORY)
+	elif key.physical_keycode == KEY_Q and _current_tab in CHARACTER_TABS:
+		_cycle_character(-1)
+	elif key.physical_keycode == KEY_E and _current_tab in CHARACTER_TABS:
+		_cycle_character(1)
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
+
+func _home_input(event: InputEvent) -> void:
+	if event.is_action("move_down") or event.is_action("ui_down"):
+		_home.move_selection(1)
+	elif event.is_action("move_up") or event.is_action("ui_up"):
+		_home.move_selection(-1)
+	elif event.is_echo():
+		return
+	elif event.is_action("ui_accept") or event.is_action("interact"):
+		_home.confirm()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _is_typing() -> bool:
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	return focused is LineEdit or focused is TextEdit
+
+
+func _shortcut_input(event: InputEvent) -> void:
+	if not event is InputEventKey or event.echo:
+		return
+	if event.pressed:
+		# This Esc closes the tutorial: its release must leave the menu alone.
+		if event.keycode == KEY_ESCAPE and TutorialManager.is_showing():
+			_swallow_esc_release = true
+		return
 	if event.keycode == KEY_ESCAPE:
 		if _swallow_esc_release:
 			_swallow_esc_release = false
 			get_viewport().set_input_as_handled()
-			return
-		if _is_open:
-			_close()
+		elif _is_open:
+			_go_back()
 			get_viewport().set_input_as_handled()
 		return
-
+	if _is_typing() or TutorialManager.is_showing():
+		return
 	for tab_id in TAB_ACTIONS:
 		if event.is_action(TAB_ACTIONS[tab_id]):
-			if _is_open and _current_tab == tab_id:
-				_close()
-			else:
-				_open()
-				open_tab(tab_id)
+			_use_shortcut(tab_id)
 			get_viewport().set_input_as_handled()
 			return
 
 
-func _close() -> void:
-	_is_open = false
-	_frame.visible = false
-	get_tree().paused = false
-	closed.emit()
+## A page's key opens it, and closes the menu when it is already open.
+func _use_shortcut(tab: int) -> void:
+	if _is_open and _current_tab == tab:
+		_close()
+	elif _is_open or not can_open.is_valid() or can_open.call():
+		if not _is_open:
+			_current_tab = HOME
+		open_tab(tab)
+
+
+## Esc: what the page can undo, then the camp, then the game.
+func _go_back() -> void:
+	if _current_tab == HOME:
+		_close()
+	elif _views.has(_current_tab) and _views[_current_tab].has_method("handle_back") \
+			and _views[_current_tab].handle_back():
+		return
+	elif _current_tab == Tab.STATS:
+		open_tab(Tab.INVENTORY)
+	else:
+		_show_home()
 
 
 # ---------------------------------------------------------------------------

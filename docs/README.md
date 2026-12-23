@@ -21,7 +21,7 @@ archive.
 | [architecture.md](architecture.md) | Direction, autoloads, file tree, scene map, data flows |
 | [constants-and-enums.md](constants-and-enums.md) | `Constants`, `Enums`, shared values |
 | [scene-management-and-ui.md](scene-management-and-ui.md) | `SceneManager`, screens, UI conventions |
-| [ui-style.md](ui-style.md) | Dark oak style: colours, theme, window, components |
+| [ui-style.md](ui-style.md) | The camp and the older dark oak windows: colours, fonts, components |
 | [ui_layouts.md](ui_layouts.md) | Screen wireframes |
 | [hub-and-missions.md](hub-and-missions.md) | Hub, mission board, mission loop |
 | [dungeon-world-system.md](dungeon-world-system.md) | 3D persistent dungeon (the current exploration) |

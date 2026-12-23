@@ -114,6 +114,7 @@ func _ready() -> void:
 	_setup_ui()
 	_game_menu = _GameMenuScene.instantiate()
 	add_child(_game_menu)
+	_game_menu.can_open = _is_live
 	_player.refresh_visuals()
 	_player.rotation.y = -PI / 2.0
 	_player.position = SPAWN + Vector3(0.0, 1.0, 0.0)
@@ -247,7 +248,7 @@ func use_station(id: String) -> void:
 		"weaver":
 			SceneManager.push_scene("res://scenes/dialogue/dialogue_ui.tscn", {"npc_id": "weaver"})
 		"party":
-			SceneManager.push_scene("res://scenes/character_hub/character_hub.tscn")
+			_game_menu.toggle()
 		"doctor":
 			_heal_party()
 		_:
