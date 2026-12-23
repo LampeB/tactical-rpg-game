@@ -157,8 +157,7 @@ func _process(_delta: float) -> void:
 	_follow_cam.sync(_camera, _player,
 		INDOOR_CAMERA_DISTANCE if _in_house else _FollowCamera.DISTANCE)
 	# Only while the hub is the live scene: during the fade to a pushed screen
-	# (a station, or the Esc menu's save/load/settings) the hub is still in
-	# the tree and must not grab the cursor back.
+	# (a station) the hub is still in the tree and must not grab the cursor back.
 	if not wants_captured_cursor():
 		if _prompt:
 			_prompt.visible = false

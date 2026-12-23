@@ -146,11 +146,11 @@ func delete_slot(slot_index: int) -> bool:
 
 
 ## Where the party is, for the list of saves: its mission or quest, or the village.
-func _describe_place() -> String:
-	var run: Dictionary = DungeonManager.snapshot_active_run()
+func _describe_place(run: Dictionary) -> String:
 	if run.is_empty():
 		return "The village"
-	var mission: MissionData = MissionDatabase.get_mission(str(run.get("mission_id", "")))
+	var mission_id: String = str(run.get("mission_id", ""))
+	var mission: MissionData = null if mission_id.is_empty() else MissionDatabase.get_mission(mission_id)
 	if mission:
 		return mission.display_name
 	var quest: QuestData = QuestManager.get_quest(str(run.get("quest_id", "")))
@@ -197,7 +197,7 @@ func _save_to_dir(dir: String, max_history: int) -> bool:
 		"timestamp": Time.get_datetime_string_from_system(),
 		"playtime_seconds": _playtime_accumulator,
 		"gold": GameManager.gold,
-		"location": _describe_place(),
+		"location": _describe_place(data["dungeon_run"]),
 		"squad_names": squad_names,
 	}
 

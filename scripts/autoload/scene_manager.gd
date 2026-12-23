@@ -22,7 +22,7 @@ func _ready() -> void:
 	_transition_overlay.modulate.a = 0.0
 	# Use a CanvasLayer so it draws on top of everything
 	var canvas := CanvasLayer.new()
-	canvas.layer = 100
+	canvas.layer = 120  # over the game menu (100), which stays up while a game loads
 	canvas.add_child(_transition_overlay)
 	add_child(canvas)
 	# Resize overlay to fill screen

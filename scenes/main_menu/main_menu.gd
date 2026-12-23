@@ -28,6 +28,7 @@ const _LIST_TOP := 356.0
 const _PAGE_SIDE := 250.0
 const _CAMERA_TIME := 0.75
 const _BURN_TIME := 0.7
+const _READING_MSEC := 500
 const _HINTS := "Up / Down  choose     Enter  open"
 
 var _stage := CampStage.new()
@@ -41,6 +42,7 @@ var _toast := CampToast.new()
 var _burn := CubeBurn.new()
 var _in_tools: bool = false
 var _new_game_armed: bool = false  ## chosen once, over existing saves
+var _armed_at: int = 0
 
 
 func _ready() -> void:
@@ -190,8 +192,11 @@ func _continue() -> void:
 func _start_new_game() -> void:
 	if SaveManager.has_any_save() and not _new_game_armed:
 		_new_game_armed = true
-		_home.set_subtitle(Entry.NEW_GAME, "Once more to start over. Your saves are kept.")
+		_armed_at = Time.get_ticks_msec()
+		_home.set_subtitle(Entry.NEW_GAME, "Once more to start over. The slots are kept.")
 		return
+	if _new_game_armed and Time.get_ticks_msec() - _armed_at < _READING_MSEC:
+		return  # a double click has not read the question
 	GameManager.new_game()
 	_enter_hub()
 

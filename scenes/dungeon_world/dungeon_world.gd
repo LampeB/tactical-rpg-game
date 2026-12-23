@@ -140,6 +140,7 @@ func _setup_game_menu() -> void:
 	_game_menu = _GameMenuScene.instantiate()
 	add_child(_game_menu)
 	_game_menu.can_open = _is_walking
+	_game_menu.closed.connect(_refresh_prompt_key)
 
 
 ## False during a fight, in a room's panel and while another screen opens: the
@@ -289,8 +290,13 @@ func _set_prompt_visible(show: bool) -> void:
 		return
 	_prompt_visible = show
 	if _interact_prompt:
-		_interact_prompt.text = "[ %s ]  Interact" % InputManager.get_action_key_name("interact")
+		_refresh_prompt_key()
 		_interact_prompt.visible = show
+
+
+## The key may have been changed in the menu.
+func _refresh_prompt_key() -> void:
+	_interact_prompt.text = "[ %s ]  Interact" % InputManager.get_action_key_name("interact")
 
 
 func _try_interact() -> void:

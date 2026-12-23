@@ -161,6 +161,30 @@ func test_e_at_a_station_opens_it() -> void:
 	get_tree().current_scene.queue_free()
 
 
+func test_the_station_opens_with_the_chosen_key() -> void:
+	var bindings: Array = InputMap.action_get_events("interact")
+	var chosen := InputEventKey.new()
+	chosen.keycode = KEY_P
+	InputMap.action_erase_events("interact")
+	InputMap.action_add_event("interact", chosen)
+	_hub._near_station = "departure"
+	var old := InputEventKey.new()
+	old.keycode = KEY_E
+	old.pressed = true
+	_hub._unhandled_input(old)
+	assert_false(SceneManager.is_transitioning(), "E does nothing any more")
+	var pressed: InputEventKey = chosen.duplicate()
+	pressed.pressed = true
+	_hub._unhandled_input(pressed)
+	assert_true(SceneManager.is_transitioning())
+	InputMap.action_erase_events("interact")
+	for event in bindings:
+		InputMap.action_add_event("interact", event)
+	while SceneManager.is_transitioning():
+		await get_tree().process_frame
+	get_tree().current_scene.queue_free()
+
+
 func test_doctor_heals_the_squad_in_place() -> void:
 	var party = GameManager.party
 	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()

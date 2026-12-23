@@ -25,6 +25,7 @@ var _upgrade_popup: AcceptDialog = null
 
 func _ready() -> void:
 	_bg.color = UIColors.BG_DIALOGUE
+	_continue_hint.text = "[%s] / Click to continue" % InputManager.get_action_key_name("interact")
 	_typewriter_timer = Timer.new()
 	_typewriter_timer.wait_time = TYPEWRITER_INTERVAL
 	_typewriter_timer.timeout.connect(_on_typewriter_tick)

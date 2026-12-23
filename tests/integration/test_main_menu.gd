@@ -45,6 +45,7 @@ func test_a_new_game_over_saves_asks_first() -> void:
 	_open()
 	_menu._start_new_game()
 	assert_true(_menu._new_game_armed)
+	_menu._start_new_game()  # double click
 	assert_eq(GameManager.party, party, "nothing started yet")
 	_menu._home.move_selection(1)
 	assert_false(_menu._new_game_armed, "looking elsewhere forgets the question")
@@ -78,6 +79,13 @@ func test_the_editors_are_listed_once_the_settings_show_them() -> void:
 		assert_true(ResourceLoader.exists(tool[1]), tool[1])
 	_tap(KEY_ESCAPE)
 	assert_eq(_menu._home.selected_entry(), MainMenu.Entry.TOOLS)
+
+
+func test_the_sound_editor_lists_every_sound() -> void:
+	var editor: Control = load("res://scenes/debug/sound_editor.tscn").instantiate()
+	add_child_autofree(editor)
+	assert_eq(editor._sounds.get_child_count(),
+		AudioManager.SFX.size() + AudioManager.MUSIC.size() + 1)
 
 
 func _open() -> void:

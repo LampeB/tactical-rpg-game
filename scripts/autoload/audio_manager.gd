@@ -110,6 +110,7 @@ const AUDIO_SETTINGS_PATH := "user://audio_settings.json"
 var master_volume_db: float = 0.0:
 	set(v):
 		master_volume_db = clampf(v, -40.0, 6.0)
+		AudioServer.set_bus_mute(0, master_volume_db <= -40.0)
 		AudioServer.set_bus_volume_db(0, master_volume_db)
 
 var music_volume: float = 0.8:

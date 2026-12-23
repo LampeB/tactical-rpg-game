@@ -250,10 +250,10 @@ proximity zone: grey out of range, white in range with
 hidden once used. NPCs push the dialogue system; objects are handled inline.
 
 Special rooms (all but COMBAT/BOSS/ENTRANCE/EXIT/JUNCTION) need the player to
-approach the room prop and press **E**:
+approach the room prop and press the Interact key (E):
 
 - `INTERACT_RADIUS = 5.0` world units
-- `_setup_interact_prompt()` — CanvasLayer (layer 10) with "[ E ]  Interact" at the bottom centre
+- `_setup_interact_prompt()` — CanvasLayer (layer 10) with "[ key ]  Interact" at the bottom centre
 - `_check_interact_prompt()` — each frame, distance to `room_node.interactable_world_position()`
 - `_try_interact()` — dispatches to the matching `_open_*_panel()`
 - Each `RoomInstance` builds a prop per room type and registers it with `_register_interactable(local_pos)`

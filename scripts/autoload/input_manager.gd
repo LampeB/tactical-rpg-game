@@ -31,6 +31,7 @@ func load_bindings() -> void:
 	custom_bindings = {}
 
 	# Deserialize and apply bindings
+	data.erase("escape")  # could be changed once; every screen now relies on Esc
 	for action_name in data.keys():
 		var events_data: Array = data[action_name]
 		var events: Array[InputEvent] = []

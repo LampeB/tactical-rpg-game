@@ -22,8 +22,18 @@ const _KEYS: Array[Array] = [
 	["open_passives", "Passives", "Open the passives from anywhere."],
 	["open_stats", "All stats", "Open the stats of a hero from anywhere."],
 	["open_quest_log", "Quests", "Open the quests from anywhere."],
+	["open_glossary", "Glossary", "Open the glossary from anywhere."],
 	["open_options", "Options", "Open this page from anywhere."],
 ]
+## Keys the menus use themselves, by position for Q and E.
+const _MENU_KEYS := {
+	KEY_Q: "the hero or section before",
+	KEY_E: "the next hero or section",
+	KEY_F: "finding an item",
+	KEY_TAB: "changing side",
+	KEY_ENTER: "confirming",
+	KEY_DELETE: "discarding",
+}
 
 
 static func make_screen() -> Array[_Setting]:
@@ -72,7 +82,7 @@ static func make_keys() -> Array[_Setting]:
 	return settings
 
 
-## Name of another key setting that answers to the same key, "" when there is none.
+## What else the key of `action` does, "" when nothing.
 static func find_same_key(action: String) -> String:
 	for key in _KEYS:
 		var other: String = key[0]
@@ -81,6 +91,13 @@ static func find_same_key(action: String) -> String:
 		for event in InputMap.action_get_events(action):
 			if InputMap.event_is_action(event, other):
 				return key[1]
+	for event in InputMap.action_get_events(action):
+		var pressed: InputEventKey = event as InputEventKey
+		if pressed == null:
+			continue
+		for menu_key in _MENU_KEYS:
+			if menu_key in [pressed.keycode, pressed.physical_keycode]:
+				return _MENU_KEYS[menu_key]
 	return ""
 
 

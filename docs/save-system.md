@@ -161,7 +161,6 @@ dungeon, in the same room
 
 ## Auto-save triggers
 
-- `GameManager.new_game()` — after initial setup
 - Esc menu, Options: Quick save, and Leave (main menu or desktop) — `SaveManager.auto_save()`; inside a
   dungeon they keep the open run, so Continue goes back into it
 - (Planned) after mission completion — currently the player saves manually on returning to the hub

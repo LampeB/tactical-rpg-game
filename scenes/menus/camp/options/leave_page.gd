@@ -45,6 +45,8 @@ func _select(index: int) -> void:
 
 
 func _act() -> void:
+	if SceneManager.is_transitioning():  # a second click while the next scene comes
+		return
 	chosen.emit(_selected == 1)
 
 

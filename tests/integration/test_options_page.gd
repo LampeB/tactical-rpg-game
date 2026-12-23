@@ -203,6 +203,22 @@ func test_a_key_that_opens_a_page_can_be_given_without_opening_it() -> void:
 		["This key is also used for: Spells"])
 
 
+func test_every_key_that_opens_a_page_can_be_changed() -> void:
+	var page: Control = _open_settings(SettingsPage.Section.KEYS)
+	for tab in Menu.TAB_ACTIONS:
+		assert_gt(_find_row(page, Menu.TAB_ACTIONS[tab]), -1, Menu.TAB_ACTIONS[tab])
+
+
+func test_a_key_of_the_menus_is_said_too() -> void:
+	var page: Control = _open_settings(SettingsPage.Section.KEYS)
+	page._select(_find_row(page, "open_options"))
+	watch_signals(page)
+	_tap(KEY_ENTER)
+	_tap(KEY_Q)
+	assert_signal_emitted_with_parameters(page, "message_requested",
+		["This key is also used for: the hero or section before"])
+
+
 # --- The page in the menu ---------------------------------------------------
 
 func test_q_and_e_go_from_one_section_to_the_next() -> void:
@@ -216,6 +232,35 @@ func test_q_and_e_go_from_one_section_to_the_next() -> void:
 	assert_eq(options.section, Options.Section.LEAVE)
 	assert_true(options._leave.visible)
 	assert_false(options._saves.visible)
+
+
+func test_leaving_without_a_save_asks_first() -> void:
+	var menu: CanvasLayer = _open_menu()
+	var options: Control = menu._views[Menu.Tab.OPTIONS]
+	options.open(Options.Section.LEAVE)
+	watch_signals(options)
+	GameManager.is_game_started = false  # nothing can be saved
+	options._leave._act()
+	assert_signal_emitted(options, "message_requested")
+	assert_false(SceneManager.is_transitioning())
+
+
+func test_loading_and_leaving_change_the_scene() -> void:
+	SaveManager.save_to_slot(0)
+	var menu: CanvasLayer = _open_menu()
+	var options: Control = menu._views[Menu.Tab.OPTIONS]
+	options.open(Options.Section.LOAD)
+	options._saves._act()
+	assert_true(get_tree().paused, "nothing moves behind the fade")
+	await _wait_for_scene()
+	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/hub/hub.tscn")
+	options.open(Options.Section.LEAVE)
+	options._leave._act()
+	await _wait_for_scene()
+	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/main_menu/main_menu.tscn")
+	assert_false(GameManager.is_game_started)
+	assert_false(SaveManager.get_auto_save_meta().is_empty(), "saved on the way out")
+	get_tree().current_scene.queue_free()
 
 
 func test_the_game_runs_again_when_another_scene_replaces_the_menu() -> void:
@@ -247,6 +292,11 @@ func _open_menu() -> CanvasLayer:
 	add_child_autofree(menu)
 	menu.open_tab(Menu.Tab.OPTIONS)
 	return menu
+
+
+func _wait_for_scene() -> void:
+	while SceneManager.is_transitioning():
+		await get_tree().process_frame
 
 
 func _make_setting() -> Setting:

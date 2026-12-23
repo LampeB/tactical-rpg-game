@@ -35,6 +35,7 @@ const _HINTS := {
 var section: int = -1
 
 var _sections: Array[int] = []
+var _leaves_unsaved: bool = false  ## warned once that the save failed
 var _tabs: Dictionary = {}  ## Section -> BrushButton
 var _settings: Control = _SettingsPage.new()
 var _saves: Control = _SavesPage.new()
@@ -72,6 +73,7 @@ func _make_tabs() -> HBoxContainer:
 
 func open(to: int) -> void:
 	section = to
+	_leaves_unsaved = false
 	for id in _tabs:
 		_tabs[id].light(id == to)
 	_saves.visible = to in [Section.SAVE, Section.LOAD]
@@ -93,7 +95,10 @@ func _enter_game() -> void:
 
 
 func _leave_game(to_desktop: bool) -> void:
-	SaveManager.auto_save()
+	if not SaveManager.auto_save() and not _leaves_unsaved:
+		_leaves_unsaved = true
+		message_requested.emit("The game could not be saved. Once more to leave without saving.")
+		return
 	if to_desktop:
 		get_tree().quit()
 		return

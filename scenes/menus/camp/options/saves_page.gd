@@ -197,6 +197,8 @@ static func format_playtime(seconds: float) -> String:
 # ---------------------------------------------------------------------------
 
 func _act() -> void:
+	if SceneManager.is_transitioning():  # a second click while the next scene comes
+		return
 	if _get_action().is_empty():
 		return
 	if _writing:
