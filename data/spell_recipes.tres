@@ -1,0 +1,232 @@
+[gd_resource type="Resource" script_class="SpellRecipeTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/spell_recipe_table.gd" id="table"]
+[ext_resource type="Script" path="res://scripts/resources/spell_recipe.gd" id="recipe"]
+[ext_resource type="Resource" path="res://data/skills/fire_bolt.tres" id="fire_bolt"]
+[ext_resource type="Resource" path="res://data/skills/fire_bolt_ii.tres" id="fire_bolt_ii"]
+[ext_resource type="Resource" path="res://data/skills/fire_bolt_iii.tres" id="fire_bolt_iii"]
+[ext_resource type="Resource" path="res://data/skills/ice_shard.tres" id="ice_shard"]
+[ext_resource type="Resource" path="res://data/skills/ice_shard_ii.tres" id="ice_shard_ii"]
+[ext_resource type="Resource" path="res://data/skills/ice_shard_iii.tres" id="ice_shard_iii"]
+[ext_resource type="Resource" path="res://data/skills/thunder_bolt.tres" id="thunder_bolt"]
+[ext_resource type="Resource" path="res://data/skills/chain_lightning.tres" id="chain_lightning"]
+[ext_resource type="Resource" path="res://data/skills/explosion.tres" id="explosion"]
+[ext_resource type="Resource" path="res://data/skills/heal_minor.tres" id="heal_minor"]
+[ext_resource type="Resource" path="res://data/skills/heal_light.tres" id="heal_light"]
+[ext_resource type="Resource" path="res://data/skills/heal_moderate.tres" id="heal_moderate"]
+[ext_resource type="Resource" path="res://data/skills/heal_major.tres" id="heal_major"]
+[ext_resource type="Resource" path="res://data/skills/heal_superior.tres" id="heal_superior"]
+[ext_resource type="Resource" path="res://data/skills/slash.tres" id="slash"]
+[ext_resource type="Resource" path="res://data/skills/slash_ii.tres" id="slash_ii"]
+[ext_resource type="Resource" path="res://data/skills/slash_iii.tres" id="slash_iii"]
+[ext_resource type="Resource" path="res://data/skills/soul_rend.tres" id="soul_rend"]
+[ext_resource type="Resource" path="res://data/skills/power_strike.tres" id="power_strike"]
+[ext_resource type="Resource" path="res://data/skills/power_strike_ii.tres" id="power_strike_ii"]
+[ext_resource type="Resource" path="res://data/skills/power_strike_iii.tres" id="power_strike_iii"]
+[ext_resource type="Resource" path="res://data/skills/warcry.tres" id="warcry"]
+[ext_resource type="Resource" path="res://data/skills/shield_bash.tres" id="shield_bash"]
+[ext_resource type="Resource" path="res://data/skills/shield_bash_ii.tres" id="shield_bash_ii"]
+[ext_resource type="Resource" path="res://data/skills/shield_bash_iii.tres" id="shield_bash_iii"]
+[ext_resource type="Resource" path="res://data/skills/backstab.tres" id="backstab"]
+[ext_resource type="Resource" path="res://data/skills/backstab_ii.tres" id="backstab_ii"]
+[ext_resource type="Resource" path="res://data/skills/backstab_iii.tres" id="backstab_iii"]
+
+[sub_resource type="Resource" id="r_fire_bolt"]
+script = ExtResource("recipe")
+skill = ExtResource("fire_bolt")
+item_categories = Array[int]([3])
+gems = { "fire_gem": 1 }
+line = "fire_bolt"
+
+[sub_resource type="Resource" id="r_fire_bolt_ii"]
+script = ExtResource("recipe")
+skill = ExtResource("fire_bolt_ii")
+item_categories = Array[int]([3])
+gems = { "fire_gem": 2 }
+line = "fire_bolt"
+
+[sub_resource type="Resource" id="r_fire_bolt_iii"]
+script = ExtResource("recipe")
+skill = ExtResource("fire_bolt_iii")
+item_categories = Array[int]([3])
+gems = { "fire_gem": 3 }
+line = "fire_bolt"
+
+[sub_resource type="Resource" id="r_ice_shard"]
+script = ExtResource("recipe")
+skill = ExtResource("ice_shard")
+item_categories = Array[int]([3])
+gems = { "ice_gem": 1 }
+line = "ice_shard"
+
+[sub_resource type="Resource" id="r_ice_shard_ii"]
+script = ExtResource("recipe")
+skill = ExtResource("ice_shard_ii")
+item_categories = Array[int]([3])
+gems = { "ice_gem": 2 }
+line = "ice_shard"
+
+[sub_resource type="Resource" id="r_ice_shard_iii"]
+script = ExtResource("recipe")
+skill = ExtResource("ice_shard_iii")
+item_categories = Array[int]([3])
+gems = { "ice_gem": 3 }
+line = "ice_shard"
+
+[sub_resource type="Resource" id="r_thunder_bolt"]
+script = ExtResource("recipe")
+skill = ExtResource("thunder_bolt")
+item_categories = Array[int]([3])
+gems = { "thunder_gem": 1 }
+line = "thunder_bolt"
+
+[sub_resource type="Resource" id="r_chain_lightning"]
+script = ExtResource("recipe")
+skill = ExtResource("chain_lightning")
+item_categories = Array[int]([3])
+gems = { "thunder_gem": 2, "fire_gem": 1 }
+line = "chain_lightning"
+
+[sub_resource type="Resource" id="r_explosion"]
+script = ExtResource("recipe")
+skill = ExtResource("explosion")
+item_categories = Array[int]([3])
+gems = { "fire_gem": 2, "megummy_gem": 1 }
+line = "explosion"
+
+[sub_resource type="Resource" id="r_heal_minor"]
+script = ExtResource("recipe")
+skill = ExtResource("heal_minor")
+item_categories = Array[int]([3])
+gems = { "mystic_gem": 1 }
+line = "heal"
+
+[sub_resource type="Resource" id="r_heal_light"]
+script = ExtResource("recipe")
+skill = ExtResource("heal_light")
+item_categories = Array[int]([3])
+gems = { "mystic_gem": 1, "precision_gem": 1 }
+line = "heal"
+
+[sub_resource type="Resource" id="r_heal_moderate"]
+script = ExtResource("recipe")
+skill = ExtResource("heal_moderate")
+item_categories = Array[int]([3])
+gems = { "mystic_gem": 2, "precision_gem": 1 }
+line = "heal"
+
+[sub_resource type="Resource" id="r_heal_major"]
+script = ExtResource("recipe")
+skill = ExtResource("heal_major")
+item_categories = Array[int]([3])
+gems = { "mystic_gem": 2, "precision_gem": 2 }
+line = "heal"
+
+[sub_resource type="Resource" id="r_heal_superior"]
+script = ExtResource("recipe")
+skill = ExtResource("heal_superior")
+item_categories = Array[int]([3])
+gems = { "mystic_gem": 3, "precision_gem": 2 }
+line = "heal"
+
+[sub_resource type="Resource" id="r_slash"]
+script = ExtResource("recipe")
+skill = ExtResource("slash")
+item_categories = Array[int]([0])
+gems = { "power_gem": 1 }
+line = "slash"
+
+[sub_resource type="Resource" id="r_slash_ii"]
+script = ExtResource("recipe")
+skill = ExtResource("slash_ii")
+item_categories = Array[int]([0])
+gems = { "power_gem": 2 }
+line = "slash"
+
+[sub_resource type="Resource" id="r_slash_iii"]
+script = ExtResource("recipe")
+skill = ExtResource("slash_iii")
+item_categories = Array[int]([0])
+gems = { "power_gem": 3 }
+line = "slash"
+
+[sub_resource type="Resource" id="r_soul_rend"]
+script = ExtResource("recipe")
+skill = ExtResource("soul_rend")
+item_categories = Array[int]([0])
+gems = { "power_gem": 1, "devastation_gem": 1, "vampiric_gem": 1 }
+line = "soul_rend"
+
+[sub_resource type="Resource" id="r_power_strike"]
+script = ExtResource("recipe")
+skill = ExtResource("power_strike")
+item_categories = Array[int]([1, 6])
+gems = { "power_gem": 1 }
+line = "power_strike"
+
+[sub_resource type="Resource" id="r_power_strike_ii"]
+script = ExtResource("recipe")
+skill = ExtResource("power_strike_ii")
+item_categories = Array[int]([1, 6])
+gems = { "power_gem": 2 }
+line = "power_strike"
+
+[sub_resource type="Resource" id="r_power_strike_iii"]
+script = ExtResource("recipe")
+skill = ExtResource("power_strike_iii")
+item_categories = Array[int]([1, 6])
+gems = { "power_gem": 3 }
+line = "power_strike"
+
+[sub_resource type="Resource" id="r_warcry"]
+script = ExtResource("recipe")
+skill = ExtResource("warcry")
+item_categories = Array[int]([1, 6])
+gems = { "power_gem": 1, "mystic_gem": 1 }
+line = "warcry"
+
+[sub_resource type="Resource" id="r_shield_bash"]
+script = ExtResource("recipe")
+skill = ExtResource("shield_bash")
+item_categories = Array[int]([5])
+gems = { "power_gem": 1 }
+line = "shield_bash"
+
+[sub_resource type="Resource" id="r_shield_bash_ii"]
+script = ExtResource("recipe")
+skill = ExtResource("shield_bash_ii")
+item_categories = Array[int]([5])
+gems = { "power_gem": 2 }
+line = "shield_bash"
+
+[sub_resource type="Resource" id="r_shield_bash_iii"]
+script = ExtResource("recipe")
+skill = ExtResource("shield_bash_iii")
+item_categories = Array[int]([5])
+gems = { "power_gem": 3 }
+line = "shield_bash"
+
+[sub_resource type="Resource" id="r_backstab"]
+script = ExtResource("recipe")
+skill = ExtResource("backstab")
+item_categories = Array[int]([4])
+gems = { "vampiric_gem": 1 }
+line = "backstab"
+
+[sub_resource type="Resource" id="r_backstab_ii"]
+script = ExtResource("recipe")
+skill = ExtResource("backstab_ii")
+item_categories = Array[int]([4])
+gems = { "vampiric_gem": 1, "devastation_gem": 1 }
+line = "backstab"
+
+[sub_resource type="Resource" id="r_backstab_iii"]
+script = ExtResource("recipe")
+skill = ExtResource("backstab_iii")
+item_categories = Array[int]([4])
+gems = { "vampiric_gem": 2, "devastation_gem": 1 }
+line = "backstab"
+
+[resource]
+script = ExtResource("table")
+recipes = Array[ExtResource("recipe")]([SubResource("r_fire_bolt"), SubResource("r_fire_bolt_ii"), SubResource("r_fire_bolt_iii"), SubResource("r_ice_shard"), SubResource("r_ice_shard_ii"), SubResource("r_ice_shard_iii"), SubResource("r_thunder_bolt"), SubResource("r_chain_lightning"), SubResource("r_explosion"), SubResource("r_heal_minor"), SubResource("r_heal_light"), SubResource("r_heal_moderate"), SubResource("r_heal_major"), SubResource("r_heal_superior"), SubResource("r_slash"), SubResource("r_slash_ii"), SubResource("r_slash_iii"), SubResource("r_soul_rend"), SubResource("r_power_strike"), SubResource("r_power_strike_ii"), SubResource("r_power_strike_iii"), SubResource("r_warcry"), SubResource("r_shield_bash"), SubResource("r_shield_bash_ii"), SubResource("r_shield_bash_iii"), SubResource("r_backstab"), SubResource("r_backstab_ii"), SubResource("r_backstab_iii")])

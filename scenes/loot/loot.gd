@@ -107,6 +107,7 @@ func _ready() -> void:
 	_discard_dialog.confirmed.connect(_on_discard_confirmed)
 	add_child(_discard_dialog)
 
+	add_child(SpellBanner.new())
 	_item_tooltip.embedded = true
 	_item_tooltip.show_empty_state()
 	_drag_preview.visible = false

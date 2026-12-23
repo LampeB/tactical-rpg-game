@@ -14,6 +14,8 @@ signal item_rotated(character_id: String, item: Resource)
 signal inventory_changed(character_id: String)
 @warning_ignore("unused_signal")
 signal stash_changed()
+@warning_ignore("unused_signal")
+signal spells_discovered(character_id: String, recipes: Array[SpellRecipe])
 
 # === COMBAT ===
 @warning_ignore("unused_signal")

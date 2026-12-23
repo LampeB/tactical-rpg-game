@@ -52,5 +52,4 @@ icon = ExtResource("5")
 item_type = 2
 shape = ExtResource("4")
 conditional_modifier_rules = Array[ExtResource("3")]([SubResource("Resource_c78il"), SubResource("Resource_2ourf"), SubResource("Resource_am142")])
-element_points = { 2: 3 }
 base_price = 30

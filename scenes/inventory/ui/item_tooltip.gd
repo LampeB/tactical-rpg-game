@@ -161,18 +161,9 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 					var chance_pct: int = int(rule.status_effect_chance * 100)
 					_add_modifier_label("  %s (%d%% chance)" % [effect_name, chance_pct], Color(1.0, 0.7, 0.3))
 
-		# Element points
-		if not item.element_points.is_empty():
-			_modifier_section.visible = true
-			_add_header_label("Element Points:", Color(0.7, 0.9, 1.0))
-			for elem_key in item.element_points:
-				var elem: int = elem_key
-				var pts: int = item.element_points[elem_key]
-				var elem_name: String = Enums.get_element_name(elem as Enums.Element)
-				var elem_color: Color = Constants.ELEMENT_COLORS.get(elem, Color.WHITE)
-				_add_modifier_label("  %s +%d" % [elem_name, pts], elem_color)
-
 	elif item.is_modifiable():
+		if placed and grid_inv:
+			_add_spells(grid_inv, placed)
 		var has_innate: bool = item.innate_status_effect != null
 		var modifiers: Array = grid_inv.get_modifiers_affecting(placed) if placed and grid_inv else []
 		var state: ToolModifierState = grid_inv.get_tool_modifier_state(placed) if placed and grid_inv and item.item_type == Enums.ItemType.ACTIVE_TOOL else null
@@ -254,6 +245,16 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 	# Position near mouse, clamped to viewport
 	_position_at(screen_pos)
 	visible = true
+
+
+## The spells this item makes with the gems linked to it.
+func _add_spells(inventory: GridInventory, placed: GridInventory.PlacedItem) -> void:
+	for assembly in SpellBook.keep_strongest(SpellBook.get_assembled_on(inventory, placed)):
+		var label := Label.new()
+		label.text = "Spell: %s" % assembly.recipe.skill.display_name
+		label.add_theme_color_override("font_color", DesignTokens.FLAME_PALE)
+		UIThemes.set_font_size(label, _text_size())
+		_stats_container.add_child(label)
 
 
 ## Shows current item stats alongside a preview of the merged (next-rarity) result.

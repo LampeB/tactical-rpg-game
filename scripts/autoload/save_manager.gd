@@ -2,7 +2,7 @@ extends Node
 ## Handles serialization/deserialization of game state to/from JSON.
 ## Supports 5 manual save slots + 1 auto-save slot, each with a ring-buffer history.
 
-const SAVE_VERSION := 12  # +dungeon_run
+const SAVE_VERSION := 13  # +known_recipes
 const MAX_SLOTS := 5
 const MAX_HISTORY := 5
 const AUTO_HISTORY := 3
@@ -346,6 +346,7 @@ func _serialize() -> Dictionary:
 		"grid_inventories": _serialize_grid_inventories(party.grid_inventories),
 		"backpack_states": _serialize_backpack_states(party.backpack_states),
 		"unlocked_passives": _serialize_passives(party.unlocked_passives),
+		"known_recipes": party.known_recipes.duplicate(true),
 		"character_vitals": party.character_vitals.duplicate(true),
 		"overworld_position": {"x": overworld_pos.x, "y": overworld_pos.y, "z": overworld_pos.z},
 		"player_step_count": GameManager.get_flag("player_step_count", 0),
@@ -600,6 +601,16 @@ func _build_party(data: Dictionary) -> Party:
 		for nid in node_ids:
 			typed_ids.append(str(nid))
 		party.unlocked_passives[char_id] = typed_ids
+
+	# Known spell recipes (added in SAVE_VERSION 13). A hero also knows what their
+	# backpack makes: that is all an older save tells.
+	var recipes_data: Dictionary = data.get("known_recipes", {})
+	for char_id: String in party.roster:
+		var known: Array = []
+		for skill_id in recipes_data.get(char_id, []):
+			known.append(str(skill_id))
+		party.known_recipes[char_id] = known
+		party.learn_recipes(char_id)
 
 	var vitals_data: Dictionary = data.get("character_vitals", {})
 	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()

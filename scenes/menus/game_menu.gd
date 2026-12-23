@@ -7,7 +7,7 @@ signal closed
 
 enum Tab {
 	INVENTORY,
-	SKILLS,
+	SPELLS,
 	PASSIVES,
 	STATS,
 	QUESTS,
@@ -16,13 +16,13 @@ enum Tab {
 }
 
 ## Pages about one hero, chosen with Q and E (by position: A and E on AZERTY).
-const CHARACTER_TABS: Array[int] = [Tab.INVENTORY, Tab.SKILLS, Tab.STATS]
+const CHARACTER_TABS: Array[int] = [Tab.INVENTORY, Tab.SPELLS, Tab.STATS]
 
 ## Entries of the camp, in order. STATS has none: it opens from the hero's
 ## stats or its key.
 const _ENTRIES: Array[Array] = [
 	[Tab.INVENTORY, "Inventory"],
-	[Tab.SKILLS, "Skills"],
+	[Tab.SPELLS, "Spells"],
 	[Tab.PASSIVES, "Passives"],
 	[Tab.QUESTS, "Quests"],
 	[Tab.GLOSSARY, "Glossary"],
@@ -32,7 +32,7 @@ const _ENTRIES: Array[Array] = [
 ## Shortcut actions (project Input Map)
 const TAB_ACTIONS: Dictionary = {
 	Tab.INVENTORY: "open_inventory",
-	Tab.SKILLS: "open_skills",
+	Tab.SPELLS: "open_skills",
 	Tab.PASSIVES: "open_passives",
 	Tab.STATS: "open_stats",
 	Tab.QUESTS: "open_quest_log",
@@ -44,6 +44,7 @@ const HOME := -1
 
 const _HeroTabs := preload("res://scenes/menus/camp/hero_tabs.gd")
 const _HeroPlate := preload("res://scenes/menus/camp/hero_plate.gd")
+const _SpellsPage := preload("res://scenes/menus/camp/spells/spells_page.gd")
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
 const TOAST_DURATION_SEC := 3.0
 const _PAGE_MARGIN := 74.0
@@ -57,8 +58,8 @@ const _HINT_BACK := "Esc  back to the fire"
 const _HINTS := {
 	HOME: "Esc  back to the game",
 	Tab.INVENTORY: "Drag  move (R  turn, Delete  discard)     Double click  best place     " \
-		+ "Right click  use     F  find     Tab  skills     " + _HINT_BACK,
-	Tab.SKILLS: "Tab  inventory     " + _HINT_BACK,
+		+ "Right click  use     F  find     Tab  spells     " + _HINT_BACK,
+	Tab.SPELLS: "Up / Down  choose     F  show in the backpack     Tab  inventory     " + _HINT_BACK,
 	Tab.STATS: "Esc  back to the inventory",
 }
 
@@ -90,6 +91,7 @@ var _hints: Label
 var _gold: Label
 var _sparks: EmberSparks
 var _burn: CubeBurn
+var _banner: SpellBanner
 var _toast_bg: PanelContainer
 var _toast_label: Label
 var _toast_timer: Timer
@@ -104,6 +106,7 @@ func _ready() -> void:
 	_build_toast()
 	_root.visible = false
 	EventBus.show_message.connect(_on_message)
+	EventBus.spells_discovered.connect(_on_spells_discovered)
 	EventBus.gold_changed.connect(func(_amount: int) -> void: _refresh_gold())
 
 
@@ -140,6 +143,8 @@ func _build_ui() -> void:
 	_root.add_child(_gold)
 	_sparks = _full_rect(EmberSparks.new())
 	_root.add_child(_sparks)
+	_banner = SpellBanner.new()
+	_root.add_child(_banner)
 	_burn = _full_rect(CubeBurn.new())
 	_root.add_child(_burn)
 
@@ -259,6 +264,7 @@ func _close() -> void:
 	_is_open = false
 	_hide_view(_current_tab)
 	_current_tab = HOME
+	_banner.clear()
 	_root.visible = false
 	_stage.process_mode = Node.PROCESS_MODE_DISABLED
 	_show_world(true)
@@ -314,7 +320,8 @@ func _entry_index(entry: int) -> int:
 	return 0
 
 
-func open_tab(tab: int) -> void:
+## `entrance`: the backpack comes in with its animation.
+func open_tab(tab: int, entrance: bool = true) -> void:
 	if tab == Tab.PASSIVES:
 		_close()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # the closed menu let the scene hold it
@@ -341,7 +348,8 @@ func open_tab(tab: int) -> void:
 	elif tab not in CHARACTER_TABS:
 		_stage.go(CampStage.FAR, _CAMERA_TIME)
 	if tab == Tab.INVENTORY:
-		_views[tab].play_entrance()
+		if entrance:
+			_views[tab].play_entrance()
 		TutorialManager.show_tutorial("first_inventory")
 
 
@@ -392,8 +400,10 @@ func _create_view(tab: int) -> Control:
 			panel.preview_ended.connect(_plate.clear_preview)
 			panel.item_landed.connect(_on_item_landed)
 			return panel
-		Tab.SKILLS:
-			return _add_view("res://scenes/character_skills/character_skills.tscn")
+		Tab.SPELLS:
+			var spells: Control = _place_view(_SpellsPage.new())
+			spells.item_requested.connect(_on_item_requested)
+			return spells
 		Tab.STATS:
 			return _add_view("res://scenes/character_stats/stats_panel.tscn")
 		Tab.QUESTS:
@@ -404,7 +414,10 @@ func _create_view(tab: int) -> Control:
 
 
 func _add_view(path: String) -> Control:
-	var view: Control = load(path).instantiate()
+	return _place_view(load(path).instantiate())
+
+
+func _place_view(view: Control) -> Control:
 	_content_area.add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return view
@@ -467,6 +480,19 @@ func _on_item_landed(at: Vector2) -> void:
 	_sparks.spray(at, 40, Vector2(300, -240))
 
 
+func _on_spells_discovered(character_id: String, _recipes: Array[SpellRecipe]) -> void:
+	if _is_open:
+		_stage.flare()
+		_stage.strike(character_id)
+		_sparks.spray(_root.size / 2.0, 90, Vector2(420, -260))
+
+
+## From the Spells page: the backpack, with this item lit.
+func _on_item_requested(item: GridInventory.PlacedItem) -> void:
+	open_tab(Tab.INVENTORY, false)
+	_views[Tab.INVENTORY].point_at(item)
+
+
 # ---------------------------------------------------------------------------
 # Short facts under the entries of the camp
 # ---------------------------------------------------------------------------
@@ -475,10 +501,7 @@ func _refresh_subtitles() -> void:
 	var stash: int = GameManager.party.stash.size()
 	_home.set_subtitle(Tab.INVENTORY, "Backpacks, and %d item%s in the stash" % [
 		stash, "" if stash == 1 else "s"])
-	var skills: int = 0
-	for id in GameManager.party.squad:
-		skills += _count_skills(id)
-	_home.set_subtitle(Tab.SKILLS, "%d skill%s ready" % [skills, "" if skills == 1 else "s"])
+	_home.set_subtitle(Tab.SPELLS, _summarise_spells())
 	_home.set_subtitle(Tab.PASSIVES, "%d gold to spend" % GameManager.gold)
 	var quests: Array = QuestManager.get_active_quests()
 	_home.set_subtitle(Tab.QUESTS,
@@ -487,14 +510,16 @@ func _refresh_subtitles() -> void:
 	_home.set_subtitle(Tab.OPTIONS, "Save, load, sound, screen")
 
 
-func _count_skills(character_id: String) -> int:
-	var hero: CharacterData = GameManager.party.roster.get(character_id)
-	var inventory: GridInventory = GameManager.party.grid_inventories.get(character_id)
-	var table: ElementSkillTable = ElementSkillSystem.get_table()
-	if hero == null or inventory == null or table == null:
-		return 0
-	return hero.innate_skills.size() \
-		+ table.get_unlocked_skills(inventory.get_element_points()).size()
+func _summarise_spells() -> String:
+	var party: Party = GameManager.party
+	var spells: int = 0
+	var unseen: int = 0
+	for id in party.squad:
+		if party.grid_inventories.has(id):
+			spells += SpellBook.get_castable_skills(party.grid_inventories[id]).size()
+		unseen += party.unseen_recipes.get(id, []).size()
+	var text: String = "%d spell%s ready" % [spells, "" if spells == 1 else "s"]
+	return text + (", %d new" % unseen if unseen > 0 else "")
 
 
 func _refresh_gold() -> void:
@@ -564,8 +589,8 @@ func _input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or key.echo:
 		return
-	if key.keycode == KEY_TAB and _current_tab in [Tab.INVENTORY, Tab.SKILLS]:
-		open_tab(Tab.SKILLS if _current_tab == Tab.INVENTORY else Tab.INVENTORY)
+	if key.keycode == KEY_TAB and _current_tab in [Tab.INVENTORY, Tab.SPELLS]:
+		open_tab(Tab.SPELLS if _current_tab == Tab.INVENTORY else Tab.INVENTORY)
 	elif key.physical_keycode == KEY_Q and _current_tab in CHARACTER_TABS:
 		_cycle_character(-1)
 	elif key.physical_keycode == KEY_E and _current_tab in CHARACTER_TABS:

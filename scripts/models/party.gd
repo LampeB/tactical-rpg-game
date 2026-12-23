@@ -23,6 +23,12 @@ var grid_inventories: Dictionary = {}
 ## Unlocked passive skill tree nodes (character_id -> Array[String] of node IDs).
 var unlocked_passives: Dictionary = {}
 
+## Spell recipes each hero has assembled once (character_id -> Array of skill IDs).
+var known_recipes: Dictionary = {}
+
+## Known recipes not yet looked at on the Spells page, same shape. Not saved.
+var unseen_recipes: Dictionary = {}
+
 ## Runtime HP/MP state per character (character_id -> {"current_hp": int, "current_mp": int}).
 var character_vitals: Dictionary = {}
 
@@ -68,6 +74,8 @@ func remove_from_roster(character_id: String) -> void:
 	grid_inventories.erase(character_id)
 	character_vitals.erase(character_id)
 	backpack_states.erase(character_id)
+	known_recipes.erase(character_id)
+	unseen_recipes.erase(character_id)
 	roster_changed.emit()
 	squad_changed.emit()
 
@@ -142,6 +150,27 @@ func remove_quest_item(item_id: String, qty: int = 1) -> void:
 
 func get_quest_item_count(item_id: String) -> int:
 	return quest_items.get(item_id, 0)
+
+
+# === Spell recipes ===
+
+## The hero learns every recipe assembled in their backpack. Returns the new ones.
+func learn_recipes(character_id: String) -> Array[SpellRecipe]:
+	var learned: Array[SpellRecipe] = []
+	var inventory: GridInventory = grid_inventories.get(character_id)
+	if inventory == null:
+		return learned
+	if not known_recipes.has(character_id):
+		known_recipes[character_id] = []
+	for assembly in SpellBook.get_assembled(inventory):
+		if not knows_recipe(character_id, assembly.recipe):
+			known_recipes[character_id].append(assembly.recipe.skill.id)
+			learned.append(assembly.recipe)
+	return learned
+
+
+func knows_recipe(character_id: String, recipe: SpellRecipe) -> bool:
+	return recipe.skill.id in known_recipes.get(character_id, [])
 
 
 # === Passive Skill Tree ===

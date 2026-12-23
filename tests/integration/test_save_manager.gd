@@ -62,6 +62,31 @@ func test_round_trip_preserves_gold() -> void:
 		"Gold should be restored to the saved value")
 
 
+func test_round_trip_preserves_known_spell_recipes() -> void:
+	GameManager.new_game()
+	GameManager.party.known_recipes["mage"] = ["soul_rend"]
+	SaveManager.save_to_slot(TEST_SLOT)
+	GameManager.party = null
+	assert_true(SaveManager.load_from_slot(TEST_SLOT))
+	assert_true("soul_rend" in GameManager.party.known_recipes["mage"])
+
+
+func test_a_save_without_recipes_teaches_what_the_backpacks_make() -> void:
+	GameManager.new_game()
+	var bag: GridInventory = GameManager.party.grid_inventories["rogue"]
+	for placed in bag.get_all_placed_items().duplicate():
+		bag.remove_item(placed)
+	for id in ["dagger_common", "vampiric_gem_common"]:
+		var item: ItemData = ItemDatabase.get_item(id)
+		var at: Dictionary = ItemPlacer.find_best(bag, item)
+		bag.place_item(item, at["pos"], at["rotation"])
+	var data: Dictionary = SaveManager._serialize()
+	data.erase("known_recipes")
+	data["version"] = 12
+	var party: Party = SaveManager._build_party(data)
+	assert_true("backstab" in party.known_recipes["rogue"])
+
+
 func test_round_trip_preserves_mutated_character_stats() -> void:
 	# Permanent stat changes (Deviled Bargain costs) must survive save/load
 	# without polluting the shared CharacterDatabase resource.

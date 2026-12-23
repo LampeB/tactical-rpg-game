@@ -111,36 +111,6 @@ static func get_rarity_color(rarity: int) -> Color:
 		return RARITY_COLORS_COLORBLIND.get(rarity, Color.WHITE)
 	return RARITY_COLORS.get(rarity, Color.WHITE)
 
-const ELEMENT_COLORS := {
-	Enums.Element.FIRE: Color(1.0, 0.3, 0.1),
-	Enums.Element.WATER: Color(0.2, 0.5, 1.0),
-	Enums.Element.AIR: Color(1.0, 1.0, 1.0),
-	Enums.Element.EARTH: Color(0.7, 0.5, 0.2),
-	Enums.Element.PLANT: Color(0.2, 0.8, 0.3),
-	Enums.Element.LIGHT: Color(1.0, 0.95, 0.5),
-	Enums.Element.DARK: Color(0.5, 0.2, 0.7),
-}
-
-const ELEMENT_ICONS := {
-	Enums.Element.FIRE: preload("res://assets/sprites/ui/icons/elements/fireElement.png"),
-	Enums.Element.WATER: preload("res://assets/sprites/ui/icons/elements/waterElement.png"),
-	Enums.Element.AIR: preload("res://assets/sprites/ui/icons/elements/airElement.png"),
-	Enums.Element.EARTH: preload("res://assets/sprites/ui/icons/elements/earthElement.png"),
-	Enums.Element.PLANT: preload("res://assets/sprites/ui/icons/elements/plantElement.png"),
-	Enums.Element.LIGHT: preload("res://assets/sprites/ui/icons/elements/lightElement.png"),
-	Enums.Element.DARK: preload("res://assets/sprites/ui/icons/elements/darkElement.png"),
-}
-
-const ELEMENT_NAMES := {
-	Enums.Element.FIRE: "Fire",
-	Enums.Element.WATER: "Water",
-	Enums.Element.AIR: "Air",
-	Enums.Element.EARTH: "Earth",
-	Enums.Element.PLANT: "Plant",
-	Enums.Element.LIGHT: "Light",
-	Enums.Element.DARK: "Dark",
-}
-
 const RARITY_NAMES := {
 	Enums.Rarity.COMMON:    "Common",
 	Enums.Rarity.UNCOMMON:  "Uncommon",

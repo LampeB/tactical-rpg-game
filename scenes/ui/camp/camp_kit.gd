@@ -7,6 +7,7 @@ const TITLE: FontFile = preload("res://assets/ui/fonts/almendra.ttf")
 const READING: FontFile = preload("res://assets/ui/fonts/newsreader.ttf")
 const _SMALL_CAPS: FontFile = preload("res://assets/ui/fonts/texturina.ttf")
 const _SMALL_WEIGHT := 600
+const _SMALLEST_SIZE := 18
 
 static var _small: FontVariation = null
 
@@ -32,6 +33,19 @@ static func label(text: String, size: int, color: Color = DesignTokens.BONE,
 
 static func title(text: String, size: int, color: Color = DesignTokens.BONE) -> Label:
 	return label(text, size, color, TITLE)
+
+
+## A title that shrinks until it fits in `room`, centred in its height.
+static func fitted_title(text: String, room: Vector2, size: int) -> Label:
+	var font_size: int = size
+	while font_size > _SMALLEST_SIZE \
+			and TITLE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room.x:
+		font_size -= 2
+	var l: Label = title(text, font_size)
+	l.custom_minimum_size = room
+	l.size = room
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
 
 
 ## Slides `node` in from `offset` px on the left while it appears.

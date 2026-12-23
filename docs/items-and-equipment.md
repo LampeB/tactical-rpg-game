@@ -198,16 +198,10 @@ shortbow, cross, bold-U, double-L, double-scythe, great crossbow, U, X.
 - `tools/generate_innate_weapons.py` — innate-effect weapons (16 × 9 = 144 files when fully generated)
 - `tools/rename_item_display_names.py` — batch rename `display_name` fields
 
-### Tiered skills
+### Spells
 
-Weapon-granted skills scale with rarity:
-
-- **Common / Uncommon** — base skills (Slash, Power Strike, Backstab, Shield Bash, Fire Bolt, Ice Shard)
-- **Rare / Elite / Superior** — Tier II (Slash II, etc.) with 15–25% higher scaling
-- **Epic / Legendary / Ascended / Unique** — Tier III (Slash III, etc.) with 30–50% higher scaling
-
-Skill files live in `data/skills/` — 6 base + 12 tiered variants (18 total).
-Both generator scripts auto-select the skill tier based on rarity.
+A weapon or a shield grants no skill by itself: it makes a spell with the gems
+linked to it, see [spell-recipes.md](spell-recipes.md).
 
 ## Armor weight classes
 

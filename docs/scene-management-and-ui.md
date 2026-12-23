@@ -178,16 +178,20 @@ squad around the fire (`CampStage`) and the list of pages (`camp/camp_home.gd`).
 | Page | Content | Key |
 | --- | --- | --- |
 | Inventory | `inventory_panel.tscn`: backpack, stash, item under the cursor | I |
-| Skills | `character_skills.tscn` | K |
+| Spells | `camp/spells/spells_page.gd`: ready, taken apart, still to find ([spell-recipes.md](spell-recipes.md)) | K |
 | Passives | closes the menu and pushes the passive tree on the current hero | T |
 | All stats | `stats_panel.tscn`, opened from the hero's stats or its key | C |
 | Quests, Glossary, Options | `quest_log_ui.tscn`; an empty note; save, load, settings, quit | J, G, O |
 
-Inventory, Skills and All stats are about one hero: the camera goes to them,
+Inventory, Spells and All stats are about one hero: the camera goes to them,
 their names are at the top left (Q and E by position, so A and E on AZERTY), their stats at the bottom left
 (`camp/hero_plate.gd`), which also shows what a dragged item would change.
 
 The "Party camp" station of the village opens the same menu.
+
+On the Spells page, Up and Down (or the cursor) choose a spell and F shows a
+ready one in the backpack. `SpellBanner` tells a spell just found, over the
+menu, the shop, the forge and the loot screen.
 
 ### Inventory controls
 
@@ -199,7 +203,7 @@ The "Party camp" station of the village opens the same menu.
 | Right click | uses a potion or learns a blueprint (`ItemUse`) |
 | Delete, item in hand | discards it, after a confirmation |
 | F | finds by name; the filters also dim the backpack |
-| Tab | goes to the skills and back |
+| Tab | goes to the spells and back |
 
 ### Lifecycle
 
@@ -268,5 +272,6 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-23** — Spells page and `SpellBanner`; `character_skills` deleted.
 - **2026-12-23** — The game menu is the party's camp; inventory page with double click, right click, search and stats preview; `character_hub` and `character_stats.tscn` deleted ([decision](decisions/2026-12-23-camp-ui.md)).
 - **2026-12-23** — Dark oak style, `ScreenFrame`, `world_backdrop`; the Esc menu has top tabs and shows the stats inside the inventory; the mission briefing screen is gone ([decision](decisions/2026-12-23-dark-oak-ui.md)).

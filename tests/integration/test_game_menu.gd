@@ -61,7 +61,7 @@ func test_only_the_selected_entry_keeps_its_subtitle() -> void:
 
 
 func test_every_page_opens_and_leaves_the_others_hidden() -> void:
-	for tab in [Menu.Tab.INVENTORY, Menu.Tab.SKILLS, Menu.Tab.STATS, Menu.Tab.QUESTS,
+	for tab in [Menu.Tab.INVENTORY, Menu.Tab.SPELLS, Menu.Tab.STATS, Menu.Tab.QUESTS,
 			Menu.Tab.GLOSSARY, Menu.Tab.OPTIONS]:
 		_menu.open_tab(tab)
 		for other in _menu._views:
@@ -70,7 +70,7 @@ func test_every_page_opens_and_leaves_the_others_hidden() -> void:
 
 func test_a_page_already_built_does_not_take_esc_from_the_next_one() -> void:
 	_menu.open_tab(Menu.Tab.QUESTS)
-	_menu.open_tab(Menu.Tab.SKILLS)
+	_menu.open_tab(Menu.Tab.SPELLS)
 	_tap(KEY_ESCAPE)
 	assert_eq(_menu._current_tab, Menu.HOME)
 
@@ -96,9 +96,9 @@ func test_only_the_new_page_shows_after_closing_on_another_one() -> void:
 	_menu._close()
 	_menu._use_shortcut(Menu.Tab.INVENTORY)
 	_menu._use_shortcut(Menu.Tab.INVENTORY)
-	_menu._use_shortcut(Menu.Tab.SKILLS)
+	_menu._use_shortcut(Menu.Tab.SPELLS)
 	for tab in _menu._views:
-		assert_eq(_menu._views[tab].visible, tab == Menu.Tab.SKILLS)
+		assert_eq(_menu._views[tab].visible, tab == Menu.Tab.SPELLS)
 
 
 func test_passives_closes_the_menu_and_opens_the_tree_on_the_hero() -> void:
@@ -139,7 +139,7 @@ func test_first_visit_explains_the_inventory_and_leaves_the_game_paused() -> voi
 
 func test_hero_chosen_on_a_page_is_shown_on_the_next_one() -> void:
 	var other: String = GameManager.party.squad[1]
-	_menu.open_tab(Menu.Tab.SKILLS)
+	_menu.open_tab(Menu.Tab.SPELLS)
 	_tap(KEY_E)
 	assert_eq(_menu._current_character_id, other)
 	_menu.open_tab(Menu.Tab.INVENTORY)
@@ -202,7 +202,7 @@ func test_item_details_come_back_after_a_page_change() -> void:
 	var item: ItemData = ItemDatabase.get_item("sword_common")
 	tooltip.show_for_item(item)
 	assert_true(header.visible)
-	_menu.open_tab(Menu.Tab.SKILLS)
+	_menu.open_tab(Menu.Tab.SPELLS)
 	_menu.open_tab(Menu.Tab.INVENTORY)
 	assert_false(header.visible)
 	tooltip.show_for_item(item)
@@ -527,3 +527,67 @@ func _tap(key: Key) -> void:
 		event.physical_keycode = key
 		event.pressed = pressed
 		get_viewport().push_input(event)
+
+
+# --- Spells -----------------------------------------------------------------
+
+func test_the_spells_page_sorts_ready_apart_and_unknown() -> void:
+	var page: Control = _open_spells_of_a_mage()
+	assert_true(page._entries[0]["ready"])
+	assert_eq(page._entries[0]["title"], "Fire Bolt")
+	assert_true(page._entries[0]["new"])
+	for entry in page._entries.slice(1):
+		assert_false(entry["ready"])
+		assert_eq(entry["known"], entry["title"] != "???")
+
+
+func test_an_unknown_recipe_shows_its_item_but_does_not_name_its_gems() -> void:
+	var page: Control = _open_spells_of_a_mage()
+	var unknown: Dictionary = page._entries[-1]
+	assert_false(unknown["known"])
+	assert_not_null(unknown["tiles"][0]["item"])
+	assert_eq(unknown["tiles"].size(), 1 + unknown["recipe"].get_gem_count())
+	for tile in unknown["tiles"].slice(1):
+		assert_null(tile["item"])
+		assert_false(tile["in_place"])
+
+
+func test_up_and_down_go_round_the_spells() -> void:
+	var page: Control = _open_spells_of_a_mage()
+	page._move_selection(-1)
+	assert_eq(page._selected, page._entries.size() - 1)
+	page._move_selection(1)
+	assert_eq(page._selected, 0)
+
+
+func test_a_ready_spell_is_shown_in_the_backpack() -> void:
+	var page: Control = _open_spells_of_a_mage()
+	page._show_in_backpack()
+	assert_eq(_menu._current_tab, Menu.Tab.INVENTORY)
+	await wait_process_frames(3)
+	var panel: Control = _menu._views[Menu.Tab.INVENTORY]
+	assert_eq(panel._item_tooltip._current_item.id, "staff_common")
+
+
+func test_a_discovery_is_told_and_leaves_with_the_menu() -> void:
+	_open_spells_of_a_mage()
+	assert_true(_menu._banner.is_showing())
+	_menu._close()
+	assert_false(_menu._banner.is_showing())
+
+
+## The mage's backpack holds only a staff and a fire gem linked to it.
+func _open_spells_of_a_mage() -> Control:
+	var bag: GridInventory = GameManager.party.grid_inventories["mage"]
+	for placed in bag.get_all_placed_items().duplicate():
+		bag.remove_item(placed)
+	var staff: ItemData = ItemDatabase.get_item("staff_common")
+	var gem: ItemData = ItemDatabase.get_item("fire_gem_common")
+	var at: Dictionary = ItemPlacer.find_best(bag, staff)
+	bag.place_item(staff, at["pos"], at["rotation"])
+	at = ItemPlacer.find_best(bag, gem)
+	bag.place_item(gem, at["pos"], at["rotation"])
+	EventBus.inventory_changed.emit("mage")
+	_menu._select_character("mage")
+	_menu.open_tab(Menu.Tab.SPELLS)
+	return _menu._views[Menu.Tab.SPELLS]

@@ -19,10 +19,9 @@ but not jewelry) based on reach patterns.
 - `scenes/inventory/ui/grid_cell.gd` — individual cell with state-driven coloring
 - `scenes/inventory/ui/drag_preview.gd` — floating ghost preview during drag (syncs `cell_size` from the grid)
 
-The inventory element points bar shows all 7 elements with 28×28 icons
-and the number beside each, dimmed at 0 points. Icons: `assets/sprites/ui/icons/elements/`,
-dict `ELEMENT_ICONS` in `constants.gd`. Items on the grid show only their icon;
-the name is in the details panel on hover.
+Items on the grid show only their icon; the name is in the details panel on
+hover. An item and the gems linked to it can also make a spell:
+[spell-recipes.md](spell-recipes.md).
 
 ## GridTemplate (grid shape)
 
