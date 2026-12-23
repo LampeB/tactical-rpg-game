@@ -74,7 +74,7 @@ var _pending_discard_is_dragged: bool = false
 # ════════════════════════════════════════════════════════════════════════════
 
 func _ready() -> void:
-	_bg.color = Color(0.10, 0.14, 0.20, 1)
+	_bg.color = DesignTokens.SCREEN_BG
 	_close_btn.pressed.connect(_on_close)
 	_hover_info.text = ""
 
@@ -450,7 +450,7 @@ func _start_drag_from_merchant(placed: GridInventory.PlacedItem, clicked_pos: Ve
 	_merchant_grid_panel.refresh()
 	var price := ShopSystem.get_buy_price(_dragged_item, _shop_data)
 	_finalize_drag_start("Buying: %s  —  %dg" % [_dragged_item.display_name, price],
-		Color(1.0, 0.84, 0.0), _anchor_from_click(clicked_pos, placed.grid_position))
+		DesignTokens.BRASS_BRIGHT, _anchor_from_click(clicked_pos, placed.grid_position))
 
 
 func _start_drag_from_player_grid(placed: GridInventory.PlacedItem, inv: GridInventory, clicked_pos: Vector2i = Vector2i(-1, -1)) -> void:
@@ -461,7 +461,7 @@ func _start_drag_from_player_grid(placed: GridInventory.PlacedItem, inv: GridInv
 	_player_grid_panel.refresh()
 	var sell_preview := _sell_price_for(_dragged_item)
 	_finalize_drag_start("Selling: %s  →  +%dg" % [_dragged_item.display_name, sell_preview],
-		Color(0.5, 1.0, 0.5), _anchor_from_click(clicked_pos, placed.grid_position))
+		DesignTokens.MOSS, _anchor_from_click(clicked_pos, placed.grid_position))
 
 
 func _start_drag_from_stash(item: ItemData, index: int) -> void:
@@ -473,7 +473,7 @@ func _start_drag_from_stash(item: ItemData, index: int) -> void:
 	_item_tooltip.hide_tooltip()
 	var sell_preview := _sell_price_for(_dragged_item)
 	_finalize_drag_start("Selling: %s  →  +%dg" % [_dragged_item.display_name, sell_preview],
-		Color(0.5, 1.0, 0.5))
+		DesignTokens.MOSS)
 
 
 func _start_drag_from_sold_panel(index: int) -> void:
@@ -487,7 +487,7 @@ func _start_drag_from_sold_panel(index: int) -> void:
 	_refresh_sold_panel()
 	_item_tooltip.hide_tooltip()
 	_finalize_drag_start("Buying back: %s  —  %dg" % [_dragged_item.display_name, _drag_source_sold_price],
-		Color(1.0, 0.84, 0.0))
+		DesignTokens.BRASS_BRIGHT)
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -510,7 +510,7 @@ func _complete_buy_to_player_grid(grid_pos: Vector2i, inv: GridInventory) -> voi
 	_update_gold_label()
 	var item_name := _dragged_item.display_name
 	_end_drag()
-	_set_hover_info("Bought: %s  —  %dg" % [item_name, price], Color(0.5, 0.8, 1.0))
+	_set_hover_info("Bought: %s  —  %dg" % [item_name, price], DesignTokens.INDIGO)
 	DebugLogger.log_info("Bought %s for %dg" % [item_name, price], "Shop")
 
 
@@ -528,7 +528,7 @@ func _complete_buyback_to_player_grid(grid_pos: Vector2i, inv: GridInventory) ->
 	var item_name := _dragged_item.display_name
 	var price     := _drag_source_sold_price
 	_end_drag()
-	_set_hover_info("Bought back: %s  —  %dg" % [item_name, price], Color(0.5, 0.8, 1.0))
+	_set_hover_info("Bought back: %s  —  %dg" % [item_name, price], DesignTokens.INDIGO)
 	DebugLogger.log_info("Bought back %s for %dg" % [item_name, price], "Shop")
 
 
@@ -556,7 +556,7 @@ func _complete_buy_to_stash() -> void:
 	_refresh_stash()
 	_update_gold_label()
 	_end_drag()
-	_set_hover_info("Bought: %s → stash  —  %dg" % [item_name, price], Color(0.5, 0.8, 1.0))
+	_set_hover_info("Bought: %s → stash  —  %dg" % [item_name, price], DesignTokens.INDIGO)
 	DebugLogger.log_info("Bought %s to stash for %dg" % [item_name, price], "Shop")
 
 
@@ -589,7 +589,7 @@ func _complete_sell() -> void:
 
 	_update_gold_label()
 	_end_drag()
-	_set_hover_info("Sold: %s  +%dg" % [item_name, sell_price], Color(0.5, 1.0, 0.5))
+	_set_hover_info("Sold: %s  +%dg" % [item_name, sell_price], DesignTokens.MOSS)
 	DebugLogger.log_info("Sold %s (%s) for %dg" % [item_name, "→ merchant" if was_merchant_item else "→ panel", sell_price], "Shop")
 
 
@@ -719,7 +719,7 @@ func _refresh_sold_panel() -> void:
 
 		var price_lbl := Label.new()
 		price_lbl.text = "+%dg" % entry.price
-		price_lbl.add_theme_color_override("font_color", Color(0.5, 1.0, 0.5))
+		price_lbl.add_theme_color_override("font_color", DesignTokens.MOSS)
 		UIThemes.set_font_size(price_lbl, 13)
 		row.add_child(price_lbl)
 
@@ -764,7 +764,7 @@ func _on_buyback(index: int) -> void:
 	_refresh_sold_panel()
 	_refresh_stash()
 	_update_gold_label()
-	_set_hover_info("Bought back: %s  —  %dg" % [item.display_name, price], Color(0.5, 0.8, 1.0))
+	_set_hover_info("Bought back: %s  —  %dg" % [item.display_name, price], DesignTokens.INDIGO)
 	DebugLogger.log_info("Bought back %s for %dg" % [item.display_name, price], "Shop")
 
 

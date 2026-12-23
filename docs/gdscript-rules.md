@@ -69,7 +69,7 @@ Excluded from both: `addons/` (third-party).
   `add_child()`.
 - Game data in `.tres` under `data/`, read through the database autoloads
   (`ItemDatabase.get_item(id)`), not with `load()` in game code.
-- UI colours from `UIColors` constants rather than literal `Color(...)`.
+- UI colours from `DesignTokens` ([ui-style.md](ui-style.md)) rather than literal `Color(...)`.
 - `@onready var` rather than `get_node()` with string paths; connect signals
   with a `Callable` (`.connect(_on_x)`), not a string.
 - `PanelContainer` children use `layout_mode = 2`.

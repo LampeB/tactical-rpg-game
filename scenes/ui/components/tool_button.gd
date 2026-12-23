@@ -2,7 +2,7 @@
 class_name ToolButton
 extends Button
 ## Small caps-letter capsule button for section toolbars.
-## Variants: ghost (default — paper bg + ink-3 border) and solid (ink bg + paper text).
+## Variants: ghost (default) and solid (brass, dark text).
 ## Set `solid = true` for the solid variant; toggle_mode + button_pressed also flip solid.
 
 @export var solid: bool = false:
@@ -25,12 +25,12 @@ func _ready() -> void:
 
 func _apply_styles() -> void:
 	var ghost := StyleBoxFlat.new()
-	ghost.bg_color = DesignTokens.PAPER
+	ghost.bg_color = DesignTokens.SURFACE
 	ghost.border_width_left = 1
 	ghost.border_width_top = 1
 	ghost.border_width_right = 1
 	ghost.border_width_bottom = 1
-	ghost.border_color = DesignTokens.INK_3
+	ghost.border_color = DesignTokens.TEXT_DIM
 	ghost.corner_radius_top_left = 2
 	ghost.corner_radius_top_right = 2
 	ghost.corner_radius_bottom_left = 2
@@ -41,18 +41,18 @@ func _apply_styles() -> void:
 	ghost.content_margin_bottom = 4
 
 	var ghost_hover := ghost.duplicate() as StyleBoxFlat
-	ghost_hover.bg_color = DesignTokens.PAPER_2
-	ghost_hover.border_color = DesignTokens.INK
+	ghost_hover.bg_color = DesignTokens.SURFACE_HOVER
+	ghost_hover.border_color = DesignTokens.TEXT
 
 	var solid_style := ghost.duplicate() as StyleBoxFlat
-	solid_style.bg_color = DesignTokens.INK
-	solid_style.border_color = DesignTokens.INK
+	solid_style.bg_color = DesignTokens.BRASS
+	solid_style.border_color = DesignTokens.BRASS
 
 	add_theme_stylebox_override("normal", solid_style if solid else ghost)
 	add_theme_stylebox_override("hover", solid_style if solid else ghost_hover)
 	add_theme_stylebox_override("pressed", solid_style)
 	add_theme_stylebox_override("hover_pressed", solid_style)
 	add_theme_stylebox_override("focus", ghost_hover)
-	add_theme_color_override("font_color", DesignTokens.PAPER if solid else DesignTokens.INK_2)
-	add_theme_color_override("font_hover_color", DesignTokens.PAPER if solid else DesignTokens.INK)
-	add_theme_color_override("font_pressed_color", DesignTokens.PAPER)
+	add_theme_color_override("font_color", DesignTokens.TEXT_ON_ACCENT if solid else DesignTokens.TEXT_2)
+	add_theme_color_override("font_hover_color", DesignTokens.TEXT_ON_ACCENT if solid else DesignTokens.TEXT)
+	add_theme_color_override("font_pressed_color", DesignTokens.TEXT_ON_ACCENT)

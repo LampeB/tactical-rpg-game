@@ -20,7 +20,7 @@ var _selected_id: String = ""
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_PARTY_MGMT
+	_bg.color = UIColors.BG_SCREEN
 	_close_button.pressed.connect(func() -> void: SceneManager.pop_scene())
 	_move_button.pressed.connect(_on_move_pressed)
 	_refresh()

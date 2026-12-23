@@ -19,7 +19,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.1, 0.14, 0.2, 1)
+color = Color(0.09, 0.067, 0.051, 1)
 
 [node name="VBox" type="Control" parent="."]
 layout_mode = 1
@@ -45,7 +45,7 @@ text = "Shop"
 [node name="GoldLabel" type="Label" parent="VBox/TopBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1, 0.84, 0, 1)
+theme_override_colors/font_color = Color(0.863, 0.635, 0.29, 1)
 text = "0 g"
 
 [node name="Content" type="Control" parent="VBox"]
@@ -101,7 +101,7 @@ theme_override_constants/separation = 4
 [node name="SoldTotalLabel" type="Label" parent="VBox/Content/MerchantSide/SoldPanel/SoldVBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.5, 1.0, 0.5, 1)
+theme_override_colors/font_color = Color(0.525, 0.733, 0.451, 1)
 text = "Total received: +0g"
 
 [node name="PlayerSide" type="VBoxContainer" parent="VBox/Content"]
@@ -132,13 +132,13 @@ alignment = 1
 [node name="DiscardIcon" type="Label" parent="VBox/Content/PlayerSide/DiscardZone/HBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.8, 0.3, 0.3, 1)
+theme_override_colors/font_color = Color(0.91, 0.475, 0.353, 1)
 text = "✕"
 
 [node name="DiscardLabel" type="Label" parent="VBox/Content/PlayerSide/DiscardZone/HBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_colors/font_color = Color(0.733, 0.651, 0.525, 1)
 text = "Discard"
 
 [node name="RightPanel" type="VBoxContainer" parent="VBox/Content"]

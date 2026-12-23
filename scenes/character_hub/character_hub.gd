@@ -28,7 +28,7 @@ var _dirty_views: Dictionary = {ViewType.STATS: false, ViewType.PASSIVES: false,
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_CHARACTER_HUB
+	_bg.color = UIColors.BG_SCREEN
 	_back_btn.pressed.connect(_on_back)
 	_stats_tab.pressed.connect(_on_view_tab.bind(ViewType.STATS))
 	_passives_tab.pressed.connect(_on_view_tab.bind(ViewType.PASSIVES))

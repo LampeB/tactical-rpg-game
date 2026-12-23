@@ -18,7 +18,7 @@ var _selected_quest: QuestData = null
 
 
 func _ready() -> void:
-	_bg.color = Color(0.08, 0.10, 0.16, 1.0)
+	_bg.color = DesignTokens.BODY
 	_tab_active.focus_mode = Control.FOCUS_NONE
 	_tab_completed.focus_mode = Control.FOCUS_NONE
 	_tab_available.focus_mode = Control.FOCUS_NONE
@@ -122,15 +122,15 @@ func _build_quest_row(quest: QuestData) -> PanelContainer:
 	style.corner_radius_bottom_left = 4
 	style.corner_radius_bottom_right = 4
 	if is_selected:
-		style.bg_color = Color(0.2, 0.25, 0.35)
-		style.border_color = Color(0.5, 0.7, 1.0)
+		style.bg_color = DesignTokens.SURFACE_SELECTED
+		style.border_color = DesignTokens.BRASS
 		style.border_width_left = 2
 		style.border_width_right = 2
 		style.border_width_top = 2
 		style.border_width_bottom = 2
 	else:
-		style.bg_color = Color(0.13, 0.16, 0.22)
-		style.border_color = Color(0.25, 0.28, 0.35)
+		style.bg_color = DesignTokens.SURFACE
+		style.border_color = DesignTokens.LINE
 		style.border_width_left = 1
 		style.border_width_right = 1
 		style.border_width_top = 1
@@ -205,15 +205,15 @@ func _refresh_list_styles() -> void:
 		if not style:
 			continue
 		if is_selected:
-			style.bg_color = Color(0.2, 0.25, 0.35)
-			style.border_color = Color(0.5, 0.7, 1.0)
+			style.bg_color = DesignTokens.SURFACE_SELECTED
+			style.border_color = DesignTokens.BRASS
 			style.border_width_left = 2
 			style.border_width_right = 2
 			style.border_width_top = 2
 			style.border_width_bottom = 2
 		else:
-			style.bg_color = Color(0.13, 0.16, 0.22)
-			style.border_color = Color(0.25, 0.28, 0.35)
+			style.bg_color = DesignTokens.SURFACE
+			style.border_color = DesignTokens.LINE
 			style.border_width_left = 1
 			style.border_width_right = 1
 			style.border_width_top = 1

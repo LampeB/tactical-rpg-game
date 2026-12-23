@@ -15,7 +15,7 @@ but not jewelry) based on reach patterns.
 - `scripts/systems/inventory/grid_inventory.gd` — item placement state
 - `scripts/systems/inventory/tool_modifier_state.gd` — gem adjacency bonuses
 - Undo: handled inside each screen (`scenes/shop/shop_ui.gd`, `scenes/loot/loot.gd`, `scenes/crafting/crafting_ui.gd`), no shared undo system
-- `scenes/inventory/ui/grid_panel.gd` — grid UI rendering (dynamic cell sizing, 25–45 px, centred via `_grid_origin`)
+- `scenes/inventory/ui/grid_panel.gd` — grid UI rendering (dynamic cell sizing, from 25 px up to `max_cell_size`: 45 by default, 74 in the Esc menu, centred via `_grid_origin`)
 - `scenes/inventory/ui/grid_cell.gd` — individual cell with state-driven coloring
 - `scenes/inventory/ui/drag_preview.gd` — floating ghost preview during drag (syncs `cell_size` from the grid)
 

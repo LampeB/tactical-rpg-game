@@ -1,5 +1,6 @@
 extends CanvasLayer
-## Unified game menu — sidebar navigation with embedded content views.
+## Unified game menu — tabs in the title bar, hero cards on the left and the
+## current view. The full stats have no tab: the hero summary opens them.
 ## Persistent ESC-key overlay instantiated once by hub.gd and kept alive.
 ## Opened/closed via toggle(); never freed until the hub scene exits.
 
@@ -15,15 +16,14 @@ enum Tab {
 	OPTIONS,
 }
 
-## Tabs that show the character carousel
+## Tabs that show the hero cards
 const CHARACTER_TABS: Array[int] = [Tab.INVENTORY, Tab.SKILLS, Tab.PASSIVES, Tab.STATS]
 
-## Tab display names
+## Tab buttons. STATS has none: it opens from the hero summary or its key.
 const TAB_NAMES: Dictionary = {
 	Tab.INVENTORY: "Inventory",
 	Tab.SKILLS: "Skills",
 	Tab.PASSIVES: "Passives",
-	Tab.STATS: "Stats",
 	Tab.QUESTS: "Quests",
 	Tab.GLOSSARY: "Glossary",
 	Tab.OPTIONS: "Options",
@@ -46,21 +46,27 @@ var _views: Dictionary = {}  # Tab → Control
 var _tab_buttons: Dictionary = {}  # Tab → Button
 
 # UI references
-var _sidebar: VBoxContainer
-var _content_area: Control
+var _frame: Control  # ScreenFrame
+var _rail: VBoxContainer  # hero cards, then the summary
 var _carousel: VBoxContainer  # character_tabs instance
-var _gold_label: Label
-var _bg: ColorRect
-var _menu_ui: Control
+var _summary: PanelContainer  # hero_summary instance
+var _back_to_inventory: Button
+var _content_area: Control
 var _is_open: bool = false
 ## True between an Esc press that opened the menu and that key's release.
 var _swallow_esc_release: bool = false
-var _toast_bg: ColorRect
+var _toast_bg: PanelContainer
 var _toast_label: Label
 var _toast_timer: Timer
 
 const _CharacterTabsScene := preload("res://scenes/inventory/ui/character_tabs.tscn")
+const _ScreenFrameScene := preload("res://scenes/ui/components/screen_frame.tscn")
+const _HeroSummaryScene := preload("res://scenes/inventory/ui/hero_summary.tscn")
 const TOAST_DURATION_SEC := 3.0
+const RAIL_WIDTH := 330
+const _HINT_CLOSE: Array = ["Esc", "Back to the game"]
+const _HINTS_INVENTORY: Array = [["Drag", "Move an item"], ["Right click", "Rotate it"],
+	["Ctrl", "Lock the details"], _HINT_CLOSE]
 
 
 func _ready() -> void:
@@ -74,137 +80,52 @@ func _ready() -> void:
 	_build_toast()
 
 	# Start hidden — hub instantiates this once and keeps it alive
-	_bg.visible = false
-	_menu_ui.visible = false
+	_frame.visible = false
 
 
 func _build_ui() -> void:
-	# Dark semi-transparent background
-	_bg = ColorRect.new()
-	_bg.color = Color(0.05, 0.05, 0.08, 0.92)
-	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bg.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_bg)
+	_frame = _ScreenFrameScene.instantiate()
+	_frame.overlay = true
+	_frame.title = "Party"
+	add_child(_frame)
+	_build_tab_buttons()
 
-	# Window frame — fixed 16:9 centered
-	var window := PanelContainer.new()
-	window.set_anchors_preset(Control.PRESET_CENTER)
-	window.custom_minimum_size = Vector2(1760, 960)
-	window.size = Vector2(1760, 960)
-	window.offset_left = -880.0
-	window.offset_top = -480.0
-	window.offset_right = 880.0
-	window.offset_bottom = 480.0
-	var window_style := StyleBoxTexture.new()
-	window_style.texture = preload("res://assets/sprites/ui/theme/panel.png")
-	window_style.texture_margin_left = 5.0
-	window_style.texture_margin_top = 5.0
-	window_style.texture_margin_right = 5.0
-	window_style.texture_margin_bottom = 5.0
-	window_style.content_margin_left = 12.0
-	window_style.content_margin_top = 12.0
-	window_style.content_margin_right = 12.0
-	window_style.content_margin_bottom = 12.0
-	window.add_theme_stylebox_override("panel", window_style)
-	add_child(window)
-	_menu_ui = window
+	var columns: HBoxContainer = UiKit.hbox(DesignTokens.GAP_L)
+	_frame.body.add_child(columns)
 
-	# Main layout: sidebar + content
-	var main_hbox := HBoxContainer.new()
-	main_hbox.add_theme_constant_override("separation", 0)
-	window.add_child(main_hbox)
-
-	# === Sidebar ===
-	var sidebar_panel := PanelContainer.new()
-	sidebar_panel.custom_minimum_size = Vector2(180, 0)
-	var sidebar_style := StyleBoxFlat.new()
-	sidebar_style.bg_color = Color(0.08, 0.08, 0.12, 1.0)
-	sidebar_style.border_color = Color(0.25, 0.22, 0.18, 1.0)
-	sidebar_style.border_width_right = 2
-	sidebar_panel.add_theme_stylebox_override("panel", sidebar_style)
-	main_hbox.add_child(sidebar_panel)
-
-	_sidebar = VBoxContainer.new()
-	_sidebar.add_theme_constant_override("separation", 2)
-	sidebar_panel.add_child(_sidebar)
-
-	# Sidebar title
-	var title := Label.new()
-	title.text = "Menu"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.7))
-	title.custom_minimum_size = Vector2(0, 40)
-	_sidebar.add_child(title)
-
-	# Separator
-	var sep := HSeparator.new()
-	sep.add_theme_constant_override("separation", 8)
-	_sidebar.add_child(sep)
-
-	# Tab buttons
-	for tab_id in range(Tab.size()):
-		var btn := Button.new()
-		btn.text = "  %s" % TAB_NAMES[tab_id]
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(0, 36)
-		btn.add_theme_font_size_override("font_size", 16)
-		btn.pressed.connect(_on_tab_pressed.bind(tab_id))
-		_sidebar.add_child(btn)
-		_tab_buttons[tab_id] = btn
-
-		# Add shortcut hint from input map
-		if TAB_ACTIONS.has(tab_id):
-			var action: String = TAB_ACTIONS[tab_id]
-			var events: Array = InputMap.action_get_events(action)
-			if not events.is_empty():
-				var key_event: InputEventKey = events[0] as InputEventKey
-				if key_event:
-					btn.text = "  %s  [%s]" % [TAB_NAMES[tab_id], OS.get_keycode_string(key_event.keycode)]
-
-	# Spacer to push "Return to Game" to bottom
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_sidebar.add_child(spacer)
-
-	# Return to Game button
-	var sep2 := HSeparator.new()
-	_sidebar.add_child(sep2)
-	var return_btn := Button.new()
-	return_btn.text = "  Return to Game  [Esc]"
-	return_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	return_btn.custom_minimum_size = Vector2(0, 36)
-	return_btn.add_theme_font_size_override("font_size", 16)
-	return_btn.pressed.connect(_close)
-	_sidebar.add_child(return_btn)
-
-	# === Right side: carousel + content ===
-	var right_vbox := VBoxContainer.new()
-	right_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_vbox.add_theme_constant_override("separation", 0)
-	main_hbox.add_child(right_vbox)
-
-	# Character tabs — same component as blacksmith/shop/loot
+	_rail = UiKit.vbox(DesignTokens.GAP_M)
+	_rail.custom_minimum_size = Vector2(RAIL_WIDTH, 0)
+	columns.add_child(_rail)
 	_carousel = _CharacterTabsScene.instantiate()
-	right_vbox.add_child(_carousel)
-	_build_carousel()
+	_rail.add_child(_carousel)
+	_carousel.character_selected.connect(_select_character)
+	_summary = _HeroSummaryScene.instantiate()
+	_rail.add_child(_summary)
+	_summary.all_stats_requested.connect(open_tab.bind(Tab.STATS))
+	_back_to_inventory = Button.new()
+	_back_to_inventory.text = "Back to the inventory"
+	_back_to_inventory.pressed.connect(open_tab.bind(Tab.INVENTORY))
+	_rail.add_child(_back_to_inventory)
 
-	# Gold display (right-aligned, between carousel and content)
-	_gold_label = Label.new()
-	_gold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_gold_label.add_theme_font_size_override("font_size", 18)
-	_gold_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
-	_gold_label.custom_minimum_size = Vector2(0, 24)
-	right_vbox.add_child(_gold_label)
-	_update_gold()
-	EventBus.gold_changed.connect(_on_gold_changed)
-
-	# Content area
 	_content_area = Control.new()
 	_content_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_content_area.clip_contents = true
-	right_vbox.add_child(_content_area)
+	columns.add_child(_content_area)
+
+
+func _build_tab_buttons() -> void:
+	for tab_id in TAB_NAMES:
+		var btn := Button.new()
+		btn.text = TAB_NAMES[tab_id]
+		btn.toggle_mode = true
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		btn.pressed.connect(open_tab.bind(tab_id))
+		var events: Array = InputMap.action_get_events(TAB_ACTIONS[tab_id])
+		if not events.is_empty() and events[0] is InputEventKey:
+			btn.tooltip_text = "Key: %s" % OS.get_keycode_string(events[0].keycode)
+		_frame.header.add_child(btn)
+		_tab_buttons[tab_id] = btn
 
 
 # ---------------------------------------------------------------------------
@@ -230,11 +151,13 @@ func _open() -> void:
 	# Opened by an Esc press (hub, dungeon): the menu closes on an Esc
 	# release, so that same key's release must not close it at once.
 	_swallow_esc_release = Input.is_key_pressed(KEY_ESCAPE)
-	_bg.visible = true
-	_menu_ui.visible = true
+	_frame.visible = true
 	get_tree().paused = true
+	_refresh_party()
 	if _current_tab == -1:
 		open_tab(Tab.INVENTORY)
+	else:
+		_refresh_view(_current_tab)
 
 
 func show_toast(message: String) -> void:
@@ -251,6 +174,7 @@ func open_tab(tab: int) -> void:
 		return
 
 	if tab == _current_tab:
+		_sync_tab_buttons()
 		return
 
 	# Hide current view
@@ -259,20 +183,31 @@ func open_tab(tab: int) -> void:
 
 	_current_tab = tab
 
-	# Update button highlights
-	for tab_id in _tab_buttons:
-		var btn: Button = _tab_buttons[tab_id]
-		btn.disabled = (tab_id == tab)
-
-	# Show/hide carousel and gold
-	_carousel.visible = tab in CHARACTER_TABS
-	_gold_label.visible = (tab == Tab.INVENTORY)
-	_update_gold()
+	_sync_tab_buttons()
+	_rail.visible = tab in CHARACTER_TABS
+	_summary.visible = tab != Tab.STATS
+	_back_to_inventory.visible = tab == Tab.STATS
+	_frame.set_hints(_HINTS_INVENTORY if tab == Tab.INVENTORY else [_HINT_CLOSE])
 
 	# Create or show view
-	if not _views.has(tab):
+	if _views.has(tab):
+		_refresh_view(tab)
+	else:
 		_views[tab] = _create_view(tab)
 	_views[tab].visible = true
+
+
+## The full stats are a page of the inventory: its button stays lit.
+func _sync_tab_buttons() -> void:
+	var lit: int = Tab.INVENTORY if _current_tab == Tab.STATS else _current_tab
+	for tab_id in _tab_buttons:
+		_tab_buttons[tab_id].set_pressed_no_signal(tab_id == lit)
+
+
+## Views are kept: show the current hero in one that comes back on screen.
+func _refresh_view(tab: int) -> void:
+	if tab in CHARACTER_TABS and _views.has(tab) and _views[tab].has_method("setup_embedded"):
+		_views[tab].setup_embedded(_current_character_id)
 
 
 func _create_view(tab: int) -> Control:
@@ -302,38 +237,7 @@ func _create_view(tab: int) -> Control:
 			view = _create_glossary_placeholder()
 		Tab.OPTIONS:
 			view = _create_options_view()
-		_:
-			view = _create_placeholder("Unknown", "")
 	return view
-
-
-func _create_placeholder(title_text: String, description: String) -> Control:
-	var container := Control.new()
-	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_content_area.add_child(container)
-
-	var vbox := VBoxContainer.new()
-	vbox.set_anchors_preset(Control.PRESET_CENTER)
-	vbox.custom_minimum_size = Vector2(400, 200)
-	vbox.position = Vector2(-200, -100)
-	container.add_child(vbox)
-
-	var lbl_title := Label.new()
-	lbl_title.text = title_text
-	lbl_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_title.add_theme_font_size_override("font_size", 28)
-	lbl_title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.7))
-	vbox.add_child(lbl_title)
-
-	var lbl_desc := Label.new()
-	lbl_desc.text = description
-	lbl_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_desc.add_theme_font_size_override("font_size", 16)
-	lbl_desc.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
-	lbl_desc.autowrap_mode = TextServer.AUTOWRAP_WORD
-	vbox.add_child(lbl_desc)
-
-	return container
 
 
 func _create_glossary_placeholder() -> Control:
@@ -353,8 +257,8 @@ func _create_glossary_placeholder() -> Control:
 
 	var cat_title := Label.new()
 	cat_title.text = "Categories"
-	cat_title.add_theme_font_size_override("font_size", 18)
-	cat_title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.7))
+	cat_title.theme_type_variation = &"TitleLabel"
+	UIThemes.set_font_size(cat_title, 22)
 	cat_list.add_child(cat_title)
 
 	for cat in ["Items", "Enemies", "Mechanics", "Lore", "Elements"]:
@@ -368,28 +272,25 @@ func _create_glossary_placeholder() -> Control:
 	content.text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
 	content.autowrap_mode = TextServer.AUTOWRAP_WORD
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_font_size_override("font_size", 14)
-	content.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
+	content.theme_type_variation = &"DimLabel"
 	hbox.add_child(content)
 
 	return container
 
 
 # ---------------------------------------------------------------------------
-# Character Carousel
+# Heroes
 # ---------------------------------------------------------------------------
 
-func _build_carousel() -> void:
-	if not GameManager.party or GameManager.party.squad.is_empty():
+## Hero cards and summary, from the party as it is now (HP, squad).
+func _refresh_party() -> void:
+	if GameManager.party == null or GameManager.party.squad.is_empty():
 		return
+	if not _current_character_id in GameManager.party.squad:
+		_current_character_id = GameManager.party.squad[0]
 	_carousel.setup(GameManager.party.squad, GameManager.party.roster)
-	_carousel.character_selected.connect(_on_carousel_character_selected)
-	if not _current_character_id.is_empty():
-		_carousel.select(_current_character_id)
-
-
-func _on_carousel_character_selected(char_id: String) -> void:
-	_select_character(char_id)
+	_carousel.select(_current_character_id)
+	_summary.setup(_current_character_id)
 
 
 func _select_character(char_id: String) -> void:
@@ -397,11 +298,8 @@ func _select_character(char_id: String) -> void:
 		return
 	_current_character_id = char_id
 	_carousel.select(char_id)
-	# Refresh current view with new character
-	if _current_tab in CHARACTER_TABS and _views.has(_current_tab):
-		var view: Control = _views[_current_tab]
-		if view.has_method("setup_embedded"):
-			view.setup_embedded(_current_character_id)
+	_summary.setup(char_id)
+	_refresh_view(_current_tab)
 
 
 func _create_options_view() -> Control:
@@ -422,8 +320,8 @@ func _create_options_view() -> Control:
 
 	var opt_title := Label.new()
 	opt_title.text = "Options"
-	opt_title.add_theme_font_size_override("font_size", 20)
-	opt_title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.7))
+	opt_title.theme_type_variation = &"TitleLabel"
+	UIThemes.set_font_size(opt_title, 22)
 	opt_list.add_child(opt_title)
 
 	var sep := HSeparator.new()
@@ -434,7 +332,6 @@ func _create_options_view() -> Control:
 		btn.text = opt[0]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.custom_minimum_size = Vector2(0, 36)
-		btn.add_theme_font_size_override("font_size", 16)
 		btn.pressed.connect(_on_option_pressed.bind(opt[1]))
 		opt_list.add_child(btn)
 
@@ -443,8 +340,7 @@ func _create_options_view() -> Control:
 	info.text = "Select an option from the list."
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_font_size_override("font_size", 16)
-	info.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
+	info.theme_type_variation = &"DimLabel"
 	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hbox.add_child(info)
@@ -505,23 +401,9 @@ func _shortcut_input(event: InputEvent) -> void:
 			return
 
 
-func _on_tab_pressed(tab_id: int) -> void:
-	open_tab(tab_id)
-
-
-func _update_gold() -> void:
-	if _gold_label:
-		_gold_label.text = "Gold: %d" % GameManager.gold
-
-
-func _on_gold_changed(_amount: int) -> void:
-	_update_gold()
-
-
 func _close() -> void:
 	_is_open = false
-	_bg.visible = false
-	_menu_ui.visible = false
+	_frame.visible = false
 	get_tree().paused = false
 	closed.emit()
 
@@ -531,22 +413,16 @@ func _close() -> void:
 # ---------------------------------------------------------------------------
 
 func _build_toast() -> void:
-	_toast_bg = ColorRect.new()
-	_toast_bg.color = Color(0.05, 0.05, 0.08, 0.85)
-	_toast_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_toast_bg.offset_top = -56.0
+	_toast_bg = UiKit.panel(&"PopupBox")
+	_toast_bg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_toast_bg.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_toast_bg.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_toast_bg.offset_top = -16.0
 	_toast_bg.offset_bottom = -16.0
-	_toast_bg.offset_left = 300.0
-	_toast_bg.offset_right = -300.0
 	_toast_bg.visible = false
 	add_child(_toast_bg)
 
-	_toast_label = Label.new()
-	_toast_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_toast_label.add_theme_font_size_override("font_size", 18)
-	_toast_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8))
+	_toast_label = UiKit.label("", 20)
 	_toast_bg.add_child(_toast_label)
 
 	_toast_timer = Timer.new()

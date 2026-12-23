@@ -21,7 +21,7 @@ extends PanelContainer
 		bracket_thickness = value
 		queue_redraw()
 
-@export var bracket_color: Color = Color(0.184, 0.157, 0.122):
+@export var bracket_color: Color = DesignTokens.TEXT_DIM:
 	set(value):
 		bracket_color = value
 		queue_redraw()

@@ -22,7 +22,7 @@ func test_each_mission_has_required_fields() -> void:
 
 func test_each_mission_can_launch_its_dungeon() -> void:
 	# Every shipped mission names a dungeon template and a boss encounter
-	# that exist, so its briefing Start button is enabled.
+	# that exist, so its Start button on the board is enabled.
 	for mission in _load_all_missions():
 		assert_true(MissionLauncher.can_launch(mission),
 			"Mission '%s' cannot launch (template '%s', boss '%s')" % [

@@ -1,12 +1,11 @@
 extends Control
 ## Stats panel — full character sheet with portrait, vitals, stat table,
 ## combat stats, skills, element points, and passive abilities.
-## Used in the game menu's Stats tab.
+## Shown in the game menu by "All stats" and the C key.
 
 var _current_character_id: String = ""
 
-const _SlotTex := preload("res://assets/sprites/ui/theme/slot.png")
-const _PortraitFrameTex := preload("res://assets/sprites/ui/theme/portrait_frame.png")
+const _EquipmentScene: PackedScene = preload("res://scenes/inventory/ui/equipment_slots_panel.tscn")
 
 
 func setup_embedded(character_id: String) -> void:
@@ -30,7 +29,7 @@ func _build_view() -> void:
 	# 3-column layout
 	var columns := HBoxContainer.new()
 	columns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	columns.add_theme_constant_override("separation", 8)
+	columns.add_theme_constant_override("separation", 16)
 	add_child(columns)
 
 	# === LEFT: Identity + Vitals + Stats ===
@@ -38,7 +37,7 @@ func _build_view() -> void:
 	left_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left_card.size_flags_stretch_ratio = 1.0
-	left_card.add_theme_stylebox_override("panel", DesignTokens.make_paper_panel(12, 1))
+	left_card.add_theme_stylebox_override("panel", DesignTokens.make_panel(18, 2))
 	columns.add_child(left_card)
 
 	var left_scroll := ScrollContainer.new()
@@ -53,34 +52,17 @@ func _build_view() -> void:
 	left_scroll.add_child(left)
 
 	# Portrait
-	var portrait_frame := NinePatchRect.new()
-	portrait_frame.texture = _PortraitFrameTex
-	portrait_frame.patch_margin_left = 4
-	portrait_frame.patch_margin_top = 4
-	portrait_frame.patch_margin_right = 4
-	portrait_frame.patch_margin_bottom = 4
-	portrait_frame.custom_minimum_size = Vector2(0, 140)
-	left.add_child(portrait_frame)
-
-	var portrait := TextureRect.new()
-	portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
-	portrait.offset_left = 5
-	portrait.offset_top = 5
-	portrait.offset_right = -5
-	portrait.offset_bottom = -5
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	if char_data.portrait:
-		portrait.texture = char_data.portrait
-	elif char_data.sprite:
-		portrait.texture = char_data.sprite
-	portrait_frame.add_child(portrait)
+	var picture: Texture2D = char_data.portrait if char_data.portrait else char_data.sprite
+	var portrait: PanelContainer = UiKit.portrait(picture, 140)
+	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	left.add_child(portrait)
 
 	# Name
 	var name_lbl := Label.new()
 	name_lbl.text = char_data.display_name
-	name_lbl.add_theme_font_size_override("font_size", 24)
-	name_lbl.add_theme_color_override("font_color", DesignTokens.INK)
+	name_lbl.theme_type_variation = &"TitleLabel"
+	UIThemes.set_font_size(name_lbl, 28)
+	name_lbl.add_theme_color_override("font_color", DesignTokens.TEXT)
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	left.add_child(name_lbl)
 
@@ -88,8 +70,8 @@ func _build_view() -> void:
 	var char_class: String = char_data.character_class if not char_data.character_class.is_empty() else "Adventurer"
 	var class_lbl := Label.new()
 	class_lbl.text = char_class
-	class_lbl.add_theme_font_size_override("font_size", 15)
-	class_lbl.add_theme_color_override("font_color", DesignTokens.INK_3)
+	UIThemes.set_font_size(class_lbl, 18)
+	class_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 	class_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	left.add_child(class_lbl)
 
@@ -97,8 +79,8 @@ func _build_view() -> void:
 	if not char_data.description.is_empty():
 		var desc_lbl := Label.new()
 		desc_lbl.text = char_data.description
-		desc_lbl.add_theme_font_size_override("font_size", 13)
-		desc_lbl.add_theme_color_override("font_color", DesignTokens.INK_4)
+		UIThemes.set_font_size(desc_lbl, 16)
+		desc_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_FAINT)
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		left.add_child(desc_lbl)
@@ -113,7 +95,6 @@ func _build_view() -> void:
 	_add_bar(left, "HP", hp_cur, hp_max, true)
 	_add_bar(left, "MP", mp_cur, mp_max, false)
 
-	left.add_child(HSeparator.new())
 
 	# Stat table header
 	_add_section_header(left, "Attributes")
@@ -125,7 +106,7 @@ func _build_view() -> void:
 		["Physical Attack", Enums.Stat.PHYSICAL_ATTACK, DesignTokens.BRASS],
 		["Physical Defense", Enums.Stat.PHYSICAL_DEFENSE, DesignTokens.BRASS_SOFT],
 		["Magical Attack", Enums.Stat.MAGICAL_ATTACK, DesignTokens.INDIGO],
-		["Magical Defense", Enums.Stat.MAGICAL_DEFENSE, Color(0.45, 0.53, 0.72)],
+		["Magical Defense", Enums.Stat.MAGICAL_DEFENSE, DesignTokens.INDIGO.darkened(0.25)],
 		["Speed", Enums.Stat.SPEED, DesignTokens.MOSS],
 		["Luck", Enums.Stat.LUCK, DesignTokens.EMBER],
 	]
@@ -158,7 +139,7 @@ func _build_view() -> void:
 	center_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	center_card.size_flags_stretch_ratio = 1.0
-	center_card.add_theme_stylebox_override("panel", DesignTokens.make_paper_panel(12, 1))
+	center_card.add_theme_stylebox_override("panel", DesignTokens.make_panel(18, 2))
 	columns.add_child(center_card)
 
 	var center_scroll := ScrollContainer.new()
@@ -173,9 +154,11 @@ func _build_view() -> void:
 	center_scroll.add_child(center)
 
 	_add_section_header(center, "Equipment")
-	_build_equipment_section(center, inv, entity)
+	if inv:
+		var equipment: VBoxContainer = _EquipmentScene.instantiate()
+		center.add_child(equipment)
+		equipment.setup(inv)
 
-	center.add_child(HSeparator.new())
 	_add_section_header(center, "Offense")
 
 	var phys_power: int = entity.get_total_weapon_physical_power()
@@ -188,7 +171,6 @@ func _build_view() -> void:
 	_add_kv_row(center, "Crit Rate", "%.0f%%" % crit_rate, DesignTokens.BRASS)
 	_add_kv_row(center, "Crit Damage", "%.0f%%" % crit_dmg, DesignTokens.BRASS)
 
-	center.add_child(HSeparator.new())
 	_add_section_header(center, "Defense")
 
 	var phys_def: float = clampf(entity.get_effective_stat(Enums.Stat.PHYSICAL_DEFENSE), 0.0, 100.0)
@@ -200,12 +182,11 @@ func _build_view() -> void:
 
 	var armor_hint := Label.new()
 	armor_hint.text = "Armor & shield absorb flat damage and refill each turn."
-	armor_hint.add_theme_font_size_override("font_size", 11)
-	armor_hint.add_theme_color_override("font_color", DesignTokens.INK_4)
+	UIThemes.set_font_size(armor_hint, 14)
+	armor_hint.add_theme_color_override("font_color", DesignTokens.TEXT_FAINT)
 	armor_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	center.add_child(armor_hint)
 
-	center.add_child(HSeparator.new())
 	_add_section_header(center, "Special Effects")
 
 	var has_specials: bool = false
@@ -232,7 +213,7 @@ func _build_view() -> void:
 	right_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_card.size_flags_stretch_ratio = 1.0
-	right_card.add_theme_stylebox_override("panel", DesignTokens.make_paper_panel(12, 1))
+	right_card.add_theme_stylebox_override("panel", DesignTokens.make_panel(18, 2))
 	columns.add_child(right_card)
 
 	var right_scroll := ScrollContainer.new()
@@ -271,7 +252,6 @@ func _build_view() -> void:
 	if not has_skills:
 		_add_faded(right, "No active skills")
 
-	right.add_child(HSeparator.new())
 	_add_section_header(right, "Element Points")
 
 	var elements: Array = [
@@ -287,13 +267,12 @@ func _build_view() -> void:
 		if pts <= 0:
 			continue
 		has_elements = true
-		var color: Color = Constants.ELEMENT_COLORS.get(elem, DesignTokens.INK_3)
+		var color: Color = Constants.ELEMENT_COLORS.get(elem, DesignTokens.TEXT_DIM)
 		_add_kv_row(right, elem_info[1], str(pts), color)
 
 	if not has_elements:
 		_add_faded(right, "No element gems equipped")
 
-	right.add_child(HSeparator.new())
 	_add_section_header(right, "Passive Abilities")
 
 	var effects: Array = passive_bonuses.get("special_effects", [])
@@ -307,154 +286,11 @@ func _build_view() -> void:
 				_add_bullet(right, desc, DesignTokens.INDIGO)
 
 
-# === Equipment Section with Runewood Slots ===
-
-func _build_equipment_section(parent: VBoxContainer, inv: GridInventory, _entity: CombatEntity) -> void:
-	var equipped_armor: Dictionary = inv.get_equipped_armor_slots() if inv else {}
-	var used_hands: int = inv.get_used_hand_slots() if inv else 0
-	var available_hands: int = inv.get_available_hand_slots() if inv else 2
-
-	var eq_columns := HBoxContainer.new()
-	eq_columns.add_theme_constant_override("separation", 12)
-	eq_columns.alignment = BoxContainer.ALIGNMENT_CENTER
-	parent.add_child(eq_columns)
-
-	# === LEFT COLUMN ===
-	var left_col := VBoxContainer.new()
-	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_col.add_theme_constant_override("separation", 8)
-	eq_columns.add_child(left_col)
-
-	_add_section_label(left_col, "WEAPONS")
-	var weapons_row := HBoxContainer.new()
-	weapons_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	weapons_row.add_theme_constant_override("separation", 6)
-	for i in range(available_hands):
-		weapons_row.add_child(_make_slot_icon(i < used_hands, 36))
-	left_col.add_child(weapons_row)
-
-	left_col.add_child(HSeparator.new())
-
-	_add_section_label(left_col, "ARMOR")
-	_add_slot_with_label(left_col, "Helmet", equipped_armor.has(Enums.EquipmentCategory.HELMET))
-
-	var chest_gloves_row := HBoxContainer.new()
-	chest_gloves_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	chest_gloves_row.add_theme_constant_override("separation", 16)
-	chest_gloves_row.add_child(_make_labeled_slot("Chest", equipped_armor.has(Enums.EquipmentCategory.CHESTPLATE)))
-	chest_gloves_row.add_child(_make_labeled_slot("Gloves", equipped_armor.has(Enums.EquipmentCategory.GLOVES)))
-	left_col.add_child(chest_gloves_row)
-
-	_add_slot_with_label(left_col, "Legs", equipped_armor.has(Enums.EquipmentCategory.LEGS))
-	_add_slot_with_label(left_col, "Boots", equipped_armor.has(Enums.EquipmentCategory.BOOTS))
-
-	# === RIGHT COLUMN ===
-	var right_col := VBoxContainer.new()
-	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_col.add_theme_constant_override("separation", 6)
-	eq_columns.add_child(right_col)
-
-	_add_section_label(right_col, "JEWELRY")
-	_add_slot_with_label(right_col, "Necklace", equipped_armor.has(Enums.EquipmentCategory.NECKLACE))
-
-	right_col.add_child(HSeparator.new())
-
-	var ring_count: int = 0
-	if inv:
-		for pi_idx in range(inv.placed_items.size()):
-			var placed: GridInventory.PlacedItem = inv.placed_items[pi_idx]
-			if placed.item_data.item_type == Enums.ItemType.PASSIVE_GEAR and placed.item_data.armor_slot == Enums.EquipmentCategory.RING:
-				ring_count += 1
-
-	var rings_label := Label.new()
-	rings_label.text = "Rings"
-	rings_label.add_theme_font_size_override("font_size", 12)
-	rings_label.add_theme_color_override("font_color", DesignTokens.INK_4)
-	rings_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	right_col.add_child(rings_label)
-
-	var ring_columns := HBoxContainer.new()
-	ring_columns.alignment = BoxContainer.ALIGNMENT_CENTER
-	ring_columns.add_theme_constant_override("separation", 12)
-	right_col.add_child(ring_columns)
-
-	for side in [["Left", 0], ["Right", 5]]:
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 4)
-		col.alignment = BoxContainer.ALIGNMENT_CENTER
-		var lbl := Label.new()
-		lbl.text = side[0]
-		lbl.add_theme_font_size_override("font_size", 11)
-		lbl.add_theme_color_override("font_color", DesignTokens.INK_4)
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		col.add_child(lbl)
-		var offset: int = side[1]
-		for i in range(5):
-			col.add_child(_make_slot_icon((i + offset) < ring_count, 22))
-		ring_columns.add_child(col)
-
-
 # === Section helpers ===
 
 func _add_section_header(parent: VBoxContainer, text: String) -> void:
-	var lbl := Label.new()
-	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", 16)
-	lbl.add_theme_color_override("font_color", DesignTokens.INK)
-	parent.add_child(lbl)
-	var sep := HSeparator.new()
-	parent.add_child(sep)
-
-
-func _add_section_label(parent: VBoxContainer, text: String) -> void:
-	var lbl := Label.new()
-	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", 13)
-	lbl.add_theme_color_override("font_color", DesignTokens.INK_3)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	parent.add_child(lbl)
-
-
-func _add_slot_with_label(parent: VBoxContainer, slot_name: String, filled: bool) -> void:
-	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 2)
-	var lbl := Label.new()
-	lbl.text = slot_name
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", DesignTokens.INK_4)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(lbl)
-	var c := CenterContainer.new()
-	c.add_child(_make_slot_icon(filled, 36))
-	box.add_child(c)
-	parent.add_child(box)
-
-
-func _make_labeled_slot(slot_name: String, filled: bool) -> VBoxContainer:
-	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 2)
-	var lbl := Label.new()
-	lbl.text = slot_name
-	lbl.add_theme_font_size_override("font_size", 11)
-	lbl.add_theme_color_override("font_color", DesignTokens.INK_4)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(lbl)
-	var c := CenterContainer.new()
-	c.add_child(_make_slot_icon(filled, 36))
-	box.add_child(c)
-	return box
-
-
-func _make_slot_icon(filled: bool, icon_size: int = 28) -> TextureRect:
-	var tex_rect := TextureRect.new()
-	tex_rect.texture = _SlotTex
-	tex_rect.custom_minimum_size = Vector2(icon_size, icon_size)
-	tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tex_rect.modulate = DesignTokens.BRASS if filled else Color(DesignTokens.INK_4.r, DesignTokens.INK_4.g, DesignTokens.INK_4.b, 0.5)
-	return tex_rect
+	var gap: int = DesignTokens.GAP_L if parent.get_child_count() > 0 else 0
+	parent.add_child(UiKit.section(text, "", gap))
 
 
 # === Row / label helpers ===
@@ -462,22 +298,10 @@ func _make_slot_icon(filled: bool, icon_size: int = 28) -> TextureRect:
 func _add_bar(parent: VBoxContainer, label_text: String, current: int, maximum: int, is_hp: bool) -> void:
 	var lbl := Label.new()
 	lbl.text = "%s: %d / %d" % [label_text, current, maximum]
-	lbl.add_theme_font_size_override("font_size", 15)
-	lbl.add_theme_color_override("font_color", DesignTokens.INK_2)
+	UIThemes.set_font_size(lbl, 18)
+	lbl.add_theme_color_override("font_color", DesignTokens.TEXT_2)
 	parent.add_child(lbl)
-	var bar := TextureProgressBar.new()
-	bar.max_value = maximum
-	bar.value = current
-	bar.custom_minimum_size = Vector2(0, 20 if is_hp else 18)
-	bar.nine_patch_stretch = true
-	bar.stretch_margin_left = 6
-	bar.stretch_margin_top = 6
-	bar.stretch_margin_right = 6
-	bar.stretch_margin_bottom = 6
-	bar.texture_under = preload("res://assets/sprites/ui/bars/hp_empty.png") if is_hp else preload("res://assets/sprites/ui/bars/mp_empty.png")
-	bar.texture_over = preload("res://assets/sprites/ui/bars/hp_frame.png") if is_hp else preload("res://assets/sprites/ui/bars/mp_frame.png")
-	bar.texture_progress = preload("res://assets/sprites/ui/bars/hp_fill.png") if is_hp else preload("res://assets/sprites/ui/bars/mp_fill.png")
-	parent.add_child(bar)
+	parent.add_child(UiKit.bar(current, maximum, DesignTokens.MOSS if is_hp else DesignTokens.INDIGO, 14))
 
 
 func _add_stat_bar(parent: VBoxContainer, stat_name: String, base: int, equip: int, passive: int, total: int, max_val: int, fill_color: Color) -> void:
@@ -487,35 +311,19 @@ func _add_stat_bar(parent: VBoxContainer, stat_name: String, base: int, equip: i
 	var lbl_name := Label.new()
 	lbl_name.text = stat_name
 	lbl_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl_name.add_theme_font_size_override("font_size", 13)
-	lbl_name.add_theme_color_override("font_color", DesignTokens.INK_3)
+	UIThemes.set_font_size(lbl_name, 16)
+	lbl_name.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 	header_row.add_child(lbl_name)
 
 	var lbl_val := Label.new()
 	lbl_val.text = str(total)
-	lbl_val.add_theme_font_size_override("font_size", 13)
-	lbl_val.add_theme_color_override("font_color", DesignTokens.MOSS if has_bonus else DesignTokens.INK)
+	UIThemes.set_font_size(lbl_val, 16)
+	lbl_val.add_theme_color_override("font_color", DesignTokens.MOSS if has_bonus else DesignTokens.TEXT)
 	header_row.add_child(lbl_val)
 
 	parent.add_child(header_row)
 
-	var bar := ProgressBar.new()
-	bar.max_value = max_val
-	bar.value = total
-	bar.custom_minimum_size = Vector2(0, 8)
-	bar.show_percentage = false
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var fill_sb := StyleBoxFlat.new()
-	fill_sb.bg_color = fill_color
-	fill_sb.set_corner_radius_all(2)
-	fill_sb.set_content_margin_all(0)
-	bar.add_theme_stylebox_override("fill", fill_sb)
-	var bg_sb := StyleBoxFlat.new()
-	bg_sb.bg_color = DesignTokens.PAPER_3
-	bg_sb.set_corner_radius_all(2)
-	bg_sb.set_content_margin_all(0)
-	bar.add_theme_stylebox_override("background", bg_sb)
-	parent.add_child(bar)
+	parent.add_child(UiKit.bar(total, max_val, fill_color, 8))
 
 	if has_bonus:
 		var parts: Array[String] = []
@@ -526,8 +334,8 @@ func _add_stat_bar(parent: VBoxContainer, stat_name: String, base: int, equip: i
 			parts.append("+%d passive" % passive)
 		var detail := Label.new()
 		detail.text = "  ".join(parts)
-		detail.add_theme_font_size_override("font_size", 11)
-		detail.add_theme_color_override("font_color", DesignTokens.INK_4)
+		UIThemes.set_font_size(detail, 14)
+		detail.add_theme_color_override("font_color", DesignTokens.TEXT_FAINT)
 		parent.add_child(detail)
 
 
@@ -538,20 +346,20 @@ func _add_skill_row(parent: VBoxContainer, skill: SkillData, is_innate: bool) ->
 	var name_lbl := Label.new()
 	name_lbl.text = skill.display_name
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_lbl.add_theme_font_size_override("font_size", 14)
-	name_lbl.add_theme_color_override("font_color", DesignTokens.INK if is_innate else DesignTokens.INDIGO)
+	UIThemes.set_font_size(name_lbl, 17)
+	name_lbl.add_theme_color_override("font_color", DesignTokens.TEXT if is_innate else DesignTokens.INDIGO)
 	row.add_child(name_lbl)
 
 	var source_lbl := Label.new()
 	source_lbl.text = "(innate)" if is_innate else "(element)"
-	source_lbl.add_theme_font_size_override("font_size", 11)
-	source_lbl.add_theme_color_override("font_color", DesignTokens.INK_4)
+	UIThemes.set_font_size(source_lbl, 14)
+	source_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_FAINT)
 	row.add_child(source_lbl)
 
 	if skill.mp_cost > 0:
 		var mp_lbl := Label.new()
 		mp_lbl.text = "%d MP" % skill.mp_cost
-		mp_lbl.add_theme_font_size_override("font_size", 12)
+		UIThemes.set_font_size(mp_lbl, 15)
 		mp_lbl.add_theme_color_override("font_color", DesignTokens.INDIGO)
 		row.add_child(mp_lbl)
 
@@ -563,13 +371,13 @@ func _add_kv_row(parent: VBoxContainer, key: String, value: String, value_color:
 	var k := Label.new()
 	k.text = key
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	k.add_theme_font_size_override("font_size", 14)
-	k.add_theme_color_override("font_color", DesignTokens.INK_3)
+	UIThemes.set_font_size(k, 17)
+	k.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 	row.add_child(k)
 	var v := Label.new()
 	v.text = value
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	v.add_theme_font_size_override("font_size", 14)
+	UIThemes.set_font_size(v, 17)
 	v.add_theme_color_override("font_color", value_color)
 	row.add_child(v)
 	parent.add_child(row)
@@ -578,7 +386,7 @@ func _add_kv_row(parent: VBoxContainer, key: String, value: String, value_color:
 func _add_bullet(parent: VBoxContainer, text: String, color: Color) -> void:
 	var lbl := Label.new()
 	lbl.text = "• " + text
-	lbl.add_theme_font_size_override("font_size", 13)
+	UIThemes.set_font_size(lbl, 16)
 	lbl.add_theme_color_override("font_color", color)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	parent.add_child(lbl)
@@ -587,8 +395,8 @@ func _add_bullet(parent: VBoxContainer, text: String, color: Color) -> void:
 func _add_faded(parent: VBoxContainer, text: String) -> void:
 	var lbl := Label.new()
 	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", 13)
-	lbl.add_theme_color_override("font_color", DesignTokens.INK_4)
+	UIThemes.set_font_size(lbl, 16)
+	lbl.add_theme_color_override("font_color", DesignTokens.TEXT_FAINT)
 	parent.add_child(lbl)
 
 

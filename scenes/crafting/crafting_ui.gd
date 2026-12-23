@@ -131,7 +131,7 @@ func _build_station_header() -> void:
 	if not super_text.is_empty():
 		var super_lbl := Label.new()
 		super_lbl.text = super_text
-		UIThemes.style_label(super_lbl, 9, DesignTokens.INK_4)
+		UIThemes.style_label(super_lbl, 9, DesignTokens.TEXT_FAINT)
 		vbox.add_child(super_lbl)
 
 	var title_row := HBoxContainer.new()
@@ -141,12 +141,12 @@ func _build_station_header() -> void:
 	var title_lbl := Label.new()
 	title_lbl.text = title_text
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UIThemes.style_label(title_lbl, 18, DesignTokens.INK)
+	UIThemes.style_label(title_lbl, 18, DesignTokens.TEXT)
 	title_row.add_child(title_lbl)
 
 	_ready_need_label = Label.new()
 	_ready_need_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	UIThemes.style_label(_ready_need_label, 9, DesignTokens.INK_4)
+	UIThemes.style_label(_ready_need_label, 9, DesignTokens.TEXT_FAINT)
 	title_row.add_child(_ready_need_label)
 
 	_update_ready_need()
@@ -211,13 +211,13 @@ func _build_recipe_row(recipe: CraftingRecipeData) -> Control:
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var style := StyleBoxFlat.new()
-	style.bg_color = DesignTokens.INK if is_selected else DesignTokens.PAPER
+	style.bg_color = DesignTokens.SURFACE_SELECTED if is_selected else DesignTokens.SURFACE
 	style.content_margin_left   = 12
 	style.content_margin_right  = 10
 	style.content_margin_top    = 8
 	style.content_margin_bottom = 8
 	if not is_selected:
-		style.border_color        = DesignTokens.HAIRLINE
+		style.border_color        = DesignTokens.LINE
 		style.border_width_bottom = 1
 	row.add_theme_stylebox_override("panel", style)
 
@@ -239,7 +239,7 @@ func _build_recipe_row(recipe: CraftingRecipeData) -> Control:
 	else:
 		var ph := ColorRect.new()
 		ph.custom_minimum_size = Vector2(32, 32)
-		ph.color               = DesignTokens.PAPER_3 if not is_selected else DesignTokens.INK_2
+		ph.color               = DesignTokens.INSET
 		ph.mouse_filter        = Control.MOUSE_FILTER_IGNORE
 		hbox.add_child(ph)
 
@@ -252,7 +252,7 @@ func _build_recipe_row(recipe: CraftingRecipeData) -> Control:
 
 	var name_lbl := Label.new()
 	name_lbl.text = recipe.display_name
-	var name_col: Color = DesignTokens.PAPER if is_selected else (DesignTokens.INK if is_craftable else DesignTokens.INK_3)
+	var name_col: Color = DesignTokens.TEXT if is_selected or is_craftable else DesignTokens.TEXT_DIM
 	UIThemes.style_label(name_lbl, Constants.FONT_SIZE_SMALL, name_col)
 	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_col.add_child(name_lbl)
@@ -260,8 +260,7 @@ func _build_recipe_row(recipe: CraftingRecipeData) -> Control:
 	var ingr_text := _ingredient_summary(recipe)
 	var ingr_lbl := Label.new()
 	ingr_lbl.text = ingr_text
-	var ingr_col: Color = DesignTokens.INK_4 if is_selected else DesignTokens.INK_4
-	UIThemes.style_label(ingr_lbl, 10, ingr_col)
+	UIThemes.style_label(ingr_lbl, 10, DesignTokens.TEXT_FAINT)
 	ingr_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_col.add_child(ingr_lbl)
 
@@ -269,7 +268,7 @@ func _build_recipe_row(recipe: CraftingRecipeData) -> Control:
 	var badge := Label.new()
 	badge.text = "●"
 	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	UIThemes.style_label(badge, 14, DesignTokens.MOSS if is_craftable else DesignTokens.INK_4)
+	UIThemes.style_label(badge, 14, DesignTokens.MOSS if is_craftable else DesignTokens.TEXT_FAINT)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hbox.add_child(badge)
 
@@ -301,7 +300,7 @@ func _refresh_recipe_list_styles() -> void:
 		var style := row.get_theme_stylebox("panel") as StyleBoxFlat
 		if not style:
 			continue
-		style.bg_color = DesignTokens.INK if is_selected else DesignTokens.PAPER
+		style.bg_color = DesignTokens.SURFACE_SELECTED if is_selected else DesignTokens.SURFACE
 		style.border_width_bottom = 0 if is_selected else 1
 
 		var hbox := row.get_child(0) as HBoxContainer
@@ -312,18 +311,18 @@ func _refresh_recipe_list_styles() -> void:
 		if tex_or_ph is TextureRect:
 			tex_or_ph.modulate = Color.WHITE if is_craftable else Color(0.6, 0.55, 0.5)
 		elif tex_or_ph is ColorRect:
-			tex_or_ph.color = DesignTokens.PAPER_3 if not is_selected else DesignTokens.INK_2
+			tex_or_ph.color = DesignTokens.INSET
 		# text col
 		var text_col: VBoxContainer = hbox.get_child(1)
 		if text_col:
-			var name_col: Color = DesignTokens.PAPER if is_selected else (DesignTokens.INK if is_craftable else DesignTokens.INK_3)
+			var name_col: Color = DesignTokens.TEXT if is_selected or is_craftable else DesignTokens.TEXT_DIM
 			var name_lbl := text_col.get_child(0) as Label
 			if name_lbl:
 				name_lbl.add_theme_color_override("font_color", name_col)
 		# badge
 		var badge := hbox.get_child(2) as Label
 		if badge:
-			badge.add_theme_color_override("font_color", DesignTokens.MOSS if is_craftable else DesignTokens.INK_4)
+			badge.add_theme_color_override("font_color", DesignTokens.MOSS if is_craftable else DesignTokens.TEXT_FAINT)
 
 
 func _find_recipe_by_id(recipe_id: String) -> CraftingRecipeData:
@@ -388,13 +387,13 @@ func _build_centre_header(recipe: CraftingRecipeData) -> void:
 
 	var title := Label.new()
 	title.text = recipe.display_name
-	UIThemes.style_label(title, Constants.FONT_SIZE_TITLE, DesignTokens.INK)
+	UIThemes.style_label(title, Constants.FONT_SIZE_TITLE, DesignTokens.TEXT)
 	left.add_child(title)
 
 	if not recipe.description.is_empty():
 		var desc := Label.new()
 		desc.text = recipe.description
-		UIThemes.style_label(desc, Constants.FONT_SIZE_SMALL, DesignTokens.INK_3)
+		UIThemes.style_label(desc, Constants.FONT_SIZE_SMALL, DesignTokens.TEXT_DIM)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		left.add_child(desc)
 
@@ -422,7 +421,7 @@ func _build_slot_area(recipe: CraftingRecipeData) -> void:
 				var plus := Label.new()
 				plus.text = "+"
 				plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-				UIThemes.style_label(plus, Constants.FONT_SIZE_TITLE, DesignTokens.INK_3)
+				UIThemes.style_label(plus, Constants.FONT_SIZE_TITLE, DesignTokens.TEXT_DIM)
 				hbox.add_child(plus)
 			var slot := CraftingSlot.new()
 			slot.setup(slot_idx, ingredient)
@@ -448,19 +447,19 @@ func _build_produces_row() -> void:
 		var dot := Label.new()
 		dot.text = "│"
 		dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		UIThemes.style_label(dot, 11, DesignTokens.INK_4)
+		UIThemes.style_label(dot, 11, DesignTokens.TEXT_FAINT)
 		vbox.add_child(dot)
 
 	var produces := Label.new()
 	produces.text = "PRODUCES"
 	produces.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIThemes.style_label(produces, 9, DesignTokens.INK_4)
+	UIThemes.style_label(produces, 9, DesignTokens.TEXT_FAINT)
 	vbox.add_child(produces)
 
 	var arrow := Label.new()
 	arrow.text = "↓"
 	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIThemes.style_label(arrow, 16, DesignTokens.INK_4)
+	UIThemes.style_label(arrow, 16, DesignTokens.TEXT_FAINT)
 	vbox.add_child(arrow)
 	_add_vspace(8)
 
@@ -473,7 +472,7 @@ func _build_result_card(item: ItemData) -> void:
 	_output_card = PanelContainer.new()
 	_output_card.custom_minimum_size = Vector2(500, 0)
 	_output_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_output_card.add_theme_stylebox_override("panel", DesignTokens.make_paper_panel(16, 1))
+	_output_card.add_theme_stylebox_override("panel", DesignTokens.make_panel(16, 1))
 	_output_card.mouse_filter = Control.MOUSE_FILTER_STOP
 	_output_card.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed \
@@ -503,17 +502,6 @@ func _build_action_row() -> void:
 	var clear_btn := Button.new()
 	clear_btn.text = "CLEAR"
 	clear_btn.custom_minimum_size = Vector2(90, 34)
-	var clear_normal := StyleBoxFlat.new()
-	clear_normal.bg_color = DesignTokens.PAPER
-	clear_normal.border_color = DesignTokens.INK_3
-	clear_normal.set_border_width_all(1)
-	clear_normal.set_content_margin_all(8)
-	var clear_hover := clear_normal.duplicate() as StyleBoxFlat
-	clear_hover.bg_color = DesignTokens.PAPER_2
-	clear_btn.add_theme_stylebox_override("normal", clear_normal)
-	clear_btn.add_theme_stylebox_override("hover", clear_hover)
-	clear_btn.add_theme_stylebox_override("pressed", clear_hover)
-	clear_btn.add_theme_color_override("font_color", DesignTokens.INK_2)
 	clear_btn.add_theme_font_size_override("font_size", UIThemes.scaled_font_size(Constants.FONT_SIZE_SMALL))
 	clear_btn.pressed.connect(_on_clear_pressed)
 	hbox.add_child(clear_btn)
@@ -522,10 +510,6 @@ func _build_action_row() -> void:
 	_autofill_btn.name = "AutoFillButton"
 	_autofill_btn.text = "AUTO-FILL  [Y]"
 	_autofill_btn.custom_minimum_size = Vector2(130, 34)
-	_autofill_btn.add_theme_stylebox_override("normal", _make_dark_btn_style())
-	_autofill_btn.add_theme_stylebox_override("hover", _make_dark_btn_style(true))
-	_autofill_btn.add_theme_stylebox_override("pressed", _make_dark_btn_style(true))
-	_autofill_btn.add_theme_color_override("font_color", DesignTokens.PAPER)
 	_autofill_btn.add_theme_font_size_override("font_size", UIThemes.scaled_font_size(Constants.FONT_SIZE_SMALL))
 	_autofill_btn.pressed.connect(_on_autofill_pressed)
 	hbox.add_child(_autofill_btn)
@@ -535,21 +519,11 @@ func _build_action_row() -> void:
 	_forge_btn.text = "FORGE IT  [A]"
 	_forge_btn.custom_minimum_size = Vector2(130, 34)
 	_forge_btn.disabled = true
-	_forge_btn.add_theme_stylebox_override("normal", _make_dark_btn_style())
-	_forge_btn.add_theme_stylebox_override("hover", _make_dark_btn_style(true))
-	_forge_btn.add_theme_stylebox_override("pressed", _make_dark_btn_style(true))
-	_forge_btn.add_theme_color_override("font_color", DesignTokens.PAPER)
+	_forge_btn.theme_type_variation = &"PrimaryButton"
 	_forge_btn.add_theme_font_size_override("font_size", UIThemes.scaled_font_size(Constants.FONT_SIZE_SMALL))
 	_forge_btn.pressed.connect(_on_craft_pressed)
 	hbox.add_child(_forge_btn)
 	_add_vspace(4)
-
-
-func _make_dark_btn_style(lighter: bool = false) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = DesignTokens.INK_2 if lighter else DesignTokens.INK
-	sb.set_content_margin_all(8)
-	return sb
 
 
 func _add_vspace(px: int) -> void:
@@ -574,13 +548,13 @@ func _refresh_output_zone(preview_item: ItemData = null) -> void:
 	# Card style
 	if is_crafted:
 		var crafted_style := StyleBoxFlat.new()
-		crafted_style.bg_color = DesignTokens.PAPER_2
+		crafted_style.bg_color = DesignTokens.SURFACE_HOVER
 		crafted_style.border_color = DesignTokens.MOSS
 		crafted_style.set_border_width_all(2)
 		crafted_style.set_content_margin_all(16)
 		_output_card.add_theme_stylebox_override("panel", crafted_style)
 	else:
-		_output_card.add_theme_stylebox_override("panel", DesignTokens.make_paper_panel(16, 1))
+		_output_card.add_theme_stylebox_override("panel", DesignTokens.make_panel(16, 1))
 
 	var vbox := VBoxContainer.new()
 	UIThemes.set_separation(vbox, 8)
@@ -593,7 +567,7 @@ func _refresh_output_zone(preview_item: ItemData = null) -> void:
 		UIThemes.style_label(header_lbl, 9, DesignTokens.MOSS)
 	else:
 		header_lbl.text = "RESULT"
-		UIThemes.style_label(header_lbl, 9, DesignTokens.INK_4)
+		UIThemes.style_label(header_lbl, 9, DesignTokens.TEXT_FAINT)
 	vbox.add_child(header_lbl)
 
 	if not display_item:
@@ -628,7 +602,7 @@ func _refresh_output_zone(preview_item: ItemData = null) -> void:
 
 	var name_lbl := Label.new()
 	name_lbl.text = display_item.display_name
-	UIThemes.style_label(name_lbl, Constants.FONT_SIZE_HEADER, DesignTokens.INK)
+	UIThemes.style_label(name_lbl, Constants.FONT_SIZE_HEADER, DesignTokens.TEXT)
 	info.add_child(name_lbl)
 
 	var rarity_name: String = Constants.RARITY_NAMES.get(display_item.rarity, "Common")
@@ -640,7 +614,7 @@ func _refresh_output_zone(preview_item: ItemData = null) -> void:
 	if not display_item.description.is_empty():
 		var desc := Label.new()
 		desc.text = display_item.description
-		UIThemes.style_label(desc, Constants.FONT_SIZE_SMALL, DesignTokens.INK_3)
+		UIThemes.style_label(desc, Constants.FONT_SIZE_SMALL, DesignTokens.TEXT_DIM)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.add_child(desc)
 
@@ -659,7 +633,7 @@ func _make_shape_display(item: ItemData, alpha: float) -> Control:
 		var rect := ColorRect.new()
 		rect.position = Vector2(cell.x * cell_size + 1, cell.y * cell_size + 1)
 		rect.size     = Vector2(cell_size - 2, cell_size - 2)
-		rect.color    = Color(DesignTokens.PAPER_3.r, DesignTokens.PAPER_3.g, DesignTokens.PAPER_3.b, alpha)
+		rect.color    = Color(DesignTokens.INSET.r, DesignTokens.INSET.g, DesignTokens.INSET.b, alpha)
 		container.add_child(rect)
 
 	if item.icon:
@@ -690,7 +664,7 @@ func _build_source_row() -> void:
 
 	var title := Label.new()
 	title.text = "Source"
-	UIThemes.style_label(title, 18, DesignTokens.INK)
+	UIThemes.style_label(title, 18, DesignTokens.TEXT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.add_child(title)
 
@@ -701,12 +675,12 @@ func _build_source_row() -> void:
 		btn.custom_minimum_size = Vector2(0, 24)
 		var selected: bool = tab_name == "ALL"
 		var tab_style := StyleBoxFlat.new()
-		tab_style.bg_color = DesignTokens.INK if selected else Color(0, 0, 0, 0)
+		tab_style.bg_color = DesignTokens.BRASS if selected else Color(0, 0, 0, 0)
 		tab_style.set_content_margin_all(6)
 		btn.add_theme_stylebox_override("normal", tab_style)
 		btn.add_theme_stylebox_override("hover", tab_style)
 		btn.add_theme_stylebox_override("pressed", tab_style)
-		btn.add_theme_color_override("font_color", DesignTokens.PAPER if selected else DesignTokens.INK_3)
+		btn.add_theme_color_override("font_color", DesignTokens.TEXT_ON_ACCENT if selected else DesignTokens.TEXT_DIM)
 		btn.add_theme_font_size_override("font_size", UIThemes.scaled_font_size(10))
 		inner.add_child(btn)
 
@@ -734,7 +708,7 @@ func _refresh_inv_header() -> void:
 	var name_lbl := Label.new()
 	name_lbl.text = char_name
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UIThemes.style_label(name_lbl, Constants.FONT_SIZE_SMALL, DesignTokens.INK_2)
+	UIThemes.style_label(name_lbl, Constants.FONT_SIZE_SMALL, DesignTokens.TEXT_2)
 	hbox.add_child(name_lbl)
 
 	# VANGUARD N badge
@@ -747,7 +721,7 @@ func _refresh_inv_header() -> void:
 func _make_badge(text: String) -> PanelContainer:
 	var badge := PanelContainer.new()
 	var badge_style := StyleBoxFlat.new()
-	badge_style.bg_color = DesignTokens.INK
+	badge_style.bg_color = DesignTokens.BRASS
 	badge_style.corner_radius_top_left     = 3
 	badge_style.corner_radius_top_right    = 3
 	badge_style.corner_radius_bottom_left  = 3
@@ -759,14 +733,14 @@ func _make_badge(text: String) -> PanelContainer:
 
 	var lbl := Label.new()
 	lbl.text = text
-	UIThemes.style_label(lbl, 9, DesignTokens.PAPER)
+	UIThemes.style_label(lbl, 9, DesignTokens.TEXT_ON_ACCENT)
 	badge.add_child(lbl)
 	return badge
 
 
 func _build_bottom_bar() -> void:
 	var bg := StyleBoxFlat.new()
-	bg.bg_color = DesignTokens.INK
+	bg.bg_color = DesignTokens.FRAME
 	_bottom_bar.add_theme_stylebox_override("panel", bg)
 	_bottom_bar.add_theme_constant_override("separation", 0)
 
@@ -783,7 +757,7 @@ func _build_bottom_bar() -> void:
 	for hint in hints:
 		var lbl := Label.new()
 		lbl.text = hint
-		UIThemes.style_label(lbl, 10, DesignTokens.INK_3)
+		UIThemes.style_label(lbl, 10, DesignTokens.TEXT_DIM)
 		hbox.add_child(lbl)
 
 	var spacer := Control.new()
@@ -792,7 +766,7 @@ func _build_bottom_bar() -> void:
 
 	var nav := Label.new()
 	nav.text = "[←→] MOVE  ·  [A] PICK  ·  [R] ROTATE  ·  [ESC] BACK"
-	UIThemes.style_label(nav, 10, DesignTokens.INK_3)
+	UIThemes.style_label(nav, 10, DesignTokens.TEXT_DIM)
 	hbox.add_child(nav)
 
 

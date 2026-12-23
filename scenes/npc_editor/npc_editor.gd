@@ -40,7 +40,7 @@ var _unsaved_dialog: ConfirmationDialog
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_NPC_EDITOR
+	_bg.color = UIColors.BG_SCREEN
 	_title_label.add_theme_font_size_override("font_size", Constants.FONT_SIZE_HEADER)
 
 	_back_btn.pressed.connect(_on_back)

@@ -26,7 +26,7 @@ func _input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.15, 0.12, 0.25, 1.0)
+	bg.color = DesignTokens.SCREEN_BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
@@ -65,7 +65,7 @@ func _build_ui() -> void:
 
 	# Left panel — quest + task list
 	var left_style := StyleBoxFlat.new()
-	left_style.bg_color = Color(0.12, 0.10, 0.20, 1.0)
+	left_style.bg_color = DesignTokens.BODY
 	left_style.corner_radius_top_left = 4
 	left_style.corner_radius_top_right = 4
 	left_style.corner_radius_bottom_left = 4
@@ -182,15 +182,15 @@ func _build_quest_row(quest: QuestData) -> PanelContainer:
 	style.corner_radius_bottom_left = 4
 	style.corner_radius_bottom_right = 4
 	if is_selected:
-		style.bg_color = Color(0.22, 0.18, 0.38)
-		style.border_color = Color(0.5, 0.7, 1.0)
+		style.bg_color = DesignTokens.SURFACE_SELECTED
+		style.border_color = DesignTokens.BRASS
 		style.border_width_left = 2
 		style.border_width_right = 2
 		style.border_width_top = 2
 		style.border_width_bottom = 2
 	else:
-		style.bg_color = Color(0.16, 0.14, 0.26)
-		style.border_color = Color(0.28, 0.24, 0.38)
+		style.bg_color = DesignTokens.SURFACE
+		style.border_color = DesignTokens.LINE
 		style.border_width_left = 1
 		style.border_width_right = 1
 		style.border_width_top = 1
@@ -265,15 +265,15 @@ func _refresh_list_styles() -> void:
 		if not style:
 			continue
 		if is_selected:
-			style.bg_color = Color(0.22, 0.18, 0.38)
-			style.border_color = Color(0.5, 0.7, 1.0)
+			style.bg_color = DesignTokens.SURFACE_SELECTED
+			style.border_color = DesignTokens.BRASS
 			style.border_width_left = 2
 			style.border_width_right = 2
 			style.border_width_top = 2
 			style.border_width_bottom = 2
 		else:
-			style.bg_color = Color(0.16, 0.14, 0.26)
-			style.border_color = Color(0.28, 0.24, 0.38)
+			style.bg_color = DesignTokens.SURFACE
+			style.border_color = DesignTokens.LINE
 			style.border_width_left = 1
 			style.border_width_right = 1
 			style.border_width_top = 1

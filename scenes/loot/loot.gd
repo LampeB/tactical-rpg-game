@@ -60,7 +60,7 @@ var _pending_consumable_stash_index: int = -1
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_LOOT
+	_bg.color = UIColors.BG_SCREEN
 	_continue_btn.pressed.connect(_on_continue)
 	_take_all_btn.pressed.connect(_on_take_all)
 
@@ -813,7 +813,7 @@ func _update_loot_count() -> void:
 
 	if total_on_grid == 0 or loot_count == 0:
 		_loot_info_label.text = "All items collected!"
-		_loot_info_label.add_theme_color_override("font_color", Color(0.5, 1.0, 0.5))
+		_loot_info_label.add_theme_color_override("font_color", DesignTokens.MOSS)
 		_loot_count_label.text = ""
 		_continue_btn.disabled = (inv_count > 0)
 		_take_all_btn.disabled = true
@@ -825,7 +825,7 @@ func _update_loot_count() -> void:
 		_take_all_btn.disabled = not stash_has_room
 	else:
 		_loot_info_label.text = "%d item(s) remaining (will be lost)" % loot_count
-		_loot_info_label.add_theme_color_override("font_color", Color(1.0, 0.6, 0.2))
+		_loot_info_label.add_theme_color_override("font_color", DesignTokens.EMBER)
 		_loot_count_label.text = ""
 		_continue_btn.disabled = false
 		_take_all_btn.disabled = loot_count == 0 or not stash_has_room

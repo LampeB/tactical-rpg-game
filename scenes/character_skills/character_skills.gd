@@ -78,7 +78,7 @@ func _update_element_bar(element_points: Dictionary) -> void:
 
 		var container := PanelContainer.new()
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.1, 0.1, 0.15, 0.8)
+		style.bg_color = DesignTokens.INSET
 		style.corner_radius_top_left = 4
 		style.corner_radius_top_right = 4
 		style.corner_radius_bottom_left = 4
@@ -180,8 +180,8 @@ func _update_filter_square_style(square: PanelContainer, color: Color, state: Fi
 			sq_style.border_width_top = 2
 			sq_style.border_width_bottom = 2
 		FilterState.EXCLUDE:
-			sq_style.bg_color = Color(0.1, 0.1, 0.1, 0.8)
-			sq_style.border_color = Color(0.4, 0.2, 0.2)
+			sq_style.bg_color = DesignTokens.INSET
+			sq_style.border_color = DesignTokens.LINE
 			sq_style.border_width_left = 1
 			sq_style.border_width_right = 1
 			sq_style.border_width_top = 1
@@ -313,25 +313,25 @@ func _build_skill_row(skill: SkillData, is_unlocked: bool, is_innate: bool, entr
 
 	var style := StyleBoxFlat.new()
 	if is_selected:
-		style.bg_color = Color(0.2, 0.25, 0.4, 0.95)
-		style.border_color = Color(0.5, 0.7, 1.0)
+		style.bg_color = DesignTokens.SURFACE_SELECTED
+		style.border_color = DesignTokens.BRASS
 		style.border_width_left = 3
 		style.border_width_right = 1
 		style.border_width_top = 1
 		style.border_width_bottom = 1
 	elif is_innate:
-		style.bg_color = Color(0.12, 0.12, 0.18, 0.9)
+		style.bg_color = DesignTokens.SURFACE
 		style.border_color = Constants.COLOR_TEXT_EMPHASIS
 		style.border_width_left = 3
 	elif is_unlocked:
 		var primary_elem: int = _get_primary_element(entry) if entry else 0
 		var border_col: Color = Constants.ELEMENT_COLORS.get(primary_elem, Color.WHITE)
-		style.bg_color = Color(0.12, 0.12, 0.18, 0.9)
+		style.bg_color = DesignTokens.SURFACE
 		style.border_color = border_col
 		style.border_width_left = 3
 	else:
-		style.bg_color = Color(0.08, 0.08, 0.12, 0.6)
-		style.border_color = Color(0.3, 0.3, 0.35)
+		style.bg_color = DesignTokens.CELL_LOCKED
+		style.border_color = DesignTokens.CELL_LOCKED_LINE
 		style.border_width_left = 2
 
 	style.corner_radius_top_left = 2
@@ -381,7 +381,7 @@ func _build_skill_row(skill: SkillData, is_unlocked: bool, is_innate: bool, entr
 	elif is_innate:
 		var tag := Label.new()
 		tag.text = "innate"
-		UIThemes.style_label(tag, 10, Color(0.5, 0.7, 1.0, 0.7))
+		UIThemes.style_label(tag, 10, DesignTokens.INDIGO)
 		hbox.add_child(tag)
 
 	# MP cost
@@ -393,7 +393,7 @@ func _build_skill_row(skill: SkillData, is_unlocked: bool, is_innate: bool, entr
 	elif not is_unlocked:
 		var lock_label := Label.new()
 		lock_label.text = "Locked"
-		UIThemes.style_label(lock_label, Constants.FONT_SIZE_TINY, Color(0.6, 0.3, 0.3))
+		UIThemes.style_label(lock_label, Constants.FONT_SIZE_TINY, DesignTokens.EMBER)
 		hbox.add_child(lock_label)
 
 	card.add_child(hbox)
@@ -521,12 +521,12 @@ func _update_detail_panel(skill: SkillData, entry: ElementSkillEntry, is_unlocke
 		if skill.physical_scaling > 0.0:
 			var phys_label := Label.new()
 			phys_label.text = "Physical Scaling: %.1fx" % skill.physical_scaling
-			UIThemes.style_label(phys_label, Constants.FONT_SIZE_SMALL, Color(1.0, 0.7, 0.4))
+			UIThemes.style_label(phys_label, Constants.FONT_SIZE_SMALL, DesignTokens.BRASS)
 			_detail_stats.add_child(phys_label)
 		if skill.magical_scaling > 0.0:
 			var mag_label := Label.new()
 			mag_label.text = "Magical Scaling: %.1fx" % skill.magical_scaling
-			UIThemes.style_label(mag_label, Constants.FONT_SIZE_SMALL, Color(0.6, 0.7, 1.0))
+			UIThemes.style_label(mag_label, Constants.FONT_SIZE_SMALL, DesignTokens.INDIGO)
 			_detail_stats.add_child(mag_label)
 		if skill.use_all_mp and skill.mp_damage_ratio > 0.0:
 			var ratio_label := Label.new()
@@ -610,7 +610,7 @@ func _clear_container(container: VBoxContainer) -> void:
 func _style_panels() -> void:
 	# Left panel
 	var left_style := StyleBoxFlat.new()
-	left_style.bg_color = Color(0.1, 0.08, 0.16, 0.9)
+	left_style.bg_color = DesignTokens.SURFACE
 	left_style.corner_radius_top_left = 4
 	left_style.corner_radius_bottom_left = 4
 	left_style.content_margin_left = 8
@@ -621,7 +621,7 @@ func _style_panels() -> void:
 
 	# Right panel
 	var right_style := StyleBoxFlat.new()
-	right_style.bg_color = Color(0.08, 0.08, 0.14, 0.9)
+	right_style.bg_color = DesignTokens.SURFACE
 	right_style.corner_radius_top_right = 4
 	right_style.corner_radius_bottom_right = 4
 	_right_panel.add_theme_stylebox_override("panel", right_style)

@@ -98,27 +98,43 @@ func test_get_available_skips_locked_and_completed() -> void:
 	assert_true(ids.has("mission_medium_01"))
 
 
-func test_board_shows_locked_missions_disabled() -> void:
+func _open_board() -> Control:
 	var board: Control = load("res://scenes/hub/mission_board.tscn").instantiate()
 	add_child_autofree(board)
-	await get_tree().process_frame
-	var list: VBoxContainer = board.get_node("VBox/Scroll/MissionList")
-	var locked: int = 0
-	for i in range(list.get_child_count()):
-		var b: Button = list.get_child(i) as Button
-		if b and b.text.contains("[Locked]"):
-			assert_true(b.disabled)
-			locked += 1
-	assert_eq(locked, 2, "medium and hard start locked")
+	return board
 
 
-func test_briefing_start_disabled_when_locked() -> void:
-	var briefing: Control = load("res://scenes/hub/mission_briefing.tscn").instantiate()
-	add_child_autofree(briefing)
-	briefing.receive_data({"mission": MissionDatabase.get_mission("mission_hard_01")})
-	var start: Button = briefing.get_node("Panel/VBox/Buttons/StartButton")
-	assert_true(start.disabled)
+func test_board_disables_locked_missions() -> void:
+	var board: Control = _open_board()
+	assert_false(board._cards["mission_easy_01"].disabled)
+	assert_true(board._cards["mission_medium_01"].disabled)
+	assert_true(board._cards["mission_hard_01"].disabled)
+
+
+func test_board_opens_on_the_next_mission_to_do() -> void:
+	assert_eq(_open_board()._selected.id, "mission_easy_01")
 	GameManager.mark_mission_complete("mission_easy_01")
-	GameManager.mark_mission_complete("mission_medium_01")
-	briefing.receive_data({"mission": MissionDatabase.get_mission("mission_hard_01")})
-	assert_false(start.disabled)
+	assert_eq(_open_board()._selected.id, "mission_medium_01")
+
+
+func test_board_refreshes_after_a_mission_is_done() -> void:
+	var board: Control = _open_board()
+	board._start_button.disabled = true  # as when the dungeon was entered
+	GameManager.mark_mission_complete("mission_easy_01")
+	board.receive_data({})
+	assert_false(board._cards["mission_medium_01"].disabled)
+	assert_eq(board._selected.id, "mission_medium_01")
+	assert_false(board._start_button.disabled)
+
+
+func test_board_start_is_disabled_for_a_locked_mission() -> void:
+	var board: Control = _open_board()
+	assert_false(board._start_button.disabled)
+	board.select_mission(MissionDatabase.get_mission("mission_hard_01"))
+	assert_true(board._start_button.disabled)
+
+
+func test_board_lists_the_boss_enemies_with_their_count() -> void:
+	var board: Control = _open_board()
+	var enemies: Array[EnemyData] = board._get_boss_enemies(MissionDatabase.get_mission("mission_easy_01"))
+	assert_eq(board._format_roster(enemies), "Timber Wolf ×2")

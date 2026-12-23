@@ -438,14 +438,14 @@ func _update_stats_bars(char_data: CharacterData, inv: GridInventory) -> void:
 	var hp_max: int = GameManager.party.get_max_hp(_current_character_id, tree)
 	var mp_cur: int = GameManager.party.get_current_mp(_current_character_id)
 	var mp_max: int = GameManager.party.get_max_mp(_current_character_id, tree)
-	_add_stat_bar_row("HP", hp_cur, hp_max, Color(0.78, 0.22, 0.22))
-	_add_stat_bar_row("MP", mp_cur, mp_max, Color(0.25, 0.45, 0.82))
+	_add_stat_bar_row("HP", hp_cur, hp_max, DesignTokens.MOSS)
+	_add_stat_bar_row("MP", mp_cur, mp_max, DesignTokens.INDIGO)
 	var stats_to_show: Array = [
-		["ATK",   Enums.Stat.PHYSICAL_ATTACK,  Color(0.69, 0.53, 0.27)],
-		["DEF",   Enums.Stat.PHYSICAL_DEFENSE, Color(0.87, 0.79, 0.62)],
-		["M.ATK", Enums.Stat.MAGICAL_ATTACK,   Color(0.29, 0.35, 0.56)],
-		["M.DEF", Enums.Stat.MAGICAL_DEFENSE,  Color(0.45, 0.53, 0.72)],
-		["SPD",   Enums.Stat.SPEED,            Color(0.38, 0.56, 0.38)],
+		["ATK",   Enums.Stat.PHYSICAL_ATTACK,  DesignTokens.BRASS],
+		["DEF",   Enums.Stat.PHYSICAL_DEFENSE, DesignTokens.BRASS_SOFT],
+		["M.ATK", Enums.Stat.MAGICAL_ATTACK,   DesignTokens.INDIGO],
+		["M.DEF", Enums.Stat.MAGICAL_DEFENSE,  DesignTokens.INDIGO.darkened(0.25)],
+		["SPD",   Enums.Stat.SPEED,            DesignTokens.MOSS],
 	]
 
 	var stat_totals: Array = []
@@ -465,34 +465,14 @@ func _add_stat_bar_row(label_text: String, current: int, maximum: int, bar_color
 	lbl.text = label_text
 	lbl.custom_minimum_size = Vector2(40, 0)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	UIThemes.style_label(lbl, Constants.FONT_SIZE_TINY, Color(0.35, 0.28, 0.18))
+	UIThemes.style_label(lbl, Constants.FONT_SIZE_TINY, DesignTokens.TEXT_DIM)
 	hbox.add_child(lbl)
-	var bar := ProgressBar.new()
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.custom_minimum_size = Vector2(0, 12)
-	bar.max_value = maxi(maximum, 1)
-	bar.value = current
-	bar.show_percentage = false
-	var fill_style := StyleBoxFlat.new()
-	fill_style.bg_color = bar_color
-	fill_style.corner_radius_top_left = 2
-	fill_style.corner_radius_top_right = 2
-	fill_style.corner_radius_bottom_left = 2
-	fill_style.corner_radius_bottom_right = 2
-	bar.add_theme_stylebox_override("fill", fill_style)
-	var bg_style := StyleBoxFlat.new()
-	bg_style.bg_color = Color(0.78, 0.73, 0.65, 0.5)
-	bg_style.corner_radius_top_left = 2
-	bg_style.corner_radius_top_right = 2
-	bg_style.corner_radius_bottom_left = 2
-	bg_style.corner_radius_bottom_right = 2
-	bar.add_theme_stylebox_override("background", bg_style)
-	hbox.add_child(bar)
+	hbox.add_child(UiKit.bar(current, maximum, bar_color, 12))
 	var val_lbl := Label.new()
 	val_lbl.text = "%d/%d" % [current, maximum]
 	val_lbl.custom_minimum_size = Vector2(56, 0)
 	val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	UIThemes.style_label(val_lbl, Constants.FONT_SIZE_TINY, Color(0.35, 0.28, 0.18))
+	UIThemes.style_label(val_lbl, Constants.FONT_SIZE_TINY, DesignTokens.TEXT)
 	hbox.add_child(val_lbl)
 	_stats_bars.add_child(hbox)
 
@@ -529,12 +509,12 @@ func _build_skill_row(skill: SkillData, is_innate: bool) -> HBoxContainer:
 func _create_skill_tooltip() -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.10, 0.16, 0.90)
+	style.bg_color = DesignTokens.SURFACE
 	style.corner_radius_top_left = 4
 	style.corner_radius_top_right = 4
 	style.corner_radius_bottom_left = 4
 	style.corner_radius_bottom_right = 4
-	style.border_color = Color(0.3, 0.35, 0.5, 0.6)
+	style.border_color = DesignTokens.LINE
 	style.border_width_left = 1
 	style.border_width_right = 1
 	style.border_width_top = 1
@@ -698,7 +678,7 @@ func _update_element_bar(inv: GridInventory) -> void:
 			sq_style.bg_color = elem_color.darkened(0.5)
 			sq_style.border_color = elem_color
 		else:
-			sq_style.bg_color = Color(0.1, 0.1, 0.12, 0.6)
+			sq_style.bg_color = DesignTokens.INSET
 			sq_style.border_color = elem_color.darkened(0.5)
 		sq_style.border_width_left = 1
 		sq_style.border_width_right = 1
@@ -1397,7 +1377,7 @@ func _clear_children(container: Node) -> void:
 
 
 
-var _equipment_panel: PanelContainer = null
+var _equipment_panel: VBoxContainer = null
 
 
 func _on_inventory_changed_refresh_equipment(_character_id: String) -> void:

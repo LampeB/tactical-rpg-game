@@ -182,7 +182,8 @@ func wants_captured_cursor() -> bool:
 
 ## True while the hub is the current scene and no transition runs.
 func _is_live() -> bool:
-	return get_tree().current_scene == self and not SceneManager._is_transitioning
+	return is_inside_tree() and get_tree().current_scene == self \
+		and not SceneManager._is_transitioning
 
 
 func _unhandled_input(event: InputEvent) -> void:

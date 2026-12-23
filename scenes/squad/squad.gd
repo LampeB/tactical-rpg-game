@@ -10,7 +10,7 @@ var _card_buttons: Dictionary = {}  ## character_id -> Button
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_SQUAD
+	_bg.color = UIColors.BG_SCREEN
 	$VBox/TopBar/BackButton.pressed.connect(_on_back)
 	_refresh()
 	DebugLogger.log_info("Squad scene ready", "Squad")

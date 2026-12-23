@@ -31,7 +31,7 @@ func _input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.10, 0.08, 0.18, 1.0)
+	bg.color = DesignTokens.SCREEN_BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
@@ -203,10 +203,10 @@ func _build_phase_chain(vbox: VBoxContainer, quest: QuestData) -> void:
 		var marker := Label.new()
 		if is_past:
 			marker.text = "✓"
-			UIThemes.style_label(marker, Constants.FONT_SIZE_NORMAL, Color(0.4, 0.8, 0.4))
+			UIThemes.style_label(marker, Constants.FONT_SIZE_NORMAL, DesignTokens.MOSS)
 		elif is_current:
 			marker.text = "▶"
-			UIThemes.style_label(marker, Constants.FONT_SIZE_NORMAL, Color(0.6, 0.85, 1.0))
+			UIThemes.style_label(marker, Constants.FONT_SIZE_NORMAL, DesignTokens.BRASS)
 		else:
 			marker.text = "○"
 			UIThemes.style_label(marker, Constants.FONT_SIZE_NORMAL, Constants.COLOR_TEXT_FADED)
@@ -283,7 +283,7 @@ func _build_objectives_block(parent: VBoxContainer, quest_id: String, objectives
 
 		var bullet := Label.new()
 		bullet.text = "✓" if done else "•"
-		UIThemes.style_label(bullet, Constants.FONT_SIZE_SMALL, Color(0.4, 0.8, 0.4) if done else Constants.COLOR_TEXT_FADED)
+		UIThemes.style_label(bullet, Constants.FONT_SIZE_SMALL, DesignTokens.MOSS if done else Constants.COLOR_TEXT_FADED)
 		row.add_child(bullet)
 
 		var obj_text: String = obj.description if not obj.description.is_empty() else obj.target_id
@@ -384,7 +384,7 @@ func _build_completed_entry(quest: QuestData) -> PanelContainer:
 
 	var done_lbl := Label.new()
 	done_lbl.text = "✓"
-	UIThemes.style_label(done_lbl, Constants.FONT_SIZE_NORMAL, Color(0.4, 0.8, 0.4))
+	UIThemes.style_label(done_lbl, Constants.FONT_SIZE_NORMAL, DesignTokens.MOSS)
 	header_row.add_child(done_lbl)
 
 	var name_lbl := Label.new()
@@ -409,8 +409,8 @@ func _make_card(faded: bool = false) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.16, 0.13, 0.26) if not faded else Color(0.12, 0.10, 0.18)
-	style.border_color = Color(0.35, 0.28, 0.50) if not faded else Color(0.22, 0.20, 0.30)
+	style.bg_color = DesignTokens.SURFACE if not faded else DesignTokens.CELL_LOCKED
+	style.border_color = DesignTokens.EDGE if not faded else DesignTokens.LINE
 	style.border_width_left = 2
 	style.border_width_right = 2
 	style.border_width_top = 2

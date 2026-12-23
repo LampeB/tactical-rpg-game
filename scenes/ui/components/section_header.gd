@@ -43,11 +43,11 @@ func _build() -> void:
 	add_child(left)
 
 	_title_lbl = Label.new()
-	_title_lbl.add_theme_color_override("font_color", Color(0.184, 0.157, 0.122))
+	_title_lbl.add_theme_color_override("font_color", DesignTokens.TEXT)
 	left.add_child(_title_lbl)
 
 	_subtitle_lbl = Label.new()
-	_subtitle_lbl.add_theme_color_override("font_color", Color(0.471, 0.435, 0.388))
+	_subtitle_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 	_subtitle_lbl.add_theme_font_size_override("font_size", 11)
 	left.add_child(_subtitle_lbl)
 

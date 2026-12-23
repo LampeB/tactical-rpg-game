@@ -104,22 +104,6 @@ const RARITY_COLORS_COLORBLIND := {
 	Enums.Rarity.UNIQUE:    Color(0.95, 0.90, 0.25),   # Yellow
 }
 
-## Inventory slot colors — 4 states per rarity: bg_normal, border_normal, bg_unselected, border_unselected
-const RARITY_SLOT_COLORS := {
-	Enums.Rarity.COMMON:    [Color(0.35, 0.55, 0.40), Color(0.45, 0.72, 0.50), Color(0.18, 0.28, 0.20), Color(0.25, 0.40, 0.28)],
-	Enums.Rarity.UNCOMMON:  [Color(0.32, 0.55, 0.68), Color(0.42, 0.68, 0.80), Color(0.18, 0.30, 0.38), Color(0.22, 0.35, 0.42)],
-	Enums.Rarity.RARE:      [Color(0.40, 0.25, 0.55), Color(0.55, 0.38, 0.70), Color(0.15, 0.12, 0.28), Color(0.28, 0.20, 0.42)],
-	Enums.Rarity.ELITE:     [Color(0.85, 0.50, 0.22), Color(0.92, 0.62, 0.35), Color(0.48, 0.30, 0.12), Color(0.55, 0.38, 0.18)],
-	Enums.Rarity.SUPERIOR:  [Color(0.80, 0.38, 0.10), Color(0.90, 0.50, 0.18), Color(0.45, 0.22, 0.06), Color(0.55, 0.28, 0.10)],
-	Enums.Rarity.EPIC:      [Color(0.70, 0.15, 0.18), Color(0.85, 0.22, 0.25), Color(0.35, 0.10, 0.10), Color(0.48, 0.14, 0.14)],
-	Enums.Rarity.LEGENDARY: [Color(0.55, 0.12, 0.12), Color(0.72, 0.20, 0.20), Color(0.22, 0.10, 0.08), Color(0.35, 0.12, 0.10)],
-	Enums.Rarity.ASCENDED:  [Color(0.45, 0.08, 0.55), Color(0.60, 0.12, 0.72), Color(0.22, 0.06, 0.28), Color(0.32, 0.08, 0.40)],
-	Enums.Rarity.UNIQUE:    [Color(0.60, 0.62, 0.28), Color(0.80, 0.82, 0.35), Color(0.28, 0.32, 0.15), Color(0.40, 0.42, 0.25)],
-}
-
-## Inventory backdrop color
-const INVENTORY_BACKDROP_COLOR := Color(0.20, 0.15, 0.12)
-
 static var colorblind_palette: bool = false
 
 static func get_rarity_color(rarity: int) -> Color:
@@ -180,16 +164,16 @@ const RARITY_NAMES := {
 }
 
 # === UI COLORS ===
-## Text colors for labels and UI elements
-const COLOR_TEXT_PRIMARY := Color(0.8, 0.8, 0.8)      ## Primary text (light grey)
-const COLOR_TEXT_SECONDARY := Color(0.7, 0.7, 0.7)    ## Secondary text (grey)
-const COLOR_TEXT_HEADER := Color(0.9, 0.9, 1.0)       ## Header text (blue-white)
-const COLOR_TEXT_FADED := Color(0.5, 0.5, 0.5)        ## Disabled/faded text
-const COLOR_TEXT_EMPHASIS := Color(0.4, 0.8, 1.0)     ## Emphasis/link (blue)
-const COLOR_TEXT_SUCCESS := Color(0.2, 0.8, 0.3)      ## Success/positive (green)
-const COLOR_TEXT_IMPORTANT := Color(1.0, 0.9, 0.5)    ## Important/gold
-const COLOR_TEXT_SKILL := Color(0.8, 1.0, 0.8)        ## Skill text (light green)
-const COLOR_TEXT_MODIFIER := Color(1.0, 0.8, 0.5)     ## Modifier text (orange)
+## Text colors for labels and UI elements (same hues as DesignTokens)
+const COLOR_TEXT_PRIMARY := Color(0.945, 0.894, 0.792)  ## Primary text (cream)
+const COLOR_TEXT_SECONDARY := Color(0.847, 0.78, 0.651)  ## Secondary text
+const COLOR_TEXT_HEADER := Color(0.945, 0.894, 0.792)  ## Header text (cream)
+const COLOR_TEXT_FADED := Color(0.659, 0.58, 0.435)  ## Disabled/faded text
+const COLOR_TEXT_EMPHASIS := Color(0.863, 0.635, 0.29)  ## Emphasis/link (brass)
+const COLOR_TEXT_SUCCESS := Color(0.525, 0.733, 0.451)  ## Success/positive (moss)
+const COLOR_TEXT_IMPORTANT := Color(0.941, 0.741, 0.408)  ## Important/gold
+const COLOR_TEXT_SKILL := Color(0.525, 0.651, 0.871)  ## Skill text (indigo)
+const COLOR_TEXT_MODIFIER := Color(0.91, 0.65, 0.42)  ## Modifier text (orange)
 
 ## HP/MP bar colors
 const COLOR_HP_HIGH := Color(0.4, 1.0, 0.4)           ## High HP (green)

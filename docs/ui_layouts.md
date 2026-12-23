@@ -392,31 +392,29 @@ Centered button stack.
 
 ---
 
-## 12. Pause Menu
+## 12. Game Menu (Esc)
 
-Centered modal over semi-transparent blocker.
+`ScreenFrame` over the live scene ([ui-style.md](ui-style.md)). The hero cards
+stay in the Inventory and Skills tabs. "All stats" replaces the middle and right
+columns with the full sheet and the summary with "Back to the inventory".
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░┌─────────────────────┐░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░│       Paused        │░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░│                     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░│     [Resume]        │░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░│     [Save Game]     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░│     [Load Game]     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░│     [Quest Log]     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░│     [Main Menu]     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░│                     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░└─────────────────────┘░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
-│░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
+│ Party  [Inventory][Skills][Passives][Quests][Glossary][Options]  181 │
+├────────────────┬───────────────────────────────┬─────────────────────┤
+│ [Kael  HP MP]  │ Kael's backpack       6 items │ Item details        │
+│ [Lyra  HP MP]  │      element points           │ (hovered item)      │
+│ [Vex   HP MP]  │                               ├─────────────────────┤
+│ Stats          │          Grid Panel           │ Stash (23/100)      │
+│ Equipment      │          (inventory)          │ filters, sort       │
+│ [All stats]    │                               │ items               │
+├────────────────┴───────────────────────────────┴─────────────────────┤
+│ Drag  Move an item   Right click  Rotate it   Esc  Back to the game  │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-**Scene**: `scenes/menus/pause_menu.tscn`
-**Components**: none (overlay, not pushed via SceneManager)
+**Scene**: `scenes/menus/game_menu.tscn`, `scenes/inventory/inventory_panel.tscn`
+**Components**: screen_frame, character_tabs, hero_summary, grid_panel, item_tooltip (embedded), stash_panel, drag_preview
 
 
 ---
@@ -513,6 +511,29 @@ Tab-switching container. Loads Stats or Skills view dynamically.
 
 **Scene**: `scenes/character_hub/character_hub.tscn`
 **Components**: character_tabs
+
+
+---
+
+## 16. Mission Board
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ Mission Board                                                    181 │
+├──────────────────────┬───────────────────────────────────────────────┤
+│ Missions  0 / 3 done │ Wolves at the Edge                            │
+│ [Wolves…    20 gold] │ summary                                       │
+│ [Bandit…     Locked] │ ┌───────────────────┐  Boss, Difficulty,      │
+│ [The Beast…  Locked] │ │ boss, 3D model    │  Reward, Party          │
+│                      │ └───────────────────┘                         │
+│                      │                      [Back] [Start mission]   │
+├──────────────────────┴───────────────────────────────────────────────┤
+│ ↑ ↓  Choose a mission   Esc  Back to the village                     │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+**Scene**: `scenes/hub/mission_board.tscn`
+**Components**: screen_frame, model_view
 
 
 ---

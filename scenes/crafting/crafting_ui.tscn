@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://c5stshpanl01" path="res://scenes/inventory/ui/stash_panel.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://c5dragprvw01" path="res://scenes/inventory/ui/drag_preview.tscn" id="5"]
 [ext_resource type="PackedScene" uid="uid://c5itmtltip01" path="res://scenes/inventory/ui/item_tooltip.tscn" id="6"]
-[ext_resource type="Theme" path="res://assets/ui/theme/inventory_paper.tres" id="7"]
 
 [node name="CraftingUI" type="Control"]
 layout_mode = 3
@@ -20,7 +19,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.953, 0.91, 0.838, 1)
+color = Color(0.09, 0.067, 0.051, 1)
 
 [node name="HLayout" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -125,7 +124,6 @@ theme_override_constants/separation = 0
 [node name="StashPanel" parent="HLayout/StashColumn" instance=ExtResource("4")]
 layout_mode = 2
 size_flags_vertical = 3
-theme = ExtResource("7")
 
 [node name="BottomBar" type="HBoxContainer" parent="."]
 layout_mode = 1

@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://scenes/inventory/ui/stash_slot.gd" id="1_script"]
 
 [node name="StashSlot" type="PanelContainer"]
-custom_minimum_size = Vector2(76, 76)
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(84, 84)
 script = ExtResource("1_script")
 
 [node name="Icon" type="TextureRect" parent="."]
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
+texture_filter = 1

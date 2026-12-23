@@ -2,16 +2,15 @@
 
 [ext_resource type="Script" path="res://scenes/character_hub/character_hub.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/inventory/ui/character_tabs.tscn" id="2_tabs"]
-[ext_resource type="Theme" path="res://assets/ui/theme/inventory_paper.tres" id="3_theme"]
 
 [sub_resource type="StyleBoxFlat" id="style_left_panel"]
 content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
 content_margin_bottom = 10.0
-bg_color = Color(0.91, 0.866, 0.79, 1)
+bg_color = Color(0.165, 0.122, 0.098, 1)
 border_width_right = 1
-border_color = Color(0.682, 0.624, 0.557, 1)
+border_color = Color(0.353, 0.267, 0.192, 1)
 
 [node name="CharacterHub" type="Control"]
 layout_mode = 3
@@ -29,7 +28,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.1, 0.08, 0.05, 1)
+color = Color(0.09, 0.067, 0.051, 1)
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -66,7 +65,6 @@ theme_override_constants/separation = 0
 [node name="LeftPanel" type="PanelContainer" parent="VBox/ContentHBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(260, 0)
-theme = ExtResource("3_theme")
 theme_override_styles/panel = SubResource("style_left_panel")
 
 [node name="Body" type="VBoxContainer" parent="VBox/ContentHBox/LeftPanel"]
@@ -76,7 +74,7 @@ theme_override_constants/separation = 6
 [node name="PartyHeader" type="Label" parent="VBox/ContentHBox/LeftPanel/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.471, 0.435, 0.388, 1)
+theme_override_colors/font_color = Color(0.733, 0.651, 0.525, 1)
 text = "PARTY"
 
 [node name="CharacterTabs" parent="VBox/ContentHBox/LeftPanel/Body" instance=ExtResource("2_tabs")]
@@ -88,7 +86,7 @@ layout_mode = 2
 [node name="ViewHeader" type="Label" parent="VBox/ContentHBox/LeftPanel/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.471, 0.435, 0.388, 1)
+theme_override_colors/font_color = Color(0.733, 0.651, 0.525, 1)
 text = "VIEW"
 
 [node name="StatsTab" type="Button" parent="VBox/ContentHBox/LeftPanel/Body"]
@@ -120,13 +118,13 @@ layout_mode = 2
 [node name="FundsHeader" type="Label" parent="VBox/ContentHBox/LeftPanel/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.471, 0.435, 0.388, 1)
+theme_override_colors/font_color = Color(0.733, 0.651, 0.525, 1)
 text = "FUNDS"
 
 [node name="GoldLeft" type="Label" parent="VBox/ContentHBox/LeftPanel/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.69, 0.53, 0.27, 1)
+theme_override_colors/font_color = Color(0.863, 0.635, 0.29, 1)
 text = "0  gold"
 
 [node name="BackSep" type="HSeparator" parent="VBox/ContentHBox/LeftPanel/Body"]
