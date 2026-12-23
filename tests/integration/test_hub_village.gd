@@ -105,7 +105,7 @@ func test_station_frees_the_cursor_for_its_screen() -> void:
 	assert_false(_hub.wants_captured_cursor(), "the pushed screen is mouse-driven")
 	await get_tree().process_frame
 	assert_false(_hub.wants_captured_cursor(), "not during the fade either")
-	assert_false(_hub._prompt.visible, "no prompt during the fade")
+	assert_false(_hub._world_hud.is_prompting(), "no prompt during the fade")
 	while SceneManager._is_transitioning:
 		await get_tree().process_frame
 	assert_ne(get_tree().current_scene, _hub, "the departure table replaced the hub")
@@ -194,9 +194,9 @@ func test_the_prompt_is_written_again_after_the_menu() -> void:
 func test_the_prompt_follows_the_station() -> void:
 	for id in ["departure", "doctor"]:
 		_hub._show_prompt(id)
-		assert_string_ends_with(_hub._prompt.text, _hub.station_label(id))
+		assert_string_ends_with(_hub._world_hud.get_prompt(), _hub.station_label(id))
 	_hub._show_prompt("")
-	assert_false(_hub._prompt.visible)
+	assert_false(_hub._world_hud.is_prompting())
 
 
 func test_doctor_heals_the_squad_in_place() -> void:

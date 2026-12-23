@@ -443,7 +443,7 @@ follow the room's entry side in the dungeon.
   that reason.
 - An enemy that defends gets its side shot too, so the camera never stays on
   the previous impact.
-- The Back button during target choice cancels the selection like Escape.
+- Esc or a right click cancels the target choice.
 - Camera shake (crits, `screen_shake` skills) moves `h_offset`/`v_offset`, on top of the current shot.
 - A duration of 0 is a hard cut; the director caches the last preset so the same
   shot is not applied twice.

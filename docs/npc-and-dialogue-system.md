@@ -113,6 +113,18 @@ all others render left-aligned with the NPC's display name as label.
 
 `replace_scene` is used (not `push_scene`) to avoid a double fade when going from dialogue to shop/crafting.
 
+## The dialogue screen
+
+`dialogue_ui.gd` shows the camp (`CampStage`). When the one who speaks has a stall
+(`CampStage.has_counter(npc_id)`), they stand behind it.
+
+- Words come letter by letter; a click, Enter, Space or the Interact key ends the line, then
+  goes to the next one.
+- The answers come with the last line, in a `BrushList`. Esc leaves.
+- Raising the fallen and the Weaver's packs are lists of heroes with their price, not
+  windows: what cannot be paid is dim.
+- An item that is given shows a toast, also when the stash is full.
+
 ## NPC editor
 
 In-game dev tool at `scenes/npc_editor/npc_editor.tscn`: create/edit NPC data,
@@ -163,3 +175,7 @@ Wandering Merchant", `role=SHOPKEEPER`, `shop_id="travelling_merchant"`.
 - [Hub & Missions](hub-and-missions.md) — hub stations that bypass the dialogue scene
 - [Scene Management & UI](scene-management-and-ui.md) — the `replace_scene` pattern
 - [Backpack Tier System](backpack-tier-system.md) — Weaver upgrades
+
+## Changelog
+
+- **2026-12-23** — Dialogues at the camp; hero lists instead of windows for raising and packs.

@@ -57,16 +57,6 @@ func _reset_tutorial_manager() -> void:
 # Automation helpers (identical to test_playthrough_atalake.gd)
 # =============================================================
 
-func _find_button_by_text(root: Node, text: String) -> Button:
-	if root is Button and (root as Button).text == text:
-		return root
-	for i in range(root.get_child_count()):
-		var found: Button = _find_button_by_text(root.get_child(i), text)
-		if found:
-			return found
-	return null
-
-
 func _find_row(table: Node, departure_id: String) -> Control:
 	for row in table._rows:
 		if row.departure.id == departure_id:
@@ -282,9 +272,9 @@ func test_hermit_warning_playthrough_hermit_is_reachable_and_completes() -> void
 	dw._try_interact()
 	assert_not_null(dw._room_panel, "walking into the NPC room and interacting must open the real NPC panel")
 
-	var hermit_btn: Button = _find_button_by_text(dw._room_panel, "Gaunt Hermit")
-	assert_not_null(hermit_btn, "the panel must list the hermit by their real display_name")
-	hermit_btn.pressed.emit()
+	assert_eq(dw._room_panel._list.answers[0].text, "Gaunt Hermit",
+		"the panel must list the hermit by their real display_name")
+	dw._room_panel._list.choose(0)
 	await _wait_for_scene_manager()
 
 	var dialogue_scene: Node = get_tree().current_scene

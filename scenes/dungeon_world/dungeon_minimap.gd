@@ -7,14 +7,14 @@ extends Control
 const CELL_SIZE := 32.0   # px — room square size
 const CELL_STEP := 44.0   # px — distance between room origins (gap = 12 px)
 const PADDING   := 14.0   # px — inner padding
-const MARGIN    := 12.0   # px — distance from screen edge
+const MARGIN    := 30.0   # px — distance from screen edge
 const LINE_W    := 2.0    # wall line width
 const DOOR_GAP  := 10.0   # px — opening width cut into the wall line
 
-const COLOR_BG      := Color(0.08, 0.07, 0.12, 0.85)
+const COLOR_BG      := Color(DesignTokens.INK, 0.8)
 const COLOR_FILL    := Color(0.22, 0.18, 0.27)  # fallback / junction rooms
-const COLOR_BORDER  := Color(0.70, 0.70, 0.70, 1.0)
-const COLOR_CURRENT := Color(0.35, 0.65, 1.00, 1.0)
+const COLOR_BORDER  := DesignTokens.BONE_DIM
+const COLOR_CURRENT := DesignTokens.FLAME_SOFT
 
 ## Per-RoomType fill colours — index matches Enums.RoomType order.
 const ROOM_COLORS := [
@@ -38,7 +38,7 @@ const ROOM_COLORS := [
 
 
 ## Icon colours (drawn over the room fill).
-const COLOR_ICON       := Color(0.95, 0.93, 0.88, 0.95)
+const COLOR_ICON       := DesignTokens.BONE
 const COLOR_ICON_USED  := Color(0.48, 0.48, 0.48, 0.85)
 ## Used rooms: fill is lerped toward this grey.
 const COLOR_USED_FILL  := Color(0.22, 0.22, 0.24)
@@ -100,7 +100,7 @@ func _draw() -> void:
 	if not _dungeon_data:
 		return
 
-	draw_rect(Rect2(Vector2.ZERO, size), COLOR_BG)
+	ItemArt.draw_tile(self, Rect2(Vector2.ZERO, size), COLOR_BG)
 
 	# First pass: corridors between connected revealed rooms (drawn under rooms).
 	for i in range(_dungeon_data.rooms.size()):

@@ -24,7 +24,7 @@ func before_each() -> void:
 	encounter.id = "hud_test"
 	encounter.display_name = "Two slimes"
 	var slime: EnemyData = load("res://data/enemies/slime.tres")
-	encounter.enemies.assign([slime, slime])
+	encounter.enemies.assign([slime, slime, slime])
 	_orch.start(encounter, GameManager.party.grid_inventories, 0.0)
 	while TutorialManager.is_showing():
 		TutorialManager._dismiss()
@@ -85,13 +85,40 @@ func test_arrows_and_enter_open_the_aim() -> void:
 
 
 func test_two_weapons_are_a_list() -> void:
-	var sword: ItemData = _hero.get_equipped_weapons()[0]
-	_hud.menu._open_list(_hud.menu._list_weapons([sword, sword]))
-	assert_eq(_row_names(_hud.menu), [sword.display_name, sword.display_name])
+	var dagger: ItemData = load("res://data/items/weapons/dagger_common.tres")
+	var bag: GridInventory = _hero.grid_inventory
+	for cell: Vector2i in bag.grid_template.get_active_cells():
+		if _hero.get_equipped_weapons().size() < 2:
+			bag.place_item(dagger, cell, 0)
+	assert_eq(_hero.get_equipped_weapons().size(), 2)
 	watch_signals(_hud.menu)
+	_press("ui_accept")
+	assert_eq(_hud.menu._choices.size(), 2)
 	_press("ui_down")
 	_press("ui_accept")
-	assert_signal_emitted_with_parameters(_hud.menu, "weapon_attack_chosen", [sword])
+	assert_signal_emitted_with_parameters(_hud.menu, "weapon_attack_chosen", [_hero.get_equipped_weapons()[1]])
+
+
+func test_esc_leaves_a_list() -> void:
+	_hero.recipe_skills.assign([load("res://data/skills/chain_lightning.tres")])
+	_hud.menu._activate(_SPELLS)
+	watch_signals(_hud.menu)
+	_press("escape")
+	assert_eq(_hud.menu._rows.size(), 5)
+	assert_signal_emitted(_hud.menu, "returned_to_root")
+
+
+func test_the_mouse_does_the_same() -> void:
+	_orch._on_entity_bar_mouse_entered(_enemies[1])
+	_hud.menu._rows[_ATTACK].pointed.emit()
+	assert_eq(_orch._state, _orch.BattleState.TARGET_SELECT)
+	_hud.turn_strip._tiles[0].mouse_entered.emit()
+	assert_eq(_orch._aimed, _hud.turn_strip._tiles[0].entity)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	_orch._entity_bars[_enemies[2]].gui_input.emit(click)
+	assert_ne(_orch._state, _orch.BattleState.TARGET_SELECT)
 
 
 func test_a_spell_without_mana_says_so_and_stays_shut() -> void:
@@ -178,7 +205,10 @@ func test_the_arrows_go_round_the_enemies() -> void:
 	assert_eq(_orch._aimed, _enemies[1])
 	assert_eq(_highlight_of(_enemies[0]), FighterPlate.HighlightType.NONE)
 	_press("ui_right")
+	_press("ui_right")
 	assert_eq(_orch._aimed, _enemies[0])
+	_press("ui_left")
+	assert_eq(_orch._aimed, _enemies[2])
 
 
 func test_the_dead_are_not_aimed_at() -> void:
@@ -211,8 +241,8 @@ func test_leaving_another_fighter_keeps_the_aim() -> void:
 	_hud.menu._activate(_ATTACK)
 	_orch._on_entity_bar_mouse_entered(_enemies[0])
 	_press("ui_right")
-	_move_mouse()
 	_orch._on_entity_bar_mouse_exited(_enemies[0])
+	_move_mouse()
 	assert_eq(_orch._aimed, _enemies[1])
 	assert_eq(_highlight_of(_enemies[1]), FighterPlate.HighlightType.PRIMARY)
 
@@ -222,13 +252,22 @@ func test_a_model_sliding_under_a_still_cursor_does_not_take_the_aim() -> void:
 	_press("ui_right")
 	_orch._on_entity_bar_mouse_entered(_hero)
 	assert_eq(_orch._aimed, _enemies[0])
-	_orch._on_entity_bar_mouse_exited(_enemies[0])
-	assert_eq(_orch._aimed, _enemies[0])
+	_move_mouse()
+	assert_eq(_orch._aimed, _hero, "the mouse takes over where it is")
+
+
+func test_what_was_lit_before_the_aim_goes_out() -> void:
+	_orch._on_entity_bar_mouse_entered(_enemies[1])
+	_hud.menu._activate(_ATTACK)
+	_press("ui_right")
+	for tile in _hud.turn_strip._tiles:
+		assert_eq(tile.rim.a > 0.0, tile.entity == _enemies[0])
 
 
 func test_enter_on_a_wrong_target_aims_at_a_right_one() -> void:
 	_hud.menu._activate(_ATTACK)
 	_orch._on_entity_bar_mouse_entered(_hero)
+	assert_eq(_highlight_of(_hero), FighterPlate.HighlightType.INVALID)
 	_press("ui_accept")
 	assert_eq(_orch._aimed, _enemies[0])
 
@@ -272,7 +311,7 @@ func test_a_plate_shows_health_blocks_and_ailments() -> void:
 
 
 func test_every_fighter_has_a_plate() -> void:
-	assert_eq(_hud.enemy_list.get_child_count(), 2)
+	assert_eq(_hud.enemy_list.get_child_count(), 3)
 	assert_eq(_hud.party_list.get_child_count(), GameManager.party.squad.size())
 
 
@@ -289,6 +328,14 @@ func test_the_menu_makes_room_for_an_enemy() -> void:
 	_orch._on_turn_ready(_enemies[0])
 	assert_false(_hud.menu.visible)
 	assert_not_null(_hud._deed)
+	_give_turn_to_hero()
+	assert_null(_hud._deed)
+
+
+func test_the_menu_closes_with_the_fight() -> void:
+	_orch._on_combat_finished(true)
+	assert_false(_hud.menu.visible)
+	assert_not_null(_hud._word)
 
 
 func test_the_log_hides_the_notes_for_the_file() -> void:
@@ -310,10 +357,10 @@ func test_the_defeat_offers_a_save_only_when_there_is_one() -> void:
 	for can_load: bool in [true, false]:
 		var screen := DefeatScreen.new(can_load)
 		add_child(screen)
-		assert_eq(screen._choices.has(DefeatScreen._LOAD), can_load)
-		assert_eq(screen._rows.size(), 3 if can_load else 2)
+		assert_eq(screen._list.answers[0].text == DefeatScreen._LOAD, can_load)
+		assert_eq(screen._list.answers.size(), 3 if can_load else 2)
 		_press("ui_up")
-		assert_eq(screen._selected, screen._rows.size() - 1)
+		assert_eq(screen._list.selected, screen._list.answers.size() - 1)
 		screen.free()
 
 

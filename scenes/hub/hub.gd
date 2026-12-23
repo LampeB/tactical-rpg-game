@@ -100,10 +100,8 @@ var _houses: Array[Dictionary] = []
 ## True while the leader is inside a house (set by _update_houses()).
 var _in_house: bool = false
 var _game_menu: CanvasLayer = null
-var _prompt: Label = null
+var _world_hud: WorldHud = null
 var _gold_label: Label = null
-var _toast: Label = null
-var _toast_timer: Timer = null
 ## Station id the leader stands at, "" when none.
 var _near_station: String = ""
 var _prompt_station: String = ""  ## the one the prompt tells; "" to write it again
@@ -161,8 +159,8 @@ func _process(_delta: float) -> void:
 	# Only while the hub is the live scene: during the fade to a pushed screen
 	# (a station) the hub is still in the tree and must not grab the cursor back.
 	if not wants_captured_cursor():
-		if _prompt:
-			_prompt.visible = false
+		if _world_hud:
+			_world_hud.hide_prompt()
 		return
 	# Same self-healing capture as the dungeon: the game menu pauses the tree,
 	# so this only runs once play has resumed.
@@ -170,17 +168,17 @@ func _process(_delta: float) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# no station through a wall: none is offered from inside a house
 	_near_station = "" if _in_house else nearest_station(_player.global_position)
-	if _prompt:
+	if _world_hud:
 		_show_prompt(_near_station)
 
 
 ## Tells the station in reach; "" hides the prompt.
 func _show_prompt(station: String) -> void:
-	_prompt.visible = not station.is_empty()
-	if _prompt.visible and _prompt_station != station:
+	if station.is_empty():
+		_world_hud.hide_prompt()
+	elif _prompt_station != station or not _world_hud.is_prompting():
 		_prompt_station = station
-		_prompt.text = "[ %s ]  %s" % [
-			InputManager.get_action_key_name("interact"), station_label(station)]
+		_world_hud.show_prompt(station_label(station))
 
 
 ## The hub holds the cursor only while it is the current scene and no
@@ -267,7 +265,7 @@ func _heal_party() -> void:
 		var character_id: String = squad[i]
 		GameManager.party.set_current_hp(character_id, GameManager.party.get_max_hp(character_id, tree), tree)
 		GameManager.party.set_current_mp(character_id, GameManager.party.get_max_mp(character_id, tree), tree)
-	show_toast("Doctor: %d party members fully restored." % squad.size())
+	_world_hud.say("Doctor: %d party members fully restored." % squad.size())
 
 
 func _station(id: String) -> Dictionary:
@@ -482,47 +480,12 @@ func _setup_environment() -> void:
 
 
 func _setup_ui() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 10
-	add_child(layer)
-	_gold_label = Label.new()
-	_gold_label.position = Vector2(16.0, 16.0)
-	_gold_label.add_theme_font_size_override("font_size", 20)
-	_gold_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
-	layer.add_child(_gold_label)
-	_prompt = _bottom_label(-70.0, Color(1.0, 1.0, 0.85))
-	_prompt.visible = false
-	layer.add_child(_prompt)
-	_toast = _bottom_label(-110.0, Color(1.0, 0.92, 0.7))
-	layer.add_child(_toast)
-	_toast_timer = Timer.new()
-	_toast_timer.one_shot = true
-	_toast_timer.wait_time = 3.0
-	_toast_timer.timeout.connect(func() -> void: _toast.text = "")
-	add_child(_toast_timer)
-
-
-func _bottom_label(top: float, color: Color) -> Label:
-	var label := Label.new()
-	label.add_theme_font_size_override("font_size", 20)
-	label.add_theme_color_override("font_color", color)
-	label.set_anchor(SIDE_LEFT, 0.5)
-	label.set_anchor(SIDE_RIGHT, 0.5)
-	label.set_anchor(SIDE_TOP, 1.0)
-	label.set_anchor(SIDE_BOTTOM, 1.0)
-	label.set_offset(SIDE_LEFT, -260.0)
-	label.set_offset(SIDE_RIGHT, 260.0)
-	label.set_offset(SIDE_TOP, top)
-	label.set_offset(SIDE_BOTTOM, top + 30.0)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return label
-
-
-func show_toast(text: String) -> void:
-	_toast.text = text
-	_toast_timer.start()
+	_world_hud = WorldHud.new()
+	add_child(_world_hud)
+	_gold_label = CampKit.gold_label()
+	_world_hud.add_child(_gold_label)
 
 
 func _refresh_gold() -> void:
 	if _gold_label:
-		_gold_label.text = "Gold: %d" % GameManager.gold
+		_gold_label.text = "%d gold" % GameManager.gold

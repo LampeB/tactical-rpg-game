@@ -300,11 +300,11 @@ const QuestTracker = preload("res://scenes/dungeon_world/dungeon_quest_tracker.g
 
 func test_format_objective_shows_progress_counter() -> void:
 	assert_eq(QuestTracker.format_objective("Collect moonberries", 2, 5),
-		"Collect moonberries — 2/5")
+		"Collect moonberries, 2 of 5")
 
 
-func test_format_objective_complete_shows_checkmark() -> void:
-	assert_eq(QuestTracker.format_objective("Kill the troll", 1, 1), "✓ Kill the troll")
+func test_format_objective_complete_has_no_counter() -> void:
+	assert_eq(QuestTracker.format_objective("Kill the troll", 1, 1), "Kill the troll")
 
 
 func test_format_objective_single_target_has_no_counter() -> void:

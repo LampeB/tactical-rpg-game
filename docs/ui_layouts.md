@@ -36,34 +36,8 @@ A page of the camp: see [passive-skill-tree.md](passive-skill-tree.md#the-page).
 
 ## 7. Dialogue
 
-Bottom-anchored overlay (320px tall). Not full-screen — overlays the current scene.
-
-```
-
-
-         (current scene visible above)
-
-
-┌──────────────────────────────────────────────────────────────────────┐
-│                                                                      │
-│  [Portrait]  Speaker Name                                            │
-│                                                                      │
-│  ┌────────────────────────────────────────────────────────────────┐  │
-│  │ "Welcome, traveler! I have fine wares for you today.           │  │
-│  │  Take a look around."                                          │  │
-│  └────────────────────────────────────────────────────────────────┘  │
-│                                                                      │
-│  > Buy something                                                     │
-│  > Ask about rumors                                                  │
-│  > Leave                                                             │
-│                                                                      │
-│                                            [key] / Click to continue │
-└──────────────────────────────────────────────────────────────────────┘
-```
-
-**Scene**: `scenes/dialogue/dialogue_ui.tscn`
-**Components**: none (all inline)
-
+The camp behind, with the stall of the one who speaks. Name and words bottom left,
+answers bottom right. See [npc-and-dialogue-system.md](npc-and-dialogue-system.md#the-dialogue-screen).
 
 ---
 

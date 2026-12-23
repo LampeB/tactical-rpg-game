@@ -41,6 +41,7 @@ const _CART := ["village/cart", Vector3(-0.9, 0, -3.3), 14.0, 1.0]
 ## Who can stand there: [model, position, turn in degrees, scale].
 const MERCHANT := "merchant"
 const SMITH := "smith"
+const WEAVER := "weaver"
 ## Or what the party found (also the name of its shot).
 const SPOILS := "spoils"
 const _COUNTERS := {
@@ -52,6 +53,10 @@ const _COUNTERS := {
 		["kit/chest_open", Vector3(-0.5, 0, -3.6), 0.0, 1.6],
 		["village/crates", Vector3(-2.2, 0, -4.3), 25.0, 1.0],
 		["kit/barrel", Vector3(1.2, 0, -4.2), 0.0, 1.0],
+	],
+	WEAVER: [
+		["village/tailor_stall", Vector3(-0.5, 0, -3.9), 0.0, 1.0],
+		["village/keeper_weaver", Vector3(-0.5, 0, -4.4), 0.0, 1.0],
 	],
 	SMITH: [
 		["village/forge", Vector3(0.1, 0, -4.4), 0.0, 1.0],
@@ -155,7 +160,11 @@ func _plant_sword(shown: bool) -> void:
 	_sword.visible = shown
 
 
-## Puts something behind the fire: MERCHANT, SMITH or SPOILS.
+static func has_counter(kind: String) -> bool:
+	return _COUNTERS.has(kind)
+
+
+## Puts something behind the fire: MERCHANT, SMITH, WEAVER or SPOILS.
 func set_counter(kind: String) -> void:
 	if _cart:
 		_cart.visible = false
