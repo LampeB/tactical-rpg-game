@@ -8,7 +8,6 @@ signal confirmed()
 
 const SIZE := Vector2(590, 64)
 const _NAME_AT := 24.0
-const _NAME_SIZE := 38
 const _NOTE_MARGIN := 60.0
 const _BRUSH_OVERRUN := 40.0  ## the end of the stroke is ragged
 const _RESTING_ALPHA := 0.7
@@ -18,6 +17,8 @@ const _DIM_ALPHA := 0.4
 var name_room: float = 370.0
 ## Set before fill().
 var note_size: int = 22
+## Set before fill().
+var name_size: int = 38
 
 var _brush := CubeBrush.new()
 var _words := Control.new()
@@ -42,7 +43,7 @@ func fill(text: String, note: String, variant: int, dim: bool = false) -> void:
 	add_child(_brush)
 	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_words)
-	var heading: Label = CampKit.fitted_title(text, Vector2(name_room, size.y), _NAME_SIZE)
+	var heading: Label = CampKit.fitted_title(text, Vector2(name_room, size.y), name_size)
 	heading.position.x = _NAME_AT
 	_words.add_child(heading)
 	_note = CampKit.label(note, note_size)

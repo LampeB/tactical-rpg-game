@@ -1,7 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://c5turnordr01"]
-
-[ext_resource type="Script" path="res://scenes/battle/ui/turn_order_bar.gd" id="1_script"]
-
-[node name="TurnOrderBar" type="Control"]
-layout_mode = 2
-script = ExtResource("1_script")

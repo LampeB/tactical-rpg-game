@@ -249,8 +249,7 @@ All effects default to 3 turns. Skills can override the duration via the
 - **Ice Shard** → speed_down_minor (all enemies)
 - **Soul Rend** → mag_def_down_minor (single enemy)
 
-Each effect has a placeholder icon in `assets/sprites/ui/icons/status_effects/`.
-Icons display on entity status bars with a turn count overlay.
+The plate of the fighter names each effect with the turns left.
 
 ### Gem status effects (StatusEffect)
 
@@ -310,6 +309,29 @@ player, ALL_ENEMIES → all players, SELF → self).
 - The loot screen shows what was found ([loot](loot-and-economy.md#the-loot-screen))
 
 **Defeat** (all players dead): `combat_finished(false)` emitted.
+
+## The HUD
+
+`CombatHud` (`scenes/battle/ui/combat_hud.gd`) is built in code and is the same in the
+dungeon and in the battle scene. The host adds it to the tree and gives it to the
+orchestrator (`hud`), which works without one in the tests.
+
+| Part | What it does |
+| --- | --- |
+| `CommandMenu` | Attack, Spells, Items, Defend, Flee, then the list of weapons, spells or potions; an unusable spell says why; Flee asks for a second press |
+| `FighterPlate` | portrait, name, health, mana (heroes), blocks and status effects; a stroke marks who plays and who is aimed at |
+| `TurnStrip` | the next eight turns; pointing at one lights the fighter |
+| `FaceBooth` | takes one portrait per model with a small viewport |
+| `fight_log.gd` | what happened, shown with L; lines starting with `[` only go to the log file |
+| `DefeatScreen` | saves, main menu, desktop; only in the battle scene |
+
+`announce()` writes the name of the fight, Victory or Defeat across the arena;
+`show_deed()` names the enemy who plays and its spell where the menu stands.
+
+**Keys.** Arrows and Enter choose an action, then a line, then the target: the first
+arrow (or Enter) aims at the first valid target, Enter strikes the one that is aimed at.
+The arrows hold the aim until the mouse moves.
+Esc or a right click goes back. The mouse does the same with one click.
 
 ## Battle animations
 
@@ -397,7 +419,7 @@ hosts use it:
 Presets are offsets in arena space, rotated by the arena rotation, so they
 follow the room's entry side in the dungeon.
 
-- **Menu browsing.** `ActionMenu` emits `category_hovered`,
+- **Menu browsing.** `CommandMenu` emits `category_hovered`,
   `category_unhovered`, `skill_hovered`, `weapon_hovered`,
   `submenu_unhovered` and `returned_to_root`. The orchestrator relays them as
   `action_category_hovered`, `action_category_unhovered` and
@@ -454,7 +476,7 @@ test scene takes `--autoplay` to run the same driver on its own battle.
 ### Damage popups
 
 `_spawn_popup_at_entity()` projects the 3D model position into screen space
-using `Camera3D.unproject_position()`. Falls back to the status bar position
+using `Camera3D.unproject_position()`. Falls back to the plate of the fighter
 if the sprite is unavailable.
 
 ## Battle background
@@ -516,6 +538,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-23** — `CombatHud` for every fight, targets with the keyboard ([decision](decisions/2026-12-23-combat-hud.md)).
 - **2026-12-23** — Heroes cast the spells assembled in their backpack ([spell-recipes.md](spell-recipes.md)); element points are gone.
 - **2026-12-20** — Dynamic combat camera (menu, target choice, action shots), ready stances and the battle capture tool.
 - **2026-12-20** — The dynamic camera moves to `BattleCameraDirector` and also runs in dungeon combat; wider impact and target-focus shots.

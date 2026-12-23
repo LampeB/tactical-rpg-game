@@ -308,6 +308,7 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-23** — One `CombatHud` for the battle scene and the dungeon; `action_menu`, `entity_status_bar`, `turn_order_bar`, `battle_log` and `dungeon_combat_hud` deleted.
 - **2026-12-23** — All stats is a page of the camp; `stats_panel` and `equipment_slots_panel` deleted; the critical chance shown counts luck.
 - **2026-12-23** — Options page and main menu in the camp; `save_load_menu`, `settings_menu` and the UI scale setting deleted.
 - **2026-12-23** — Passives and Quests are pages of the camp; `passive_tree`, `quest_log_ui` and `character_tabs` deleted.

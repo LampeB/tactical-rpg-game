@@ -7,7 +7,7 @@ const FLAG_PREFIX := "tutorial_"
 const TUTORIALS: Dictionary = {
 	"first_battle": {
 		"title": "Combat Basics",
-		"body": "Each combatant takes turns based on speed. Choose [b]Attack[/b], [b]Defend[/b], [b]Skill[/b], or [b]Item[/b] when it's your turn.\n\nDefending halves incoming damage until your next turn.",
+		"body": "Each combatant takes turns based on speed. Choose [b]Attack[/b], [b]Spells[/b], [b]Items[/b], or [b]Defend[/b] when it's your turn.\n\nDefending halves incoming damage until your next turn.",
 	},
 	"first_inventory": {
 		"title": "Grid Inventory",

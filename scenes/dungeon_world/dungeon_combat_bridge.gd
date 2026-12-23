@@ -6,7 +6,6 @@ extends Node
 ##          disable/restore, minimap hide/show.
 
 const _CombatOrchestrator = preload("res://scripts/systems/combat/combat_orchestrator.gd")
-const _DungeonCombatHUD   = preload("res://scenes/dungeon_world/dungeon_combat_hud.tscn")
 const _DEFAULT_CAMERA_CONFIG: String = "res://data/battle/default_camera_config.tres"
 ## Shots retuned for the dungeon slots, which stand further back and wider
 ## (x -5 to -7.5) than the classic arena's (x -3 to -5).
@@ -67,7 +66,7 @@ var entry_rotation_y:    float      = 0.0
 ## Set by dungeon_world before start(). Passed through to the orchestrator.
 var dungeon_modifiers:   Dictionary = {}
 
-var _hud:                CanvasLayer = null
+var _hud:                CombatHud   = null
 var _orchestrator:       Node        = null
 var _saved_cam_rotation: Vector3     = Vector3.ZERO
 var _saved_cam_fov:      float       = 75.0
@@ -113,27 +112,16 @@ func start(encounter_id: String) -> void:
 	# Build HUD immediately so it's present when walk-in starts.
 	_saved_cam_rotation = dungeon_camera.rotation_degrees if dungeon_camera else Vector3.ZERO
 	_saved_cam_fov      = dungeon_camera.fov if dungeon_camera else 75.0
-	_hud = _DungeonCombatHUD.instantiate()
+	_hud = CombatHud.new()
 	get_tree().root.add_child(_hud)
 
-	# One frame for _hud._ready() to populate node refs.
 	await get_tree().process_frame
 
 	# Build orchestrator.
 	_orchestrator = _CombatOrchestrator.new()
 	add_child(_orchestrator)
 
-	# Inject UI refs.
-	_orchestrator.title_label    = _hud.title_label
-	_orchestrator.round_label    = _hud.round_label
-	_orchestrator.turn_order_bar = _hud.turn_order_bar
-	_orchestrator.enemy_list     = _hud.enemy_list
-	_orchestrator.party_list     = _hud.party_list
-	_orchestrator.target_prompt  = _hud.target_prompt
-	_orchestrator.action_menu    = _hud.action_menu
-	_orchestrator.log_toggle     = _hud.log_toggle
-	_orchestrator.battle_log     = _hud.battle_log
-	_orchestrator.popup_layer    = _hud.popup_layer
+	_orchestrator.hud = _hud
 
 	# Inject 3D refs.
 	var room_center: Vector3 = room_node.global_position + arena_offset + Vector3(0, 1.5, 0) \

@@ -97,10 +97,13 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 | Departure table | camp |
 | Merchant, forge, loot | the camp, with their counter or the open chest behind the fire |
 | Dialogue, squad | theme and colours; layout to redo |
-| Combat and dungeon HUD | theme only; to redo |
+| Combat, defeat | camp style over the arena; colour of the hero who plays |
+| Dungeon map, prompts and room panels | theme only; to redo |
 
 ## Changelog
 
+- **2026-12-23** — Combat HUD; `BrushRow.name_size`.
+- **2026-12-23** — All stats page; unused `UiKit` builders deleted.
 - **2026-12-23** — Options and main menu; `BrushRow` is the line of every list.
 - **2026-12-23** — Passives and quests pages.
 - **2026-12-23** — Merchant and forge: `CounterScreen`, `CampToast`, prices on the item tiles.
