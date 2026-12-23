@@ -68,6 +68,7 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 		return
 	# Skip rebuild if already showing the same item (prevents flicker)
 	if _current_item == item and _current_placed == placed and visible:
+		_hide_merge()
 		if _refusing:
 			_show_description(item)
 		return
@@ -75,9 +76,7 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 	_current_placed = placed
 
 	# Hide merge section — will be shown by show_merge_preview() if needed
-	_merge_separator.visible = false
-	_merge_section.visible = false
-	_merge_shown_for = null
+	_hide_merge()
 
 	_show_header()
 	# A floating tooltip sits next to the item: only the fixed panel shows it.
@@ -263,10 +262,9 @@ func show_merge_preview(current_item: ItemData, stash: Array, screen_pos: Vector
 	# Dedup — avoid rebuilding every frame while hovering the same match
 	if _merge_shown_for == current_item and _merge_section.visible:
 		return
-	_merge_shown_for = current_item
-
 	# Populate the main item section (resets merge section via show_for_item rebuild)
 	show_for_item(current_item, null, null, screen_pos)
+	_merge_shown_for = current_item
 
 	# Build upgraded item data
 	var upgraded: ItemData = ItemUpgradeSystem.create_upgraded_item(current_item)
@@ -442,6 +440,12 @@ func _show_description(item: ItemData) -> void:
 
 
 ## Says why the dragged item cannot go where the cursor is.
+func _hide_merge() -> void:
+	_merge_separator.visible = false
+	_merge_section.visible = false
+	_merge_shown_for = null
+
+
 func show_refusal(item: ItemData, reason: String) -> void:
 	show_for_item(item)
 	_refusing = true

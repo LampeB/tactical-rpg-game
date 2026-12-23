@@ -146,11 +146,16 @@ func place_item(item_data: ItemData, grid_pos: Vector2i, rotation: int) -> Place
 	placed.item_data = item_data
 	placed.grid_position = grid_pos
 	placed.rotation = rotation
-	placed_items.append(placed)
-	var occupied: Array[Vector2i] = placed.get_occupied_cells()
-	for cell in occupied:
-		_cell_map[cell] = placed
+	restore_item(placed)
 	return placed
+
+
+## Puts back an item where it was, without the equipment rules: they may no
+## longer hold (a weapon kept after the arm that held it went to the stash).
+func restore_item(placed: PlacedItem) -> void:
+	placed_items.append(placed)
+	for cell in placed.get_occupied_cells():
+		_cell_map[cell] = placed
 
 
 func remove_item(placed: PlacedItem) -> void:

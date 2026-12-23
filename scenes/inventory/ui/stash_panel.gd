@@ -108,12 +108,12 @@ func focus_search() -> void:
 	_find.select_all()
 
 
-## Leaves the search, and empties it. False when there was nothing to leave.
 ## Gives the keys back to the page, and keeps what was searched.
 func release_search() -> void:
 	_find.release_focus()
 
 
+## Leaves the search, and empties it. False when there was nothing to leave.
 func leave_search() -> bool:
 	if not _find.has_focus() and _search.is_empty():
 		return false

@@ -300,6 +300,37 @@ func test_discard_from_the_stash_keeps_the_same_item_of_the_backpack() -> void:
 	assert_eq(_backpack().get_all_placed_items().size(), count)
 
 
+func test_weapon_without_its_hand_is_never_lost() -> void:
+	var panel: Control = _inventory_page()
+	for placed in _backpack().get_all_placed_items().duplicate():
+		_backpack().remove_item(placed)
+	var arm: GridInventory.PlacedItem = _wear(ItemDatabase.get_item("skeleton_arm_common"))
+	var dagger: ItemData = ItemDatabase.get_item("dagger_lshaped_common")
+	var first: GridInventory.PlacedItem = _wear(dagger)
+	_wear(dagger)
+	_wear(dagger)
+	_wear(ItemDatabase.get_item("gold_medallion_uncommon"))
+	panel._on_grid_cell_double_clicked(arm.get_occupied_cells()[0])
+	assert_eq(_backpack().get_all_placed_items().size(), 4)
+	panel._start_drag_from_grid(first)
+	panel._cancel_drag()
+	assert_eq(_backpack().get_all_placed_items().size(), 4, "put back although it needs a third hand")
+	panel._start_drag_from_grid(first)
+	panel._ask_to_discard_dragged()
+	panel._on_discard_confirmed()
+	assert_eq(_backpack().get_all_placed_items().size(), 3)
+	assert_does_not_have(_backpack().get_all_placed_items(), first)
+
+
+func test_merge_preview_goes_away_with_the_twin() -> void:
+	var tooltip: PanelContainer = _inventory_page()._item_tooltip
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	tooltip.show_merge_preview(sword, GameManager.party.stash)
+	assert_true(tooltip._merge_section.visible)
+	tooltip.show_for_item(sword)
+	assert_false(tooltip._merge_section.visible)
+
+
 func test_esc_that_closes_the_discard_dialog_stays_on_the_page() -> void:
 	var panel: Control = _inventory_page()
 	panel._dialog_esc = true
@@ -378,8 +409,12 @@ func _wear_hp_amulet(amount: float) -> GridInventory.PlacedItem:
 	var bonus := StatModifier.new()
 	bonus.value = amount
 	amulet.stat_modifiers = [bonus] as Array[StatModifier]
-	var place: Dictionary = ItemPlacer.find_best(_backpack(), amulet)
-	return _backpack().place_item(amulet, place["pos"], place["rotation"])
+	return _wear(amulet)
+
+
+func _wear(item: ItemData) -> GridInventory.PlacedItem:
+	var place: Dictionary = ItemPlacer.find_best(_backpack(), item)
+	return _backpack().place_item(item, place["pos"], place["rotation"])
 
 
 ## Press and release, through the viewport like a real key.

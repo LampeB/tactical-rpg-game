@@ -315,6 +315,7 @@ func _entry_index(entry: int) -> int:
 func open_tab(tab: int) -> void:
 	if tab == Tab.PASSIVES:
 		_close()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # the closed menu let the scene hold it
 		SceneManager.push_scene("res://scenes/passive_tree/passive_tree.tscn",
 			{"character_id": _current_character_id})
 		return

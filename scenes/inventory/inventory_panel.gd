@@ -122,7 +122,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not _drag.is_dragging():
 		if event is InputEventKey and event.is_pressed() and event.keycode == KEY_F \
-				and not get_viewport().gui_get_focus_owner() is LineEdit:
+				and not TutorialManager.is_showing() and not get_viewport().gui_get_focus_owner() is LineEdit:
 			_stash_panel.focus_search()
 			get_viewport().set_input_as_handled()
 		return
@@ -357,12 +357,9 @@ func _use(item: ItemData) -> bool:
 ## The item goes back to its place first: "Cancel" then has nothing to undo.
 func _ask_to_discard_dragged() -> void:
 	var item: ItemData = _drag.item
-	var from_backpack: bool = _drag.source == InventoryDragState.Source.GRID
+	var placed: GridInventory.PlacedItem = _drag.source_placed
 	var index: int = _drag.source_stash_index
 	_cancel_drag()
-	var placed: GridInventory.PlacedItem = null
-	if from_backpack:  # put back last
-		placed = _inventory().get_all_placed_items().back()
 	_ask_to_discard(item, placed, index)
 
 
@@ -420,36 +417,23 @@ func _try_place_item(grid_pos: Vector2i) -> void:
 	var blockers: Array = inv.get_blocking_items(_drag.item, grid_pos, _drag.rotation)
 	if blockers.is_empty():
 		return
-	var saved_blockers: Array = []
-	for bi in range(blockers.size()):
-		saved_blockers.append({"data": blockers[bi].item_data, "pos": blockers[bi].grid_position, "rot": blockers[bi].rotation})
 	for bi in range(blockers.size()):
 		inv.remove_item(blockers[bi])
-	var can_place_now: bool = inv.can_place(_drag.item, grid_pos, _drag.rotation)
-	if not can_place_now:
-		for ri in range(saved_blockers.size()):
-			inv.place_item(saved_blockers[ri]["data"], saved_blockers[ri]["pos"], saved_blockers[ri]["rot"])
-		return
-
-	var displaced_items: Array[ItemData] = []
-	for si in range(saved_blockers.size()):
-		displaced_items.append(saved_blockers[si]["data"])
-
 	var item: ItemData = _drag.item
 	var placed: GridInventory.PlacedItem = inv.place_item(item, grid_pos, _drag.rotation)
 	if not placed:
-		for bi in range(saved_blockers.size()):
-			inv.place_item(displaced_items[bi], saved_blockers[bi]["pos"], saved_blockers[bi]["rot"])
+		for bi in range(blockers.size()):
+			inv.restore_item(blockers[bi])
 		return
 
 	var first_displaced_idx: int = GameManager.party.stash.size()
-	for di in range(displaced_items.size()):
-		GameManager.party.stash.append(displaced_items[di])
+	for bi in range(blockers.size()):
+		GameManager.party.stash.append(blockers[bi].item_data)
 
 	_end_drag()
 	_grid_panel.refresh()
 	_stash_panel.refresh(GameManager.party.stash)
-	for di in range(displaced_items.size()):
+	for di in range(blockers.size()):
 		_stash_panel.highlight_displaced_item(first_displaced_idx + di)
 	_announce_landing(placed)
 	EventBus.item_placed.emit(_current_character_id, item, grid_pos)
@@ -485,13 +469,10 @@ func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.Plac
 	var from_type: Enums.ItemType = target_placed.item_data.item_type
 	var needs_cat: bool = not ItemUpgradeSystem.requires_catalyst(from_rarity, from_type).is_empty()
 	var upgraded_item: ItemData = ItemUpgradeSystem.create_upgraded_item(target_placed.item_data)
-	var target_pos: Vector2i = target_placed.grid_position
-	var target_rot: int = target_placed.rotation
 	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, from_rarity, from_type)
 	inv.remove_item(target_placed)
-	var new_placed: GridInventory.PlacedItem = inv.place_item(upgraded_item, target_pos, target_rot)
-	if not new_placed:
-		inv.place_item(target_placed.item_data, target_pos, target_rot)
+	target_placed.item_data = upgraded_item
+	inv.restore_item(target_placed)
 	_end_drag()
 	_grid_panel.refresh()
 	EventBus.inventory_changed.emit(_current_character_id)
@@ -534,7 +515,7 @@ func _cancel_drag() -> void:
 	if _drag.source == InventoryDragState.Source.GRID:
 		var inv: GridInventory = _inventory()
 		if inv:
-			inv.place_item(_drag.item, _drag.source_pos, _drag.source_rotation)
+			inv.restore_item(_drag.source_placed)
 			_grid_panel.refresh()
 	elif _drag.source == InventoryDragState.Source.STASH:
 		GameManager.party.stash.insert(mini(_drag.source_stash_index, GameManager.party.stash.size()), _drag.item)

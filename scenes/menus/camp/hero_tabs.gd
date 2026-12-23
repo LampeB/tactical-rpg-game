@@ -32,6 +32,8 @@ func select(character_id: String) -> void:
 
 ## What is printed on the key at this position of a QWERTY keyboard.
 func _key_name(key: Key) -> String:
+	if DisplayServer.get_name() == "headless":  # it knows no keyboard
+		return OS.get_keycode_string(key)
 	var label: Key = DisplayServer.keyboard_get_keycode_from_physical(key)
 	return OS.get_keycode_string(label if label != KEY_NONE else key)
 

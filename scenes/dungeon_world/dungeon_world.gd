@@ -139,9 +139,13 @@ func _setup_quest_tracker() -> void:
 func _setup_game_menu() -> void:
 	_game_menu = _GameMenuScene.instantiate()
 	add_child(_game_menu)
-	_game_menu.can_open = func() -> bool:
-		return not (_combat_bridge or _room_panel or _in_loot_transition \
-			or SceneManager._is_transitioning)
+	_game_menu.can_open = _is_walking
+
+
+## False during a fight, in a room's panel and while another screen opens.
+func _is_walking() -> bool:
+	return not (_combat_bridge or _room_panel or _in_loot_transition \
+		or SceneManager._is_transitioning)
 
 
 ## Small bottom-of-screen fade-out notice (secret-room reveals, etc.) — same
@@ -222,7 +226,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _combat_bridge or _room_panel or _in_loot_transition:
+	if not _is_walking():
 		return
 	# ESC opens the persistent game menu overlay (party, inventory, save...).
 	# The menu pauses the tree itself and closes on its own Escape handler —

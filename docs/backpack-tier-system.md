@@ -103,12 +103,11 @@ returns the lazy-cached configs for backward compatibility.
 
 ### Between tiers: tier unlock
 
-Tier-up is gated by gold + Spatial Rune items. The hub has no Weaver-style NPC
-yet — the upgrade is driven by `GameManager.unlock_next_tier_via_weaver()` /
-`expand_all_inventories_via_weaver()`, wired through `BackpackUpgradeSystem`
-and surfaced in the inventory page.
+Tier-up is gated by gold + Spatial Rune items, at the weaver of the hub. The
+upgrade is driven by `GameManager.unlock_next_tier_via_weaver()` /
+`expand_all_inventories_via_weaver()`, wired through `BackpackUpgradeSystem`.
 
-1. The player triggers a tier upgrade (planned: a dedicated Weaver NPC)
+1. The player asks the weaver for a tier upgrade
 2. The system checks that gold + Spatial Rune count are sufficient
 3. The character advances to the next tier (per-character selection)
 4. New cells appear as LOCKED — purchased cells stay UNLOCKED
