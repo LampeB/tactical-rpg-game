@@ -61,7 +61,7 @@ const _HINTS := {
 		+ "Right click  use     F  find     Tab  spells     " + _HINT_BACK,
 	Tab.SPELLS: "Up / Down  choose     F  show in the backpack     Tab  inventory     " + _HINT_BACK,
 	Tab.PASSIVES: "Click  see the way     Double click or Enter  learn     Arrows  choose     " + _HINT_BACK,
-	Tab.QUESTS: "Up / Down  choose     Enter  accept     " + _HINT_BACK,
+	Tab.QUESTS: "Up / Down  choose     Enter  accept a new one     " + _HINT_BACK,
 	Tab.STATS: "Esc  back to the inventory",
 }
 

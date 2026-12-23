@@ -75,6 +75,40 @@ func test_the_preview_goes_with_the_page() -> void:
 	assert_eq(_menu._plate._changes[Enums.Stat.PHYSICAL_ATTACK].text, "")
 
 
+func test_the_preview_goes_with_the_page_under_the_cursor() -> void:
+	_page._select("w_might")
+	_page._map._point("w_bulwark")
+	_menu.open_tab(Menu.Tab.STATS)
+	_page._map._point("")  # the engine tells the hidden map that the cursor left
+	assert_eq(_menu._plate._changes[Enums.Stat.PHYSICAL_ATTACK].text, "")
+
+
+func test_enter_learns_the_passive_shown() -> void:
+	_page._select("w_vigor")
+	_page._map._point("w_tough")
+	_press(KEY_ENTER)
+	assert_eq(GameManager.party.get_unlocked_passives(_hero), ["w_tough"])
+	assert_eq(_page._selected, "w_tough")
+
+
+func test_arrows_win_over_a_cursor_at_rest() -> void:
+	_page._map._point("w_vigor")
+	_press(KEY_RIGHT)
+	var shown: String = _page._selected
+	assert_ne(shown, "w_vigor")
+	_press(KEY_ENTER)
+	assert_eq(GameManager.party.get_unlocked_passives(_hero).back(), shown)
+
+
+func test_the_previous_hero_key_works_on_azerty() -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_A
+	event.physical_keycode = KEY_Q
+	event.pressed = true
+	get_viewport().push_input(event, true)
+	assert_eq(_page._character_id, GameManager.party.squad.back())
+
+
 func test_the_first_passive_shown_is_previewed_too() -> void:
 	_menu._select_character("rogue")  # Agility: +2 speed
 	assert_eq(_page._selected, "r_agility")
@@ -98,15 +132,13 @@ func test_the_map_finds_the_passive_under_the_cursor() -> void:
 		assert_true(Rect2(Vector2.ZERO, _page._map.size).has_point(at), "%s is on the map" % node.id)
 
 
-func test_a_real_click_chooses_a_passive() -> void:
+func test_a_real_click_chooses_and_a_double_click_learns() -> void:
 	await get_tree().process_frame
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	click.position = _page._map.global_position + _page._map.place_of("w_might")
-	click.global_position = click.position
-	get_viewport().push_input(click, true)
-	assert_eq(_page._selected, "w_might")
+	_click("w_tough", true)  # the end of a double click on the camp
+	assert_eq(_page._selected, "w_tough")
+	assert_eq(GameManager.party.get_unlocked_passives(_hero), [])
+	_click("w_tough", true)
+	assert_eq(GameManager.party.get_unlocked_passives(_hero), ["w_tough"])
 
 
 func test_arrows_reach_every_passive() -> void:
@@ -138,6 +170,16 @@ func test_the_first_visit_explains_the_page() -> void:
 	GameManager.story_flags.erase("tutorial_first_skill_tree")
 	_menu.open_tab(Menu.Tab.PASSIVES)
 	assert_true(TutorialManager.is_showing())
+
+
+func _click(id: String, double: bool) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.double_click = double
+	click.position = _page._map.global_position + _page._map.place_of(id)
+	click.global_position = click.position
+	get_viewport().push_input(click, true)
 
 
 func _press(key: Key) -> void:

@@ -258,7 +258,7 @@ needs its picking disabled.
 | `first_inventory` | Grid Inventory | Inventory page opens (`game_menu.gd`) |
 | `first_loot` | Loot screen | After the greeting (`loot.gd`) |
 | `first_shop` | Shop | After the merchant's greeting (`shop_ui.gd`) |
-| `first_skill_tree` | Passive Skill Tree | Passives page opens |
+| `first_skill_tree` | Passives | Passives page opens |
 | `first_backpack_expand` | Backpack Expansion | `EventBus.backpack_expanded` |
 | `first_quest` | Quests | `EventBus.quest_accepted` |
 

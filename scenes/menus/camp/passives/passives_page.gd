@@ -14,15 +14,15 @@ const _MAP_WIDTH := 800.0
 const _DETAIL_AT := 826.0
 const _NIGHT_SPREAD := 70.0
 const _ACTION_ROOM := Vector2(400, 92)
+## Arrows only: on AZERTY the key of move_left is also the one of the previous hero.
 const _DIRECTIONS := {
 	"ui_up": Vector2.UP, "ui_down": Vector2.DOWN, "ui_left": Vector2.LEFT, "ui_right": Vector2.RIGHT,
-	"move_up": Vector2.UP, "move_down": Vector2.DOWN, "move_left": Vector2.LEFT,
-	"move_right": Vector2.RIGHT,
 }
 
 var _character_id: String = ""
 var _tree: PassiveTreeData = null
 var _selected: String = ""
+var _shown: String = ""  ## the one told on the right: pointed at, or selected
 var _map: Control = _Map.new()
 var _detail: VBoxContainer = _Detail.new()
 var _action := BrushAction.new(_ACTION_ROOM)
@@ -130,10 +130,12 @@ func _select(id: String) -> void:
 
 ## The passive under the cursor is shown, then the chosen one again.
 func _on_pointed(id: String) -> void:
-	_show(id if not id.is_empty() else _selected)
+	if is_visible_in_tree():  # the cursor also leaves a page that is hidden
+		_show(id if not id.is_empty() else _selected)
 
 
 func _show(id: String) -> void:
+	_shown = id
 	var route: Array[String] = _route_to(id)
 	var steps: Array[PassiveNodeData] = []
 	for step in route:
@@ -164,8 +166,9 @@ func _on_double_picked(id: String) -> void:
 	_learn()
 
 
-## Buys the way to the chosen passive.
+## Buys the way to the passive told on the right, which becomes the chosen one.
 func _learn() -> void:
+	_selected = _shown
 	var route: Array[String] = _route_to(_selected)
 	if route.is_empty():
 		return
@@ -196,6 +199,6 @@ func _input(event: InputEvent) -> void:
 		return
 	for action in _DIRECTIONS:
 		if event.is_action(action):
-			_select(_map.neighbour_towards(_selected, _DIRECTIONS[action]))
+			_select(_map.neighbour_towards(_shown, _DIRECTIONS[action]))
 			get_viewport().set_input_as_handled()
 			return

@@ -23,7 +23,7 @@ const TUTORIALS: Dictionary = {
 	},
 	"first_skill_tree": {
 		"title": "Passives",
-		"body": "Click a passive to see the way to it, what it changes and its price, then press [b]Learn[/b].\n\nEvery passive a hero learns makes their next one 10 gold dearer.",
+		"body": "Click a passive to see the way to it, what it changes and its price, then press [b]Learn it[/b].\n\nEvery passive a hero learns makes their next one 10 gold dearer.",
 	},
 	"first_backpack_expand": {
 		"title": "Backpack Expansion",

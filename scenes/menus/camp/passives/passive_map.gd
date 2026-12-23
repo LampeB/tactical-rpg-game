@@ -27,6 +27,8 @@ var _open: Array = []  ## can be learnt now
 var _route: Array = []
 var _selected: String = ""
 var _pointed: String = ""
+var _clicked: String = ""
+var _bounds := Rect2()
 var _accent: Color = DesignTokens.FLAME
 var _fresh: Array = []  ## just learnt
 var _distances: Dictionary = {}  ## id -> 0 (the hero's first passives) to 1, for the entrance
@@ -42,6 +44,8 @@ func setup(tree: PassiveTreeData, starts: Array, accent: Color) -> void:
 	_accent = accent
 	_fresh = []
 	_pointed = ""
+	_clicked = ""
+	_bounds = _measure_bounds()
 	_measure_distances(starts)
 	_reveal = 0.0
 	if _reveal_tween:
@@ -73,10 +77,9 @@ func celebrate(ids: Array) -> void:
 
 ## Where a passive is, in this control.
 func place_of(id: String) -> Vector2:
-	var bounds: Rect2 = _bounds()
 	var room: Vector2 = size - Vector2.ONE * _MARGIN * 2.0
-	var zoom: float = minf(room.x / maxf(bounds.size.x, 1.0), room.y / maxf(bounds.size.y, 1.0))
-	return size / 2.0 + (_tree.get_node_by_id(id).position - bounds.get_center()) * zoom
+	var zoom: float = minf(room.x / maxf(_bounds.size.x, 1.0), room.y / maxf(_bounds.size.y, 1.0))
+	return size / 2.0 + (_tree.get_node_by_id(id).position - _bounds.get_center()) * zoom
 
 
 ## The closest passive on that side of `from`, or `from`.
@@ -106,7 +109,7 @@ func id_at(point: Vector2) -> String:
 	return best
 
 
-func _bounds() -> Rect2:
+func _measure_bounds() -> Rect2:
 	var bounds := Rect2(_tree.nodes[0].position, Vector2.ZERO)
 	for node in _tree.nodes:
 		bounds = bounds.expand(node.position)
@@ -217,10 +220,12 @@ func _gui_input(event: InputEvent) -> void:
 		var id: String = id_at(event.position)
 		if id.is_empty():
 			return
-		if event.double_click:
+		# The first click of the two may have been on the camp, to open this page.
+		if event.double_click and id == _clicked:
 			double_picked.emit(id)
 		else:
 			picked.emit(id)
+		_clicked = id
 		accept_event()
 
 

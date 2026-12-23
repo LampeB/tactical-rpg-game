@@ -88,7 +88,7 @@ tree is on the screen, without scrolling or zooming.
   way, the price, and what it changes in the hero's stats on the left. When it
   leaves the tile, the chosen passive is shown again.
 - **Click or arrows**: choose a passive. **Double click, Enter or the button**:
-  learn it and everything on the way, if the party has the gold.
+  learn the passive shown and everything on the way, if the party has the gold.
   `EventBus.passive_unlocked` is emitted for each one.
 
 A new `special_effect_id` or stat needs its sign in `passive_glyphs.gd` (GUT

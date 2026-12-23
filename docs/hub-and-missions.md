@@ -158,7 +158,7 @@ every mission and contract has one.
 | prerequisite_quest_ids | Array[String] | Must all be completed before the quest is available |
 | reward_gold | int | |
 | reward_items | Array[ItemData] | |
-| is_main_quest | bool | Shows the `[M]` badge in the quest log |
+| is_main_quest | bool | Not read by any script for now |
 | is_repeatable | bool | Listed under Contracts, can be done again |
 | dungeon_template | String | Template id for procedural task dungeons |
 

@@ -18,6 +18,7 @@ var _brush := CubeBrush.new()
 var _words := Control.new()
 var _resting_alpha: float = _RESTING_ALPHA
 var _tween: Tween = null
+var _was_clicked: bool = false
 
 
 func setup(shown: Departures.Departure, variant: int) -> void:
@@ -76,5 +77,7 @@ func _gui_input(event: InputEvent) -> void:
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	pointed.emit()
-	if click.double_click:
+	# The first click of the two may have been on the camp, to open the page.
+	if click.double_click and _was_clicked:
 		confirmed.emit()
+	_was_clicked = true
