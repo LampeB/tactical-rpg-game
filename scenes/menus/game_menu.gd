@@ -59,6 +59,7 @@ const _HINTS := {
 	Tab.INVENTORY: "Drag  move (R  turn, Delete  discard)     Double click  best place     " \
 		+ "Right click  use     F  find     Tab  skills     " + _HINT_BACK,
 	Tab.SKILLS: "Tab  inventory     " + _HINT_BACK,
+	Tab.STATS: "Esc  back to the inventory",
 }
 
 ## Set by a scene where the menu must sometimes stay shut (a fight): returns

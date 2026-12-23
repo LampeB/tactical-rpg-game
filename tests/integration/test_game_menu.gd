@@ -91,6 +91,17 @@ func test_only_the_new_page_shows_after_closing_on_another_one() -> void:
 		assert_eq(_menu._views[tab].visible, tab == Menu.Tab.SKILLS)
 
 
+func test_passives_closes_the_menu_and_opens_the_tree_on_the_hero() -> void:
+	_menu._select_character(GameManager.party.squad[1])
+	SceneManager._is_transitioning = true  # holds the push: only the menu is under test
+	_menu.open_tab(Menu.Tab.PASSIVES)
+	var request: Dictionary = SceneManager._pending_request
+	SceneManager._pending_request = {}
+	SceneManager._is_transitioning = false
+	assert_false(_menu.is_open())
+	assert_eq(request["data"]["character_id"], GameManager.party.squad[1])
+
+
 func test_page_key_is_refused_when_the_scene_says_so() -> void:
 	_menu._close()
 	_menu.can_open = func() -> bool: return false
@@ -351,6 +362,19 @@ func test_a_refused_swap_gives_everything_back() -> void:
 	assert_true(panel._drag.is_dragging(), "no hand left for the sword")
 	assert_has(_backpack().get_all_placed_items(), medal)
 	assert_eq(_backpack().get_item_at(medal.get_occupied_cells()[0]), medal)
+
+
+func test_a_long_twin_merges_on_each_of_its_cells_only() -> void:
+	var panel: Control = _inventory_page()
+	var long_item: ItemData = ItemDatabase.get_item("skullcracker_common")
+	for row in range(3):
+		_backpack().clear()
+		GameManager.party.stash.assign([long_item])
+		var worn: GridInventory.PlacedItem = _wear(long_item)
+		panel._start_drag_from_stash(long_item, 0)
+		panel._drop_on_cell(worn.get_occupied_cells()[row])
+		assert_eq(worn.item_data.rarity, long_item.rarity + 1, "on cell %d" % row)
+		assert_eq(GameManager.party.stash.size(), 0)
 
 
 func test_twins_merge_in_the_stash() -> void:

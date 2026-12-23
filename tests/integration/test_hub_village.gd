@@ -11,6 +11,9 @@ var _hub: Node
 
 
 func before_each() -> void:
+	while TutorialManager.is_showing():  # left by the test of another scene
+		TutorialManager._dismiss()
+	get_tree().paused = false
 	GameManager.new_game()
 	SceneManager.clear_stack()
 	_hub = HubScene.instantiate()
