@@ -89,7 +89,7 @@ func test_only_the_first_weapon_tells_its_chances_and_its_cost() -> void:
 	_wear([["sword_common", Vector2i(0, 0)], ["megummy_gem_common", Vector2i(1, 0)],
 		["dagger_common", Vector2i(0, 5)], ["poison_gem_common", Vector2i(1, 5)]])
 	var told: String = "\n".join(_effects())
-	assert_string_contains(told, "Sword: costs 10 health per attack")
+	assert_string_contains(told, "deals 10 damage to the hero per attack")
 	assert_false(told.contains("Poisoned"), "a fight reads the first weapon only")
 
 
@@ -100,7 +100,37 @@ func test_the_best_healing_weapon_alone_is_told() -> void:
 	for i in range(weapons.size()):
 		weapons[i].item_data = weapons[i].item_data.duplicate()
 		weapons[i].item_data.innate_lifesteal_percent = healing[i]
-	assert_eq(_effects(), ["Dagger: heals 20% of the damage dealt"])
+		weapons[i].item_data.extra_hit_count = i + 1
+		weapons[i].item_data.extra_hit_damage_fraction = 0.5
+		weapons[i].item_data.innate_force_aoe = true
+	_learn("lifesteal_5")
+	assert_eq(_effects(), ["Sword, Dagger: hits every enemy", "Dagger: heals 20% of the damage dealt",
+		"Dagger: 2 more hits at 50% damage"])
+
+
+func test_an_effect_given_twice_counts_once() -> void:
+	_wear([["ember_heart_pendant", Vector2i(0, 0)]])
+	_learn("thorns")
+	_learn("start_shield")
+	var line: HeroSheet.Line = _line(_HERO, "Effects")
+	assert_eq(line.value, "2")
+	assert_string_starts_with(line.sources[0][0], "Ember Heart Pendant, ")
+	assert_eq(line.sources[1][0].count(","), 1, "the two passives with a shield, named together")
+
+
+func test_a_passive_share_counts_on_the_whole() -> void:
+	var sheet := HeroSheet.new()
+	var line := HeroSheet.Line.new()
+	var bonus := StatModifier.new()
+	bonus.stat = Enums.Stat.SPEED
+	bonus.modifier_type = Enums.ModifierType.PERCENT
+	bonus.value = 15.0
+	var node := PassiveNodeData.new()
+	node.display_name = "Swift"
+	node.stat_modifiers = [bonus]
+	sheet._passives = [node]
+	sheet._add_modifiers(line, Enums.Stat.SPEED, "")
+	assert_eq(line.sources[0], PackedStringArray(["Swift", "+15% of all"]))
 
 
 func test_a_linked_gem_is_named_with_its_item() -> void:
@@ -163,6 +193,13 @@ func _wear(items: Array) -> void:
 
 func _names_of(line: HeroSheet.Line) -> Array:
 	return line.sources.map(func(source: PackedStringArray) -> String: return source[0])
+
+
+## Every passive of the tree with this effect.
+func _learn(effect_id: String) -> void:
+	for node in PassiveTreeDatabase.get_passive_tree().nodes:
+		if node.special_effect_id == effect_id:
+			GameManager.party.unlock_passive(_HERO, node.id)
 
 
 func _find_passive(accepts: Callable) -> PassiveNodeData:

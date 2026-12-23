@@ -171,11 +171,16 @@ func _process(_delta: float) -> void:
 	# no station through a wall: none is offered from inside a house
 	_near_station = "" if _in_house else nearest_station(_player.global_position)
 	if _prompt:
-		_prompt.visible = not _near_station.is_empty()
-		if _prompt.visible and _prompt_station != _near_station:
-			_prompt_station = _near_station
-			_prompt.text = "[ %s ]  %s" % [
-				InputManager.get_action_key_name("interact"), station_label(_near_station)]
+		_show_prompt(_near_station)
+
+
+## Tells the station in reach; "" hides the prompt.
+func _show_prompt(station: String) -> void:
+	_prompt.visible = not station.is_empty()
+	if _prompt.visible and _prompt_station != station:
+		_prompt_station = station
+		_prompt.text = "[ %s ]  %s" % [
+			InputManager.get_action_key_name("interact"), station_label(station)]
 
 
 ## The hub holds the cursor only while it is the current scene and no

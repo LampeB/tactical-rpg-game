@@ -19,10 +19,11 @@ class Line:
 
 const _PERCENT_STATS: Array[Enums.Stat] = [Enums.Stat.CRITICAL_RATE, Enums.Stat.CRITICAL_DAMAGE,
 	Enums.Stat.PHYSICAL_DEFENSE, Enums.Stat.MAGICAL_DEFENSE]
+const _LIFESTEALS: Dictionary = {PassiveEffects.LIFESTEAL_5: 0.05, PassiveEffects.LIFESTEAL_10: 0.10}
 
 var _hero: CharacterData
 var _entity: CombatEntity
-var _items: Array = []  ## placed items
+var _items: Array[GridInventory.PlacedItem] = []
 var _inventory: GridInventory
 var _passives: Array[PassiveNodeData] = []
 
@@ -40,7 +41,8 @@ func _make_lines(character_id: String, entity: CombatEntity) -> Array[Line]:
 	_entity = entity
 	_hero = party.roster[character_id]
 	_inventory = party.grid_inventories.get(character_id)
-	_items = _inventory.get_all_placed_items() if _inventory else []
+	if _inventory:
+		_items = _inventory.get_all_placed_items()
 	var learnt: Array = party.get_unlocked_passives(character_id)
 	for node in PassiveTreeDatabase.get_passive_tree().nodes:
 		if node and node.id in learnt:
@@ -214,24 +216,46 @@ func _format(value: float, unit: String) -> String:
 # ---------------------------------------------------------------------------
 
 func _make_effects() -> Line:
-	var line: Line = _make("Effects", "", "What the gear and the passives do on their own.")
+	var line: Line = _make("Effects", "", "What the gear and the passives do on their own. "
+		+ "What comes with a hit or a kill counts for attacks, not for spells.")
+	var givers: Dictionary = {}  # effect in words -> names of what gives it
 	for placed in _items:
 		var item: ItemData = placed.item_data
 		if item.item_type == Enums.ItemType.ACTIVE_TOOL:
 			for effect in _weapon_effects(placed):
-				_add_effect(line, item.display_name, effect)
+				_add_giver(givers, effect, item.display_name)
 		for effect_id in item.granted_effects:
-			_add_effect(line, item.display_name, PassiveEffects.get_description(effect_id))
+			_add_passive_effect(givers, effect_id, item.display_name)
 	for node in _passives:
-		if not node.special_effect_id.is_empty():
-			_add_effect(line, node.display_name, PassiveEffects.get_description(node.special_effect_id))
-	line.value = str(line.sources.size()) if not line.sources.is_empty() else "None"
+		_add_passive_effect(givers, node.special_effect_id, node.display_name)
+	for effect: String in givers:
+		line.sources.append(PackedStringArray(["%s: %s" % [", ".join(givers[effect]), effect], ""]))
+	line.value = str(givers.size()) if not givers.is_empty() else "None"
 	return line
 
 
-func _add_effect(line: Line, from: String, effect: String) -> void:
-	if not effect.is_empty():
-		line.sources.append(PackedStringArray(["%s: %s" % [from, effect], ""]))
+## Two givers of the same effect make one line: a fight applies it once.
+func _add_giver(givers: Dictionary, effect: String, from: String) -> void:
+	var names: Array = givers.get_or_add(effect, [])
+	if from not in names:
+		names.append(from)
+
+
+func _add_passive_effect(givers: Dictionary, effect_id: String, from: String) -> void:
+	if effect_id.is_empty():
+		return
+	if _LIFESTEALS.has(effect_id) and _LIFESTEALS[effect_id] < _best_lifesteal():
+		return
+	_add_giver(givers, PassiveEffects.get_description(effect_id), from)
+
+
+## Share of the damage dealt that heals: a fight keeps the highest one.
+func _best_lifesteal() -> float:
+	var best: float = _entity.get_item_lifesteal_percent()
+	for effect_id: String in _LIFESTEALS:
+		if _entity.has_passive_effect(effect_id):
+			best = maxf(best, _LIFESTEALS[effect_id])
+	return best
 
 
 ## Only what a fight does: of the healing and of the extra hits, the best weapon alone
@@ -240,14 +264,15 @@ func _weapon_effects(placed: GridInventory.PlacedItem) -> PackedStringArray:
 	var item: ItemData = placed.item_data
 	var state: ToolModifierState = _entity.tool_modifier_states.get(placed)
 	var effects: PackedStringArray = []
-	if _is_best(placed, "innate_lifesteal_percent"):
+	if _is_best(placed, "innate_lifesteal_percent") and item.innate_lifesteal_percent >= _best_lifesteal():
 		effects.append("heals %d%% of the damage dealt" % roundi(item.innate_lifesteal_percent * 100.0))
 	if _is_best(placed, "on_kill_heal_percent"):
 		effects.append("heals %d%% of health on a kill" % roundi(item.on_kill_heal_percent * 100.0))
 	if item.innate_force_aoe or (state and state.force_aoe):
 		effects.append("hits every enemy")
 	if _is_best(placed, "extra_hit_count"):
-		effects.append("%d more hit%s" % [item.extra_hit_count, "" if item.extra_hit_count == 1 else "s"])
+		effects.append("%d more hit%s at %d%% damage" % [item.extra_hit_count,
+			"" if item.extra_hit_count == 1 else "s", roundi(item.extra_hit_damage_fraction * 100.0)])
 	if state and state == _entity.get_primary_tool_modifier_state():
 		effects.append_array(_first_weapon_effects(state))
 	return effects
@@ -260,7 +285,7 @@ func _first_weapon_effects(state: ToolModifierState) -> PackedStringArray:
 		effects.append("%d%% chance of %s" % [
 			roundi(proc.chance * 100.0), Enums.get_status_effect_name(proc.type)])
 	if state.hp_cost_per_attack > 0:
-		effects.append("costs %d health per attack" % state.hp_cost_per_attack)
+		effects.append("deals %d damage to the hero per attack" % state.hp_cost_per_attack)
 	return effects
 
 

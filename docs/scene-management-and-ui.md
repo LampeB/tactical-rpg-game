@@ -188,8 +188,9 @@ page: value, what it does in a fight, and its sources (the hero, each item, the
 gems linked to it, each passive, luck for the critical chance). Defenses are
 shown up to 100%, as a fight counts them. "Effects" lists what weapons,
 items and passives do on their own, and only what a fight applies: status chances and
-health cost of the first weapon, the best healing and extra hits. The cursor or Up and Down choose a line; it stays
-chosen from one hero to the next. The critical chance is
+self damage of the first weapon, the best healing and extra hits, and an effect given
+by several things once, with their names. The cursor or Up and Down choose a line;
+it stays chosen from one hero to the next. The critical chance is
 `HeroStats.critical_chance()`, the formula of `damage_calculator.gd`.
 
 ### Inventory controls

@@ -191,6 +191,14 @@ func test_the_prompt_is_written_again_after_the_menu() -> void:
 	assert_eq(_hub._prompt_station, "", "the key may have changed in the options")
 
 
+func test_the_prompt_follows_the_station() -> void:
+	for id in ["departure", "doctor"]:
+		_hub._show_prompt(id)
+		assert_string_ends_with(_hub._prompt.text, _hub.station_label(id))
+	_hub._show_prompt("")
+	assert_false(_hub._prompt.visible)
+
+
 func test_doctor_heals_the_squad_in_place() -> void:
 	var party = GameManager.party
 	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
