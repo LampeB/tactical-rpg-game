@@ -40,6 +40,14 @@ func test_offset_is_behind_and_above_when_looking_down() -> void:
 	assert_almost_eq(turned.x, 5.0, 0.001, "the camera turns with the view")
 
 
+func test_max_distance_brings_the_camera_closer_in_open_space() -> void:
+	_dw._follow_cam.sync(_dw._camera, _dw._player, 2.5)
+	assert_almost_eq(_dw._camera.global_position.distance_to(_pivot()), 2.5, 0.01)
+	_dw._follow_cam.sync(_dw._camera, _dw._player, 9.0)
+	assert_almost_eq(_dw._camera.global_position.distance_to(_pivot()), _FollowCamera.DISTANCE, 0.01,
+		"never further than DISTANCE")
+
+
 func test_camera_follows_behind_the_leader_in_open_space() -> void:
 	_dw._sync_follow_camera()
 	var cam: Camera3D = _dw._camera

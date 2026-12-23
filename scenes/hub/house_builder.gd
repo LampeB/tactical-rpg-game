@@ -14,6 +14,7 @@ extends RefCounted
 ## above the ground storey (upper storey, ceiling, roof, gables) sits under
 ## one `upper` node; it stays visible while the party is inside (Thomas,
 ## 2026-12-23: the roof does not vanish, the camera comes closer instead).
+## The node is kept so a later look (cut-away, fade) can act on it.
 ## See docs/hub-and-missions.md, "3D hub".
 
 const VILLAGE_DIR := "res://assets/voxelgen/village/"

@@ -206,6 +206,20 @@ func test_entering_a_house_keeps_its_roof_and_brings_the_camera_in() -> void:
 	assert_lt(cam.y, _HouseBuilder.STOREY - _HouseBuilder.FLOOR_TOP - _HouseBuilder.CEILING_T,
 		"the camera stays under the ceiling")
 	assert_true(_HouseBuilder.inside(house, cam), "the camera stays in the room")
+	# Facing the back wall a step inside the doorway, the camera ray runs out
+	# through the door: only INDOOR_CAMERA_DISTANCE holds the camera in.
+	var stand: Vector3 = root.global_transform * ((house["door_local"] as Vector3) + Vector3(0.0, 0.1, -1.0))
+	_hub._player.global_position = stand
+	_hub._player.rotation.y = root.global_rotation.y
+	_hub._player.look_pitch = 0.0
+	_hub._follow_cam.sync(_hub._camera, _hub._player)
+	pivot = stand + Vector3(0.0, _FollowCamera.PIVOT_HEIGHT, 0.0)
+	assert_gt(_hub._camera.global_position.distance_to(pivot), HubScript.INDOOR_CAMERA_DISTANCE + 1.0,
+		"the ray is clear past the indoor distance")
+	_hub._process(0.0)
+	assert_true(_hub._in_house)
+	assert_almost_eq(_hub._camera.global_position.distance_to(pivot), HubScript.INDOOR_CAMERA_DISTANCE, 0.01,
+		"inside, the hub caps the camera")
 	_hub._player.look_pitch = 0.0
 	_hub._player.global_position = HubScript.SPAWN
 	_hub._process(0.0)

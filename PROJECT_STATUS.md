@@ -95,7 +95,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 499 tests, all passing (2026-12-23).
+- GUT: the runner reports 500 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
