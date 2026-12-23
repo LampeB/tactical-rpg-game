@@ -28,5 +28,18 @@ assets), so the "only VoxelGen art" rule
 - `scenes/hub/hub.tscn` is a Node3D village; each service is a station used
   with E. The menu hub is gone; the quest log is the Quests tab of the Esc menu.
 - New assets in `assets/voxelgen/village/`. The houses, the tree and the well
-  use the VoxelGen LOD1 mesh to keep the triangle count down.
+  use the VoxelGen LOD1 mesh to keep the triangle count down (until
+  2026-12-23: houses are now assembled from kit pieces, see below).
 - The mission board is reachable in game again.
+
+## Update 2026-12-23: market square, walk-in houses
+
+Thomas asked for houses assembled from kit pieces like the dungeon walls, so
+they can be entered ("Maintenant, pour l'alpha" on the card "Les maisons en kit
+où l'on peut entrer, on les fait quand ?"), and for the hub to read as a town:
+a market square with buildings all round forming streets, the streets blocked
+by carts or crates, only the party walking on it and a keeper at each service
+stall. The one-block `house_small` / `house_large` and the fences are gone;
+houses come from the VoxelGen house kit (`hk_*`), assembled by
+`scenes/hub/house_builder.gd`. The 16 ring houses opening on the square can
+be entered; the corner and street houses are closed facades.

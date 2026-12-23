@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://be4fgkoy8ernx"
-path="res://.godot/imported/grass_tile.glb-c4b7714f034e92e3e5745b3af09ae5ff.scn"
+uid="uid://dsgd360eo1ff2"
+path="res://.godot/imported/hk_roof_d6.glb-389d0c4fdfb0ac6cf46e372a308f4fd0.scn"
 
 [deps]
 
-source_file="res://assets/voxelgen/village/grass_tile.glb"
-dest_files=["res://.godot/imported/grass_tile.glb-c4b7714f034e92e3e5745b3af09ae5ff.scn"]
+source_file="res://assets/voxelgen/village/hk_roof_d6.glb"
+dest_files=["res://.godot/imported/hk_roof_d6.glb-389d0c4fdfb0ac6cf46e372a308f4fd0.scn"]
 
 [params]
 

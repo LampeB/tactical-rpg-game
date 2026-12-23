@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dtjce0xyy6q5k"
-path="res://.godot/imported/house_large.glb-f40807205ffe281218393629d4d316e0.scn"
+uid="uid://cmfkjyqt5lbq8"
+path="res://.godot/imported/keeper_doctor.glb-c6d173e2f0ebbcc347152f567fc28a6f.scn"
 
 [deps]
 
-source_file="res://assets/voxelgen/village/house_large.glb"
-dest_files=["res://.godot/imported/house_large.glb-f40807205ffe281218393629d4d316e0.scn"]
+source_file="res://assets/voxelgen/village/keeper_doctor.glb"
+dest_files=["res://.godot/imported/keeper_doctor.glb-c6d173e2f0ebbcc347152f567fc28a6f.scn"]
 
 [params]
 

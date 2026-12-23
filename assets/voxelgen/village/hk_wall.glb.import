@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c7gnndnhrb37a"
-path="res://.godot/imported/house_small.glb-235d67a7bc60d754c2e7e5a75a7696db.scn"
+uid="uid://c4b1s8the7deq"
+path="res://.godot/imported/hk_wall.glb-4a54353dd888a695739119317b661dbe.scn"
 
 [deps]
 
-source_file="res://assets/voxelgen/village/house_small.glb"
-dest_files=["res://.godot/imported/house_small.glb-235d67a7bc60d754c2e7e5a75a7696db.scn"]
+source_file="res://assets/voxelgen/village/hk_wall.glb"
+dest_files=["res://.godot/imported/hk_wall.glb-4a54353dd888a695739119317b661dbe.scn"]
 
 [params]
 

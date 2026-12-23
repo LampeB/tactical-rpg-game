@@ -9,11 +9,11 @@ The target is the alpha described in [PROJECT_STATUS.md](../PROJECT_STATUS.md)
 and decided in [decisions/2026-12-19-alpha-plan.md](decisions/2026-12-19-alpha-plan.md).
 Where this page and those two disagree, they win.
 
-- **Loop (alpha target)**: main menu → hub (walkable village) → mission board →
+- **Loop (alpha target)**: main menu → hub (walkable market square) → mission board →
   briefing → 3D dungeon world → turn-based combat, 4 heroes against N →
   loot, gold → back to the hub, save. No XP: progression is bought with gold
   ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)).
-- **Loop (today)**: main menu → hub (walkable outdoor village) → a station:
+- **Loop (today)**: main menu → hub (walkable market square) → a station:
   the mission board (→ briefing → the mission's dungeon) or the guild board
   (accept a quest or task) → travel map → 3D dungeon world → combat in rooms
   → back to the hub.

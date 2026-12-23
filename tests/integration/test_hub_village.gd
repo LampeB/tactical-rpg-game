@@ -4,6 +4,7 @@ extends GutTest
 
 const HubScene = preload("res://scenes/hub/hub.tscn")
 const HubScript = preload("res://scenes/hub/hub.gd")
+const _HouseBuilder = preload("res://scenes/hub/house_builder.gd")
 
 var _hub: Node
 
@@ -57,16 +58,21 @@ func test_spawn_is_on_the_road_away_from_stations() -> void:
 func test_ground_kinds() -> void:
 	assert_eq(HubScript.ground_kind(0.0, 0.0), "cobble_tile")
 	assert_eq(HubScript.ground_kind(-15.0, 1.0), "path_tile")
-	assert_eq(HubScript.ground_kind(15.0, 15.0), "grass_tile")
+	assert_eq(HubScript.ground_kind(0.0, -20.0), "path_tile", "the north street")
+	assert_eq(HubScript.ground_kind(15.0, 15.0), "", "under a house: its own floor")
 
 
 func test_village_assets_are_all_loaded() -> void:
 	var assets: Array = []
 	for st in HubScript.STATIONS:
 		assets.append(st["asset"])
+		if st.has("keeper"):
+			assets.append(st["keeper"])
 	for it in HubScript.SCENERY:
 		assets.append(it["asset"])
-	assets.append_array(["fence", "grass_tile", "path_tile", "cobble_tile"])
+	assets.append_array(["path_tile", "cobble_tile", "hk_wall", "hk_wall_window",
+		"hk_wall_door", "hk_wall_up", "hk_wall_up_window", "hk_floor", "hk_roof_d6",
+		"hk_gable_d6"])
 	for a in assets:
 		assert_not_null(_hub._scene(str(a)), "asset %s must load" % a)
 
@@ -152,3 +158,72 @@ func test_doctor_heals_the_squad_in_place() -> void:
 	_hub.use_station("doctor")
 	assert_eq(party.get_current_hp(id), party.get_max_hp(id, tree))
 	assert_false(SceneManager._is_transitioning, "the doctor opens no screen")
+
+
+func test_houses_close_the_square() -> void:
+	var specs: Array[Dictionary] = HubScript.house_specs()
+	assert_eq(specs.size(), 32, "20 round the square, 3 per street")
+	# every point of the square's edge outside the street mouths is a facade
+	var edge: float = HubScript.PLAZA_HALF + 0.5
+	for t in [-11.0, -7.0, -3.0, 3.0, 7.0, 11.0]:
+		for p in [Vector3(t, 0, -edge), Vector3(t, 0, edge), Vector3(-edge, 0, t), Vector3(edge, 0, t)]:
+			var covered := false
+			for h in _hub._houses:
+				if _HouseBuilder.inside(h, p):
+					covered = true
+			assert_true(covered, "a house stands behind the square's edge at %s" % p)
+
+
+func test_stalls_have_their_keeper_behind_them() -> void:
+	for st in HubScript.STATIONS:
+		if not st.has("keeper"):
+			continue
+		var k: Vector3 = HubScript.keeper_position(st)
+		var front: Vector3 = _in_front(st, 1.6)
+		assert_gt(k.distance_to(front), 2.5, "%s's keeper stands behind the stall" % st["id"])
+		for h in _hub._houses:
+			assert_false(_HouseBuilder.inside(h, k), "%s's keeper is not inside a house" % st["id"])
+
+
+func test_entering_a_house_hides_its_roof() -> void:
+	var house: Dictionary = _hub._houses[0]
+	var root: Node3D = house["root"]
+	_hub._player.global_position = root.global_position + Vector3(0.0, 0.1, 0.0)
+	_hub._update_houses()
+	assert_false((house["upper"] as Node3D).visible, "inside: roof and upper storey hidden")
+	_hub._player.global_position = HubScript.SPAWN
+	_hub._update_houses()
+	assert_true((house["upper"] as Node3D).visible, "outside: the house is whole")
+
+
+## A capsule the size of the leader (dungeon_player CAP_R 0.3) at `at`.
+func _capsule_hits(at: Vector3) -> int:
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.3
+	shape.height = 1.6
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.transform = Transform3D(Basis(), at + Vector3(0.0, 0.95, 0.0))
+	q.collision_mask = 1
+	q.exclude = [_hub._player.get_rid()]
+	return _hub.get_world_3d().direct_space_state.intersect_shape(q, 8).size()
+
+
+func test_every_door_can_be_walked_through() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var doors: int = 0
+	for h in _hub._houses:
+		var door: Vector3 = _HouseBuilder.door_position(h)
+		if door == Vector3.INF:
+			continue
+		doors += 1
+		var out: Vector3 = (h["root"] as Node3D).global_transform.basis.z
+		var front: Vector3 = door + out * 0.7
+		var inside: Vector3 = door - out * 0.8
+		assert_lt(maxf(absf(front.x), absf(front.z)), HubScript.PLAZA_HALF,
+			"door %s opens on the square" % door)
+		assert_eq(_capsule_hits(front), 0, "nothing blocks the way to the door at %s" % door)
+		assert_eq(_capsule_hits(door), 0, "the doorway at %s is open" % door)
+		assert_eq(_capsule_hits(inside), 0, "the room behind the door at %s is free" % door)
+	assert_eq(doors, 16, "every ring house opening on the square has a door")
