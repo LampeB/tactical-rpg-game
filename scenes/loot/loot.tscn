@@ -19,7 +19,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.12, 0.15, 0.2, 1)
+color = Color(0.09, 0.067, 0.051, 1)
 
 [node name="VBox" type="Control" parent="."]
 layout_mode = 1
@@ -110,7 +110,7 @@ alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.8, 0.3, 0.3, 1)
-text = "✕"
+text = "×"
 
 [node name="DiscardLabel" type="Label" parent="VBox/Content/GridSide/DiscardZone/HBox"]
 layout_mode = 2

@@ -57,7 +57,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build_ui() -> void:
 	# Background
 	var bg := ColorRect.new()
-	bg.color = UIColors.BG_BACKPACK_EDITOR
+	bg.color = UIColors.BG_SCREEN
 	bg.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(bg)
 

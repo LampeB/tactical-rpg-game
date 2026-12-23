@@ -62,7 +62,7 @@ func _ready() -> void:
 			PLAYER_POSITIONS.assign(formation.player_positions)
 		if formation and not formation.enemy_positions.is_empty():
 			ENEMY_POSITIONS.assign(formation.enemy_positions)
-	_bg.color = UIColors.BG_BATTLE
+	_bg.color = UIColors.BG_SCREEN
 
 
 func receive_data(data: Dictionary) -> void:

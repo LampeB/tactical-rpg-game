@@ -36,7 +36,7 @@ const FONT_SCALE_LABELS := ["80%", "100%", "120%", "140%"]
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_SETTINGS
+	_bg.color = UIColors.BG_SCREEN
 	_build_display_tab()
 	_build_audio_tab()
 	_populate_keybinds()

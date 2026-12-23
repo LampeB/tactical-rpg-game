@@ -10,18 +10,18 @@ and decided in [decisions/2026-12-19-alpha-plan.md](decisions/2026-12-19-alpha-p
 Where this page and those two disagree, they win.
 
 - **Loop (alpha target)**: main menu → hub (walkable market square) → mission board →
-  briefing → 3D dungeon world → turn-based combat, 4 heroes against N →
+  3D dungeon world → turn-based combat, 4 heroes against N →
   loot, gold → back to the hub, save. No XP: progression is bought with gold
   ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)).
 - **Loop (today)**: main menu → hub (walkable market square) → a station:
-  the mission board (→ briefing → the mission's dungeon) or the guild board
+  the mission board (→ the mission's dungeon) or the guild board
   (accept a quest or task) → travel map → 3D dungeon world → combat in rooms
   → back to the hub.
 - **Exploration**: `scenes/dungeon_world/` is a persistent 3D dungeon with
   procedural generation, room instancing, special rooms, in-room combat, a
   minimap and a quest tracker; navigation is third person since 2026-12-22
   ([dungeon-world-system.md](dungeon-world-system.md)). Dungeons launch from
-  mission briefings, guild board tasks and the travel map.
+  the mission board, guild board tasks and the travel map.
   The older 2D grid dungeon (`scenes/dungeon/`,
   [dungeon-exploration-system.md](dungeon-exploration-system.md)) still exists.
 - **Camera**: combat uses a framed third-person camera with cinematic shots
@@ -73,14 +73,13 @@ The mission board is a station of the walkable 3D hub
 1. **Main Menu** — New Game / Continue / Load Game / Settings.
 2. **Hub** — a walkable market square (`scenes/hub/hub.tscn`, Node3D); see
    [hub-and-missions.md](hub-and-missions.md#3d-hub) for its stations.
-3. **Mission Board** — list of missions, click → briefing.
-4. **Mission Briefing** — preview boss + rewards → Start.
-5. **Mission dungeon** — a procedural dungeon from the mission's template,
+3. **Mission Board** — list of missions, briefing of the selected one (boss, reward) → Start.
+4. **Mission dungeon** — a procedural dungeon from the mission's template,
    explored room by room; combat rooms fight in place (turn-based ATB) with
    loot after each victory.
-6. **Boss** — the last room fights the mission's encounter; beating it
+5. **Boss** — the last room fights the mission's encounter; beating it
    unseals the exit.
-7. **Leave** — mission marked complete, gold paid once, back
+6. **Leave** — mission marked complete, gold paid once, back
    to the mission board.
 
 The hub also has a Guild Board (quests and repeatable tasks), a Travel Map
@@ -104,7 +103,7 @@ Registered in `project.godot`, always available globally. 23 in total (order mat
 | SaveManager | `scripts/autoload/save_manager.gd` | Multi-slot ring buffer save/load (v12) |
 | SceneManager | `scripts/autoload/scene_manager.gd` | Scene transitions with fade + stack navigation (push/pop/replace + stash) |
 | InputManager | `scripts/autoload/input_manager.gd` | Custom keybinding persistence |
-| UIColors | `scripts/autoload/ui_colors.gd` | Centralized UI color palette |
+| UIColors | `scripts/autoload/ui_colors.gd` | Background colours of full screens; the palette is `DesignTokens` ([ui-style.md](ui-style.md)) |
 | NpcDatabase | `scripts/autoload/npc_database.gd` | Scans `data/npcs/` |
 | MissionDatabase | `scripts/autoload/mission_database.gd` | Scans `data/missions/` — index by ID; unlocks (`is_unlocked`) and available missions |
 | ShopDatabase | `scripts/autoload/shop_database.gd` | Scans `data/shops/` |
@@ -163,7 +162,7 @@ res://
 │                                  #   VoxelGenModel, VoxelGenHall, ModelAnimator, PoseAnimPlayer
 ├── scenes/
 │   ├── main_menu/                 # Title + Continue / Load / New Game / Settings
-│   ├── hub/                       # hub.tscn + mission_board.tscn + mission_briefing.tscn
+│   ├── hub/                       # hub.tscn + mission_board.tscn + guild_board.tscn + travel_map.tscn
 │   ├── dungeon_world/             # 3D dungeon: generation, rooms, in-room combat, minimap, quest tracker
 │   ├── dungeon/                   # Older 2D grid dungeon
 │   ├── battle/                    # Combat scene + battle UI + attack cinematic
@@ -201,15 +200,14 @@ graph TD
     HUB --> SHOP["Shop (Merchant)"]
     HUB --> CRAFT["Crafting (Blacksmith)"]
     HUB --> MM
-    MB --> MBR["Mission Briefing"]
-    MBR -->|replaced by| DW
+    MB --> DW
     CS --> PT["Passive Tree"]
     CS --> SKILL["Skill Tree"]
 ```
 
 **Stashing model:** `push_scene` keeps the previous scene alive (detached).
 `pop_scene` re-adds it to the tree without re-running `_ready()` and calls its
-`receive_data()`; the mission board refreshes its `[Done]` marks there.
+`receive_data()`; the mission board refreshes its "Done" marks there.
 
 ## Data flow examples
 
@@ -224,10 +222,10 @@ graph TD
 
 ### Launching a mission
 
-1. Mission Board (hub notice board station) → click mission → push briefing
-2. Briefing Start → `MissionLauncher.build_dungeon(mission, run_id)` generates the mission's dungeon (template rooms, mission encounter as the boss)
+1. Mission Board (hub notice board station) → select a mission
+2. Start mission → `MissionLauncher.build_dungeon(mission, run_id)` generates the mission's dungeon (template rooms, mission encounter as the boss)
 3. `DungeonManager.register_generated_dungeon(dungeon)`
-4. `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id, quest_id: "", mission_id})`
+4. `SceneManager.push_scene(dungeon_world.tscn, {dungeon_id, quest_id: "", mission_id})`
 5. Boss cleared → exit opens → Leave → `MissionLauncher.finish_mission(mission_id, true)` (completion, gold)
 6. Pop: dungeon → mission board (refreshed) → hub
 

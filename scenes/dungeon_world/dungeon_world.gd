@@ -1,7 +1,7 @@
 extends Node3D
 ## Root scene for the 3D isometric dungeon world.
 ## Loads DungeonData, spawns RoomInstance nodes on a grid, reveals rooms as the player enters.
-## The travel map pushes it with {dungeon_id, quest_id}; a mission briefing
+## The travel map pushes it with {dungeon_id, quest_id}; the mission board
 ## opens it with {dungeon_id, quest_id: "", mission_id} (MissionLauncher); the
 ## hub reopens a saved run with {resume_run} (snapshot_run / _resume_run).
 ## For F6 testing: set debug_dungeon_id in the editor and run the scene directly.

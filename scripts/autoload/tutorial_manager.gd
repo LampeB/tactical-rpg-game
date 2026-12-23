@@ -143,11 +143,11 @@ func _build_ui() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(center)
 
-	# Panel — paper surface with 24px padding built into the stylebox
+	# Panel
 	_panel = PanelContainer.new()
 	_panel.custom_minimum_size = Vector2(500, 0)
 	_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_panel.add_theme_stylebox_override("panel", DesignTokens.make_paper_panel(24, 1))
+	_panel.theme_type_variation = &"PopupBox"
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(_panel)
 
@@ -158,8 +158,9 @@ func _build_ui() -> void:
 
 	# Title
 	_title_label = Label.new()
+	_title_label.theme_type_variation = &"TitleLabel"
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIThemes.style_label(_title_label, Constants.FONT_SIZE_TITLE, DesignTokens.INK)
+	UIThemes.style_label(_title_label, Constants.FONT_SIZE_TITLE, DesignTokens.TEXT)
 	vbox.add_child(_title_label)
 
 	# Separator
@@ -176,20 +177,16 @@ func _build_ui() -> void:
 	_body_label.add_theme_font_size_override("normal_font_size", UIThemes.scaled_font_size(Constants.FONT_SIZE_NORMAL))
 	_body_label.set_meta("_base_bold_font_size", Constants.FONT_SIZE_NORMAL)
 	_body_label.add_theme_font_size_override("bold_font_size", UIThemes.scaled_font_size(Constants.FONT_SIZE_NORMAL))
-	_body_label.add_theme_color_override("default_color", DesignTokens.INK_2)
+	_body_label.add_theme_color_override("default_color", DesignTokens.TEXT_2)
 	_body_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(_body_label)
 
-	# Dismiss button — brass accent
+	# Dismiss button
 	_dismiss_btn = Button.new()
 	_dismiss_btn.text = "Got it"
-	_dismiss_btn.custom_minimum_size = Vector2(120, 36)
+	_dismiss_btn.custom_minimum_size = Vector2(140, 44)
 	_dismiss_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var btn_styles: Array[StyleBoxFlat] = DesignTokens.make_brass_button()
-	_dismiss_btn.add_theme_stylebox_override("normal", btn_styles[0])
-	_dismiss_btn.add_theme_stylebox_override("hover", btn_styles[1])
-	_dismiss_btn.add_theme_stylebox_override("pressed", btn_styles[2])
-	_dismiss_btn.add_theme_color_override("font_color", DesignTokens.PAPER)
+	_dismiss_btn.theme_type_variation = &"PrimaryButton"
 	_dismiss_btn.add_theme_font_size_override("font_size", UIThemes.scaled_font_size(Constants.FONT_SIZE_NORMAL))
 	_dismiss_btn.pressed.connect(_dismiss)
 	vbox.add_child(_dismiss_btn)
@@ -198,7 +195,7 @@ func _build_ui() -> void:
 	var hint := Label.new()
 	hint.text = "Click anywhere or press Space to dismiss"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIThemes.style_label(hint, Constants.FONT_SIZE_SMALL, DesignTokens.INK_4)
+	UIThemes.style_label(hint, Constants.FONT_SIZE_SMALL, DesignTokens.TEXT_FAINT)
 	vbox.add_child(hint)
 
 

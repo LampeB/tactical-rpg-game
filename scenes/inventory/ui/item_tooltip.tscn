@@ -25,23 +25,44 @@ theme_override_constants/margin_bottom = 6
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="NameLabel" type="Label" parent="Scroll/Margin/VBox"]
+[node name="Header" type="HBoxContainer" parent="Scroll/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Scroll/Margin/VBox/Header"]
+visible = false
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_vertical = 0
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Titles" type="VBoxContainer" parent="Scroll/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 1
+
+[node name="NameLabel" type="Label" parent="Scroll/Margin/VBox/Header/Titles"]
+theme_type_variation = &"TitleLabel"
+autowrap_mode = 2
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="RarityLabel" type="Label" parent="Scroll/Margin/VBox/Header/Titles"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 
-[node name="RarityLabel" type="Label" parent="Scroll/Margin/VBox"]
+[node name="TypeLabel" type="Label" parent="Scroll/Margin/VBox/Header/Titles"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 15
 
-[node name="TypeLabel" type="Label" parent="Scroll/Margin/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-
-[node name="PriceLabel" type="Label" parent="Scroll/Margin/VBox"]
+[node name="PriceLabel" type="Label" parent="Scroll/Margin/VBox/Header/Titles"]
 layout_mode = 2
 visible = false
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(1, 0.84, 0, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.863, 0.635, 0.29, 1)
 
 [node name="HSeparator" type="HSeparator" parent="Scroll/Margin/VBox"]
 layout_mode = 2
@@ -61,8 +82,8 @@ layout_mode = 2
 [node name="ModifierHeader" type="Label" parent="Scroll/Margin/VBox/ModifierSection"]
 layout_mode = 2
 text = "Modifier Bonuses:"
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.863, 0.635, 0.29, 1)
 
 [node name="ModifierList" type="VBoxContainer" parent="Scroll/Margin/VBox/ModifierSection"]
 layout_mode = 2
@@ -70,8 +91,8 @@ theme_override_constants/separation = 1
 
 [node name="DescriptionLabel" type="Label" parent="Scroll/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.733, 0.651, 0.525, 1)
 autowrap_mode = 2
 
 [node name="MergeSeparator" type="HSeparator" parent="Scroll/Margin/VBox"]
@@ -85,7 +106,7 @@ theme_override_constants/separation = 2
 
 [node name="MergeHeader" type="Label" parent="Scroll/Margin/VBox/MergeSection"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 
 [node name="MergeStats" type="VBoxContainer" parent="Scroll/Margin/VBox/MergeSection"]
 layout_mode = 2
@@ -93,5 +114,5 @@ theme_override_constants/separation = 1
 
 [node name="CatalystLabel" type="Label" parent="Scroll/Margin/VBox/MergeSection"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 15
 autowrap_mode = 2

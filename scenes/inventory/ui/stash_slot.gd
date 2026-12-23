@@ -17,21 +17,12 @@ func _ready() -> void:
 
 
 func _restore_base_style() -> void:
-	var slot_colors: Array = Constants.RARITY_SLOT_COLORS.get(
-		item_data.rarity if item_data else Enums.Rarity.COMMON, [])
-	var stripe_color: Color = slot_colors[1] if slot_colors.size() >= 2 else Color(0.45, 0.40, 0.33, 1.0)
-	stripe_color.a = 1.0
+	var rarity: Enums.Rarity = item_data.rarity if item_data else Enums.Rarity.COMMON
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.91, 0.87, 0.80, 1.0)
-	style.border_color = stripe_color
-	style.border_width_left = 0
-	style.border_width_top = 0
-	style.border_width_right = 0
-	style.border_width_bottom = 4
-	style.content_margin_left = 2.0
-	style.content_margin_top = 2.0
-	style.content_margin_right = 2.0
-	style.content_margin_bottom = 2.0
+	style.bg_color = DesignTokens.CELL
+	style.border_color = DesignTokens.on_dark(Constants.get_rarity_color(rarity))
+	style.set_border_width_all(2)
+	style.set_content_margin_all(5.0)
 	add_theme_stylebox_override("panel", style)
 
 
@@ -84,18 +75,8 @@ func set_ingredient_highlight(enabled: bool) -> void:
 
 func _create_upgradeable_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.2, 0.6, 0.2, 0.8)
-	style.border_color = Color(1.0, 0.9, 0.2, 1.0)
-	style.border_width_left = 2
-	style.border_width_right = 2
-	style.border_width_top = 2
-	style.border_width_bottom = 2
-	style.corner_radius_top_left = 4
-	style.corner_radius_top_right = 4
-	style.corner_radius_bottom_left = 4
-	style.corner_radius_bottom_right = 4
-	style.content_margin_left = 1.0
-	style.content_margin_top = 1.0
-	style.content_margin_right = 1.0
-	style.content_margin_bottom = 1.0
+	style.bg_color = DesignTokens.CELL_VALID
+	style.border_color = DesignTokens.BRASS_BRIGHT
+	style.set_border_width_all(3)
+	style.set_content_margin_all(4.0)
 	return style

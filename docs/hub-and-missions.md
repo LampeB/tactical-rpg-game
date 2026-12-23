@@ -16,11 +16,10 @@ passive tree, save/load). Since 2026-12-22 it is a walkable third-person
 
 - `scenes/hub/hub.gd` / `hub.tscn` — the village hub: layout (stations, scenery, ground), station use, party auto-init, doctor heal
 - `assets/voxelgen/village/` — the village assets, built by VoxelGen (`library/village.py`)
-- `scenes/hub/mission_board.gd` / `.tscn` — lists the missions, marks the completed ones
+- `scenes/hub/mission_board.gd` / `.tscn` — lists the missions, briefs the selected one; Start generates and enters its dungeon
 - `scenes/hub/guild_board.gd` / `.tscn` — Quests/Tasks board (story quests + repeatable task dungeons)
 - `scenes/hub/travel_map.gd` / `.tscn` — map pin UI driven by MapLocationData resources
 - `scenes/hub/journal.gd` / `.tscn` — old quest log, unused since the 3D hub (dead code; the quest log is the Esc menu's Quests tab)
-- `scenes/hub/mission_briefing.gd` / `.tscn` — mission preview; Start generates and enters the mission dungeon
 - `scripts/utils/mission_launcher.gd` — mission dungeon building, outcome rules and rewards
 - `scripts/resources/mission_data.gd` — MissionData
 - `scripts/resources/quest_data.gd` — QuestData (multi-phase story/task quests)
@@ -93,7 +92,7 @@ On `_ready()` the hub calls `_ensure_party_initialized()`: if
 `GameManager.new_game()` so the hub remains testable in isolation. A pending
 dungeon run from a loaded save is reopened at once
 ([decision](decisions/2026-12-22-load-resumes-dungeon.md)). Every fight comes
-from a dungeon room: mission dungeons (board → briefing) or quest and task
+from a dungeon room: mission dungeons (board) or quest and task
 dungeons (guild board → travel map).
 
 ## Guild board
@@ -248,16 +247,17 @@ EventBus signals: `quest_accepted(quest_id: String)`,
 A mission is a procedural dungeon run that ends with a boss:
 
 ```text
-mission board → briefing → Start → mission dungeon → boss room → exit → rewards → mission board
+mission board → Start mission → mission dungeon → boss room → exit → rewards → mission board
 ```
 
 1. The mission board (`scenes/hub/mission_board.gd`) lists every
-   `MissionData` from `MissionDatabase` (indexed from `data/missions/`), sorted by `recommended_level` (shown as "Difficulty"), with
-   `[Done]` on completed ones. Completed missions stay listed and can be
-   replayed. Locked missions stay listed, disabled, as `[Locked]` with what
+   `MissionData` from `MissionDatabase` (indexed from `data/missions/`), sorted by `recommended_level` (shown as difficulty squares), with
+   "Done" on completed ones. Completed missions stay listed and can be
+   replayed. Locked missions stay listed, disabled, as "Locked" with what
    unlocks them (see [Unlock conditions](#unlock-conditions)).
-2. Clicking a mission pushes the briefing with `{"mission": mission}`.
-3. Briefing Start (disabled when `MissionLauncher.can_launch(mission)` is
+2. Selecting a mission (click or arrow keys) shows its
+   [briefing](#mission-briefing) beside the list.
+3. Start mission (disabled when `MissionLauncher.can_launch(mission)` is
    false):
    - `MissionLauncher.make_run_id(mission)` → `"<mission_id>_<ticks>"`;
    - `MissionLauncher.build_dungeon(mission, run_id)` →
@@ -267,9 +267,9 @@ mission board → briefing → Start → mission dungeon → boss room → exit 
      `boss_encounter`, so every mission dungeon ends in exactly one BOSS room
      fighting the mission's encounter;
    - `DungeonManager.register_generated_dungeon(dungeon)`;
-   - `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id: run_id,
-     quest_id: "", mission_id})`. The briefing is replaced, so leaving the
-     dungeon returns to the mission board. A run reopened from a save
+   - `SceneManager.push_scene(dungeon_world.tscn, {dungeon_id: run_id,
+     quest_id: "", mission_id})`. The board is stashed, so leaving the
+     dungeon returns to it. A run reopened from a save
      ([save system](save-system.md#dungeon-run)) returns to the hub instead;
      the mission still pays.
 4. In the dungeon, the exit stays sealed until the boss room is cleared
@@ -277,7 +277,8 @@ mission board → briefing → Start → mission dungeon → boss room → exit 
 5. Leave at the exit → `_do_exit_leave()` calls
    `MissionLauncher.finish_mission(mission_id, boss_beaten)` (true only when
    the dungeon has a BOSS room and it is cleared) before popping
-   back to the board, which refreshes in `receive_data`.
+   back to the board, which refreshes in `receive_data` and selects the
+   next mission to do.
 
 Leaving any other way (game menu, party wipe) pays nothing.
 
@@ -306,8 +307,8 @@ A completed mission always counts as unlocked, so it stays replayable (and
 older saves where a later mission was done first keep it open).
 
 The board shows a locked mission greyed with "Complete first: <names>" or
-"Not available yet"; the briefing's Start stays disabled for a locked
-mission. `MissionDatabase.get_available(completed)` returns the unlocked,
+"Not available yet"; it cannot be selected, and Start stays disabled for a
+locked mission. `MissionDatabase.get_available(completed)` returns the unlocked,
 not yet completed missions. Unlocks are derived from `completed_missions`
 and story flags, so the save format does not change.
 
@@ -317,10 +318,11 @@ Camp Raid.
 
 ## Mission briefing
 
-Receives `{"mission": MissionData}` via `receive_data`. Shows the mission
-name and difficulty (`recommended_level`), summary, the boss roster (from `encounter_path`),
-rewards (gold, or "Already claimed"), Start / Back. A mission with no
-boss shows "(no boss set)" and cannot start.
+The right side of the mission board (`select_mission`). Shows the mission
+name, summary, the first enemy of the boss fight as a 3D model, the boss roster
+(from `encounter_path`), the difficulty (`recommended_level`, out of 5), the
+reward (gold, or "Already claimed"), the party, Back and Start mission. A
+mission with no boss shows "Unknown" and cannot start.
 
 ## MissionData resource
 
@@ -417,3 +419,4 @@ hall.
 - **2026-12-22** — The hub is a walkable outdoor village of VoxelGen assets; each service is a station, opened with E ([decision](decisions/2026-12-22-hub-outdoor-village.md)). The mission board is reachable from the hub again.
 - **2026-12-23** — The hub becomes a market square closed by 32 houses (16 can be entered) built from a VoxelGen house kit; streets blocked by carts; a keeper behind each service stall ([decision](decisions/2026-12-22-hub-outdoor-village.md)).
 - **2026-12-23** — Inside a house the roof stays; the camera comes closer (2.5 m) and stays under the ceiling instead (Thomas's editor test). The camera jumps once at the doorway (no smoothing).
+- **2026-12-23** — The briefing is part of the mission board; `mission_briefing.tscn` is deleted ([decision](decisions/2026-12-23-dark-oak-ui.md)).

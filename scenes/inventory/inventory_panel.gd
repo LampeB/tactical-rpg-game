@@ -1,13 +1,13 @@
 extends Control
-## Inventory panel — grid + stash + drag/drop + compact stats sidebar.
+## Inventory panel — backpack grid, item details and stash, with drag and drop.
 ## Used in the game menu's Inventory tab. Lighter than character_stats.gd.
 
-@onready var _grid_panel: Control = $Content/CenterPanel/VBox/GridCentering/GridPanel
+@onready var _grid_panel: Control = $Content/CenterPanel/VBox/GridArea/GridCentering/GridPanel
 @onready var _element_bar: HBoxContainer = $Content/CenterPanel/VBox/ElementBar
-@onready var _stash_panel: PanelContainer = $Content/RightPanel/VBox/StashPanel
-@onready var _item_tooltip: PanelContainer = $Content/RightPanel/VBox/ItemTooltip
+@onready var _stash_panel: PanelContainer = $Content/RightPanel/StashPanel
+@onready var _item_tooltip: PanelContainer = $Content/RightPanel/ItemTooltip
 @onready var _drag_preview: Control = $DragLayer/DragPreview
-@onready var _left_panel: PanelContainer = $Content/LeftPanel
+@onready var _heading: VBoxContainer = $Content/CenterPanel/VBox/Heading
 
 var _current_character_id: String = ""
 var _drag := InventoryDragState.new()
@@ -16,12 +16,13 @@ var _last_hovered_grid_pos: Variant = null
 var _last_hovered_stash_item: Variant = null
 var _last_hovered_stash_global_pos: Vector2 = Vector2.ZERO
 var _discard_dialog: ConfirmationDialog
-var _equipment_panel: PanelContainer = null
 var _pending_discard_item: ItemData = null
 var _pending_discard_index: int = -1
 
 
 func _ready() -> void:
+	_grid_panel.space_source = $Content/CenterPanel/VBox/GridArea
+
 	# Grid interaction
 	_grid_panel.cell_clicked.connect(_on_grid_cell_clicked)
 	_grid_panel.cell_pressed.connect(_on_grid_cell_pressed)
@@ -59,245 +60,44 @@ func _refresh_all() -> void:
 	if inv:
 		_grid_panel.setup(inv)
 		_update_element_bar(inv)
+		_update_heading(inv)
 	if GameManager.party:
 		_stash_panel.refresh(GameManager.party.stash)
-	_build_compact_left_panel()
 
 
 # ---------------------------------------------------------------------------
-# Compact Left Panel (stats summary + equipment slots)
+# Heading & Element Bar
 # ---------------------------------------------------------------------------
 
-func _build_compact_left_panel() -> void:
-	for child in _left_panel.get_children():
+func _update_heading(inv: GridInventory) -> void:
+	for child in _heading.get_children():
 		child.queue_free()
+	var hero: CharacterData = GameManager.party.roster.get(_current_character_id)
+	if hero:
+		var count: int = inv.get_all_placed_items().size()
+		_heading.add_child(UiKit.section("%s's backpack" % hero.display_name,
+			"%d item%s" % [count, "" if count == 1 else "s"]))
 
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 6)
-	_left_panel.add_child(vbox)
-
-	var char_data: CharacterData = GameManager.party.roster.get(_current_character_id) if GameManager.party else null
-	if not char_data:
-		return
-
-	# Name + class
-	var name_lbl := Label.new()
-	name_lbl.text = char_data.display_name
-	name_lbl.add_theme_font_size_override("font_size", 18)
-	name_lbl.add_theme_color_override("font_color", Color(0.95, 0.9, 0.75))
-	vbox.add_child(name_lbl)
-
-	var class_lbl := Label.new()
-	class_lbl.text = char_data.character_class
-	class_lbl.add_theme_font_size_override("font_size", 13)
-	class_lbl.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
-	vbox.add_child(class_lbl)
-
-	# HP/MP
-	if GameManager.party:
-		var hp_cur: int = GameManager.party.get_current_hp(_current_character_id)
-		var hp_max: int = char_data.max_hp
-		var mp_cur: int = GameManager.party.get_current_mp(_current_character_id)
-		var mp_max: int = char_data.max_mp
-
-		var hp_lbl := Label.new()
-		hp_lbl.text = "HP: %d / %d" % [hp_cur, hp_max]
-		hp_lbl.add_theme_font_size_override("font_size", 13)
-		vbox.add_child(hp_lbl)
-		var hp_bar := TextureProgressBar.new()
-		hp_bar.max_value = hp_max
-		hp_bar.value = hp_cur
-		hp_bar.custom_minimum_size = Vector2(0, 14)
-		hp_bar.nine_patch_stretch = true
-		hp_bar.stretch_margin_left = 4
-		hp_bar.stretch_margin_top = 4
-		hp_bar.stretch_margin_right = 4
-		hp_bar.stretch_margin_bottom = 4
-		hp_bar.texture_under = preload("res://assets/sprites/ui/bars/hp_empty.png")
-		hp_bar.texture_over = preload("res://assets/sprites/ui/bars/hp_frame.png")
-		hp_bar.texture_progress = preload("res://assets/sprites/ui/bars/hp_fill.png")
-		vbox.add_child(hp_bar)
-
-		var mp_lbl := Label.new()
-		mp_lbl.text = "MP: %d / %d" % [mp_cur, mp_max]
-		mp_lbl.add_theme_font_size_override("font_size", 13)
-		vbox.add_child(mp_lbl)
-		var mp_bar := TextureProgressBar.new()
-		mp_bar.max_value = mp_max
-		mp_bar.value = mp_cur
-		mp_bar.custom_minimum_size = Vector2(0, 12)
-		mp_bar.nine_patch_stretch = true
-		mp_bar.stretch_margin_left = 4
-		mp_bar.stretch_margin_top = 4
-		mp_bar.stretch_margin_right = 4
-		mp_bar.stretch_margin_bottom = 4
-		mp_bar.texture_under = preload("res://assets/sprites/ui/bars/mp_empty.png")
-		mp_bar.texture_over = preload("res://assets/sprites/ui/bars/mp_frame.png")
-		mp_bar.texture_progress = preload("res://assets/sprites/ui/bars/mp_fill.png")
-		vbox.add_child(mp_bar)
-
-	# Key stats — grouped by Offense / Defense
-	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
-	if inv:
-		vbox.add_child(HSeparator.new())
-		var entity: CombatEntity = CombatEntity.from_character(char_data, inv, {})
-		var equip_stats: Dictionary = inv.get_computed_stats().get("stats", {})
-
-		# === OFFENSE ===
-		_add_section_header(vbox, "Offense")
-		for stat_info in [
-			["Phys. Attack", Enums.Stat.PHYSICAL_ATTACK],
-			["Mag. Attack", Enums.Stat.MAGICAL_ATTACK],
-			["Speed", Enums.Stat.SPEED],
-		]:
-			_add_stat_row(vbox, char_data, equip_stats, stat_info[0], stat_info[1])
-
-		var crit_rate: float = Constants.BASE_CRITICAL_RATE * 100.0 + equip_stats.get(Enums.Stat.CRITICAL_RATE, 0.0)
-		var crit_dmg: float = Constants.BASE_CRITICAL_DAMAGE * 100.0 + equip_stats.get(Enums.Stat.CRITICAL_DAMAGE, 0.0)
-		_add_pct_row(vbox, "Crit Rate", crit_rate, equip_stats.get(Enums.Stat.CRITICAL_RATE, 0.0) > 0)
-		_add_pct_row(vbox, "Crit Damage", crit_dmg, equip_stats.get(Enums.Stat.CRITICAL_DAMAGE, 0.0) > 0)
-
-		vbox.add_child(HSeparator.new())
-
-		# === DEFENSE ===
-		_add_section_header(vbox, "Defense")
-		_add_stat_row(vbox, char_data, equip_stats, "Phys. Defense", Enums.Stat.PHYSICAL_DEFENSE)
-		_add_stat_row(vbox, char_data, equip_stats, "Mag. Defense", Enums.Stat.MAGICAL_DEFENSE)
-
-		# Armor pools (refilled each turn)
-		var armor_row := HBoxContainer.new()
-		var armor_lbl := Label.new()
-		armor_lbl.text = "Phys. Armor"
-		armor_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		armor_lbl.add_theme_font_size_override("font_size", 13)
-		armor_lbl.add_theme_color_override("font_color", Color(0.7, 0.65, 0.58))
-		armor_row.add_child(armor_lbl)
-		var armor_val := Label.new()
-		armor_val.text = "%d / turn" % entity.base_armor
-		armor_val.add_theme_font_size_override("font_size", 13)
-		armor_val.add_theme_color_override("font_color", Color(0.85, 0.65, 0.4) if entity.base_armor > 0 else Color(0.5, 0.5, 0.5))
-		armor_row.add_child(armor_val)
-		vbox.add_child(armor_row)
-
-		var spirit_row := HBoxContainer.new()
-		var spirit_lbl := Label.new()
-		spirit_lbl.text = "Spirit Shield"
-		spirit_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		spirit_lbl.add_theme_font_size_override("font_size", 13)
-		spirit_lbl.add_theme_color_override("font_color", Color(0.7, 0.65, 0.58))
-		spirit_row.add_child(spirit_lbl)
-		var spirit_val := Label.new()
-		spirit_val.text = "%d / turn" % entity.base_spirit_shield
-		spirit_val.add_theme_font_size_override("font_size", 13)
-		spirit_val.add_theme_color_override("font_color", Color(0.55, 0.65, 0.95) if entity.base_spirit_shield > 0 else Color(0.5, 0.5, 0.5))
-		spirit_row.add_child(spirit_val)
-		vbox.add_child(spirit_row)
-
-	# Equipment slots
-	var sep2 := HSeparator.new()
-	vbox.add_child(sep2)
-	var equip_title := Label.new()
-	equip_title.text = "Equipment"
-	equip_title.add_theme_font_size_override("font_size", 15)
-	equip_title.add_theme_color_override("font_color", Color(0.9, 0.85, 0.7))
-	vbox.add_child(equip_title)
-	if inv:
-		_equipment_panel = load("res://scenes/inventory/ui/equipment_slots_panel.tscn").instantiate()
-		vbox.add_child(_equipment_panel)
-		_equipment_panel.setup(inv)
-
-
-func _add_section_header(parent: VBoxContainer, text: String) -> void:
-	var lbl := Label.new()
-	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", 14)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.85))
-	parent.add_child(lbl)
-
-
-func _add_stat_row(parent: VBoxContainer, char_data: CharacterData, equip_stats: Dictionary, label_text: String, stat_id: int) -> void:
-	var base_val: int = char_data.get_base_stat(stat_id)
-	var equip_bonus: int = int(equip_stats.get(stat_id, 0.0))
-	var total: int = base_val + equip_bonus
-	var row := HBoxContainer.new()
-	var lbl_name := Label.new()
-	lbl_name.text = label_text
-	lbl_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl_name.add_theme_font_size_override("font_size", 13)
-	lbl_name.add_theme_color_override("font_color", Color(0.7, 0.65, 0.58))
-	row.add_child(lbl_name)
-	var lbl_val := Label.new()
-	lbl_val.text = str(total)
-	lbl_val.add_theme_font_size_override("font_size", 13)
-	lbl_val.add_theme_color_override("font_color", Color(0.9, 0.85, 0.75) if equip_bonus == 0 else Color(0.4, 1.0, 0.4))
-	row.add_child(lbl_val)
-	parent.add_child(row)
-
-
-func _add_pct_row(parent: VBoxContainer, label_text: String, value: float, has_bonus: bool) -> void:
-	var row := HBoxContainer.new()
-	var lbl_name := Label.new()
-	lbl_name.text = label_text
-	lbl_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl_name.add_theme_font_size_override("font_size", 13)
-	lbl_name.add_theme_color_override("font_color", Color(0.7, 0.65, 0.58))
-	row.add_child(lbl_name)
-	var lbl_val := Label.new()
-	lbl_val.text = "%.0f%%" % value
-	lbl_val.add_theme_font_size_override("font_size", 13)
-	lbl_val.add_theme_color_override("font_color", Color(0.9, 0.85, 0.75) if not has_bonus else Color(0.9, 0.75, 0.3))
-	row.add_child(lbl_val)
-	parent.add_child(row)
-
-
-# ---------------------------------------------------------------------------
-# Element Bar
-# ---------------------------------------------------------------------------
 
 func _update_element_bar(inv: GridInventory) -> void:
 	for child in _element_bar.get_children():
 		child.queue_free()
-	_element_bar.add_theme_constant_override("separation", 6)
 	var element_points: Dictionary = inv.get_element_points() if inv else {}
-
-	# Show all 7 elements in Enums.Element order
+	# All 7 elements, in Enums.Element order
 	for element_id in range(7):
 		var points: int = element_points.get(element_id, 0)
-		var has_points: bool = points > 0
-		var elem_name: String = Constants.ELEMENT_NAMES.get(element_id, "?")
-		var icon_tex: Texture2D
-		if has_points:
-			icon_tex = Constants.ELEMENT_ICONS.get(element_id, null)
-		else:
-			icon_tex = Constants.ELEMENT_ICONS_FADED.get(element_id, null)
-
-		var slot := Control.new()
-		slot.custom_minimum_size = Vector2(36, 36)
-		slot.tooltip_text = "%s: %d" % [elem_name, points]
-
-		if icon_tex:
-			var icon := TextureRect.new()
-			icon.texture = icon_tex
-			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-			slot.add_child(icon)
-
-		# Number overlay — centered
-		var num := Label.new()
-		num.text = str(points)
-		num.add_theme_font_size_override("font_size", 14)
-		num.add_theme_color_override("font_color", Color.WHITE)
-		num.add_theme_color_override("font_outline_color", Color.BLACK)
-		num.add_theme_constant_override("outline_size", 4)
-		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		num.set_anchors_preset(Control.PRESET_FULL_RECT)
-		if not has_points:
-			num.modulate = Color(1, 1, 1, 0.5)
-		slot.add_child(num)
-
-		_element_bar.add_child(slot)
+		var entry: HBoxContainer = UiKit.hbox(6)
+		entry.tooltip_text = "%s: %d" % [Constants.ELEMENT_NAMES.get(element_id, "?"), points]
+		var icon := TextureRect.new()
+		icon.texture = Constants.ELEMENT_ICONS.get(element_id)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(28, 28)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		entry.add_child(icon)
+		entry.add_child(UiKit.label(str(points), 17, &"BoldLabel"))
+		entry.modulate.a = 1.0 if points > 0 else 0.45
+		_element_bar.add_child(entry)
 
 
 # ---------------------------------------------------------------------------
@@ -483,10 +283,11 @@ func _on_stash_changed() -> void:
 
 
 func _on_inventory_changed(_char_id: String) -> void:
-	if _equipment_panel and is_instance_valid(_equipment_panel):
-		_equipment_panel.refresh()
 	_grid_panel.refresh()
-	_update_element_bar(GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null)
+	var inv: GridInventory = GameManager.party.grid_inventories.get(_current_character_id) if GameManager.party else null
+	if inv:
+		_update_element_bar(inv)
+		_update_heading(inv)
 
 
 # ---------------------------------------------------------------------------
@@ -624,9 +425,7 @@ func _perform_stash_upgrade(target_item: ItemData, target_index: int) -> void:
 	if not GameManager.party.add_to_stash(upgraded_item):
 		GameManager.party.force_add_to_stash(upgraded_item)
 	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, target_item.rarity, target_item.item_type)
-	_end_drag()
-	_stash_panel.refresh(GameManager.party.stash)
-	EventBus.stash_changed.emit()
+	_finish_drag_to_stash()
 
 
 func _return_to_stash() -> void:
@@ -635,8 +434,16 @@ func _return_to_stash() -> void:
 	if not GameManager.party.add_to_stash(_drag.item):
 		EventBus.show_message.emit("Stash is full!")
 		return
+	_finish_drag_to_stash()
+
+
+## The dragged item is now in the stash: it may have left the backpack.
+func _finish_drag_to_stash() -> void:
+	var from_backpack: bool = _drag.source == InventoryDragState.Source.GRID
 	_end_drag()
 	_stash_panel.refresh(GameManager.party.stash)
+	if from_backpack:
+		EventBus.inventory_changed.emit(_current_character_id)
 	EventBus.stash_changed.emit()
 
 

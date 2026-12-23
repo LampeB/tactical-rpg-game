@@ -49,7 +49,7 @@ On `pop_scene`, the stashed scene is **restored instantly** (no `_ready()`, no r
 5. Fade in
 
 Stashing keeps the mission board alive while its mission dungeon is on top;
-its `receive_data()` refreshes the `[Done]` marks when the dungeon pops.
+its `receive_data()` refreshes the "Done" marks when the dungeon pops.
 
 Returning to the dungeon from the Esc menu's Settings or Save screens passes
 an empty `receive_data`; `dungeon_world` keeps its run (GUT
@@ -86,7 +86,7 @@ ESC leaves the current screen (except during battles):
 
 - Inventory / Stats / Passive Tree → close (pop)
 - Dialogue → skip/close
-- Mission Board / Briefing → back to the hub
+- Mission Board → back to the hub
 - Hub → opens the game menu overlay (ESC toggles it)
 
 ### Unified 3-column layout
@@ -120,7 +120,7 @@ UIThemes.set_uniform_margins(container, margin)
 UIThemes.set_separation(container, separation)
 ```
 
-Always use `Constants.COLOR_*` and `Constants.FONT_SIZE_*` instead of hardcoded values.
+Always use `DesignTokens` ([ui-style.md](ui-style.md)) and `Constants.FONT_SIZE_*` instead of hardcoded values.
 
 ### Font scale system
 
@@ -139,10 +139,16 @@ Rules for new code:
 - `.tscn` labels: font size overrides are auto-scaled by the `node_added` hook
 - Labels styled with `style_label`/`style_button` are already handled
 
-## UIColors (autoload)
+## Style
 
-Centralized scene background colors: `BG_MAIN_MENU`, `BG_CHARACTER_HUB`,
-`BG_DIALOGUE`, `BG_BATTLE`, `BG_PARTY_MGMT`, …, `GRID_CELL_BG`, `GRID_CELL_BORDER`.
+Colours, fonts, frames, the shared window (`ScreenFrame`) and the `UiKit`
+builders are described in [ui-style.md](ui-style.md). The `UIColors` autoload
+only keeps the two background colours of full screens: `BG_SCREEN` and
+`BG_DIALOGUE`.
+
+`SceneManager.world_backdrop` is a blurred picture of the 3D scene the current
+screen was opened from. `push_scene` takes it before the fade when a 3D camera
+is active; `clear_stack` drops it. `ScreenFrame` shows it behind its window.
 
 ## Scene hierarchy
 
@@ -152,10 +158,9 @@ Centralized scene background colors: `BG_MAIN_MENU`, `BG_CHARACTER_HUB`,
 | Hub | replace from main menu (New Game / Continue / Load) | — |
 | Mission Board | push from hub (notice board station) | — |
 | Guild Board | push from hub (guild board station) | — |
-| Dungeon world | push from the travel map (after accepting on the guild board), or replaces the mission briefing | `{dungeon_id, quest_id}`, plus `mission_id` from a briefing |
+| Dungeon world | push from the travel map (after accepting on the guild board), or from the mission board | `{dungeon_id, quest_id}`, plus `mission_id` from the mission board |
 | Travel Map | push from hub (signpost station) | — |
 | Journal | no in-game entry (the quest log is the Quests tab of the Esc menu) | — |
-| Mission Briefing | push from mission board | `{mission}` |
 | Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |
 | Loot | push from battle or from the dungeon world after a victory | `{loot_items, grid_template}` |
 | Character Stats / Party | push from hub (campfire station) | — |
@@ -167,15 +172,21 @@ Centralized scene background colors: `BG_MAIN_MENU`, `BG_CHARACTER_HUB`,
 
 ## Game menu overlay (ESC)
 
-`scenes/menus/game_menu.tscn` + `game_menu.gd` — a sidebar overlay with tabs
-for Inventory, Skills, Passives, Stats, Map, Quests, Glossary, Options. It is a
-persistent CanvasLayer (layer 100), not pushed on the SceneManager stack.
+`scenes/menus/game_menu.tscn` + `game_menu.gd` — an overlay in a `ScreenFrame`,
+with tabs in the title bar for Inventory, Skills, Passives, Quests, Glossary,
+Options. It is a persistent CanvasLayer (layer 100), not pushed on the
+SceneManager stack. Passives closes it and pushes the passive tree.
+
+The hero cards stay on the left in the hero tabs, with a summary under them
+(`scenes/inventory/ui/hero_summary.tscn`: main stats, worn equipment). The full
+stats have no tab button: "All stats" or the C key opens them as a page of the
+inventory, with "Back to the inventory".
 
 ### Lifecycle
 
 - Instantiated **once** in `hub.gd:_ready()` and kept alive until the hub is freed
 - `toggle()` — opens if closed, closes if open
-- `_open()` — shows the background and UI, frees the cursor (`MOUSE_MODE_VISIBLE`, whatever key opened it: Esc or a tab shortcut), `get_tree().paused = true`, opens the Inventory tab on first open
+- `_open()` — shows the window, refreshes the heroes (HP, squad) and the current view, frees the cursor (`MOUSE_MODE_VISIBLE`, whatever key opened it: Esc or a tab shortcut), `get_tree().paused = true`, opens the Inventory tab on first open
 - `_close()` — hides, unpauses, emits `closed`; does **not** `queue_free`
 - `process_mode = PROCESS_MODE_ALWAYS` so the menu and its toast timer run while paused
 
@@ -191,7 +202,7 @@ persistent CanvasLayer (layer 100), not pushed on the SceneManager stack.
 
 ### Toast notifications
 
-`show_toast(message: String)` shows a semi-transparent bar at the bottom for
+`show_toast(message: String)` shows a box at the bottom for
 `TOAST_DURATION_SEC` (3 s). Connected at hub startup with
 `EventBus.show_message.connect(_game_menu.show_toast)`. Six systems emit
 `show_message`: character_stats, loot, shop_ui, dialogue_ui, inventory_panel, crafting_ui.
@@ -237,3 +248,7 @@ the trigger point.
 - [NPC & Dialogue System](npc-and-dialogue-system.md) — `replace_scene` (dialogue → shop)
 - [Hub & Missions](hub-and-missions.md) — stashing model used for combat completion tracking
 - [Constants & Enums Reference](constants-and-enums.md) — color and font size constants
+
+## Changelog
+
+- **2026-12-23** — Dark oak style, `ScreenFrame`, `world_backdrop`; the Esc menu has top tabs and shows the stats inside the inventory; the mission briefing screen is gone ([decision](decisions/2026-12-23-dark-oak-ui.md)).

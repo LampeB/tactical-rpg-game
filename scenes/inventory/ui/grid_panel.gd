@@ -9,8 +9,14 @@ signal cell_hovered(grid_pos: Vector2i)
 signal cell_exited()
 
 const CELL_SIZE_MIN: int = Constants.GRID_CELL_SIZE
-const CELL_SIZE_MAX: int = 45
 const GridCellScene: PackedScene = preload("res://scenes/inventory/ui/grid_cell.tscn")
+
+## Largest cell, in px; the grid shrinks to its container below that.
+@export var max_cell_size: int = 45
+
+## Control whose size bounds the grid; the closest sized parent when null.
+## Needed inside a container: that one grows with the grid, so it never limits it.
+var space_source: Control = null
 
 var cell_size: int = CELL_SIZE_MIN
 var last_failure_reason: String = ""
@@ -164,11 +170,11 @@ func show_placement_preview(item_data: ItemData, grid_pos: Vector2i, rotation: i
 				_preview_modified_cells.append(rc)
 			if reached_weapon_map.has(rc):
 				if reached_weapon_map[rc]:
-					_add_star_at_cell(rc, Color(0.69, 0.53, 0.27))
+					_add_star_at_cell(rc, DesignTokens.BRASS_BRIGHT)
 				else:
-					_add_star_at_cell(rc, Color(0.47, 0.44, 0.39, 0.6))
+					_add_star_at_cell(rc, DesignTokens.TEXT_DIM)
 			else:
-				_add_star_at_cell(rc, Color(0.18, 0.16, 0.12, 0.25))
+				_add_star_at_cell(rc, Color(DesignTokens.TEXT_DIM, 0.4))
 
 	# Dragging a WEAPON (ACTIVE_TOOL only): glow on modifier ITEMS that would affect it
 	if not affecting_modifiers.is_empty() and (can_place or is_swap) and item_data.item_type == Enums.ItemType.ACTIVE_TOOL:
@@ -264,11 +270,11 @@ func show_hover_feedback(placed: GridInventory.PlacedItem) -> void:
 			_hover_reach_cells.append(rc)
 			if reached_weapon_cells.has(rc):
 				if reached_weapon_cells[rc]:
-					_add_star_at_cell(rc, Color(0.69, 0.53, 0.27))
+					_add_star_at_cell(rc, DesignTokens.BRASS_BRIGHT)
 				else:
-					_add_star_at_cell(rc, Color(0.47, 0.44, 0.39, 0.6))
+					_add_star_at_cell(rc, DesignTokens.TEXT_DIM)
 			else:
-				_add_star_at_cell(rc, Color(0.18, 0.16, 0.12, 0.25))
+				_add_star_at_cell(rc, Color(DesignTokens.TEXT_DIM, 0.4))
 
 
 func clear_hover_feedback() -> void:
@@ -459,7 +465,7 @@ func _build_cells() -> void:
 
 	# Always start at max — layout hasn't settled yet when _build_cells runs.
 	# _deferred_resize will shrink if the container is genuinely smaller.
-	cell_size = CELL_SIZE_MAX
+	cell_size = max_cell_size
 
 	# Create cell nodes
 	for pos in positions:
@@ -488,10 +494,12 @@ func _recompute_cell_size() -> void:
 	var fit_w: int = int(available.x) / _grid_width_cells
 	@warning_ignore("integer_division")
 	var fit_h: int = int(available.y) / _grid_height_cells
-	cell_size = clampi(mini(fit_w, fit_h), CELL_SIZE_MIN, CELL_SIZE_MAX)
+	cell_size = clampi(mini(fit_w, fit_h), CELL_SIZE_MIN, max_cell_size)
 
 
 func _get_available_space() -> Vector2:
+	if space_source and space_source.size.x > 0.0:
+		return space_source.size
 	var node: Control = get_parent() as Control
 	while node:
 		if node.size.x > 0.0 and node.size.y > 0.0:
@@ -530,20 +538,6 @@ func _update_item_visuals() -> void:
 		_create_item_visual(placed)
 
 
-func _item_rarity_colors(rarity: Enums.Rarity) -> Array:
-	match rarity:
-		Enums.Rarity.COMMON:    return [Color(0.40, 0.64, 0.43, 1.0), Color(0.24, 0.40, 0.26, 1.0)]
-		Enums.Rarity.UNCOMMON:  return [Color(0.35, 0.60, 0.75, 1.0), Color(0.20, 0.38, 0.52, 1.0)]
-		Enums.Rarity.RARE:      return [Color(0.48, 0.36, 0.70, 1.0), Color(0.26, 0.18, 0.48, 1.0)]
-		Enums.Rarity.ELITE:     return [Color(0.85, 0.50, 0.28, 1.0), Color(0.52, 0.28, 0.12, 1.0)]
-		Enums.Rarity.SUPERIOR:  return [Color(0.92, 0.72, 0.20, 1.0), Color(0.58, 0.42, 0.10, 1.0)]
-		Enums.Rarity.EPIC:      return [Color(0.78, 0.22, 0.30, 1.0), Color(0.48, 0.12, 0.18, 1.0)]
-		Enums.Rarity.LEGENDARY: return [Color(0.68, 0.24, 0.20, 1.0), Color(0.40, 0.12, 0.12, 1.0)]
-		Enums.Rarity.ASCENDED:  return [Color(0.52, 0.18, 0.75, 1.0), Color(0.30, 0.08, 0.48, 1.0)]
-		Enums.Rarity.UNIQUE:    return [Color(0.78, 0.754, 0.0, 1.0), Color(0.42, 0.48, 0.18, 1.0)]
-	return [Color(0.40, 0.64, 0.43, 1.0), Color(0.24, 0.40, 0.26, 1.0)]
-
-
 func _create_item_visual(placed: GridInventory.PlacedItem) -> void:
 	var cells: Array[Vector2i] = placed.get_occupied_cells()
 	if cells.is_empty():
@@ -567,15 +561,15 @@ func _create_item_visual(placed: GridInventory.PlacedItem) -> void:
 	container.size = Vector2(bbox_w, bbox_h)
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var rarity_colors: Array = _item_rarity_colors(placed.item_data.rarity)
-	var fill_color: Color = rarity_colors[0]
-	var border_color: Color = rarity_colors[1]
+	var rarity_color: Color = DesignTokens.on_dark(Constants.get_rarity_color(placed.item_data.rarity))
+	var fill_color: Color = DesignTokens.item_fill(rarity_color)
+	var border_color: Color = rarity_color
 
 	var cell_set: Dictionary = {}
 	for cell in cells:
 		cell_set[cell] = true
 
-	var bw: float = 1.5
+	var bw: float = 2.0
 	for cell in cells:
 		var cx: float = float((cell.x - min_pos.x) * cell_size)
 		var cy: float = float((cell.y - min_pos.y) * cell_size)
@@ -626,17 +620,6 @@ func _create_item_visual(placed: GridInventory.PlacedItem) -> void:
 	tex_rect.rotation = placed.rotation * PI / 2.0
 	tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	container.add_child(tex_rect)
-
-	# Name label on top of icon
-	var name_label := Label.new()
-	name_label.text = placed.item_data.display_name.to_upper()
-	name_label.add_theme_font_size_override("font_size", 8)
-	name_label.add_theme_color_override("font_color", Color(0.18, 0.14, 0.10, 0.85))
-	name_label.position = Vector2(3.0, 2.0)
-	name_label.size = Vector2(float(bbox_w) - 4.0, 12.0)
-	name_label.clip_text = true
-	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	container.add_child(name_label)
 
 	_items_layer.add_child(container)
 	_item_visuals[placed] = container

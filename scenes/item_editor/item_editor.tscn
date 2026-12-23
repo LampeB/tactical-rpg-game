@@ -18,7 +18,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.12, 0.14, 0.18, 1)
+color = Color(0.09, 0.067, 0.051, 1)
 
 [node name="VBox" type="VBoxContainer" parent="." unique_id=845076104]
 layout_mode = 1

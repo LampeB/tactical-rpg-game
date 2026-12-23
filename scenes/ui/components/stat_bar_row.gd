@@ -57,7 +57,7 @@ func _build() -> void:
 	_label_lbl = Label.new()
 	_label_lbl.custom_minimum_size = Vector2(60, 0)
 	_label_lbl.add_theme_font_size_override("font_size", 10)
-	_label_lbl.add_theme_color_override("font_color", DesignTokens.INK_3)
+	_label_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 	_label_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_label_lbl)
 
@@ -70,13 +70,13 @@ func _build() -> void:
 
 	var gauge_bg := ColorRect.new()
 	gauge_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	gauge_bg.color = DesignTokens.PAPER_3
+	gauge_bg.color = DesignTokens.INSET
 	gauge_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_gauge.add_child(gauge_bg)
 
 	_gauge_fill = ColorRect.new()
 	_gauge_fill.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	_gauge_fill.color = DesignTokens.INK_2
+	_gauge_fill.color = DesignTokens.TEXT_2
 	_gauge_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_gauge.add_child(_gauge_fill)
 
@@ -91,7 +91,7 @@ func _build() -> void:
 	_v0_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_v0_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_v0_lbl.add_theme_font_size_override("font_size", 12)
-	_v0_lbl.add_theme_color_override("font_color", DesignTokens.INK_2)
+	_v0_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_2)
 	add_child(_v0_lbl)
 
 	_arrow_lbl = Label.new()
@@ -131,9 +131,9 @@ func _update() -> void:
 	if delta == 0:
 		_gauge_delta.visible = false
 		_arrow_lbl.text = "·"
-		_arrow_lbl.add_theme_color_override("font_color", DesignTokens.INK_3)
+		_arrow_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 		_v1_lbl.text = "—"
-		_v1_lbl.add_theme_color_override("font_color", DesignTokens.INK_3)
+		_v1_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 	elif delta > 0:
 		_gauge_delta.visible = true
 		_gauge_delta.color = DesignTokens.MOSS

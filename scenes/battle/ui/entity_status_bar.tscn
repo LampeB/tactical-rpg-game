@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://bar_mp_empt01" path="res://assets/sprites/ui/bars/mp_empty.png" id="8_mp_empty"]
 [ext_resource type="Texture2D" uid="uid://bar_mp_fram01" path="res://assets/sprites/ui/bars/mp_frame.png" id="9_mp_frame"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_portrait"]
+
 [node name="EntityStatusBar" type="PanelContainer"]
 custom_minimum_size = Vector2(220, 0)
 script = ExtResource("1_script")
@@ -28,6 +30,7 @@ theme_override_constants/separation = 12
 [node name="PortraitContainer" type="PanelContainer" parent="MarginContainer/HBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(64, 64)
+theme_override_styles/panel = SubResource("StyleBoxEmpty_portrait")
 
 [node name="Portrait" type="TextureRect" parent="MarginContainer/HBox/PortraitContainer"]
 layout_mode = 2

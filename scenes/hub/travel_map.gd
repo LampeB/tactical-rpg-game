@@ -84,7 +84,7 @@ func _input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.08, 0.10, 0.18, 1.0)
+	bg.color = DesignTokens.SCREEN_BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
@@ -122,7 +122,7 @@ func _build_ui() -> void:
 	_map_canvas.clip_contents = true
 
 	var map_bg := ColorRect.new()
-	map_bg.color = Color(0.11, 0.14, 0.22, 1.0)
+	map_bg.color = DesignTokens.INSET
 	map_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	map_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_map_canvas.add_child(map_bg)
@@ -141,7 +141,7 @@ func _build_ui() -> void:
 	add_child(_modal_overlay)
 
 	var overlay_bg := ColorRect.new()
-	overlay_bg.color = Color(0, 0, 0, 0.45)
+	overlay_bg.color = DesignTokens.MODAL_DIM
 	overlay_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_modal_overlay.add_child(overlay_bg)
@@ -156,8 +156,8 @@ func _build_ui() -> void:
 	_confirm_panel.custom_minimum_size = Vector2(380, 0)
 
 	var confirm_style := StyleBoxFlat.new()
-	confirm_style.bg_color = Color(0.14, 0.12, 0.24, 1.0)
-	confirm_style.border_color = Color(0.4, 0.6, 1.0)
+	confirm_style.bg_color = DesignTokens.SURFACE
+	confirm_style.border_color = DesignTokens.EDGE
 	confirm_style.border_width_left = 2
 	confirm_style.border_width_right = 2
 	confirm_style.border_width_top = 2
@@ -264,8 +264,8 @@ func _create_pins() -> void:
 		pin_style.corner_radius_top_right = 4
 		pin_style.corner_radius_bottom_left = 4
 		pin_style.corner_radius_bottom_right = 4
-		pin_style.bg_color = Color(0.2, 0.16, 0.35)
-		pin_style.border_color = Color(0.55, 0.75, 1.0)
+		pin_style.bg_color = DesignTokens.SURFACE
+		pin_style.border_color = DesignTokens.BRASS
 		pin_style.border_width_left = 2
 		pin_style.border_width_right = 2
 		pin_style.border_width_top = 2

@@ -12,7 +12,7 @@ var _sliders: Dictionary = {}       ## key -> HSlider
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_SETTINGS
+	_bg.color = UIColors.BG_SCREEN
 	_close_button.pressed.connect(func() -> void: SceneManager.pop_scene())
 	_reset_all_button.pressed.connect(_on_reset_all)
 	_build_ui()

@@ -7,7 +7,7 @@
 Turn-based combat using an **Active Time Battle (ATB)** system where turn
 order is driven by each entity's speed stat. Fights start in dungeon
 rooms: quest and task dungeons (Guild Board → Travel Map → dungeon world) and
-mission dungeons (Mission Board → briefing → dungeon world, see
+mission dungeons (Mission Board → dungeon world, see
 [hub-and-missions.md](hub-and-missions.md#mission-loop)).
 
 **Key files:**

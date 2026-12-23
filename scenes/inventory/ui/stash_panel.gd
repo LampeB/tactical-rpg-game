@@ -33,7 +33,7 @@ var _filter_active: Dictionary = {
 }
 
 @onready var _count_label: Label = $VBox/StashLabel
-@onready var _item_list: GridContainer = $VBox/ScrollContainer/ItemList
+@onready var _item_list: HFlowContainer = $VBox/ScrollContainer/ItemList
 @onready var _tools_btn: Button = $VBox/FilterGrid/ToolsBtn
 @onready var _gear_btn: Button = $VBox/FilterGrid/GearBtn
 @onready var _mods_btn: Button = $VBox/FilterGrid/ModsBtn
@@ -46,14 +46,6 @@ var _filter_active: Dictionary = {
 
 
 func _ready() -> void:
-	# Swap normal/pressed styleboxes on filter buttons (selected = visually pressed)
-	_invert_button_styles(_tools_btn)
-	_invert_button_styles(_gear_btn)
-	_invert_button_styles(_mods_btn)
-	_invert_button_styles(_cons_btn)
-	_invert_button_styles(_mat_btn)
-	_invert_button_styles(_all_btn)
-
 	# Connect filter button signals (left-click solos via pressed, right-click toggles via gui_input)
 	_tools_btn.pressed.connect(_on_filter_solo.bind(Enums.ItemType.ACTIVE_TOOL))
 	_gear_btn.pressed.connect(_on_filter_solo.bind(Enums.ItemType.PASSIVE_GEAR))
@@ -66,7 +58,8 @@ func _ready() -> void:
 	_cons_btn.gui_input.connect(_on_filter_input.bind(Enums.ItemType.CONSUMABLE, _cons_btn))
 	_mat_btn.gui_input.connect(_on_filter_input.bind(Enums.ItemType.MATERIAL, _mat_btn))
 	_all_btn.pressed.connect(_on_all_pressed)
-
+	_sync_filter_buttons()
+	UIThemes.set_font_size(_count_label, 22)
 
 	# Connect sort button signals
 	_name_sort_btn.pressed.connect(_on_sort_pressed.bind(SortKey.NAME))
@@ -134,6 +127,8 @@ func clear_displaced_highlights() -> void:
 
 
 func highlight_drop_target(highlighted: bool) -> void:
+	if highlighted == _drop_highlighted:
+		return
 	_drop_highlighted = highlighted
 	if highlighted:
 		var base: StyleBox = get_theme_stylebox("panel")
@@ -142,8 +137,10 @@ func highlight_drop_target(highlighted: bool) -> void:
 			style = (base as StyleBoxFlat).duplicate() as StyleBoxFlat
 		else:
 			style = StyleBoxFlat.new()
-			style.bg_color = Color(0.91, 0.866, 0.79, 1.0)
-		style.border_color = Color(0.40, 0.72, 0.40, 1.0)
+			style.bg_color = DesignTokens.SURFACE
+			for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				style.set_content_margin(side, base.get_margin(side))
+		style.border_color = DesignTokens.MOSS
 		style.set_border_width_all(2)
 		add_theme_stylebox_override("panel", style)
 	else:
@@ -305,27 +302,18 @@ func _on_all_pressed() -> void:
 
 
 func _sync_filter_buttons() -> void:
-	_tools_btn.set_pressed_no_signal(_filter_active[Enums.ItemType.ACTIVE_TOOL])
-	_gear_btn.set_pressed_no_signal(_filter_active[Enums.ItemType.PASSIVE_GEAR])
-	_mods_btn.set_pressed_no_signal(_filter_active[Enums.ItemType.MODIFIER])
-	_cons_btn.set_pressed_no_signal(_filter_active[Enums.ItemType.CONSUMABLE])
-	_mat_btn.set_pressed_no_signal(_filter_active[Enums.ItemType.MATERIAL])
-	var all_active: bool = true
-	for type in _filter_active:
-		if not _filter_active[type]:
-			all_active = false
-			break
+	## With every type shown, only "all" is lit; otherwise the shown types are.
+	var all_active: bool = not _filter_active.values().has(false)
 	_all_btn.set_pressed_no_signal(all_active)
-
-
-func _invert_button_styles(btn: Button) -> void:
-	## Swaps the normal and pressed styleboxes from the global theme.
-	var normal: StyleBox = btn.get_theme_stylebox("normal", "Button")
-	var pressed: StyleBox = btn.get_theme_stylebox("pressed", "Button")
-	if normal and pressed:
-		btn.add_theme_stylebox_override("normal", pressed)
-		btn.add_theme_stylebox_override("pressed", normal)
-		btn.add_theme_stylebox_override("hover", pressed)
+	var buttons: Dictionary = {
+		Enums.ItemType.ACTIVE_TOOL: _tools_btn,
+		Enums.ItemType.PASSIVE_GEAR: _gear_btn,
+		Enums.ItemType.MODIFIER: _mods_btn,
+		Enums.ItemType.CONSUMABLE: _cons_btn,
+		Enums.ItemType.MATERIAL: _mat_btn,
+	}
+	for type in buttons:
+		buttons[type].set_pressed_no_signal(_filter_active[type] and not all_active)
 
 
 # ════════════════════════════════════════════════════════════════════════════

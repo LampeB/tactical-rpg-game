@@ -1,14 +1,17 @@
 extends PanelContainer
 ## Tooltip popup showing item details on hover.
 
-const FONT_SIZE := 12  ## Font size used for all dynamically-created labels in the tooltip
-const _DEFAULT_BG := Color(0.84, 0.796, 0.72, 1.0)
-const _DEFAULT_BORDER := Color(0.682, 0.624, 0.557, 1.0)
+const FONT_SIZE := 15  ## Font size used for all dynamically-created labels in the tooltip
+const _DEFAULT_BG := DesignTokens.SURFACE
+const _DEFAULT_BORDER := DesignTokens.LINE
 
-var _panel_style: StyleBoxFlat = null
-
-## When true, the tooltip stays in its layout position instead of floating.
-var embedded: bool = false
+## When true, the tooltip stays in its layout position instead of floating,
+## and wears the frame of the other panels.
+var embedded: bool = false:
+	set(value):
+		embedded = value
+		if value:
+			remove_theme_stylebox_override("panel")
 
 ## When true, hide_tooltip() is ignored — tooltip stays locked on current item.
 var locked: bool = false
@@ -19,10 +22,11 @@ var _current_placed = null
 ## Track which item the merge preview was built for (prevents per-frame rebuild).
 var _merge_shown_for: ItemData = null
 
-@onready var _name_label: Label = $Scroll/Margin/VBox/NameLabel
-@onready var _rarity_label: Label = $Scroll/Margin/VBox/RarityLabel
-@onready var _type_label: Label = $Scroll/Margin/VBox/TypeLabel
-@onready var _price_label: Label = $Scroll/Margin/VBox/PriceLabel
+@onready var _icon: TextureRect = $Scroll/Margin/VBox/Header/Icon
+@onready var _name_label: Label = $Scroll/Margin/VBox/Header/Titles/NameLabel
+@onready var _rarity_label: Label = $Scroll/Margin/VBox/Header/Titles/RarityLabel
+@onready var _type_label: Label = $Scroll/Margin/VBox/Header/Titles/TypeLabel
+@onready var _price_label: Label = $Scroll/Margin/VBox/Header/Titles/PriceLabel
 @onready var _stats_container: VBoxContainer = $Scroll/Margin/VBox/StatsContainer
 @onready var _comparison_container: VBoxContainer = $Scroll/Margin/VBox/ComparisonContainer
 @onready var _modifier_section: VBoxContainer = $Scroll/Margin/VBox/ModifierSection
@@ -39,23 +43,18 @@ func _ready() -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = _DEFAULT_BG
 	style.border_color = _DEFAULT_BORDER
-	style.border_width_left = 1
-	style.border_width_top = 1
-	style.border_width_right = 1
-	style.border_width_bottom = 1
+	style.set_border_width_all(1)
 	style.content_margin_left = 8.0
 	style.content_margin_top = 8.0
 	style.content_margin_right = 8.0
 	style.content_margin_bottom = 8.0
 	add_theme_stylebox_override("panel", style)
-	_panel_style = style
 
 
 func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid_inv: GridInventory = null, screen_pos: Vector2 = Vector2.ZERO, price: int = -1, price_label: String = "Value") -> void:
 	# When locked, don't replace the displayed item
 	if locked:
 		return
-	_reset_style()
 	# Skip rebuild if already showing the same item (prevents flicker)
 	if _current_item == item and _current_placed == placed and visible:
 		return
@@ -67,9 +66,14 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 	_merge_section.visible = false
 	_merge_shown_for = null
 
+	_show_header()
+	# A floating tooltip sits next to the item: only the fixed panel shows it.
+	_icon.texture = item.icon
+	_icon.visible = embedded and item.icon != null
+
 	# Name with rarity color
 	_name_label.text = item.display_name
-	var rarity_color: Color = _for_light_bg(Constants.get_rarity_color(item.rarity))
+	var rarity_color: Color = DesignTokens.on_dark(Constants.get_rarity_color(item.rarity))
 	_name_label.add_theme_color_override("font_color", rarity_color)
 
 	# Rarity
@@ -81,6 +85,7 @@ func show_for_item(item: ItemData, placed: GridInventory.PlacedItem = null, grid
 	if item.item_type == Enums.ItemType.ACTIVE_TOOL and item.hand_slots_required > 0:
 		type_text += "  ·  %s" % ("1 Hand" if item.hand_slots_required == 1 else "2 Hands")
 	_type_label.text = type_text
+	_type_label.remove_theme_color_override("font_color")  # set by a cell for sale
 
 	# Price (shown only when explicitly provided, e.g. in the shop)
 	if price > 0:
@@ -254,14 +259,11 @@ func show_merge_preview(current_item: ItemData, stash: Array, screen_pos: Vector
 	if not upgraded:
 		return
 
-	# Tint the tooltip frame with the upgraded rarity colour
-	_apply_rarity_style(upgraded.rarity)
-
 	# Header — upgraded item name in its rarity colour
 	var next_rarity_name: String = Constants.RARITY_NAMES.get(upgraded.rarity, "")
 	_merge_header.text = "Merges into: %s (%s)" % [upgraded.display_name, next_rarity_name]
 	_merge_header.add_theme_color_override("font_color",
-		_for_light_bg(Constants.get_rarity_color(upgraded.rarity)))
+		DesignTokens.on_dark(Constants.get_rarity_color(upgraded.rarity)))
 
 	# Stat deltas — format: "Stat Name: 15 (+5)"
 	_clear_container(_merge_stats)
@@ -288,12 +290,12 @@ func show_merge_preview(current_item: ItemData, stash: Array, screen_pos: Vector
 	var count: int = ItemUpgradeSystem.count_catalyst(stash, current_item.rarity, current_item.item_type)
 	if count < 0:
 		_catalyst_label.text = "No upgrade resource needed"
-		_catalyst_label.add_theme_color_override("font_color", _for_light_bg(Color(0.3, 0.75, 0.3)))
+		_catalyst_label.add_theme_color_override("font_color", DesignTokens.MOSS)
 	else:
 		var cat_name: String = ItemUpgradeSystem.get_catalyst_name(current_item.rarity, current_item.item_type)
 		_catalyst_label.text = "Requires: %s  (have: %d)" % [cat_name, count]
-		var cat_color: Color = Color(0.3, 0.75, 0.3) if count > 0 else Color(0.85, 0.2, 0.2)
-		_catalyst_label.add_theme_color_override("font_color", _for_light_bg(cat_color))
+		var cat_color: Color = DesignTokens.MOSS if count > 0 else DesignTokens.EMBER
+		_catalyst_label.add_theme_color_override("font_color", cat_color)
 
 	_merge_separator.visible = true
 	_merge_section.visible = true
@@ -315,15 +317,18 @@ func _add_merge_delta(stat_name: String, current_value: float, upgraded_value: f
 func show_for_cell_purchase(cost: int, can_afford: bool, screen_pos: Vector2) -> void:
 	if locked:
 		return
-	_reset_style()
+	_current_item = null
+	_current_placed = null
+	_show_header()
+	_icon.visible = false
 	_name_label.text = "Unlock Cell"
-	_name_label.add_theme_color_override("font_color", Color(0.9, 0.75, 0.1))
+	_name_label.add_theme_color_override("font_color", DesignTokens.BRASS)
 	_rarity_label.text = ""
 	_type_label.text = "Cost: %d gold" % cost
 	if can_afford:
-		_type_label.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6))
+		_type_label.add_theme_color_override("font_color", DesignTokens.MOSS)
 	else:
-		_type_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+		_type_label.add_theme_color_override("font_color", DesignTokens.EMBER)
 	_price_label.visible = false
 	_clear_container(_stats_container)
 	_clear_container(_comparison_container)
@@ -341,7 +346,6 @@ func show_for_cell_purchase(cost: int, can_afford: bool, screen_pos: Vector2) ->
 func hide_tooltip() -> void:
 	if locked:
 		return
-	_reset_style()
 	_current_item = null
 	_current_placed = null
 	_merge_shown_for = null
@@ -355,17 +359,17 @@ func hide_tooltip() -> void:
 
 ## Clear all content and show a placeholder. Used in embedded mode.
 func show_empty_state() -> void:
-	_reset_style()
-	_name_label.text = ""
-	_rarity_label.text = ""
-	_type_label.text = ""
-	_price_label.visible = false
+	# Forget the item, or hovering it again would skip the rebuild.
+	_current_item = null
+	_current_placed = null
+	$Scroll/Margin/VBox/Header.visible = false
+	$Scroll/Margin/VBox/HSeparator.visible = false
 	_clear_container(_stats_container)
 	_clear_container(_comparison_container)
 	_modifier_section.visible = false
 	_clear_container(_modifier_list)
 	_description_label.text = "Hover an item to see details"
-	_description_label.add_theme_color_override("font_color", Color(0.42, 0.37, 0.32, 1.0))
+	_description_label.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 	_description_label.visible = true
 	_merge_separator.visible = false
 	_merge_section.visible = false
@@ -373,27 +377,10 @@ func show_empty_state() -> void:
 	visible = true
 
 
-func _apply_rarity_style(rarity: Enums.Rarity) -> void:
-	if not _panel_style:
-		return
-	var rarity_color: Color = Constants.get_rarity_color(rarity)
-	_panel_style.border_color = rarity_color
-	_panel_style.border_width_left = 2
-	_panel_style.border_width_top = 2
-	_panel_style.border_width_right = 2
-	_panel_style.border_width_bottom = 2
-	_panel_style.bg_color = _DEFAULT_BG.lerp(rarity_color, 0.12)
-
-
-func _reset_style() -> void:
-	if not _panel_style:
-		return
-	_panel_style.bg_color = _DEFAULT_BG
-	_panel_style.border_color = _DEFAULT_BORDER
-	_panel_style.border_width_left = 1
-	_panel_style.border_width_top = 1
-	_panel_style.border_width_right = 1
-	_panel_style.border_width_bottom = 1
+## show_empty_state() hides the name and its line.
+func _show_header() -> void:
+	$Scroll/Margin/VBox/Header.visible = true
+	$Scroll/Margin/VBox/HSeparator.visible = true
 
 
 func _position_at(_screen_pos: Vector2) -> void:
@@ -420,7 +407,7 @@ func _add_header_label(text: String, color: Color) -> void:
 	var label: Label = Label.new()
 	label.text = text
 	UIThemes.set_font_size(label, FONT_SIZE)
-	label.add_theme_color_override("font_color", _for_light_bg(color))
+	label.add_theme_color_override("font_color", DesignTokens.on_dark(color))
 	_modifier_list.add_child(label)
 
 
@@ -428,25 +415,15 @@ func _add_modifier_label(text: String, color: Color) -> void:
 	var label: Label = Label.new()
 	label.text = text
 	UIThemes.set_font_size(label, FONT_SIZE)
-	label.add_theme_color_override("font_color", _for_light_bg(color))
+	label.add_theme_color_override("font_color", DesignTokens.on_dark(color))
 	_modifier_list.add_child(label)
 
 
 # ─── Comparison vs equipped ──────────────────────────────────────────────────
 
-const COLOR_UPGRADE := Color(0.08, 0.48, 0.08)
-const COLOR_DOWNGRADE := Color(0.65, 0.1, 0.1)
-const COLOR_COMPARISON_HEADER := Color(0.38, 0.33, 0.28)
-
-
-func _for_light_bg(color: Color) -> Color:
-	## Darkens colors designed for dark backgrounds so they read on cream.
-	var luminance: float = 0.299 * color.r + 0.587 * color.g + 0.114 * color.b
-	if luminance > 0.6:
-		return color.darkened(0.58)
-	elif luminance > 0.35:
-		return color.darkened(0.32)
-	return color
+const COLOR_UPGRADE := DesignTokens.MOSS
+const COLOR_DOWNGRADE := DesignTokens.EMBER
+const COLOR_COMPARISON_HEADER := DesignTokens.TEXT_DIM
 
 
 func _build_comparison(item: ItemData, placed: GridInventory.PlacedItem, grid_inv: GridInventory) -> void:
@@ -555,7 +532,7 @@ func _add_comparison_vs(hovered_item: ItemData, equipped_item: ItemData, hand: S
 	var header := Label.new()
 	header.text = header_text
 	UIThemes.set_font_size(header, FONT_SIZE)
-	header.add_theme_color_override("font_color", _for_light_bg(COLOR_COMPARISON_HEADER))
+	header.add_theme_color_override("font_color", DesignTokens.on_dark(COLOR_COMPARISON_HEADER))
 	_comparison_container.add_child(header)
 
 	# Delta labels

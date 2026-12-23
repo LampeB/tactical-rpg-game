@@ -15,14 +15,14 @@ but not jewelry) based on reach patterns.
 - `scripts/systems/inventory/grid_inventory.gd` — item placement state
 - `scripts/systems/inventory/tool_modifier_state.gd` — gem adjacency bonuses
 - Undo: handled inside each screen (`scenes/shop/shop_ui.gd`, `scenes/loot/loot.gd`, `scenes/crafting/crafting_ui.gd`), no shared undo system
-- `scenes/inventory/ui/grid_panel.gd` — grid UI rendering (dynamic cell sizing, 25–45 px, centred via `_grid_origin`)
+- `scenes/inventory/ui/grid_panel.gd` — grid UI rendering (dynamic cell sizing, from 25 px up to `max_cell_size`: 45 by default, 74 in the Esc menu, centred via `_grid_origin`)
 - `scenes/inventory/ui/grid_cell.gd` — individual cell with state-driven coloring
 - `scenes/inventory/ui/drag_preview.gd` — floating ghost preview during drag (syncs `cell_size` from the grid)
 
-The inventory element points bar shows all 7 elements with 36×36 icons (a
-faded variant at 0 points) and a centred outlined number. Icons:
-`assets/sprites/ui/icons/elements/`, dicts `ELEMENT_ICONS` and
-`ELEMENT_ICONS_FADED` in `constants.gd`.
+The inventory element points bar shows all 7 elements with 28×28 icons
+and the number beside each, dimmed at 0 points. Icons: `assets/sprites/ui/icons/elements/`,
+dict `ELEMENT_ICONS` in `constants.gd`. Items on the grid show only their icon;
+the name is in the details panel on hover.
 
 ## GridTemplate (grid shape)
 

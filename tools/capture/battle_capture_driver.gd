@@ -139,7 +139,7 @@ func _mark_tutorials_seen() -> void:
 
 
 func _preload_background() -> void:
-	## Same background setup as mission_briefing.gd
+	## Same arena as in the dungeons
 	VoxelGenHall.preload_as_battle_background()
 
 

@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-22.
+Last updated: 2026-12-23.
 
 This file says what is actually delivered, what is being worked on and what is
 open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
@@ -78,12 +78,12 @@ started on 2026-12-21 with the mission loop.
   the mission board, guild board, travel map, merchant, weaver, doctor,
   blacksmith and party camp, a keeper behind each service stall
   ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).
-- Mission loop: the mission board (3 placeholder missions, a hub station) → briefing → the mission's own procedural
+- Mission loop: the mission board (3 placeholder missions, a hub station) → the mission's own procedural
   dungeon → its boss → exit → gold paid once
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
   rooms, in-room combat, minimap, quest tracker. Explored in third person
-  (camera behind the party, 2026-12-22); reached from a mission briefing, or from the travel map after
+  (camera behind the party, 2026-12-22); reached from the mission board, or from the travel map after
   accepting a quest or task on the guild board.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for VoxelGen rigs;
@@ -92,10 +92,14 @@ started on 2026-12-21 with the mission loop.
   combat: the shot changes while browsing the menu, choosing a target and
   during attacks; heroes take a ready stance for the hovered action
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera.
+- One interface style, dark oak, on every screen
+  ([ui-style.md](docs/ui-style.md)): the Esc menu (stats inside the
+  inventory) and the mission board (briefing included) have their new layout;
+  the other screens have the new colours and frames only.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 500 tests, all passing (2026-12-23).
+- GUT: the runner reports 513 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
@@ -127,9 +131,17 @@ Order agreed on 2026-12-21
       the mission board, shops and NPCs. Checked in the editor by Thomas on
       2026-12-23: roofs now stay inside houses and the camera comes closer
       there; that change is not yet re-checked.
+- [ ] Interfaces redone in the dark oak style
+      ([decision](docs/decisions/2026-12-23-dark-oak-ui.md)): Esc menu and
+      mission board done (2026-12-23); then shop, forge and loot; the other
+      menus; the combat and dungeon HUD.
 
 ## Known gaps
 
+- The passive tree's top bar (Back, title, gold) is above the top of the screen
+  at 1920x1080 with 3 heroes, as before the oak style: fix with the other menus.
+- Many item icons are still empty brown templates (cloth and plate armour,
+  rings, axes, recipes...): the item shows as a plain square.
 - The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and

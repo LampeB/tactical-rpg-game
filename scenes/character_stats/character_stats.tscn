@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" uid="uid://mpxc0h376rsd" path="res://assets/sprites/ui/theme/panel.png" id="7_panel"]
 [ext_resource type="Texture2D" uid="uid://tig6lrd2wsrw" path="res://assets/sprites/ui/theme/panel_dark.png" id="8_panel_dark"]
 [ext_resource type="Texture2D" uid="uid://diikgy8pkfuc6" path="res://assets/sprites/ui/theme/panel_accent.png" id="9_panel_accent"]
-[ext_resource type="Theme" path="res://assets/ui/theme/inventory_paper.tres" id="19_theme"]
 [ext_resource type="PackedScene" uid="uid://c5kbdchip01" path="res://scenes/ui/components/kbd_chip.tscn" id="20_kbd"]
 [ext_resource type="PackedScene" uid="uid://c5sechdr001" path="res://scenes/ui/components/section_header.tscn" id="21_section"]
 [ext_resource type="Script" path="res://scenes/ui/components/paper_panel.gd" id="22_paper_panel"]
@@ -19,53 +18,52 @@ content_margin_left = 12.0
 content_margin_top = 12.0
 content_margin_right = 12.0
 content_margin_bottom = 12.0
-bg_color = Color(0.953, 0.91, 0.838, 1)
+bg_color = Color(0.212, 0.161, 0.125, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.184, 0.157, 0.122, 1)
+border_color = Color(0.353, 0.267, 0.192, 1)
 
 [sub_resource type="StyleBoxFlat" id="style_left_panel"]
 content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
 content_margin_bottom = 10.0
-bg_color = Color(0.91, 0.866, 0.79, 1)
+bg_color = Color(0.165, 0.122, 0.098, 1)
 border_width_right = 1
-border_color = Color(0.682, 0.624, 0.557, 1)
+border_color = Color(0.353, 0.267, 0.192, 1)
 
 [sub_resource type="StyleBoxFlat" id="style_center_panel"]
 content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
 content_margin_bottom = 10.0
-bg_color = Color(0.953, 0.91, 0.838, 1)
+bg_color = Color(0.212, 0.161, 0.125, 1)
 border_width_right = 1
-border_color = Color(0.682, 0.624, 0.557, 1)
+border_color = Color(0.353, 0.267, 0.192, 1)
 
 [sub_resource type="StyleBoxFlat" id="style_right_panel"]
 content_margin_left = 10.0
 content_margin_top = 10.0
 content_margin_right = 10.0
 content_margin_bottom = 10.0
-bg_color = Color(0.91, 0.866, 0.79, 1)
+bg_color = Color(0.165, 0.122, 0.098, 1)
 
 [sub_resource type="StyleBoxFlat" id="style_topbar"]
 content_margin_left = 12.0
 content_margin_top = 6.0
 content_margin_right = 12.0
 content_margin_bottom = 6.0
-bg_color = Color(0.87, 0.821, 0.741, 1)
+bg_color = Color(0.11, 0.078, 0.063, 1)
 border_width_bottom = 1
-border_color = Color(0.682, 0.624, 0.557, 1)
+border_color = Color(0.353, 0.267, 0.192, 1)
 
 [node name="CharacterStats" type="Control" unique_id=431178530]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource("19_theme")
 script = ExtResource("1_script")
 
 [node name="BG" type="ColorRect" parent="." unique_id=1028162929]
@@ -74,7 +72,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 visible = false
-color = Color(0.1, 0.08, 0.05, 0.92)
+color = Color(0.09, 0.067, 0.051, 1)
 
 [node name="Window" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -105,7 +103,7 @@ text = "< Back"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
-theme_override_colors/font_color = Color(0.184, 0.157, 0.122, 1)
+theme_override_colors/font_color = Color(0.945, 0.894, 0.792, 1)
 text = "Character"
 horizontal_alignment = 1
 
@@ -159,7 +157,7 @@ size_flags_horizontal = 3
 [node name="Breadcrumb" type="Label" parent="Window/VBox/Footer/HBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.471, 0.435, 0.388, 1)
+theme_override_colors/font_color = Color(0.733, 0.651, 0.525, 1)
 text = "HUB · CHARACTER"
 
 [node name="LeftPanel" type="PanelContainer" parent="Window/VBox/Content" unique_id=2003998376]
@@ -176,7 +174,7 @@ theme_override_constants/separation = 8
 [node name="PartyHeader" type="Label" parent="Window/VBox/Content/LeftPanel/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.471, 0.435, 0.388, 1)
+theme_override_colors/font_color = Color(0.733, 0.651, 0.525, 1)
 text = "PARTY"
 
 [node name="CharacterTabs" parent="Window/VBox/Content/LeftPanel/Body" unique_id=244643830 instance=ExtResource("2_tabs")]
@@ -196,13 +194,13 @@ layout_mode = 2
 [node name="FundsHeader" type="Label" parent="Window/VBox/Content/LeftPanel/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.471, 0.435, 0.388, 1)
+theme_override_colors/font_color = Color(0.733, 0.651, 0.525, 1)
 text = "FUNDS"
 
 [node name="Gold" type="Label" parent="Window/VBox/Content/LeftPanel/Body" unique_id=103561512]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.69, 0.53, 0.27, 1)
+theme_override_colors/font_color = Color(0.863, 0.635, 0.29, 1)
 text = "0  gold"
 
 [node name="CenterPanel" type="PanelContainer" parent="Window/VBox/Content" unique_id=1254802211]
@@ -263,7 +261,7 @@ theme_override_constants/separation = 6
 [node name="InspectorHeader" type="Label" parent="Window/VBox/Content/RightPanel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.184, 0.157, 0.122, 1)
+theme_override_colors/font_color = Color(0.945, 0.894, 0.792, 1)
 text = "Inspector"
 horizontal_alignment = 1
 
@@ -278,7 +276,7 @@ layout_mode = 2
 [node name="StatsHeader" type="Label" parent="Window/VBox/Content/RightPanel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.184, 0.157, 0.122, 1)
+theme_override_colors/font_color = Color(0.945, 0.894, 0.792, 1)
 text = "Character Stats"
 
 [node name="StatsBars" type="VBoxContainer" parent="Window/VBox/Content/RightPanel/VBox"]
@@ -295,7 +293,7 @@ theme_override_constants/separation = 6
 
 [node name="SkillsHeader" type="Label" parent="Window/VBox/Content/RightPanel/VBox/TopSlot" unique_id=1583336109]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.184, 0.157, 0.122, 1)
+theme_override_colors/font_color = Color(0.945, 0.894, 0.792, 1)
 theme_override_font_sizes/font_size = 17
 text = "Active Skills"
 horizontal_alignment = 1
@@ -317,7 +315,7 @@ theme_override_constants/separation = 4
 layout_mode = 2
 visible = false
 theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.184, 0.157, 0.122, 1)
+theme_override_colors/font_color = Color(0.945, 0.894, 0.792, 1)
 text = "Element Points"
 
 [node name="ElementRows" type="VBoxContainer" parent="Window/VBox/Content/RightPanel/VBox"]
@@ -331,7 +329,7 @@ layout_mode = 2
 [node name="PassiveHeader" type="Label" parent="Window/VBox/Content/RightPanel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.184, 0.157, 0.122, 1)
+theme_override_colors/font_color = Color(0.945, 0.894, 0.792, 1)
 text = "Passive Abilities"
 
 [node name="PassiveScroll" type="ScrollContainer" parent="Window/VBox/Content/RightPanel/VBox"]

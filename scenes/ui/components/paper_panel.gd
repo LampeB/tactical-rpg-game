@@ -3,8 +3,7 @@ class_name PaperPanel
 extends PanelContainer
 ## Paper-bg + ink-border panel with optional 10px corner brackets.
 ## Drop into any scene; add a single child for content.
-## Inherits panel stylebox from `assets/ui/theme/inventory_paper.tres` when the
-## scene has the theme applied. Brackets are drawn in script.
+## The panel stylebox comes from `assets/ui/default_theme.tres`. Brackets are drawn in script.
 
 @export var show_brackets: bool = true:
 	set(value):
@@ -21,7 +20,7 @@ extends PanelContainer
 		bracket_thickness = value
 		queue_redraw()
 
-@export var bracket_color: Color = Color(0.184, 0.157, 0.122):
+@export var bracket_color: Color = DesignTokens.TEXT_DIM:
 	set(value):
 		bracket_color = value
 		queue_redraw()

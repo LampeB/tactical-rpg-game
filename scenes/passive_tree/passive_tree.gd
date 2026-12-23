@@ -30,7 +30,7 @@ var _pending_total_cost: int = 0
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_PASSIVE_TREE
+	_bg.color = UIColors.BG_SCREEN
 	_back_btn.pressed.connect(_on_back)
 	_confirm_btn.pressed.connect(_on_confirm_unlocks)
 	_cancel_btn.pressed.connect(_on_cancel_unlocks)

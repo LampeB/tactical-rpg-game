@@ -14,7 +14,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.08, 0.1, 0.14, 1.0)
+color = Color(0.09, 0.067, 0.051, 1)
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -39,7 +39,7 @@ text = "Load Game"
 [node name="CloseButton" type="Button" parent="VBox/TopBar"]
 layout_mode = 2
 custom_minimum_size = Vector2(40, 0)
-text = "✕"
+text = "×"
 
 [node name="ScrollContainer" type="ScrollContainer" parent="VBox"]
 layout_mode = 2

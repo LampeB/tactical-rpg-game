@@ -25,7 +25,7 @@ func setup(idx: int, ingr: CraftingIngredient) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	_style = StyleBoxFlat.new()
-	_style.bg_color = DesignTokens.PAPER_2
+	_style.bg_color = DesignTokens.SURFACE_HOVER
 	_style.corner_radius_top_left    = 6
 	_style.corner_radius_top_right   = 6
 	_style.corner_radius_bottom_left = 6
@@ -116,7 +116,7 @@ func _refresh() -> void:
 	else:
 		var ph := ColorRect.new()
 		ph.custom_minimum_size = Vector2(DISPLAY_SZ, DISPLAY_SZ)
-		ph.color = Color(DesignTokens.PAPER_3.r, DesignTokens.PAPER_3.g, DesignTokens.PAPER_3.b, alpha)
+		ph.color = Color(DesignTokens.INSET.r, DesignTokens.INSET.g, DesignTokens.INSET.b, alpha)
 		center.add_child(ph)
 
 	_build_footer_label()
@@ -130,7 +130,7 @@ func _build_header_row() -> void:
 	var slot_lbl := Label.new()
 	UIThemes.set_font_size(slot_lbl, 9)
 	slot_lbl.text = "SLOT"
-	slot_lbl.add_theme_color_override("font_color", DesignTokens.INK_3)
+	slot_lbl.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 	row.add_child(slot_lbl)
 
 	var spacer := Control.new()
@@ -162,7 +162,7 @@ func _build_footer_label() -> void:
 		lbl.add_theme_color_override("font_color", Constants.get_rarity_color(assigned_item.rarity))
 	else:
 		lbl.text = ingredient.item_family.replace("_", " ").capitalize()
-		lbl.add_theme_color_override("font_color", DesignTokens.INK_3)
+		lbl.add_theme_color_override("font_color", DesignTokens.TEXT_DIM)
 	_content.add_child(lbl)
 
 
@@ -206,7 +206,7 @@ func _build_shape_display(item: ItemData, alpha: float) -> Control:
 		var rect := ColorRect.new()
 		rect.position = Vector2(cell.x * cell_size + 1, cell.y * cell_size + 1)
 		rect.size     = Vector2(cell_size - 2, cell_size - 2)
-		rect.color    = Color(DesignTokens.PAPER_3.r, DesignTokens.PAPER_3.g, DesignTokens.PAPER_3.b, alpha)
+		rect.color    = Color(DesignTokens.INSET.r, DesignTokens.INSET.g, DesignTokens.INSET.b, alpha)
 		container.add_child(rect)
 
 	if item.icon:

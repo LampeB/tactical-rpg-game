@@ -45,7 +45,7 @@ var _unsaved_dialog: ConfirmationDialog
 
 
 func _ready() -> void:
-	_bg.color = UIColors.BG_ITEM_EDITOR
+	_bg.color = UIColors.BG_SCREEN
 	_type_section_names = {
 		Enums.ItemType.ACTIVE_TOOL: "Weapons",
 		Enums.ItemType.PASSIVE_GEAR: "Armor",
