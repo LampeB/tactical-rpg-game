@@ -97,14 +97,14 @@ started on 2026-12-21 with the mission loop.
 - Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
   camp, with a new inventory page, a spells page, the passives, the quests and every stat with what it is made of; the inventory shows the
   hero's slots, taken and free; the departure table, the merchant,
-  the forge and the loot have the same style; the other screens have the dark oak colours and frames.
+  the forge, the loot and the fights (playable with the keyboard) have the same style; the other screens have the dark oak colours and frames.
 - Spells ([spell-recipes.md](docs/spell-recipes.md)): 28 recipes, an item and the
   gems linked to it in the backpack; each hero learns one by assembling it. The
   amounts are a first draft, to balance by playing; bows have no recipe yet.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 750 tests, all passing (2026-12-23).
+- GUT: the runner reports 772 tests, all passing (2026-12-23).
 
 ## Next (Phase 3)
 
@@ -138,8 +138,8 @@ Order agreed on 2026-12-21
       there; that change is not yet re-checked.
 - [ ] Interfaces redone as the party's camp
       ([decision](docs/decisions/2026-12-23-camp-ui.md)): Esc menu and
-      inventory, spells, passives, quests, stats, options, main menu, departure table, merchant, forge and loot done
-      (2026-12-23); then the combat and dungeon HUD. The others keep the dark oak style meanwhile.
+      inventory, spells, passives, quests, stats, options, main menu, departure table, merchant, forge, loot and fights done
+      (2026-12-23); then the dungeon map and room panels. The others keep the dark oak style meanwhile.
 
 ## Known gaps
 

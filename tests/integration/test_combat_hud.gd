@@ -1,0 +1,270 @@
+extends GutTest
+## The fight as the player drives it: menu, aim, plates and end screens (CombatHud).
+
+const _Orchestrator := preload("res://scripts/systems/combat/combat_orchestrator.gd")
+const _ATTACK := 0
+const _SPELLS := 1
+const _ITEMS := 2
+const _FLEE := 4
+
+var _hud: CombatHud
+var _orch: Node
+var _hero: CombatEntity
+var _enemies: Array
+
+
+func before_each() -> void:
+	GameManager.new_game()
+	_hud = CombatHud.new()
+	add_child(_hud)
+	_orch = _Orchestrator.new()
+	add_child(_orch)
+	_orch.hud = _hud
+	var encounter := EncounterData.new()
+	encounter.id = "hud_test"
+	encounter.display_name = "Two slimes"
+	var slime: EnemyData = load("res://data/enemies/slime.tres")
+	encounter.enemies.assign([slime, slime])
+	_orch.start(encounter, GameManager.party.grid_inventories, 0.0)
+	while TutorialManager.is_showing():
+		TutorialManager._dismiss()
+	_enemies = _orch._combat_manager.enemy_entities
+	_give_turn_to_hero()
+
+
+func after_each() -> void:
+	_orch.free()
+	_hud.free()
+
+
+## Whoever is the fastest, the tests need a hero to play.
+func _give_turn_to_hero() -> void:
+	_hero = _orch._combat_manager.player_entities[0]
+	_orch._combat_manager.current_entity = _hero
+	_orch._on_turn_ready(_hero)
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	get_viewport().push_input(event)
+
+
+func _row_names(menu: CommandMenu) -> Array:
+	return menu._choices.map(func(choice: CommandMenu.Choice) -> String: return choice.name)
+
+
+func _highlight_of(entity: CombatEntity) -> FighterPlate.HighlightType:
+	return _orch._entity_bars[entity]._highlight
+
+
+# =============================================================
+# Menu
+# =============================================================
+
+func test_the_menu_opens_on_the_hero_who_plays() -> void:
+	assert_true(_hud.menu.visible)
+	assert_eq(_hud.menu._name.text, _hero.entity_name)
+	assert_eq(_hud.menu._rows.size(), 5)
+	assert_true(_orch._entity_bars[_hero]._is_active)
+
+
+func test_arrows_and_enter_open_the_aim() -> void:
+	_press("ui_accept")
+	assert_eq(_orch._state, _orch.BattleState.TARGET_SELECT, "one weapon: straight to the target")
+	_press("escape")
+	assert_eq(_orch._state, _orch.BattleState.PLAYER_ACTION)
+	assert_eq(_hud.menu._rows.size(), 5, "Esc comes back to the first list")
+
+
+func test_two_weapons_are_a_list() -> void:
+	var sword: ItemData = _hero.get_equipped_weapons()[0]
+	_hud.menu._open_list(_hud.menu._list_weapons([sword, sword]))
+	assert_eq(_row_names(_hud.menu), [sword.display_name, sword.display_name])
+	watch_signals(_hud.menu)
+	_press("ui_down")
+	_press("ui_accept")
+	assert_signal_emitted_with_parameters(_hud.menu, "weapon_attack_chosen", [sword])
+
+
+func test_a_spell_without_mana_says_so_and_stays_shut() -> void:
+	var spell: SkillData = load("res://data/skills/chain_lightning.tres")
+	_hero.recipe_skills.assign([spell])
+	_hero.current_mp = 0
+	_hud.menu._activate(_SPELLS)
+	var last: int = _hud.menu._choices.size() - 1
+	_hud.menu._select(last)
+	assert_string_contains(_hud.menu._detail.text, "Not enough mana")
+	_hud.menu._activate(last)
+	assert_eq(_orch._state, _orch.BattleState.PLAYER_ACTION)
+
+
+func test_a_resting_spell_says_when_it_is_ready() -> void:
+	var spell: SkillData = load("res://data/skills/chain_lightning.tres")
+	_hero.recipe_skills.assign([spell])
+	_hero.current_mp = _hero.max_mp
+	_hero.cooldowns[spell.id] = 2
+	_hud.menu._activate(_SPELLS)
+	assert_string_contains(_hud.menu._choices[-1].about, "Ready in 2 turns")
+
+
+func test_an_action_with_nothing_behind_it_does_not_open() -> void:
+	_hud.menu._activate(_ITEMS)
+	assert_eq(_hud.menu._rows.size(), 5)
+
+
+func test_the_same_potion_is_one_line() -> void:
+	var potion: ItemData = load("res://data/items/consumables/potion_common.tres")
+	var bag: GridInventory = _hero.grid_inventory
+	var placed: int = 0
+	for y in range(20):
+		for x in range(20):
+			if placed < 2 and bag.place_item(potion, Vector2i(x, y), 0):
+				placed += 1
+	assert_eq(placed, 2)
+	_hud.menu.show_for_entity(_hero, true)
+	_hud.menu._activate(_ITEMS)
+	assert_eq(_row_names(_hud.menu), [potion.display_name])
+	assert_eq(_hud.menu._choices[0].note, "x2")
+	_hud.menu._activate(0)
+	assert_eq(_orch._pending_item, potion)
+	assert_eq(_hud.menu._name.text, potion.display_name)
+
+
+func test_flee_asks_first() -> void:
+	watch_signals(_hud.menu)
+	_hud.menu._activate(_FLEE)
+	assert_signal_not_emitted(_hud.menu, "action_chosen")
+	assert_eq(_hud.menu._detail.text, CommandMenu._FLEE_ASK)
+	_hud.menu._activate(_FLEE)
+	assert_signal_not_emitted(_hud.menu, "action_chosen", "a double click has not read the question")
+	_hud.menu._flee_asked_at -= CommandMenu._READING_MSEC
+	_hud.menu._activate(_FLEE)
+	assert_signal_emitted(_hud.menu, "action_chosen")
+
+
+func test_flee_forgets_when_another_action_is_looked_at() -> void:
+	_hud.menu._activate(_FLEE)
+	_press("ui_up")
+	assert_eq(_hud.menu._flee_asked_at, -1)
+	assert_eq(_hud.menu._detail.text, "")
+
+
+func test_no_fleeing_from_a_boss() -> void:
+	watch_signals(_hud.menu)
+	_hud.menu.show_for_entity(_hero, false)
+	_hud.menu._activate(_FLEE)
+	assert_eq(_hud.menu._flee_asked_at, -1)
+
+
+# =============================================================
+# Aim
+# =============================================================
+
+func test_the_arrows_go_round_the_enemies() -> void:
+	_hud.menu._activate(_ATTACK)
+	assert_null(_orch._aimed)
+	_press("ui_right")
+	assert_eq(_orch._aimed, _enemies[0])
+	assert_eq(_highlight_of(_enemies[0]), FighterPlate.HighlightType.PRIMARY)
+	_press("ui_right")
+	assert_eq(_orch._aimed, _enemies[1])
+	assert_eq(_highlight_of(_enemies[0]), FighterPlate.HighlightType.NONE)
+	_press("ui_right")
+	assert_eq(_orch._aimed, _enemies[0])
+
+
+func test_the_dead_are_not_aimed_at() -> void:
+	_enemies[0].is_dead = true
+	_hud.menu._activate(_ATTACK)
+	_press("ui_right")
+	assert_eq(_orch._aimed, _enemies[1])
+
+
+func test_enter_strikes_only_what_is_aimed() -> void:
+	_hud.menu._activate(_ATTACK)
+	_press("ui_accept")
+	assert_eq(_orch._state, _orch.BattleState.TARGET_SELECT, "the first Enter aims")
+	_press("ui_accept")
+	assert_ne(_orch._state, _orch.BattleState.TARGET_SELECT)
+	assert_null(_orch._aimed)
+	assert_false(_hud.menu.visible and _hud.menu._page == CommandMenu.Page.AIM)
+
+
+func test_the_cursor_takes_over_from_the_arrows() -> void:
+	_hud.menu._activate(_ATTACK)
+	_press("ui_right")
+	_orch._on_entity_bar_mouse_entered(_enemies[1])
+	assert_eq(_orch._aimed, _enemies[1])
+	assert_eq(_highlight_of(_enemies[0]), FighterPlate.HighlightType.NONE)
+
+
+func test_leaving_the_aim_puts_the_light_out() -> void:
+	_hud.menu._activate(_ATTACK)
+	_press("ui_right")
+	_press("escape")
+	assert_null(_orch._aimed)
+	assert_eq(_highlight_of(_enemies[0]), FighterPlate.HighlightType.NONE)
+
+
+# =============================================================
+# Plates, turns, words
+# =============================================================
+
+func test_a_plate_shows_health_blocks_and_ailments() -> void:
+	var plate: FighterPlate = _orch._entity_bars[_hero]
+	_hero.current_hp = 7
+	_hero.physical_armor = 12
+	var burn := StatusEffect.new()
+	burn.effect_type = Enums.StatusEffectType.BURN
+	burn.duration_turns = 3
+	_hero.active_gem_status_effects.append(burn)
+	plate.refresh()
+	assert_eq(plate._hp_text.text, "7")
+	assert_eq(plate._hp.color, DesignTokens.FLAME, "low health")
+	assert_eq((plate._blocks.get_child(0) as Label).text, "Armor 12")
+	assert_eq((plate._marks.get_child(0) as Label).text, "Burn 3")
+
+
+func test_every_fighter_has_a_plate() -> void:
+	assert_eq(_hud.enemy_list.get_child_count(), 2)
+	assert_eq(_hud.party_list.get_child_count(), GameManager.party.squad.size())
+
+
+func test_the_turn_strip_lights_every_turn_of_a_fighter() -> void:
+	_hud.turn_strip.highlight_entity(_hero, true)
+	var lit: Array = _hud.turn_strip._tiles.filter(
+		func(tile: FighterTile) -> bool: return tile.rim.a > 0.0)
+	assert_gt(lit.size(), 0)
+	for i in range(lit.size()):
+		assert_eq((lit[i] as FighterTile).entity, _hero)
+
+
+func test_the_menu_makes_room_for_an_enemy() -> void:
+	_orch._on_turn_ready(_enemies[0])
+	assert_false(_hud.menu.visible)
+	assert_not_null(_hud._deed)
+
+
+func test_the_log_hides_the_notes_for_the_file() -> void:
+	_hud.fight_log.add_message("[TURN] slime (t=3)")
+	assert_false(_hud.fight_log.get_parsed_text().contains("[TURN]"))
+	_hud.fight_log.add_message("Kael hits")
+	assert_string_contains(_hud.fight_log.get_parsed_text(), "Kael hits")
+
+
+func test_l_opens_the_log() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_L
+	key.pressed = true
+	get_viewport().push_input(key)
+	assert_true(_hud.fight_log.visible)
+
+
+func test_the_defeat_offers_a_save_only_when_there_is_one() -> void:
+	var screen := DefeatScreen.new()
+	add_child_autofree(screen)
+	assert_eq(screen._choices.has(DefeatScreen._LOAD), SaveManager.has_any_save())
+	_press("ui_up")
+	assert_eq(screen._selected, screen._rows.size() - 1)

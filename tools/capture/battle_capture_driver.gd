@@ -18,6 +18,11 @@ const MENU_STEP_PAUSE := 1.0
 const TARGET_HOVER_PAUSE := 1.2
 const HOVER_PAUSE := 0.8
 
+## Lines of the CommandMenu
+const ROW_ATTACK := 0
+const ROW_SPELLS := 1
+const ROW_DEFEND := 3
+
 ## Mirrors CombatOrchestrator.BattleState (INIT, PLAYER_ACTION, TARGET_SELECT, ENEMY_ACTION, ANIMATING, VICTORY, DEFEAT)
 const STATE_PLAYER_ACTION := 1
 const STATE_VICTORY := 5
@@ -159,7 +164,8 @@ func _play_player_turn(battle: Node) -> void:
 	_busy = true
 	var cm: CombatManager = battle.get("_combat_manager")
 	var entity: CombatEntity = cm.current_entity
-	var menu: Node = battle.get("action_menu")
+	var hud: CombatHud = battle.get("hud")
+	var menu: CommandMenu = hud.menu
 	_player_turns += 1
 	_set_caption("%s — tour %d" % [entity.entity_name, _player_turns])
 	await _wait(TURN_START_PAUSE)
@@ -167,40 +173,36 @@ func _play_player_turn(battle: Node) -> void:
 	var skills: Array = entity.get_available_skills()
 	var use_skill: bool = _player_turns % 2 == 0 and not skills.is_empty()
 	# Browse the top-level actions like a player would (hover previews the camera)
-	var browse: Array[String] = ["_attack_btn", "_skills_btn", "_defend_btn"]
+	var browse: Array[int] = [ROW_ATTACK, ROW_SPELLS, ROW_DEFEND]
 	if use_skill:
-		browse = ["_attack_btn", "_defend_btn", "_skills_btn"]
-	for btn_name: String in browse:
-		var btn: Button = menu.get(btn_name) as Button
-		if btn == null or btn.disabled:
-			continue
-		btn.mouse_entered.emit()
+		browse = [ROW_ATTACK, ROW_DEFEND, ROW_SPELLS]
+	for row in browse:
+		menu.call("_select", row)
 		await _wait(HOVER_PAUSE)
-		btn.mouse_exited.emit()
 	if use_skill:
 		var skill: SkillData = skills[0]
 		_set_caption("%s — Compétences" % entity.entity_name)
-		menu.call("_on_skills_open")
+		menu.call("_activate", ROW_SPELLS)
 		await _wait(MENU_STEP_PAUSE)
-		await _hover_buttons(menu.get("_skill_buttons"))
+		await _browse_list(menu, skills.size())
 		_set_caption("%s — %s" % [entity.entity_name, skill.display_name])
-		menu.call("_on_skill_selected", skill)
+		menu.call("_activate", 0)
 	else:
 		_set_caption("%s — Attaque" % entity.entity_name)
 		var weapons: Array = entity.get_equipped_weapons()
-		menu.call("_on_attack")
+		menu.call("_activate", ROW_ATTACK)
 		if weapons.size() > 1:
 			await _wait(MENU_STEP_PAUSE)
-			await _hover_buttons(menu.get("_weapon_buttons"))
+			await _browse_list(menu, weapons.size())
 			var weapon: ItemData = weapons[0]
 			_set_caption("%s — Attaque (%s)" % [entity.entity_name, weapon.display_name])
-			menu.call("_on_weapon_selected", weapon)
+			menu.call("_activate", 0)
 	await _wait(MENU_STEP_PAUSE)
 
 	var target: CombatEntity = _pick_target(battle, cm)
 	if target == null:
 		push_warning("[Capture] No valid target, cancelling action")
-		menu.call("go_back")
+		battle.call("_cancel_target_selection")
 		_busy = false
 		return
 	# Hover another target first, then the chosen one
@@ -236,15 +238,11 @@ func _pick_target(battle: Node, cm: CombatManager, exclude: CombatEntity = null)
 	return null
 
 
-func _hover_buttons(buttons: Array) -> void:
-	## Hover up to three sub-menu buttons (skills or weapons), like a player browsing.
-	for i in range(mini(buttons.size(), 3)):
-		var btn: Button = buttons[i] as Button
-		if btn == null or not is_instance_valid(btn):
-			continue
-		btn.mouse_entered.emit()
+func _browse_list(menu: CommandMenu, count: int) -> void:
+	## Go over up to three spells or weapons, like a player browsing.
+	for i in range(mini(count, 3)):
+		menu.call("_select", i)
 		await _wait(HOVER_PAUSE)
-		btn.mouse_exited.emit()
 
 
 func _finish(reason: String) -> void:

@@ -23,40 +23,8 @@ stash. No wireframe: see [shop-system.md](shop-system.md#the-screen) and
 
 ## 5. Battle
 
-Vertical stack: top bar, turn order, 3D viewport with overlays, bottom action bar.
-
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│ Battle                                              Round 1          │
-├──────────────────────────────────────────────────────────────────────┤
-│ [Turn Order Bar: portrait1 > portrait2 > portrait3 > ...]            │
-├──────────────────────────────────────────────────────────────────────┤
-│                                                                      │
-│                                                    ┌──────────┐      │
-│           3D Battle Viewport                       │ Enemy 1  │      │
-│           (SubViewportContainer)                   │ HP ████  │      │
-│                                                    ├──────────┤      │
-│                                                    │ Enemy 2  │      │
-│                                                    │ HP ███░  │      │
-│              ┌─────────┬─────────┬─────────┐       └──────────┘      │
-│              │ Kael    │ Lyra    │ Vex     │                         │
-│              │ HP ████ │ HP ███░ │ HP ████ │                         │
-│              │ MP ██░░ │ MP ████ │ MP █░░░ │                         │
-│              └─────────┴─────────┴─────────┘                         │
-├──────────────────────────────────────────────────────────────────────┤
-│              [Select a target...]                                    │
-│  ┌─ Action Menu ──────┐                    ┌─ Log Section ────────┐  │
-│  │ [Attack]           │                    │ [Battle Log toggle]  │  │
-│  │ [Skills >]         │                    │ log entries...       │  │
-│  │ [Items >]          │                    │                      │  │ 
-│  │ [Defend]           │                    └──────────────────────┘  │ 
-│  └────────────────────┘                                              │
-└──────────────────────────────────────────────────────────────────────┘
-```
-
-**Scene**: `scenes/battle/battle.tscn`
-**Components**: turn_order_bar, action_menu, battle_log, damage_popup (CanvasLayer 10)
-
+Over the whole arena: next turns top left, enemies top right, menu bottom left, party
+bottom right. See [combat-system.md](combat-system.md#the-hud).
 
 ---
 

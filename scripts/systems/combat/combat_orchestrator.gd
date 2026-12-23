@@ -8,16 +8,15 @@ extends Node
 ## host scene's _start_battle() method:
 ##   battle_world, popup_camera, popup_viewport_offset,
 ##   arena_center, arena_rotation_y, player_positions, enemy_positions,
-##   title_label, round_label, turn_order_bar, enemy_list, party_list,
-##   target_prompt, action_menu, log_toggle, battle_log, popup_layer.
+##   hud (a CombatHud already in the tree; null in tests).
 
-const EntityStatusBarScene: PackedScene = preload("res://scenes/battle/ui/entity_status_bar.tscn")
 const BattleSpriteScene: PackedScene    = preload("res://scenes/battle/ui/battle_sprite.tscn")
 const DamagePopupScene: PackedScene     = preload("res://scenes/battle/ui/damage_popup.tscn")
 const LootGeneratorScript               = preload("res://scripts/systems/loot/loot_generator.gd")
 const BattleSpriteScript                = preload("res://scenes/battle/ui/battle_sprite.gd")
 
 const ACTION_DELAY:      float = 0.6
+const ENCOUNTER_NAME_TIME: float = 1.4  ## during the walk-in
 const VICTORY_DELAY:     float = 1.5
 const DEFEAT_DELAY:      float = 2.0
 const BATTLE_LOG_PATH         := "res://battle_log.txt"
@@ -64,18 +63,9 @@ signal target_hovered(target: CombatEntity)
 ## cut: switch instantly instead of blending.
 signal action_shot_requested(kind: String, anchor: CombatEntity, mirror: bool, cut: bool)
 
-# ---------- Injected UI refs (set before start()) ----------
+# ---------- Injected UI (set before start()) ----------
 
-var title_label:    Label         = null
-var round_label:    Label         = null
-var turn_order_bar: Control       = null
-var enemy_list:     VBoxContainer = null
-var party_list:     HBoxContainer = null
-var target_prompt:  Control       = null
-var action_menu:    PanelContainer = null
-var log_toggle:     Button        = null
-var battle_log:     PanelContainer = null
-var popup_layer:    CanvasLayer   = null
+var hud: CombatHud = null
 
 # ---------- Injected 3D / camera refs ----------
 
@@ -123,7 +113,7 @@ var _combat_manager:    CombatManager = null
 var _grid_inventories:  Dictionary   = {}
 var _dungeon_modifiers: Dictionary   = {}
 
-var _entity_bars:    Dictionary = {}  # CombatEntity → EntityStatusBar
+var _entity_bars:    Dictionary = {}  # CombatEntity → FighterPlate
 var _entity_sprites: Dictionary = {}  # CombatEntity → BattleSprite (Node3D)
 var _entity_slots:   Dictionary = {}  # CombatEntity → slot index (int)
 
@@ -132,6 +122,7 @@ var _pending_skill:        SkillData = null
 var _pending_target_type:  int       = -1
 var _pending_item:         ItemData  = null
 var _pending_weapon:       ItemData  = null
+var _aimed:                CombatEntity = null  ## under the cursor, or reached with the arrows
 
 var _log_lines: Array[String] = []
 
@@ -160,29 +151,7 @@ func start(encounter_data: EncounterData, grid_inventories: Dictionary,
 		push_error("[CombatOrchestrator] No encounter data!")
 		return
 
-	if title_label:
-		title_label.text = "Battle: %s" % _encounter_data.display_name
-	if action_menu:
-		action_menu.hide_menu()
-		action_menu.action_chosen.connect(_on_action_chosen)
-		action_menu.category_selected.connect(_on_action_category_fwd)
-		action_menu.weapon_attack_chosen.connect(_on_weapon_attack_chosen)
-		action_menu.category_hovered.connect(_on_category_hovered)
-		action_menu.category_unhovered.connect(_on_category_unhovered)
-		action_menu.returned_to_root.connect(_on_menu_returned_to_root)
-		action_menu.skill_hovered.connect(_on_skill_hovered)
-		action_menu.weapon_hovered.connect(_on_weapon_hovered)
-		action_menu.submenu_unhovered.connect(_on_submenu_unhovered)
-	if turn_order_bar:
-		turn_order_bar.entity_hovered.connect(_on_entity_bar_mouse_entered)
-		turn_order_bar.entity_unhovered.connect(_on_entity_bar_mouse_exited)
-	if target_prompt:
-		target_prompt.visible = false
-	if log_toggle:
-		log_toggle.toggled.connect(_on_log_toggle)
-	if battle_log:
-		battle_log.visible = false
-
+	_connect_hud()
 	EventBus.combat_started.emit(_encounter_data)
 
 	var player_entities: Array = _build_player_entities()
@@ -214,6 +183,24 @@ func start(encounter_data: EncounterData, grid_inventories: Dictionary,
 		_combat_manager.advance_turn()
 
 
+func _connect_hud() -> void:
+	if not hud:
+		return
+	var menu: CommandMenu = hud.menu
+	menu.action_chosen.connect(_on_action_chosen)
+	menu.category_selected.connect(_on_action_category_fwd)
+	menu.weapon_attack_chosen.connect(_on_weapon_attack_chosen)
+	menu.category_hovered.connect(_on_category_hovered)
+	menu.category_unhovered.connect(_on_category_unhovered)
+	menu.returned_to_root.connect(_on_menu_returned_to_root)
+	menu.skill_hovered.connect(_on_skill_hovered)
+	menu.weapon_hovered.connect(_on_weapon_hovered)
+	menu.submenu_unhovered.connect(_on_submenu_unhovered)
+	hud.turn_strip.entity_hovered.connect(_on_entity_bar_mouse_entered)
+	hud.turn_strip.entity_unhovered.connect(_on_entity_bar_mouse_exited)
+	hud.announce(_encounter_data.display_name, FighterTile.ENEMY_COLOR, ENCOUNTER_NAME_TIME)
+
+
 # =============================================================
 # Input
 # =============================================================
@@ -226,14 +213,56 @@ func _input(event: InputEvent) -> void:
 		or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT)
 	)
 	if not is_back:
+		if _state == BattleState.TARGET_SELECT and _aim_with_keys(event):
+			get_viewport().set_input_as_handled()
 		return
 	if _state == BattleState.TARGET_SELECT:
 		_cancel_target_selection()
 		get_viewport().set_input_as_handled()
 	elif _state == BattleState.PLAYER_ACTION:
-		if action_menu:
-			action_menu.go_back()
+		if hud:
+			hud.menu.go_back()
 		get_viewport().set_input_as_handled()
+
+
+## The arrows go from one valid target to the next, Enter strikes the aimed one.
+func _aim_with_keys(event: InputEvent) -> bool:
+	if event.is_action_pressed("ui_accept"):
+		if _aimed:
+			_on_sprite_clicked(_aimed)
+		else:
+			_aim_next(1)
+		return true
+	if event.is_action_pressed("ui_right", true) or event.is_action_pressed("ui_down", true):
+		_aim_next(1)
+		return true
+	if event.is_action_pressed("ui_left", true) or event.is_action_pressed("ui_up", true):
+		_aim_next(-1)
+		return true
+	return false
+
+
+func _aim_next(step: int) -> void:
+	var targets: Array = _list_aimable()
+	if targets.is_empty():
+		return
+	var index: int = targets.find(_aimed)
+	index = posmod(index + step, targets.size()) if index >= 0 else 0
+	if _aimed:
+		_on_entity_bar_mouse_exited(_aimed)
+	_on_entity_bar_mouse_entered(targets[index])
+
+
+## Every fighter the pending action can be aimed at; only one when it reaches them all.
+func _list_aimable() -> Array:
+	if _pending_target_type == Enums.TargetType.SELF:
+		return [_combat_manager.current_entity]
+	var fighters: Array = _combat_manager.enemy_entities + _combat_manager.player_entities
+	var aimable: Array = fighters.filter(func(fighter: CombatEntity) -> bool:
+		return not _get_targets_for_hover(fighter).is_empty())
+	if _pending_target_type in [Enums.TargetType.ALL_ENEMIES, Enums.TargetType.ALL_ALLIES]:
+		return aimable.slice(0, 1)
+	return aimable
 
 
 # =============================================================
@@ -301,30 +330,19 @@ func _letter(index: int) -> String:
 # UI building
 # =============================================================
 
-func _add_entity_bar(entity: CombatEntity, container: Container) -> void:
-	var bar: PanelContainer = EntityStatusBarScene.instantiate()
-	container.add_child(bar)
-	bar.setup(entity)
-	bar.gui_input.connect(_on_entity_bar_input.bind(entity))
-	bar.mouse_entered.connect(_on_entity_bar_mouse_entered.bind(entity))
-	bar.mouse_exited.connect(_on_entity_bar_mouse_exited.bind(entity))
-	_entity_bars[entity] = bar
-
-
 func _build_entity_bars(players: Array, enemies: Array) -> void:
-	if enemy_list:
-		for c in enemy_list.get_children():
-			c.queue_free()
-	if party_list:
-		for c in party_list.get_children():
-			c.queue_free()
 	_entity_bars.clear()
-	if enemy_list:
-		for i in range(enemies.size()):
-			_add_entity_bar(enemies[i], enemy_list)
-	if party_list:
-		for i in range(players.size()):
-			_add_entity_bar(players[i], party_list)
+	if not hud:
+		return
+	hud.clear_plates()
+	var fighters: Array = enemies + players
+	for i in range(fighters.size()):
+		var entity: CombatEntity = fighters[i]
+		var plate: FighterPlate = hud.add_plate(entity)
+		plate.gui_input.connect(_on_entity_bar_input.bind(entity))
+		plate.mouse_entered.connect(_on_entity_bar_mouse_entered.bind(entity))
+		plate.mouse_exited.connect(_on_entity_bar_mouse_exited.bind(entity))
+		_entity_bars[entity] = plate
 
 
 func _add_entity_sprite(entity: CombatEntity, slot_index: int, is_player: bool,
@@ -385,29 +403,16 @@ func _build_entity_sprites(players: Array, enemies: Array, do_walk_in: bool = fa
 
 
 func _refresh_all_ui() -> void:
-	var keys: Array = _entity_bars.keys()
-	for i in range(keys.size()):
-		var entity: CombatEntity = keys[i]
-		var bar: PanelContainer  = _entity_bars[entity]
-		bar.refresh()
-
-	if not _combat_manager:
+	if not hud:
 		return
-
-	if turn_order_bar:
-		turn_order_bar.refresh(_combat_manager.get_turn_order(), _combat_manager.current_entity)
-	if round_label:
-		round_label.text = "Round %d" % (_combat_manager.round_number + 1)
-
-	for hi in range(keys.size()):
-		var hl_entity: CombatEntity = keys[hi]
-		var hl_bar: PanelContainer  = _entity_bars[hl_entity]
-		if hl_entity == _combat_manager.current_entity and hl_entity.is_player:
-			hl_bar.highlight_active_turn()
-		elif hl_entity == _combat_manager.current_entity:
-			hl_bar.highlight(true)
-		else:
-			hl_bar.highlight(false)
+	var current: CombatEntity = _combat_manager.current_entity if _combat_manager else null
+	var fighters: Array = _entity_bars.keys()
+	for i in range(fighters.size()):
+		var plate: FighterPlate = _entity_bars[fighters[i]]
+		plate.refresh()
+		plate.set_active(fighters[i] == current)
+	if _combat_manager:
+		hud.turn_strip.refresh(_combat_manager.get_turn_order(), current, _combat_manager.round_number + 1)
 
 
 # =============================================================
@@ -431,14 +436,16 @@ func _on_turn_ready(entity: CombatEntity) -> void:
 		_menu_stance = BattleSpriteScript.Stance.NEUTRAL
 		_set_active_stance(_menu_stance)
 		player_turn_ready.emit(entity)
-		if action_menu:
-			action_menu.show_for_entity(entity, _encounter_data.can_flee)
+		if hud:
+			hud.hide_deed()
+			hud.menu.show_for_entity(entity, _encounter_data.can_flee)
 	else:
 		_state = BattleState.ENEMY_ACTION
 		DebugLogger.log_info("State -> ENEMY_ACTION: %s" % entity.entity_name, "CombatOrch")
 		enemy_turn_ready.emit(entity)
-		if action_menu:
-			action_menu.show_disabled()
+		if hud:
+			hud.menu.hide_menu()
+			hud.show_deed(entity, "")
 		await get_tree().create_timer(ACTION_DELAY).timeout
 		# Combat may have ended during the delay (DoT death, all enemies killed) —
 		# a finished fight must not play another action or overwrite VICTORY/DEFEAT.
@@ -461,10 +468,9 @@ func _on_action_resolved(_results: Dictionary) -> void:
 
 func _on_combat_finished(victory: bool) -> void:
 	_write_battle_log(victory)
-	if action_menu:
-		action_menu.hide_menu()
-	if target_prompt:
-		target_prompt.visible = false
+	if hud:
+		hud.menu.hide_menu()
+		hud.hide_deed()
 
 	_save_player_vitals(victory)
 
@@ -481,8 +487,8 @@ func _on_combat_finished(victory: bool) -> void:
 
 	if victory:
 		_state = BattleState.VICTORY
-		if title_label:
-			title_label.text = "Victory!"
+		if hud:
+			hud.announce("Victory!", DesignTokens.FLAME)
 		DebugLogger.log_info("State -> VICTORY", "CombatOrch")
 		var defeated_ids: Array = []
 		var enemy_ents: Array = _combat_manager.enemy_entities
@@ -501,8 +507,8 @@ func _on_combat_finished(victory: bool) -> void:
 		combat_finished.emit(result)
 	else:
 		_state = BattleState.DEFEAT
-		if title_label:
-			title_label.text = "Defeat..."
+		if hud:
+			hud.announce("Defeat", DesignTokens.INK)
 		DebugLogger.log_info("State -> DEFEAT", "CombatOrch")
 		EventBus.combat_ended.emit(false, [])
 		await get_tree().create_timer(DEFEAT_DELAY).timeout
@@ -523,14 +529,9 @@ func _on_entity_died(entity: CombatEntity) -> void:
 
 
 func _on_log_message(text: String, color: Color) -> void:
-	if battle_log:
-		battle_log.add_message(text, color)
+	if hud:
+		hud.fight_log.add_message(text, color)
 	_log_lines.append(text)
-
-
-func _on_log_toggle(toggled_on: bool) -> void:
-	if battle_log:
-		battle_log.visible = toggled_on
 
 
 func _on_status_ticked(entity: CombatEntity, damage: int, status_name: String) -> void:
@@ -671,8 +672,8 @@ func _on_action_chosen(action_type: int, skill: SkillData, target_type: int,
 
 	match action_type:
 		Enums.CombatAction.DEFEND:
-			if action_menu:
-				action_menu.show_disabled()
+			if hud:
+				hud.menu.hide_menu()
 			_combat_manager.execute_defend(_combat_manager.current_entity)
 			AudioManager.play_sfx("defend_stance")
 			var def_sprite: Node3D = _entity_sprites.get(_combat_manager.current_entity)
@@ -683,8 +684,8 @@ func _on_action_chosen(action_type: int, skill: SkillData, target_type: int,
 			_advance_after_action()
 
 		Enums.CombatAction.FLEE:
-			if action_menu:
-				action_menu.show_disabled()
+			if hud:
+				hud.menu.hide_menu()
 			_combat_manager.execute_flee()
 
 		Enums.CombatAction.ATTACK:
@@ -720,27 +721,31 @@ func _enter_target_selection() -> void:
 		_menu_stance = _stance_for_weapon(_pending_weapon) if _pending_weapon else _stance_for_category(Enums.CombatAction.ATTACK)
 	_set_active_stance(_menu_stance)
 	target_selection_started.emit(get_active_entity(), _pending_target_type)
-	if target_prompt:
-		target_prompt.visible = true
-	if action_menu:
-		if _pending_weapon:
-			action_menu.show_selection_info(_pending_weapon.display_name)
-		elif _pending_skill:
-			action_menu.show_selection_info(_pending_skill.display_name)
+	if hud:
+		hud.menu.show_selection_info(_describe_pending_action())
+
+
+func _describe_pending_action() -> String:
+	if _pending_item:
+		return _pending_item.display_name
+	if _pending_skill:
+		return _pending_skill.display_name
+	return _pending_weapon.display_name if _pending_weapon else "Attack"
 
 
 func _exit_target_selection() -> void:
+	if _aimed:
+		_highlight_entity_all(_aimed, false)
+		_aimed = null
 	_clear_target_highlights()
 	_clear_pending_action()
 	_state = BattleState.PLAYER_ACTION
-	if target_prompt:
-		target_prompt.visible = false
 
 
 func _cancel_target_selection() -> void:
 	_exit_target_selection()
-	if action_menu and _combat_manager:
-		action_menu.show_for_entity(_combat_manager.current_entity, _encounter_data.can_flee)
+	if hud and _combat_manager:
+		hud.menu.show_for_entity(_combat_manager.current_entity, _encounter_data.can_flee)
 	_on_menu_returned_to_root()
 
 
@@ -772,8 +777,11 @@ func _on_sprite_clicked(entity: CombatEntity) -> void:
 
 
 func _on_entity_bar_mouse_entered(entity: CombatEntity) -> void:
+	if _aimed and _aimed != entity:  # reached with the arrows: the cursor takes over
+		_highlight_entity_all(_aimed, false)
 	_highlight_entity_all(entity, true)
 	if _state == BattleState.TARGET_SELECT:
+		_aimed = entity
 		_update_target_highlights(entity)
 		var hovered: Array = _get_targets_for_hover(entity)
 		if hovered.size() == 1:
@@ -783,6 +791,7 @@ func _on_entity_bar_mouse_entered(entity: CombatEntity) -> void:
 func _on_entity_bar_mouse_exited(_entity: CombatEntity) -> void:
 	_highlight_entity_all(_entity, false)
 	if _state == BattleState.TARGET_SELECT:
+		_aimed = null
 		_clear_target_highlights()
 		target_hovered.emit(null)
 
@@ -790,17 +799,14 @@ func _on_entity_bar_mouse_exited(_entity: CombatEntity) -> void:
 func _highlight_entity_all(entity: CombatEntity, active: bool) -> void:
 	if not entity:
 		return
-	var bar: PanelContainer = _entity_bars.get(entity)
-	if bar:
-		if active:
-			bar.set_highlight(bar.HighlightType.PRIMARY)
-		else:
-			bar.set_highlight(bar.HighlightType.NONE)
+	var plate: FighterPlate = _entity_bars.get(entity)
+	if plate:
+		plate.set_highlight(FighterPlate.HighlightType.PRIMARY if active else FighterPlate.HighlightType.NONE)
 	var sprite: Node3D = _entity_sprites.get(entity)
 	if sprite and sprite.has_method("set_outline"):
 		sprite.set_outline(active)
-	if turn_order_bar:
-		turn_order_bar.highlight_entity(entity, active)
+	if hud:
+		hud.turn_strip.highlight_entity(entity, active)
 
 
 func _get_targets_for_hover(hovered_entity: CombatEntity) -> Array:
@@ -834,17 +840,13 @@ func _update_target_highlights(hovered_entity: CombatEntity) -> void:
 	_clear_target_highlights()
 	var targets: Array = _get_targets_for_hover(hovered_entity)
 	if targets.is_empty():
-		var bar: PanelContainer = _entity_bars.get(hovered_entity)
-		if bar:
-			_set_entity_highlight(hovered_entity, bar.HighlightType.INVALID, false)
+		_set_entity_highlight(hovered_entity, FighterPlate.HighlightType.INVALID, false)
 		return
 	for i in range(targets.size()):
 		var target: CombatEntity    = targets[i]
 		var is_primary: bool        = (target == hovered_entity)
-		var bar: PanelContainer     = _entity_bars.get(target)
-		if not bar:
-			continue
-		var hl_type: int = bar.HighlightType.PRIMARY if is_primary else bar.HighlightType.SECONDARY
+		var hl_type: FighterPlate.HighlightType = FighterPlate.HighlightType.PRIMARY \
+			if is_primary else FighterPlate.HighlightType.SECONDARY
 		_set_entity_highlight(target, hl_type, is_primary)
 
 
@@ -852,14 +854,14 @@ func _clear_target_highlights() -> void:
 	var keys: Array = _entity_bars.keys()
 	for i in range(keys.size()):
 		var entity: CombatEntity   = keys[i]
-		var bar: PanelContainer    = _entity_bars[entity]
-		_set_entity_highlight(entity, bar.HighlightType.NONE, false)
+		_set_entity_highlight(entity, FighterPlate.HighlightType.NONE, false)
 
 
-func _set_entity_highlight(entity: CombatEntity, highlight_type: int, sprite_active: bool) -> void:
-	var bar: PanelContainer = _entity_bars.get(entity)
-	if bar:
-		bar.set_highlight(highlight_type)
+func _set_entity_highlight(entity: CombatEntity, highlight_type: FighterPlate.HighlightType,
+		sprite_active: bool) -> void:
+	var plate: FighterPlate = _entity_bars.get(entity)
+	if plate:
+		plate.set_highlight(highlight_type)
 	var sprite: Node3D = _entity_sprites.get(entity)
 	if sprite:
 		sprite.set_highlight(sprite_active)
@@ -870,11 +872,12 @@ func _set_entity_highlight(entity: CombatEntity, highlight_type: int, sprite_act
 # =============================================================
 
 func _execute_player_action(targets: Array) -> void:
+	if _aimed:
+		_highlight_entity_all(_aimed, false)
+		_aimed = null
 	_clear_target_highlights()
-	if target_prompt:
-		target_prompt.visible = false
-	if action_menu:
-		action_menu.show_disabled()
+	if hud:
+		hud.menu.hide_menu()
 	_state = BattleState.ANIMATING
 
 	var source: CombatEntity = _combat_manager.current_entity
@@ -1000,6 +1003,8 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 	var action_type: int  = decision.action
 	var skill: SkillData  = decision.skill
 	var targets: Array    = decision.targets
+	if hud and action_type != Enums.CombatAction.ATTACK:
+		hud.show_deed(entity, skill.display_name if skill else "Defend")
 
 	if action_type == Enums.CombatAction.DEFEND:
 		# Defend has no attack shots: still frame the enemy instead of the last impact
@@ -1297,10 +1302,10 @@ func _spawn_damage_popup(target: CombatEntity, result: Dictionary) -> void:
 
 func _spawn_popup_at_entity(entity: CombatEntity, amount: int,
 		popup_type: Enums.PopupType) -> void:
-	if not popup_layer:
+	if not hud:
 		return
 	var popup: Label = DamagePopupScene.instantiate()
-	popup_layer.add_child(popup)
+	hud.popup_layer.add_child(popup)
 
 	var sprite: Node3D = _entity_sprites.get(entity)
 	if sprite and is_instance_valid(sprite) and popup_camera:
@@ -1308,8 +1313,8 @@ func _spawn_popup_at_entity(entity: CombatEntity, amount: int,
 		var viewport_pos: Vector2 = popup_camera.unproject_position(world_pos)
 		popup.global_position = viewport_pos + popup_viewport_offset + Vector2(randf_range(-20, 20), -40)
 	elif _entity_bars.has(entity):
-		var bar: PanelContainer = _entity_bars[entity]
-		popup.global_position = bar.get_global_center() + Vector2(randf_range(-20, 20), -10)
+		var plate: FighterPlate = _entity_bars[entity]
+		popup.global_position = plate.get_global_center() + Vector2(randf_range(-20, 20), -10)
 	else:
 		popup.queue_free()
 		return

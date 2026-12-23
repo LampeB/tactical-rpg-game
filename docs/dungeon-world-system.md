@@ -357,7 +357,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 ## Milestones
 
 1. **Navigation shell** — shipped 2026-06-10 (dungeon_world, room_instance, dungeon_player, dungeon_minimap, wall shader)
-2. **Combat integration** — shipped (state machine, overlay, orchestrator decoupled from battle.tscn, followers, enemy walk-in, combat HUD in `dungeon_combat_hud.tscn`)
+2. **Combat integration** — shipped (state machine, overlay, orchestrator decoupled from battle.tscn, followers, enemy walk-in, the same `CombatHud` as the battle scene)
 3. **Quest & event integration** — shipped (special rooms, interaction, quest marker, exit flow)
 4. **Polish** — open: room entry reveal, final lighting, final art
 
