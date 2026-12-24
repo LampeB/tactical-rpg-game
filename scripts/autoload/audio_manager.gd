@@ -146,6 +146,7 @@ var _bus_ambient: int = -1
 # --- Players ---
 var _music_a: AudioStreamPlayer  ## Currently playing music
 var _music_b: AudioStreamPlayer  ## Crossfade target
+var _music_fade: Tween  ## Fade playing: a new one replaces it
 var _ambient_player: AudioStreamPlayer
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_next: int = 0  ## Round-robin index
@@ -155,6 +156,7 @@ var _current_music_key: String = ""
 var _current_ambient_key: String = ""
 var _music_before_battle: String = ""  ## Track to resume after battle
 var _ambient_before_battle: String = ""
+var _is_fight_won: bool = false  ## From the victory until the music from before the fight is back
 var _sfx_cache: Dictionary = {}  ## path -> AudioStream (loaded)
 var _sfx_volume_db: Dictionary = {}  ## sfx_key -> float (volume in dB set in the sound editor)
 
@@ -241,6 +243,8 @@ func _create_players() -> void:
 func _connect_signals() -> void:
 	EventBus.combat_started.connect(_on_combat_started)
 	EventBus.combat_ended.connect(_on_combat_ended)
+	EventBus.loot_screen_shown.connect(_on_loot_screen_shown)
+	EventBus.loot_screen_closed.connect(_on_loot_screen_closed)
 	EventBus.gold_changed.connect(_on_gold_changed)
 	EventBus.quest_completed.connect(_on_quest_completed)
 	EventBus.passive_unlocked.connect(_on_passive_unlocked)
@@ -276,7 +280,8 @@ func stop_music(fade_out: float = 0.5) -> void:
 	_current_music_key = ""
 	if not _music_a.playing:
 		return
-	var tween := create_tween()
+	_music_b.stop()
+	var tween: Tween = _new_music_fade()
 	tween.tween_property(_music_a, "volume_db", -80.0, fade_out)
 	tween.tween_callback(_music_a.stop)
 
@@ -419,12 +424,19 @@ func _crossfade_music(new_stream: AudioStream) -> void:
 	fresh.volume_db = -80.0
 	fresh.play()
 
-	var tween := create_tween()
+	var tween: Tween = _new_music_fade()
 	tween.set_parallel(true)
 	tween.tween_property(fresh, "volume_db", 0.0, CROSSFADE_DURATION)
 	tween.tween_property(old, "volume_db", -80.0, CROSSFADE_DURATION)
 	tween.set_parallel(false)
 	tween.tween_callback(old.stop)
+
+
+func _new_music_fade() -> Tween:
+	if _music_fade:
+		_music_fade.kill()  # else its end would stop a player that is used again
+	_music_fade = create_tween()
+	return _music_fade
 
 
 func _get_sfx_stream(key: String) -> AudioStream:
@@ -444,6 +456,7 @@ func _get_sfx_stream(key: String) -> AudioStream:
 func _on_combat_started(_encounter: Resource) -> void:
 	_music_before_battle = _current_music_key
 	_ambient_before_battle = _current_ambient_key
+	_is_fight_won = false
 	play_sfx("enemy_encounter")
 	stop_ambient(0.3)
 	# Small delay so encounter SFX plays before music switch
@@ -452,18 +465,34 @@ func _on_combat_started(_encounter: Resource) -> void:
 
 
 func _on_combat_ended(victory: bool, _defeated: Array) -> void:
-	if victory:
-		play_music("victory")
-		# After victory fanfare, resume previous music
-		await get_tree().create_timer(8.0).timeout
-		if _current_music_key == "victory":
-			# Only resume if we haven't already changed music
-			if not _music_before_battle.is_empty():
-				play_music(_music_before_battle)
-			if not _ambient_before_battle.is_empty():
-				play_ambient(_ambient_before_battle)
-	else:
+	_is_fight_won = victory
+	if not victory:
 		play_music("defeat")
+		return
+	play_music("victory")
+	# Without a loot screen, the music comes back after the fanfare
+	await get_tree().create_timer(8.0).timeout
+	if _current_music_key == "victory":
+		_resume_after_fight()
+
+
+## The spoils of a fight are sorted in silence; a chest opened while exploring keeps the music.
+func _on_loot_screen_shown() -> void:
+	if _is_fight_won:
+		stop_music()
+
+
+func _on_loot_screen_closed() -> void:
+	if _is_fight_won:
+		_resume_after_fight()
+
+
+func _resume_after_fight() -> void:
+	_is_fight_won = false
+	if not _music_before_battle.is_empty():
+		play_music(_music_before_battle)
+	if not _ambient_before_battle.is_empty():
+		play_ambient(_ambient_before_battle)
 
 
 var _last_gold: int = -1
