@@ -125,3 +125,27 @@ func test_entity_entering_combat_at_zero_hp_is_dead_but_present() -> void:
 	_cm.start_combat(_encounter, _player_entities, _enemy_entities)
 	assert_eq(_cm.player_entities.size(), _player_entities.size(),
 		"KO'd members must still be part of the battle (visible, revivable)")
+
+
+func test_a_round_ends_when_everyone_has_played() -> void:
+	_cm.start_combat(_encounter, _player_entities, _enemy_entities)
+	var played: Array = []
+	for i in range(60):
+		_cm.advance_turn()
+		if _cm.round_number == 1:
+			break
+		if not played.has(_cm.current_entity):
+			played.append(_cm.current_entity)
+		_cm._increment_turn_time(_cm.current_entity)
+	assert_eq(_cm.round_number, 1)
+	assert_eq(played.size(), _cm.all_entities.size(), "the first round lasts until all have played")
+
+
+func test_the_dead_do_not_hold_the_round() -> void:
+	_cm.start_combat(_encounter, _player_entities, _enemy_entities)
+	for i in range(1, _cm.all_entities.size()):
+		_cm.all_entities[i].is_dead = true
+	for round_number in range(3):
+		_cm.advance_turn()
+		assert_eq(_cm.round_number, round_number)
+		_cm._increment_turn_time(_cm.current_entity)

@@ -50,7 +50,7 @@ bounds) during the 0.6 s transition.
 ```text
 DungeonWorld (Node3D)
 ├── RoomGrid (Node3D)         — all rooms instantiated at grid positions
-│   ├── RoomInstance_0
+│   ├── RoomInstance_0, dungeon_door.gd per connection
 │   └── ...
 ├── DungeonPlayer             — CharacterBody3D, party leader
 ├── DungeonCamera             — Camera3D, perspective since 2026-10-26
@@ -218,7 +218,7 @@ visible and combat/event triggers; `FLED` → combat re-triggers; `CLEARED` → 
 
 ### First entry
 
-1. The player crosses into an `UNVISITED` combat room; it becomes visible
+1. The player crosses into an `UNVISITED` combat room, already visible through its open door
 2. Controller → `TRANSITION`, camera tweens to combat framing (~0.6 s), BattleOverlay fades in, PlayerController disabled
 3. Combat starts with the encounter from `DungeonRoomData.encounter_id`,
    arena centre = room centre (a `Marker3D` per room; party on −X, enemies on

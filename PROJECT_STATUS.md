@@ -81,15 +81,15 @@ started on 2026-12-21 with the mission loop.
   `act1_investigation` (its receipt is nowhere) and `doctors_supplies`
   (its dialogues exist, but the doctor and blacksmith stations do not open them).
 - Mission loop: departure table → the mission's own procedural
-  dungeon → its boss → exit → gold paid once
+  dungeon → its boss → exit, or the way out offered once all is explored → gold paid once
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
   rooms, in-room combat, minimap, quest tracker. Closed rooms of 16 m with doors to open
   (2026-12-24). Explored in third person
   (camera behind the party, 2026-12-22); reached from the departure table.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
-  (attacker runs to the target, the camera follows) for VoxelGen rigs;
-  in real battles this now includes Kael.
+  (attacker runs to the target, the camera follows) for heroes, enemies and
+  creatures; enemies have mana and cast their spells.
 - Dynamic combat camera in both the classic battle scene and the dungeon
   combat: the shot changes while browsing the menu, choosing a target and
   during attacks; heroes take a ready stance for the hovered action
@@ -109,7 +109,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 871 tests, all passing (2026-12-24).
+- GUT: the runner reports 893 tests, all passing (2026-12-24).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -161,8 +161,9 @@ Order agreed on 2026-12-21
 - The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
-  slime have no clips yet (no wing, eight-leg or blob rig): they attack with the
-  old lunge tweens; the humanoid enemies use the hero clips. The
+  slime have no clips yet (no wing, eight-leg or blob rig): they go to their target
+  with the plain walk cycle and throw their body forward; the humanoid enemies use
+  the hero clips. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
 - The "Developer tools" setting, which lists the editors in the main menu, outlines the fighters in a fight and gives gold and items with F1, is open to every player.
 

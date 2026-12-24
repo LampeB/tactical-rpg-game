@@ -92,6 +92,32 @@ func test_is_magical_item_null_skill_returns_false() -> void:
 
 
 # =============================================================
+# _is_melee
+# =============================================================
+
+func _is_melee(enemy_id: String, skill_id: String = "") -> bool:
+	var enemy: EnemyData = load("res://data/enemies/%s.tres" % enemy_id)
+	var skill: SkillData = null
+	if not skill_id.is_empty():
+		skill = load("res://data/skills/%s.tres" % skill_id)
+	var action: int = Enums.CombatAction.SKILL if skill else Enums.CombatAction.ATTACK
+	return _orch._is_melee(CombatEntity.from_enemy(enemy), action, skill)
+
+
+func test_only_blows_that_need_contact_are_melee() -> void:
+	assert_true(_is_melee("goblin"))
+	assert_true(_is_melee("orc", "power_strike"))
+	assert_false(_is_melee("dark_mage"), "a mage strikes from its place")
+	assert_false(_is_melee("wraith", "soul_rend"), "it has a projectile")
+	assert_false(_is_melee("dark_mage", "ice_shard"))
+	assert_false(_is_melee("forest_elemental", "heal_minor"))
+	var dual := SkillData.new()
+	dual.target_type = Enums.TargetType.SINGLE_ENEMY
+	dual.set_meta("multi_strike_count", 2)
+	assert_true(_orch._is_melee(CombatEntity.new(), Enums.CombatAction.SKILL, dual))
+
+
+# =============================================================
 # _letter
 # =============================================================
 

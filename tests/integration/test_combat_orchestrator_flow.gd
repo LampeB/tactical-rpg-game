@@ -38,6 +38,7 @@ func _result() -> Dictionary:
 
 
 func after_each() -> void:
+	EventBus.combat_ended.emit(false, [])  # for what listens to fights, when a test leaves one open
 	if is_instance_valid(_orch):
 		_orch.queue_free()
 
@@ -315,3 +316,69 @@ func test_state_is_defeat_after_loss() -> void:
 	_kill_all_players()
 	await wait_for_signal(_orch.combat_finished, SIGNAL_TIMEOUT)
 	assert_eq(_orch._state, _orch.BattleState.DEFEAT)
+
+
+# =============================================================
+# Melee rush, driven by the orchestrator
+# =============================================================
+
+func _start_with_models() -> void:
+	var world := Node3D.new()
+	add_child_autofree(world)
+	_orch.battle_world = world
+	var camera := Camera3D.new()
+	add_child_autofree(camera)
+	_orch.popup_camera = camera
+	_start_minimal(GameManager.party.grid_inventories)
+	while TutorialManager.is_showing():
+		TutorialManager._dismiss()  # it pauses the game
+	_orch._combat_manager.is_combat_active = false  # the tests play the turns themselves
+
+
+func _get_dual_wielder() -> CombatEntity:
+	var players: Array = _orch._combat_manager.player_entities
+	for i in range(players.size()):
+		if (players[i] as CombatEntity).get_equipped_weapons().size() >= 2:
+			return players[i]
+	return null
+
+
+func test_a_dual_strike_plays_to_its_end() -> void:
+	for i in range(2):
+		var dies_at_once: bool = i == 1
+		if dies_at_once:
+			_orch.queue_free()
+			_orch = _OrchestratorScript.new()
+			add_child(_orch)
+		_start_with_models()
+		var hero: CombatEntity = _get_dual_wielder()
+		assert_not_null(hero, "a hero starts with two weapons")
+		var enemy: CombatEntity = _orch._combat_manager.enemy_entities[0]
+		enemy.max_hp = 9999
+		enemy.current_hp = 1 if dies_at_once else 9999
+		var dual := SkillData.new()
+		dual.target_type = Enums.TargetType.SINGLE_ENEMY
+		dual.set_meta("multi_strike_count", 2)
+		_orch._combat_manager.current_entity = hero
+		_orch._pending_action_type = Enums.CombatAction.SKILL
+		_orch._pending_skill = dual
+		var sprite: Node3D = _orch.get_entity_sprite(hero)
+		watch_signals(sprite)
+		_orch._execute_player_action([enemy])
+		assert_true(sprite.is_rushing())
+		await wait_for_signal(_orch._action_played, 8.0)
+		assert_signal_emit_count(sprite, "attack_hit", 1 if dies_at_once else 2)
+		assert_false(sprite.is_rushing())
+		assert_eq(Engine.time_scale, 1.0)
+
+
+func test_an_enemy_goes_to_the_hero_it_strikes() -> void:
+	_start_with_models()
+	var enemy: CombatEntity = _orch._combat_manager.enemy_entities[0]
+	var sprite: Node3D = _orch.get_entity_sprite(enemy)
+	_orch._combat_manager.current_entity = enemy
+	_orch._execute_enemy_turn(enemy)
+	assert_true(sprite.is_rushing())
+	await wait_for_signal(_orch._action_played, 8.0)
+	assert_signal_emitted(_orch, "_action_played")
+	assert_false(sprite.is_rushing())

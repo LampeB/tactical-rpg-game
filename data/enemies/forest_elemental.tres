@@ -11,6 +11,7 @@ id = "forest_elemental"
 display_name = "Forest Elemental"
 description = "A sentient manifestation of nature's fury. Roots and vines coil around a glowing emerald core."
 max_hp = 90
+max_mp = 15
 speed = 7
 physical_attack = 8
 physical_defense = 12

@@ -177,11 +177,10 @@ func _win_current_combat(dw: Node) -> void:
 	cm._check_combat_end()
 	_dismiss_combat_tutorial_if_shown()
 
-	frames = 0
-	while dw._combat_bridge and frames < 240:
+	var deadline: int = Time.get_ticks_msec() + 10000  # the last blow, the word, then the end
+	while dw._combat_bridge and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 		_dismiss_combat_tutorial_if_shown()
-		frames += 1
 	assert_null(dw._combat_bridge, "combat must resolve back to null bridge within the timeout")
 	_dismiss_combat_tutorial_if_shown()
 

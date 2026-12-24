@@ -154,6 +154,31 @@ func test_the_party_lines_up_in_front_of_a_wall() -> void:
 	assert_gt(_dw._player._history_positions[0].x, wall, "nor does the trail they follow")
 
 
+func test_a_resumed_party_stays_in_front_of_the_wall_behind_it() -> void:
+	var centre: Vector3 = _dw._room_world_pos(_dw._current_room_id)
+	_dw._player.global_position = centre + Vector3(-6.6, 0.1, 3.4)
+	_dw._player.rotation.y = -PI / 2.0  # its back to the wall
+	var run: Dictionary = _dw.snapshot_run()
+	_dw.queue_free()  # its walls stand at the same place
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var again: Node3D = DungeonWorldScene.instantiate()
+	add_child_autofree(again)
+	var data: Dictionary = _MissionLauncher.build_dungeon_scene_data(_mission, "door_run")
+	data["resume_run"] = run
+	again.receive_data(data)  # the walls are built in this very frame
+	for i in range(4):
+		await get_tree().physics_frame
+	var wall: float = centre.x - RoomInstance.ROOM_SIZE / 2.0 + RoomInstance.WALL_COLLISION_DEPTH
+	for place in again._player.get_party_world_positions():
+		assert_gt(place.x, wall)
+
+
+func test_a_click_goes_through_hidden_walls_and_doors() -> void:
+	for body in _dw.find_children("*", "StaticBody3D", true, false):
+		assert_false(body.input_ray_pickable, str(body.get_path()))
+
+
 func test_a_fight_hides_the_door_with_its_wall() -> void:
 	var entry: Dictionary = _dw._room_doors[_dw._current_room_id][0]
 	var door: Node3D = entry["door"]
@@ -198,8 +223,9 @@ func test_a_lost_fight_gives_the_walls_and_the_doors_back() -> void:
 	_dw._camera.global_position = door.global_position + Vector3(0.0, 4.0, 0.0)
 	_dw._process(0.0)
 	assert_false(door.visible, "cut away on each frame")
-	_dw._on_combat_ended({"victory": false}, room.name)
-	assert_true(door.visible)
+	_dw._combat_bridge._on_combat_finished({"victory": false})
+	await wait_process_frames(2)
+	assert_true(room.visible and door.visible)
 	assert_true(_dw._shown_before_combat.is_empty())
 
 

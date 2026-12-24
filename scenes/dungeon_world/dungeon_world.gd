@@ -1726,6 +1726,15 @@ func apply_run_state(run: Dictionary) -> void:
 	_minimap.reveal_room(room_id)
 	_minimap.set_current_room(room_id)
 	_sync_follow_camera()
+	_line_up_again()
+
+
+## The walls of rooms just built stop no ray before the physics has run: the followers
+## may have been lined up beyond one.
+func _line_up_again() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_place_party(_player.position)
 
 
 ## Opens the doors the party had opened, with the room behind each. A run saved before

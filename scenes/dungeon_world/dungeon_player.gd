@@ -48,7 +48,7 @@ var _follower_animators:  Array        = []
 var _follower_trail:      Array[Vector3] = []
 var _accum_time:          float        = 0.0
 ## Reused by _step_short_of_wall for every follower and tick.
-var _side_ray:            PhysicsRayQueryParameters3D = null
+var _wall_ray:            PhysicsRayQueryParameters3D = null
 var _history_times:       Array[float]   = []
 var _history_positions:   Array[Vector3] = []
 
@@ -123,13 +123,13 @@ func _step_short_of_wall(trail_pos: Vector3, step: Vector3) -> Vector3:
 		return step
 	var from: Vector3 = trail_pos + Vector3(0.0, CAP_H / 2.0, 0.0)
 	var reach: Vector3 = step * (1.0 + CAP_R / FOLLOWER_SIDE_OFFSET)
-	if _side_ray == null:
-		_side_ray = PhysicsRayQueryParameters3D.new()
-		_side_ray.collision_mask = 1  # "world"
-		_side_ray.exclude = [get_rid()]
-	_side_ray.from = from
-	_side_ray.to = from + reach
-	var hit: Dictionary = world.direct_space_state.intersect_ray(_side_ray)
+	if _wall_ray == null:
+		_wall_ray = PhysicsRayQueryParameters3D.new()
+		_wall_ray.collision_mask = 1  # "world"
+		_wall_ray.exclude = [get_rid()]
+	_wall_ray.from = from
+	_wall_ray.to = from + reach
+	var hit: Dictionary = world.direct_space_state.intersect_ray(_wall_ray)
 	if hit.is_empty():
 		return step
 	var hit_pos: Vector3 = hit["position"]
