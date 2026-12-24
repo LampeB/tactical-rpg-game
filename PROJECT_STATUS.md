@@ -87,8 +87,8 @@ started on 2026-12-21 with the mission loop.
   rooms, in-room combat, minimap, quest tracker. Explored in third person
   (camera behind the party, 2026-12-22); reached from the departure table.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
-  (attacker runs to the target, the camera follows) for VoxelGen rigs;
-  in real battles this now includes Kael.
+  (attacker runs to the target, the camera follows) for heroes, enemies and
+  creatures; enemies have mana and cast their spells.
 - Dynamic combat camera in both the classic battle scene and the dungeon
   combat: the shot changes while browsing the menu, choosing a target and
   during attacks; heroes take a ready stance for the hovered action
@@ -110,7 +110,7 @@ started on 2026-12-21 with the mission loop.
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
-- GUT: the runner reports 850 tests, all passing (2026-12-24).
+- GUT: the runner reports 870 tests, all passing (2026-12-24).
 
 ## Next (Phase 3)
 
@@ -160,8 +160,9 @@ Order agreed on 2026-12-21
 - The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
-  slime have no clips yet (no wing, eight-leg or blob rig): they attack with the
-  old lunge tweens; the humanoid enemies use the hero clips. The
+  slime have no clips yet (no wing, eight-leg or blob rig): they go to their target
+  with the plain walk cycle and throw their body forward; the humanoid enemies use
+  the hero clips. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
 - The "Developer tools" setting, which lists the editors in the main menu, outlines the fighters in a fight and gives gold and items with F1, is open to every player.
 

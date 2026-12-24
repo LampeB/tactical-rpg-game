@@ -52,7 +52,8 @@ gives the clip to play on that rig (`PoseAnimPlayer.QUADRUPED_CLIPS`):
 
 A name with no quadruped version (spell and bow stances) plays nothing. A model with
 neither a `Hip` nor four legs (bat, slime, spider) gets `rig` = `creature`: `rig_clip`
-returns "" for every clip, so it attacks with the old lunge tweens. Outside clips,
+returns "" for every clip, so it runs with its walk cycle and strikes with a body lunge
+([melee rush](#melee-rush-cinematic-attack)). Outside clips,
 `ModelAnimator` gives a quadruped a trot (diagonal legs together), breathing and a tail
 wag.
 
@@ -91,15 +92,15 @@ sampled time plus one per event. Video: add `--write-movie out.avi --fixed-fps 3
 
 ## In battle
 
-`battle_sprite.gd` plays a clip for an attack when the model has the `pose_rig` meta and
+For an action played from one's place, `battle_sprite.gd` plays a clip for an attack when the model has the `pose_rig` meta and
 the clip exists (`attack_slash` for sword, axe, dagger and bash for now). Otherwise the
 old tween animations run.
 
 ## Melee rush (cinematic attack)
 
-For a basic attack, a sprite whose `can_rush_attack()` is true (pose rig + `run` and
-`attack_slash` clips) runs to its target (`BattleSprite.rush_attack`), slashes, and runs
-back. The damage, popups and hurt reaction are applied on the `hit` event of the slash
+For a blow that needs contact (basic attack, physical skill on one enemy), the fighter
+runs to its target (`BattleSprite.rush_attack`, `run` clip), slashes (`attack_slash`),
+and runs back. Models without these clips use their walk cycle and a body lunge. The damage, popups and hurt reaction are applied on the `hit` event of the slash
 (`attack_hit` signal), not after the animation. `AttackCinematic`
 (`scenes/battle/attack_cinematic.gd`) drives the camera meanwhile: over-the-shoulder
 chase, a shot of the blow picked so that no other combatant blocks it, a short hitstop
@@ -107,4 +108,5 @@ and shake on the hit, then it follows the attacker back.
 
 ## Changelog
 
+- **2026-12-24** — enemies and models without clips also run to their target.
 - **2026-12-20** — four-legged rigs: quadruped part names, `rig` meta, `rig_clip` and the wolf clips (`quadruped_run`, `quadruped_bite`, `quadruped_stance`).

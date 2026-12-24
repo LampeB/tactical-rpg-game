@@ -11,6 +11,7 @@ id = "dark_mage"
 display_name = "Dark Mage"
 description = "A corrupted sorcerer wielding forbidden magic. Its spells burn with an unnatural flame."
 max_hp = 45
+max_mp = 25
 speed = 9
 physical_attack = 4
 physical_defense = 4

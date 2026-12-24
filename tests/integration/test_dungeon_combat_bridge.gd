@@ -274,3 +274,24 @@ func test_dungeon_camera_config_is_a_retuned_copy() -> void:
 	var shared: Resource = load(_BridgeScript._DEFAULT_CAMERA_CONFIG)
 	assert_ne(shared.home.position_offset, _BridgeScript.DUNGEON_HOME_OFFSET,
 		"The classic battle config keeps its own home shot")
+
+
+# =============================================================
+# Arena
+# =============================================================
+
+func test_the_fighters_stand_on_the_room_floor() -> void:
+	var floor_body := StaticBody3D.new()
+	add_child_autofree(floor_body)
+	var room: Node3D = load("res://scenes/dungeon_world/room_instance.gd").new()
+	room._body = floor_body
+	room._build_floor()
+	var floor_shape: CollisionShape3D = floor_body.get_child(0)
+	var floor_top: float = floor_shape.position.y + (floor_shape.shape as BoxShape3D).size.y / 2.0
+	room.free()
+	_bridge.start("encounter_wolves")
+	await _wait_for_bridge_start()
+	var sprites: Array = _bridge._orchestrator._entity_sprites.values()
+	assert_gt(sprites.size(), 0)
+	for i in range(sprites.size()):
+		assert_almost_eq((sprites[i] as Node3D).global_position.y, _room.global_position.y + floor_top, 0.01)

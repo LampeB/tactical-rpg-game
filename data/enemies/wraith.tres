@@ -11,6 +11,7 @@ id = "wraith"
 display_name = "Wraith"
 description = "A restless spirit bound to the mortal plane. Its chilling touch drains the life from the living."
 max_hp = 60
+max_mp = 25
 speed = 10
 physical_attack = 5
 physical_defense = 3

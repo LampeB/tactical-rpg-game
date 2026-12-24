@@ -10,6 +10,7 @@ id = "orc"
 display_name = "Orc Brute"
 description = "A hulking green-skinned warrior. What it lacks in finesse, it makes up for in raw power."
 max_hp = 80
+max_mp = 10
 speed = 6
 physical_attack = 15
 physical_defense = 10

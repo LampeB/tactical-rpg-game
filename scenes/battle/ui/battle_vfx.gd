@@ -31,33 +31,34 @@ static func spawn_at(parent: Node3D, world_pos: Vector3, vfx_type: int, color_ov
 	if color == Color.WHITE:
 		color = DEFAULT_COLORS.get(vfx_type, Color.WHITE)
 
+	var pos: Vector3 = parent.to_local(world_pos)
 	match vfx_type:
 		1:  # SLASH
-			_spawn_slash(parent, world_pos, color, 1.0)
+			_spawn_slash(parent, pos, color, 1.0)
 		2:  # POWER_SLASH
-			_spawn_slash(parent, world_pos, color, 1.6)
-			_spawn_sparks(parent, world_pos, color, 12)
+			_spawn_slash(parent, pos, color, 1.6)
+			_spawn_sparks(parent, pos, color, 12)
 		3:  # STAB
-			_spawn_stab(parent, world_pos, color)
+			_spawn_stab(parent, pos, color)
 		4:  # BASH
-			_spawn_impact(parent, world_pos, color)
-			_spawn_dust(parent, world_pos - Vector3(0, 0.5, 0))
+			_spawn_impact(parent, pos, color)
+			_spawn_dust(parent, pos - Vector3(0, 0.5, 0))
 		5:  # FIRE
-			_spawn_fire(parent, world_pos, color)
+			_spawn_fire(parent, pos, color)
 		6:  # ICE
-			_spawn_ice(parent, world_pos, color)
+			_spawn_ice(parent, pos, color)
 		7:  # LIGHTNING
-			_spawn_lightning(parent, world_pos, color)
+			_spawn_lightning(parent, pos, color)
 		8:  # DARK
-			_spawn_dark(parent, world_pos, color)
+			_spawn_dark(parent, pos, color)
 		9:  # HEAL
-			_spawn_heal(parent, world_pos, color)
+			_spawn_heal(parent, pos, color)
 		10:  # POISON
-			_spawn_poison(parent, world_pos, color)
+			_spawn_poison(parent, pos, color)
 		11:  # BUFF
-			_spawn_heal(parent, world_pos, color)
+			_spawn_heal(parent, pos, color)
 		12:  # EXPLOSION
-			_spawn_explosion(parent, world_pos, color)
+			_spawn_explosion(parent, pos, color)
 
 
 # === Effect Builders ===
@@ -461,17 +462,20 @@ static func _spawn_explosion(parent: Node3D, pos: Vector3, color: Color) -> void
 
 static func spawn_projectile(parent: Node3D, from_pos: Vector3, to_pos: Vector3, vfx_type: int, color_override: Color = Color.WHITE) -> float:
 	## Spawn a glowing projectile orb that flies from caster to target with a trail.
-	## Returns the flight duration so the caller can await it.
+	## from_pos and to_pos are world positions. Returns the flight duration so the
+	## caller can await it.
 	var color: Color = color_override
 	if color == Color.WHITE:
 		color = DEFAULT_COLORS.get(vfx_type, Color.WHITE)
 
-	var distance: float = from_pos.distance_to(to_pos)
+	var start: Vector3 = parent.to_local(from_pos)
+	var end: Vector3 = parent.to_local(to_pos)
+	var distance: float = start.distance_to(end)
 	var flight_time: float = clampf(distance * 0.08, 0.2, 0.6)
 
 	# Projectile core — small glowing sphere
 	var projectile := Node3D.new()
-	projectile.position = from_pos
+	projectile.position = start
 	parent.add_child(projectile)
 
 	var sphere := MeshInstance3D.new()
@@ -519,12 +523,12 @@ static func spawn_projectile(parent: Node3D, from_pos: Vector3, to_pos: Vector3,
 	projectile.add_child(trail)
 
 	# Arc: raise projectile slightly in the middle of the flight
-	var mid_point: Vector3 = (from_pos + to_pos) * 0.5 + Vector3(0, 0.5, 0)
+	var mid_point: Vector3 = (start + end) * 0.5 + Vector3(0, 0.5, 0)
 
 	# Tween the projectile along a bezier-ish path using two segments
 	var tween: Tween = parent.create_tween()
 	tween.tween_property(projectile, "position", mid_point, flight_time * 0.5).set_ease(Tween.EASE_OUT)
-	tween.tween_property(projectile, "position", to_pos, flight_time * 0.5).set_ease(Tween.EASE_IN)
+	tween.tween_property(projectile, "position", end, flight_time * 0.5).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
 		trail.emitting = false
 		sphere.visible = false

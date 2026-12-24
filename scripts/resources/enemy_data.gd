@@ -10,6 +10,8 @@ extends Resource
 
 @export_group("Stats")
 @export var max_hp: int = 50
+## Mana for the whole fight (it does not come back). 0 = only skills that cost nothing.
+@export var max_mp: int = 0
 @export var speed: int = 8
 @export var physical_attack: int = 8
 @export var physical_defense: int = 5

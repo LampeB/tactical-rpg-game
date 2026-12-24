@@ -326,10 +326,14 @@ func _on_target_selection_started(entity: CombatEntity, target_type: int) -> voi
 
 
 func _apply_target_base_camera(entity: CombatEntity) -> void:
-	## Over-the-shoulder framing while choosing a target.
-	if not config or not config.target_select:
+	## Framing while choosing a target: over the shoulder towards the enemies, or the
+	## party seen from the front when the action is meant for allies.
+	if not config:
 		return
 	if _target_type == Enums.TargetType.SELF:
+		return
+	if _target_type in [Enums.TargetType.SINGLE_ALLY, Enums.TargetType.ALL_ALLIES]:
+		apply_preset(config.action_impact_area, null, true)
 		return
 	apply_preset(config.target_select, entity)
 

@@ -119,3 +119,13 @@ func test_get_equipped_weapons_includes_placed_weapon() -> void:
 	var weapons: Array = entity.get_equipped_weapons()
 	assert_eq(weapons.size(), 1, "Should have exactly one equipped weapon after placing one")
 	assert_eq(weapons[0], sword, "Equipped weapon should be the sword we placed")
+
+
+func test_enemies_can_pay_for_their_skills() -> void:
+	for file: String in DirAccess.get_files_at("res://data/enemies/"):
+		if not file.ends_with(".tres"):
+			continue
+		var enemy: EnemyData = load("res://data/enemies/" + file)
+		var entity: CombatEntity = CombatEntity.from_enemy(enemy)
+		for skill in enemy.skills:
+			assert_true(entity.can_use_skill(skill), "%s casts %s" % [enemy.id, skill.id])

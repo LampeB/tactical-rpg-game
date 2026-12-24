@@ -136,9 +136,9 @@ static func from_enemy(e_data: EnemyData) -> CombatEntity:
 	entity.is_player = false
 	entity.enemy_data = e_data
 	entity.max_hp = e_data.max_hp
-	entity.max_mp = 0
+	entity.max_mp = e_data.max_mp
 	entity.current_hp = entity.max_hp
-	entity.current_mp = 0
+	entity.current_mp = entity.max_mp
 	entity.base_armor = e_data.granted_armor
 	entity.base_spirit_shield = e_data.granted_spirit_shield
 	entity.physical_armor = entity.base_armor

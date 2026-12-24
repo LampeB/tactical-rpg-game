@@ -48,3 +48,17 @@ func test_apply_preset_without_camera_does_nothing() -> void:
 	var preset := BattleCameraPreset.new()
 	_director.apply_preset(preset)
 	assert_true(true, "No crash without a camera")
+
+
+func test_choosing_an_ally_frames_the_party() -> void:
+	_director.config = load("res://data/battle/default_camera_config.tres")
+	var ally_types: Array[int] = [Enums.TargetType.SINGLE_ALLY, Enums.TargetType.ALL_ALLIES]
+	for i in range(ally_types.size()):
+		_director._on_target_selection_started(null, ally_types[i])
+		await wait_seconds(0.4)
+		var looks: Vector3 = -_camera.global_basis.z
+		assert_lt(looks.x, 0.0, "the camera looks at the heroes' side")
+		_director._on_target_selection_started(null, Enums.TargetType.SINGLE_ENEMY)
+		await wait_seconds(0.6)
+		looks = -_camera.global_basis.z
+		assert_gt(looks.x, 0.0, "and at the enemies' side for an attack")

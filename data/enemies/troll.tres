@@ -10,6 +10,7 @@ id = "troll"
 display_name = "Forest Troll"
 description = "A massive brute covered in mossy bark. Incredibly tough and surprisingly resilient to magic."
 max_hp = 120
+max_mp = 10
 speed = 4
 physical_attack = 18
 physical_defense = 15
