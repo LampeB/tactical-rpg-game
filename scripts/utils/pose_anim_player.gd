@@ -107,22 +107,23 @@ static func load_clip(clip_name: String) -> Dictionary:
 	return clip
 
 
-static func add_hand_attach(model: Node3D) -> Node3D:
-	## Adds (or returns) a RightHandAttach marker in a rigid-part model's RightHand,
+static func add_hand_attach(model: Node3D, side: String = "Right") -> Node3D:
+	## Adds (or returns) a RightHandAttach marker in a rigid-part model's RightHand
+	## (LeftHandAttach with side "Left"),
 	## oriented so a weapon modelled blade-up points forward with the arm down, edge down.
 	## The marker sits on the hand's "grip" socket (glTF node extras written by VoxelGen
 	## for a fist, Body.fist: the centre of the hole the handle goes through), else at
 	## the centre of the hand mesh.
-	var hand: Node3D = model.find_child("RightHand", true, false) as Node3D
+	var hand: Node3D = model.find_child(side + "Hand", true, false) as Node3D
 	if hand == null:
 		return null
-	var existing: Node = hand.get_node_or_null("RightHandAttach")
+	var existing: Node = hand.get_node_or_null(side + "HandAttach")
 	if existing is Node3D:
 		return existing
 	var marker := Marker3D.new()
-	marker.name = "RightHandAttach"
+	marker.name = side + "HandAttach"
 	marker.position = HAND_GRIP_OFFSET
-	var grip: Variant = _socket(hand, "grip")
+	var grip: Variant = get_socket(hand, "grip")
 	if grip != null:
 		marker.position = _vec((grip as Dictionary).get("pos", null))
 	else:
@@ -141,7 +142,7 @@ static func add_hand_attach(model: Node3D) -> Node3D:
 	return marker
 
 
-static func _socket(node: Node, socket_name: String) -> Variant:
+static func get_socket(node: Node, socket_name: String) -> Variant:
 	## A VoxelGen socket from the node's glTF extras ({"sockets": {name: {...}}}), or null.
 	if not node.has_meta("extras"):
 		return null

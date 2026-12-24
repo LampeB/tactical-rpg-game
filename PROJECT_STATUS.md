@@ -42,7 +42,7 @@ started on 2026-12-21 with the mission loop.
       their source, see [pr-validation.md](docs/pr-validation.md#merge-conditions)):
       Thomas, in the repository settings.
 - [x] Remove the Sukuna model (no rights) and replace Kael's model with the
-      VoxelGen `body_warrior` (2026-12-20).
+      VoxelGen `body_warrior` (2026-12-20), now `hero_warrior`.
 - [x] Only VoxelGen art: Lyra, Vex and the wolf in VoxelGen, grey silhouette
       for the other enemies, VoxelGen hall as battle background; old models,
       voxels, terrain and open-world prefabs removed (2026-12-20,
@@ -99,6 +99,9 @@ started on 2026-12-21 with the mission loop.
   the forge, the loot, the fights, the dungeon rooms and the dialogues have the same style
   and can be played with the keyboard; an item tile has the colour of its rarity;
   a dungeon is left for the village; only the squad screen, which nothing opens, keeps the old one.
+- The three heroes have one dressed model each, the same on every screen, holding the
+  weapons of their backpack; the Skeletal Arm shows and holds the third weapon
+  ([characters-and-party.md](docs/characters-and-party.md#items-on-the-model)).
 - Spells ([spell-recipes.md](docs/spell-recipes.md)): 28 recipes, an item and the
   gems linked to it in the backpack; each hero learns one by assembling it. The
   amounts are a first draft, to balance by playing; bows have no recipe yet.
@@ -107,7 +110,7 @@ started on 2026-12-21 with the mission loop.
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
-- GUT: the runner reports 826 tests, all passing (2026-12-24).
+- GUT: the runner reports 870 tests, all passing (2026-12-24).
 
 ## Next (Phase 3)
 
@@ -146,9 +149,11 @@ Order agreed on 2026-12-21
 
 ## Known gaps
 
-- 79 of the 142 item pictures are still to be drawn (cloth and plate armour,
-  rings, axes, recipes...): the item shows its name instead.
-- The heroes at the camp wear stand-in clothes made of blocks.
+- 77 of the 142 item pictures are still to be drawn (cloth and plate armour,
+  rings, recipes...): the item shows its name instead. The 12 weapons the alpha gives
+  are done ([decision](docs/decisions/2026-12-24-weapon-pictures-and-shapes.md));
+  its armour, gems and potions still have the old pictures.
+- Armour, rings and amulets do not show on the heroes; weapons and the Skeletal Arm do.
 - The glossary is empty.
 - A fight reads the status chances and the health cost of gems on the first weapon
   of the backpack only; gems of this kind on the second weapon do nothing.
@@ -156,8 +161,8 @@ Order agreed on 2026-12-21
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
   slime have no clips yet (no wing, eight-leg or blob rig): they go to their target
-  with the plain walk cycle and throw their body forward; the humanoid enemies use the hero clips. Melee weapons are a placeholder
-  sword; bows and staves show nothing. The
+  with the plain walk cycle and throw their body forward; the humanoid enemies use
+  the hero clips. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
 - The "Developer tools" setting, which lists the editors in the main menu, outlines the fighters in a fight and gives gold and items with F1, is open to every player.
 
@@ -165,6 +170,7 @@ Order agreed on 2026-12-21
 
 - Which item unlocks a backpack tier: the generic Spatial Rune, or one item
   per tier (for example dropped by a mission boss).
+- Does armour show on the heroes in the alpha, or later?
 - Does the gold-bought passive tree stay in the alpha, next to the backpack?
 
 - Character density (1/128 or 1/64 m per voxel): to measure in combat

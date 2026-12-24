@@ -52,7 +52,8 @@ gives the clip to play on that rig (`PoseAnimPlayer.QUADRUPED_CLIPS`):
 
 A name with no quadruped version (spell and bow stances) plays nothing. A model with
 neither a `Hip` nor four legs (bat, slime, spider) gets `rig` = `creature`: `rig_clip`
-returns "" for every clip, so it attacks with the old lunge tweens. Outside clips,
+returns "" for every clip, so it runs with its walk cycle and strikes with a body lunge
+([melee rush](#melee-rush-cinematic-attack)). Outside clips,
 `ModelAnimator` gives a quadruped a trot (diagonal legs together), breathing and a tail
 wag.
 
@@ -91,7 +92,7 @@ sampled time plus one per event. Video: add `--write-movie out.avi --fixed-fps 3
 
 ## In battle
 
-`battle_sprite.gd` plays a clip for an attack when the model has the `pose_rig` meta and
+For an action played from one's place, `battle_sprite.gd` plays a clip for an attack when the model has the `pose_rig` meta and
 the clip exists (`attack_slash` for sword, axe, dagger and bash for now). Otherwise the
 old tween animations run.
 

@@ -41,8 +41,8 @@ Where this page and those two disagree, they win.
   VoxelGen silhouette). Models above 2 m are built smaller (a VoxelGen
   character stays under 256 voxels per axis) and scaled by the enemy's
   `model_scale`.
-  Melee weapons show `PlaceholderSword` until VoxelGen makes weapons; bows
-  and staves show nothing yet.
+  Weapons and the Skeletal Arm are VoxelGen models too, put in the heroes'
+  hands by `HeroGear` ([characters-and-party.md](characters-and-party.md#items-on-the-model)).
 - **Renderer**: Forward+ (`config/features=PackedStringArray("4.6", "Forward Plus")`),
   so `LightmapGI`, `VoxelGI`, `SDFGI`, volumetric fog, SSIL and SSR are available.
 - **Lighting language**: Octopath / Bravely Default 2 (warm high contrast,

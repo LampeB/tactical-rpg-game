@@ -34,8 +34,8 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
 - **A choice of answers** (room, dialogue, defeat) is a `BrushList`: mouse, or arrows and
   Enter. Esc gives the answer that leaves, when there is one.
 - **An equipment slot** is a `RecipeTile` too: lit when taken, hollow when free.
-- **Stand-ins**: the heroes at the camp wear simple clothes made of blocks
-  (`camp_outfit.gd`) until their VoxelGen models have some.
+- **The heroes** at the camp are the models of the dungeon and the fights, holding
+  what is in their backpack ([characters-and-party.md](characters-and-party.md#items-on-the-model)).
 
 ## Dark oak windows (older screens)
 
@@ -105,6 +105,7 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 
 ## Changelog
 
+- **2026-12-24** — The camp heroes are the game's models with their items; the stand-in clothes are gone.
 - **2026-12-24** — Base size 2160 × 1215 (everything 11 % smaller); item tiles in the colour of their rarity.
 - **2026-12-23** — Dungeon panels, map and prompts, dialogues; `BrushList`.
 - **2026-12-23** — Combat HUD; `BrushRow.name_size`.

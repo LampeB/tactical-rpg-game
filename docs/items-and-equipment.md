@@ -43,7 +43,7 @@ gems modify adjacent weapons, armor provides passive stats).
 - `base_power: int` — physical damage pool
 - `magical_power: int` — magic damage pool
 - `hand_slots_required: int` — 1 (one-hand) or 2 (two-hand)
-- `bonus_hand_slots: int` — extra hand slots granted
+- `bonus_hand_slots: int` — extra hand slots granted (the Skeletal Arm, [shown on the model](characters-and-party.md#items-on-the-model))
 - `granted_skills: Array[SkillData]` — skills when equipped
 - `innate_status_effect: StatusEffect` — built-in proc on hit
 - `innate_status_effect_chance: float`, `innate_status_stacks: int`, `innate_crit_status_stacks: int`
@@ -191,6 +191,21 @@ the item tile and the text color (`Constants.RARITY_COLORS`) and the tooltip lab
 Weapons use distinct inventory shapes defined in `data/shapes/shape_*.tres`:
 1x1, 1x2, 1x3, 1x4, 2x2, 2x3, L, reverse-L, axe, bow, great axe, longbow,
 shortbow, cross, bold-U, double-L, double-scythe, great crossbow, U, X.
+
+A **basic weapon** is drawn upright and has the plain shape of its silhouette. A
+**special weapon** (named, with a power of its own) with a long shape is drawn leaning,
+and takes the cells it passes over: its outline is unusual and the weapon is never bent.
+Among the 12 weapons the alpha gives, only the Frostbow leans. Small weapons (1x1, 1x2) keep their shape
+([decision](decisions/2026-12-24-weapon-pictures-and-shapes.md)).
+The weapons the alpha does not give still have their old shape and picture.
+
+### Pictures
+
+`python tools/draw_item_icons.py` draws the pictures of these 12 weapons
+(`assets/sprites/items/<family>.png`): true pixel art, 24 art pixels per cell, one
+palette. It stops if a drawing leaves the cells of its shape. To change a weapon, change
+its function there and run it again. An L-shaped picture has two nearly invisible corner
+pixels: they keep it on its cells in the game, so do not remove them.
 
 ### Generator scripts
 
@@ -400,3 +415,8 @@ SHIELD, BOW, STAFF) and a `target_armor_slot` field on `ConditionalModifierRule`
 - [Crafting System](crafting-system.md) — recipes consume items, blueprints unlock recipes
 - [Loot & Economy](loot-and-economy.md) — drop tables, pricing
 - [Backpack Tier System](backpack-tier-system.md) — grid size affects how many items fit
+
+## Changelog
+
+- **2026-12-24** — new pictures for the 12 weapons of the alpha; axe, bow, frostbow,
+  broadsword and staff take the shape of their picture.

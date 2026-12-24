@@ -8,6 +8,9 @@
   [2026-12-19-alpha-plan.md](2026-12-19-alpha-plan.md) decision 1 (VoxelGen
   is the single model pipeline) at once instead of asset by asset.
 
+Since 2026-12-24 the heroes have dressed models and VoxelGen weapons, see
+[a hero looks the same everywhere](2026-12-24-heroes-look-the-same.md).
+
 ## Context
 
 After Kael moved to VoxelGen, the rest of the game still mixed old art: the

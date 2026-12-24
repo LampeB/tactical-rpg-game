@@ -3,7 +3,8 @@
 
 The game draws its own tile behind an item (scenes/inventory/ui/item_art.gd). A
 picture that was only an empty tile becomes fully transparent: the game then
-writes the item's name instead. Running it again changes nothing.
+writes the item's name instead. Running it again changes nothing. The pictures made by
+draw_item_icons.py have no tile and are left alone.
 
     python tools/cut_item_tiles.py [file ...]     (default: every item picture)
 """
@@ -17,6 +18,7 @@ ITEMS = Path(__file__).resolve().parent.parent / "assets/sprites/items"
 TILE = (77, 50, 34)
 TOLERANCE = 16
 MAX_SIDE = 256
+OLD_CELL = 64  # the pictures of draw_item_icons.py have 24 pixels per cell
 
 
 def near(a, b):
@@ -64,6 +66,8 @@ def main():
     changed = 0
     for path in files:
         before = Image.open(path)
+        if before.height < 2 * OLD_CELL and before.height % OLD_CELL:
+            continue
         after = cut(before)
         if before.size != after.size or before.convert("RGBA").tobytes() != after.tobytes():
             after.save(path)
