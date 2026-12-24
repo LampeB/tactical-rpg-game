@@ -15,6 +15,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	AudioManager._is_fight_won = false
+	AudioManager._music_pause.stop()
 	AudioManager.stop_ambient(0.01)
 	AudioManager.stop_music(0.01)
 	await wait_seconds(0.05)
@@ -126,11 +127,35 @@ func test_the_music_of_a_place_goes_on_after_a_fight() -> void:
 	assert_gt(AudioManager._music_a.get_playback_position(), 29.0)
 
 
-func test_the_music_of_a_place_starts_again_after_its_end() -> void:
+func test_the_music_of_a_place_starts_again_after_a_pause() -> void:
+	_end_the_music_of_the_town()
+	assert_between(AudioManager._music_pause.time_left,
+		AudioManager.MUSIC_PAUSE_MIN - 1.0, AudioManager.MUSIC_PAUSE_MAX)
+	AudioManager._music_pause.start(0.05)
+	await wait_seconds(0.3)
+	assert_true(AudioManager._music_a.playing)
+	assert_lt(AudioManager._music_a.get_playback_position(), 1.0)
+
+
+func test_a_fight_does_not_cut_the_pause_short() -> void:
+	_end_the_music_of_the_town()
+	AudioManager.play_music("battle")
 	AudioManager.enter_place("town")
-	AudioManager._place_music_at = 30.0
-	AudioManager._on_music_finished(AudioManager._music_a)
-	assert_eq(AudioManager._place_music_at, 0.0)
+	await wait_seconds(AudioManager.CROSSFADE_DURATION + 0.2)
+	assert_false(AudioManager._music_a.playing)
+	assert_eq(AudioManager._current_music_key, "overworld")
+	assert_false(AudioManager._music_pause.is_stopped())
+
+
+func test_a_third_music_does_not_cut_the_loud_one() -> void:
+	AudioManager.play_music("battle")
+	await wait_seconds(AudioManager.CROSSFADE_DURATION + 0.2)
+	var battle: AudioStreamPlayer = AudioManager._music_a
+	AudioManager.play_music("defeat")
+	AudioManager.enter_place("dungeon")
+	assert_eq(AudioManager._music_b, battle)
+	assert_eq(battle.stream, load(AudioManager.MUSIC["battle"]))
+	assert_true(battle.playing)
 
 
 func test_the_main_menu_is_silent_around() -> void:
@@ -145,15 +170,17 @@ func test_the_village_is_heard() -> void:
 	assert_eq(AudioManager._current_ambient_key, "town")
 
 
-func test_fleeing_brings_the_place_back() -> void:
+func test_a_fight_fled_or_lost_brings_the_place_back() -> void:
 	var dungeon: Node3D = load("res://scenes/dungeon_world/dungeon_world.tscn").instantiate()
 	dungeon.debug_dungeon_id = ""
 	add_child_autofree(dungeon)
-	EventBus.combat_ended.emit(false, [])
-	assert_eq(AudioManager._current_music_key, "defeat")
-	dungeon._on_combat_ended({"victory": false, "player_fled": true}, "")
-	assert_eq(AudioManager._current_music_key, "overworld")
-	assert_eq(AudioManager._current_ambient_key, "dungeon")
+	for fled in [true, false]:
+		AudioManager.stop_ambient(0.01)
+		EventBus.combat_ended.emit(false, [])
+		assert_eq(AudioManager._current_music_key, "defeat")
+		dungeon._on_combat_ended({"victory": false, "player_fled": fled}, "")
+		assert_eq(AudioManager._current_music_key, "overworld")
+		assert_eq(AudioManager._current_ambient_key, "dungeon")
 
 
 func test_a_dialogue_lowers_the_quiet_music() -> void:
@@ -195,6 +222,12 @@ func test_a_distant_sound_comes_with_the_ambience() -> void:
 	AudioManager.play_ambient("dungeon")
 	AudioManager._ambience._process(Ambience.DETAIL_PAUSE_MAX)
 	assert_true(AudioManager._ambience._detail.playing)
+
+
+func _end_the_music_of_the_town() -> void:
+	AudioManager.enter_place("town")
+	AudioManager._music_a.stop()
+	AudioManager._on_music_finished(AudioManager._music_a)
 
 
 func _make_animator() -> ModelAnimator:

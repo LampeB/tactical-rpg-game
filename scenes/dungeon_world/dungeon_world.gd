@@ -787,8 +787,7 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 	if not victory:
 		_end_combat_view()
 		_sync_follow_camera()
-		if result.get("player_fled", false):
-			AudioManager.enter_place("dungeon")
+		AudioManager.enter_place("dungeon")  # fled or lost, the party walks again
 		return
 
 	_wait_for_loot_screen(result)

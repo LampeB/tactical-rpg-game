@@ -80,7 +80,8 @@ marked to be left there.
   go with the rework of the combat screens, which still pass the first one.
 
 After a fight the music fades out when the screen opens, and the one from before the
-fight comes back when it closes. A chest, a cache or a vault keeps the music.
+fight comes back when it closes. A chest, a cache or a vault keeps the music. The ambience of the place stops for the fight
+and comes back with the music.
 
 ### In a dungeon
 

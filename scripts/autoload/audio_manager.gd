@@ -181,6 +181,7 @@ var _bus_steps: int = -1
 var _music_a: AudioStreamPlayer  ## Currently playing music
 var _music_b: AudioStreamPlayer  ## Crossfade target
 var _music_fade: Tween  ## Fade playing: a new one replaces it
+var _music_pause: Timer  ## Runs while the places are left without music
 var _ambience: Ambience
 var _footsteps: Footsteps
 var _sfx_pool: Array[AudioStreamPlayer] = []
@@ -279,6 +280,11 @@ func _create_players() -> void:
 	_music_b.finished.connect(_on_music_finished.bind(_music_b))
 	add_child(_music_b)
 
+	_music_pause = Timer.new()
+	_music_pause.one_shot = true
+	_music_pause.timeout.connect(_on_music_pause_ended)
+	add_child(_music_pause)
+
 	_ambience = Ambience.new()
 	add_child(_ambience)
 	_ambience.setup(&"Ambient")
@@ -317,6 +323,10 @@ func play_music(key: String, force_restart: bool = false) -> void:
 	if not MUSIC.has(key):
 		DebugLogger.log_warn("Unknown music key: %s" % key, "Audio")
 		return
+	if _is_place_music(key) and not force_restart and not _music_pause.is_stopped():
+		stop_music(CROSSFADE_DURATION)
+		_current_music_key = key  # heard when the pause ends
+		return
 
 	var stream: AudioStream = load(MUSIC[key])
 	if not stream:
@@ -325,7 +335,7 @@ func play_music(key: String, force_restart: bool = false) -> void:
 
 	_keep_place_music()
 	_current_music_key = key
-	_crossfade_music(stream, _place_music_at if _is_place_music(key) else 0.0)
+	_crossfade_music(stream, _place_music_at if _is_place_music(key) and not force_restart else 0.0)
 	DebugLogger.log_info("Playing music: %s" % key, "Audio")
 
 
@@ -476,9 +486,12 @@ func play_music_for_scene(scene_name: String) -> void:
 # ========== Internal ==========
 
 func _crossfade_music(new_stream: AudioStream, from: float) -> void:
-	# Swap A and B so B becomes the new track
+	# Swap A and B so B becomes the new track. During a crossfade, the quieter one gives way
 	var old: AudioStreamPlayer = _music_a
 	var fresh: AudioStreamPlayer = _music_b
+	if _music_b.playing and _music_b.volume_db > _music_a.volume_db:
+		old = _music_b
+		fresh = _music_a
 	_music_a = fresh
 	_music_b = old
 
@@ -510,13 +523,15 @@ func _get_music_level_db() -> float:
 
 ## A place is left without music for a while before it plays again.
 func _on_music_finished(player: AudioStreamPlayer) -> void:
-	var key: String = _current_music_key
-	if player != _music_a or not _is_place_music(key):
+	if player != _music_a or not _is_place_music(_current_music_key):
 		return
 	_place_music_at = 0.0
-	await get_tree().create_timer(randf_range(MUSIC_PAUSE_MIN, MUSIC_PAUSE_MAX), false).timeout
-	if _current_music_key == key and not _music_a.playing:
-		play_music(key, true)
+	_music_pause.start(randf_range(MUSIC_PAUSE_MIN, MUSIC_PAUSE_MAX))
+
+
+func _on_music_pause_ended() -> void:
+	if _is_place_music(_current_music_key):
+		play_music(_current_music_key, true)
 
 
 func _new_music_fade() -> Tween:

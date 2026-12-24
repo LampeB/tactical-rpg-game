@@ -415,4 +415,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-22** — Save and resume: `snapshot_run()` / `{resume_run}`; procedural dungeons keep their generator recipe (template, seed, boss).
 - **2026-12-22** — Third-person navigation: follow camera behind the party leader, pulled in front of walls; party models shown, followers spread sideways.
 - **2026-12-23** — `follow_camera.gd` `sync()` takes an optional `max_distance` (the hub brings the camera to 2.5 m inside a house).
-- **2026-12-24** — A dungeon is heard: ambience, distant sounds, very low music, echoing steps; they stop for a fight and come back after it, or after fleeing ([decision](decisions/2026-12-24-steps-and-ambience.md)).
+- **2026-12-24** — A dungeon is heard: ambience, distant sounds, very low music, echoing steps; they stop for a fight and come back after it, won, lost or fled ([decision](decisions/2026-12-24-steps-and-ambience.md)).
