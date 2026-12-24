@@ -19,7 +19,7 @@ were held with one hand.
 
 - Characters, weapons and armour use the VoxelGen shader, with a grain per surface:
   brushed metal, twill, worn leather, fibres, specks. The voxels keep their flat colours;
-  the grain is as large as they are and fades out from afar.
+  the grain is about half their size and fades out from afar.
 - The game's places have no sky to mirror, so the shader gives metal a light and a dark
   band that slide over it, and rounds the light on its flat voxel sides.
 - For who commands plants, the Plant Arm is a long arm out of the back, clearly apart from

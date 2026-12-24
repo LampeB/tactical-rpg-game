@@ -349,6 +349,15 @@ func test_the_plant_hand_stays_away_from_the_hero_s_own() -> void:
 			assert_gt(grip.global_position.distance_to(own.global_position), 0.6, hand)
 
 
+## From the fist to the handle, between the two places to hold it; the fist may slide.
+func _get_gap_to_handle(weapon: Node3D, fist: Node3D) -> float:
+	var root: Node3D = weapon.get_child(0)
+	var ends: Array = ["grip", "off_grip"].map(func(socket: String) -> Vector3:
+		return root.global_transform * HeroGear._find_socket(weapon, socket, Vector3.INF))
+	return Geometry3D.get_closest_point_to_segment(fist.global_position, ends[0], ends[1]) \
+		.distance_to(fist.global_position)
+
+
 func _get_gap(weapon: Node3D, fist: Node3D) -> float:
 	var off_grip: Vector3 = HeroGear._find_socket(weapon, "off_grip", Vector3.INF)
 	return fist.global_position.distance_to((weapon.get_child(0) as Node3D).global_transform * off_grip)
@@ -396,7 +405,7 @@ func test_both_hands_stay_on_the_weapon_in_a_blow_and_the_clip_gets_its_pose_bac
 			clips.apply_at(clips.get_length() * step / 8.0)
 			var animated: Basis = arm.basis
 			grip.hold()
-			assert_lt(_get_gap(weapon, _model.find_child("LeftHandAttach", true, false)), 0.05,
+			assert_lt(_get_gap_to_handle(weapon, _model.find_child("LeftHandAttach", true, false)), 0.03,
 				"%s, step %d" % [clip, step])
 			grip.release()
 			assert_true(arm.basis.is_equal_approx(animated), "%s keeps its pose" % clip)
@@ -419,3 +428,29 @@ func test_both_plant_hands_hold_the_second_big_weapon() -> void:
 	var grips: Array[Node] = _model.find_children("Grip", "Marker3D", true, false)
 	var weapon: Node3D = grips[0].get_node("HeldWeapon")
 	assert_lt(_get_gap(weapon, grips[1]), 0.03)
+
+
+## What the player does falls between two pictures: it must not find the arms bent.
+func test_after_a_picture_the_arms_have_their_animated_pose() -> void:
+	HeroGear.show_items(_model, _pack(["claymore_common"]))
+	var grip: TwoHandGrip = _model.find_child("TwoHandGrip", true, false)
+	var arm: Node3D = _model.find_child("RightArm", true, false)
+	arm.rotation_degrees = Vector3(-150, 0, -24)
+	grip._before_picture()
+	assert_almost_eq(arm.rotation_degrees, Vector3(-150, 0, -24), Vector3.ONE * 0.01, "the same angles, for the tweens")
+
+
+func test_stances_between_pictures_leave_the_rest_pose_alone() -> void:
+	var sprite: Node3D = _make_fighter(["claymore_common"])
+	var grip: TwoHandGrip = sprite.find_child("TwoHandGrip", true, false)
+	var arms: Array = ["LeftArm", "LeftHand", "RightArm", "RightHand"].map(
+		func(part: String) -> Node3D: return sprite.find_child(part, true, false))
+	var rests: Array = arms.map(func(part: Node3D) -> Basis: return part.basis)
+	for i in range(3):
+		grip._before_picture()
+		sprite.set_stance(sprite.Stance.MELEE)
+		sprite._pose_player._process(0.3)
+		grip._before_picture()
+		sprite.set_stance(sprite.Stance.NEUTRAL)
+	for i in range(arms.size()):
+		assert_true((arms[i] as Node3D).basis.is_equal_approx(rests[i]), arms[i].name)

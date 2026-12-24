@@ -43,16 +43,23 @@ func test_metal_shines_and_cloth_does_not() -> void:
 
 func test_the_table_says_what_the_models_say() -> void:
 	## The ids are written in every model: a table in another order would turn cloth into metal.
-	var model: Node3D = autofree((load(KAEL) as PackedScene).instantiate())
-	var surfaces: Array = []
-	for node in [model] + model.find_children("*", "", true, false):
-		var extras: Variant = node.get_meta("extras", {})
-		if extras is Dictionary and extras.has("voxelgen"):
-			surfaces = extras["voxelgen"]["surfaces"]
-	assert_gt(surfaces.size(), 0, "the model lists its surfaces")
 	var table: Array = VoxelSurfaces._TABLE.data["surfaces"]
-	for surface: Dictionary in surfaces:
-		assert_eq(table[int(surface["id"])]["name"], surface["name"])
+	for folder in ["characters", "enemies", "weapons", "armor"]:
+		var path: String = "res://assets/voxelgen/%s/" % folder
+		for file in ResourceLoader.list_directory(path):
+			if not file.ends_with(".glb"):
+				continue
+			var model: Node3D = (load(path + file) as PackedScene).instantiate()
+			var surfaces: Array = []
+			for node in [model] + model.find_children("*", "", true, false):
+				var extras: Variant = node.get_meta("extras", {})
+				if extras is Dictionary and extras.has("voxelgen"):
+					surfaces = extras["voxelgen"]["surfaces"]
+			model.free()
+			assert_gt(surfaces.size(), 0, "%s lists its surfaces" % file)
+			var wrong: Array = surfaces.filter(func(surface: Dictionary) -> bool:
+				return table[int(surface["id"])]["name"] != surface["name"])
+			assert_eq(wrong, [], file)
 
 
 func test_every_grain_is_known() -> void:
@@ -73,7 +80,8 @@ func test_glow_and_fade_work_on_both_kinds_of_material() -> void:
 	VoxelSurfaces.set_glow(standard, Color.RED, 0.5)
 	assert_true(standard.emission_enabled)
 	for material: Material in [surfaced, standard]:
-		var fade: Dictionary = VoxelSurfaces.start_fade(material)
-		assert_not_null(material.get_indexed(fade["property"]), "the property to tween exists")
+		VoxelSurfaces.set_fade(material, 0.75)
+	assert_eq(surfaced.get_shader_parameter("fade"), 0.75)
+	assert_almost_eq(standard.albedo_color.a, 0.25, 0.001)
 	assert_eq(surfaced.shader, VoxelSurfaces._FADE_SHADER)
 	assert_not_null(surfaced.get_shader_parameter("albedo_tex"), "the texture stays")

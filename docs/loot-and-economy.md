@@ -79,6 +79,9 @@ marked to be left there.
   `data/loot_grids/` belonged to the old loot grid and are not read any more. They
   go with the rework of the combat screens, which still pass the first one.
 
+After a fight the music fades out when the screen opens, and the one from before the
+fight comes back when it closes. A chest, a cache or a vault keeps the music.
+
 ### In a dungeon
 
 The stash stays in the village
@@ -160,5 +163,6 @@ room remains re-interactable and shows an "emptied" state panel.
 
 ## Changelog
 
+- **2026-12-24** — The loot of a fight is sorted in silence (asked by Thomas).
 - **2026-12-24** — In a dungeon the stash is closed: what is not taken stays in the room, in a sack.
 - **2026-12-23** — The loot screen is the inventory page with the spoils; what is not refused goes to the stash instead of being lost.

@@ -74,6 +74,7 @@ const _PLANT_HANGING := Vector3(-0.2588, -0.9659, 0)
 ## over to the front, well away from the hero's own hand; and the weapon in its fist.
 const _PLANT_POSE: Array[Vector3] = [
 	Vector3(-0.62, 0.35, -0.7), Vector3(-0.4, 0.9, -0.1), Vector3(-0.32, -0.15, 0.93)]
+const _PLANT_PASSES := 12  ## Tries to bring the fist of the second plant arm on the handle.
 const _PLANT_WEAPON := Vector3(-0.3, 0.9, 0.3)
 
 
@@ -334,7 +335,7 @@ static func _reach_with_plant_arm(grip: Node3D, point: Vector3, handle: Vector3)
 	var lengths: Array[float] = []
 	for i in range(3):
 		lengths.append(joints[i].distance_to(joints[i + 1]))
-	for _pass in range(12):
+	for _pass in range(_PLANT_PASSES):
 		# from the fist back to the shoulder, then from the shoulder out again
 		joints[3] = point - (_get_transform_in_chest(grip).origin - _get_transform_in_chest(segments[3]).origin)
 		for i in [2, 1, 0]:

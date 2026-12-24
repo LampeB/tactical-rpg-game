@@ -51,16 +51,15 @@ static func set_glow(material: Material, color: Color, energy: float) -> void:
 			material.emission_energy_multiplier = energy
 
 
-## Makes the material able to fade; returns the property to tween and its value once gone.
-static func start_fade(material: Material) -> Dictionary:
-	if material is ShaderMaterial and material.shader == _SHADER:
+## Fades the material out: 0 is solid, 1 is gone. Once it has started to fade it is drawn
+## as a transparent one.
+static func set_fade(material: Material, gone: float) -> void:
+	if material is ShaderMaterial:
 		material.shader = _FADE_SHADER
-		material.set_shader_parameter("fade", 0.0)
-		return {"property": "shader_parameter/fade", "gone": 1.0}
-	if material is BaseMaterial3D:
+		material.set_shader_parameter("fade", gone)
+	elif material is BaseMaterial3D:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		return {"property": "albedo_color:a", "gone": 0.0}
-	return {}
+		material.albedo_color.a = 1.0 - gone
 
 
 static func _make_material(albedo: Texture2D) -> ShaderMaterial:
@@ -71,6 +70,7 @@ static func _make_material(albedo: Texture2D) -> ShaderMaterial:
 	for list in [roughness, metallic, porous, grain]:
 		list.resize(_MAX_SURFACES)
 	var surfaces: Array = _TABLE.data["surfaces"]
+	assert(surfaces.size() <= _MAX_SURFACES, "the shader has no room for so many surfaces")
 	for i in range(surfaces.size()):
 		var surface: Dictionary = surfaces[i]
 		roughness[i] = surface["roughness"]
@@ -83,6 +83,7 @@ static func _make_material(albedo: Texture2D) -> ShaderMaterial:
 	material.set_shader_parameter("surf_metallic", metallic)
 	material.set_shader_parameter("surf_porous", porous)
 	material.set_shader_parameter("surf_grain", grain)
+	material.set_shader_parameter("grained", albedo != null)
 	if albedo != null:
 		material.set_shader_parameter("albedo_tex", albedo)
 	return material

@@ -153,7 +153,7 @@ inventory, the departure map, the hub, the dungeon and the fights
   takes two hands is held by both. The model says where, with the sockets `grip` and
   `off_grip`; on a bow the second one is the string. `TwoHandGrip` bends the arms just
   before each picture, over whatever the animation does, and gives the animation its pose
-  back after. A second big weapon goes to the two plant arms, posed once.
+  back in the same breath: outside of a picture, the arms are those of the animation. A second big weapon goes to the two plant arms, posed once.
 - **Models**: 23 in `assets/voxelgen/weapons/`. The item id without its rarity
   picks one, else the weapon's category does. A new weapon family needs a line in
   `_FAMILY_MODELS` only when the category's model does not fit.

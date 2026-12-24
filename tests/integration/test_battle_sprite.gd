@@ -9,6 +9,7 @@ var _world: Node3D
 
 
 func before_each() -> void:
+	GameManager.new_game()
 	_world = Node3D.new()
 	_world.position = Vector3(40, 0, 12)  # a dungeon room is never at the origin
 	add_child_autofree(_world)
@@ -33,9 +34,12 @@ func test_a_flash_shows_on_one_fighter_only() -> void:
 	var other_materials: Array = other._get_all_materials()
 	assert_gt(hit_materials.size(), 0)
 	assert_gt(hit_materials[0].get_shader_parameter("glow_energy"), 0.0)
-	assert_eq(hit_materials[0].shader, VoxelSurfaces._FADE_SHADER)
 	for i in range(other_materials.size()):
 		assert_true(other_materials[i].get_shader_parameter("glow_energy") in [null, 0.0])
+	await wait_seconds(1.0)
+	assert_eq(hit_materials[0].shader, VoxelSurfaces._FADE_SHADER)
+	assert_gt(hit_materials[0].get_shader_parameter("fade"), 0.0)
+	for i in range(other_materials.size()):
 		assert_eq(other_materials[i].shader, VoxelSurfaces._SHADER)
 
 
@@ -78,6 +82,147 @@ func test_two_strikes_in_one_rush() -> void:
 		attacker.rush_attack(target, 2)
 		await wait_for_signal(attacker.animation_finished, _TIMEOUT)
 		assert_signal_emit_count(attacker, "attack_hit", 1 if stops else 2)
+
+
+func _spawn_hero(ids: Array[String] = []) -> Node3D:
+	var hero: CharacterData = GameManager.party.roster["warrior"]
+	var pack := GridInventory.new(hero.grid_template)
+	for i in range(ids.size()):
+		var placed := GridInventory.PlacedItem.new()
+		placed.item_data = ItemDatabase.get_item(ids[i])
+		pack.placed_items.append(placed)
+	var sprite: Node3D = _SpriteScene.instantiate()
+	_world.add_child(sprite)
+	sprite.setup(CombatEntity.from_character(hero, pack, {}))
+	return sprite
+
+
+func _hip_height(sprite: Node3D) -> float:
+	return (sprite.find_child("Hip", true, false) as Node3D).global_position.y
+
+
+func _hip_standing(sprite: Node3D) -> float:
+	return (sprite.find_child("Hip", true, false) as Node3D).position.y
+
+
+func test_a_spell_leaves_before_the_cast_ends() -> void:
+	var hero: Node3D = _spawn_hero()
+	watch_signals(hero)
+	hero.play_cast_animation()
+	hero._pose_player._process(0.5)
+	assert_signal_not_emitted(hero, "animation_finished")
+	hero._pose_player._process(0.2)
+	assert_signal_emit_count(hero, "animation_finished", 1)
+	assert_true(hero._pose_player.is_playing(), "the arm still comes back")
+	hero._pose_player._process(5.0)
+	assert_signal_emit_count(hero, "animation_finished", 1)
+	assert_true(hero._animator.is_processing(), "idle again")
+
+
+func test_an_action_cut_short_still_ends() -> void:
+	var hero: Node3D = _spawn_hero()
+	watch_signals(hero)
+	hero.play_defend_animation()
+	hero.set_stance(hero.Stance.MELEE)
+	assert_signal_emit_count(hero, "animation_finished", 1)
+
+
+func test_a_hero_falls_stays_down_and_gets_up() -> void:
+	var hero: Node3D = _spawn_hero()
+	var standing: float = _hip_height(hero)
+	hero.show_ko_pose()
+	hero._pose_player._process(5.0)
+	assert_lt(_hip_height(hero), standing * 0.3, "on the ground")
+	hero._pose_player._process(5.0)
+	assert_lt(_hip_height(hero), standing * 0.3, "and stays there")
+	hero.stand_up()
+	hero._pose_player._process(5.0)
+	assert_almost_eq(_hip_height(hero), standing, 0.02)
+	assert_true(hero._animator.is_processing(), "idle again")
+
+
+func test_a_hero_already_down_does_not_fall_again() -> void:
+	var hero: Node3D = _SpriteScene.instantiate()
+	_world.add_child(hero)
+	var entity: CombatEntity = CombatEntity.from_character(GameManager.party.roster["warrior"], null, {})
+	entity.is_dead = true
+	hero.setup(entity)
+	hero.show_ko_pose()
+	assert_lt(_hip_height(hero), 0.3)
+
+
+func test_a_hero_struck_down_while_attacking_falls_once_back() -> void:
+	var hero: Node3D = _spawn_hero()
+	var home: Vector3 = hero.global_position
+	var standing: float = _hip_height(hero)
+	var target: Node3D = _spawn("orc", Vector3(3, 0, 0))
+	hero.rush_attack(target)
+	await wait_for_signal(hero.attack_hit, _TIMEOUT)
+	hero._entity.is_dead = true
+	hero.show_ko_pose()
+	await wait_for_signal(hero.animation_finished, _TIMEOUT)
+	assert_almost_eq(hero.global_position, home, Vector3.ONE * 0.01)
+	hero._pose_player._process(5.0)
+	assert_lt(_hip_height(hero), standing * 0.3)
+
+
+func test_a_dead_enemy_is_seen_falling_then_fades() -> void:
+	var enemy: Node3D = _spawn("bandit", Vector3(5, 0, 0))
+	enemy._entity.is_dead = true
+	enemy.play_death_animation()
+	await wait_seconds(1.3)
+	assert_lt(_hip_height(enemy), 0.5, "on the ground")
+	assert_eq(enemy._own_copies[0].shader, VoxelSurfaces._SHADER, "still there")
+	await wait_for_signal(enemy.animation_finished, _TIMEOUT)
+	assert_almost_eq(enemy._own_copies[0].get_shader_parameter("fade"), 1.0, 0.01)
+
+
+func test_a_dead_creature_fades_at_once() -> void:
+	var wolf: Node3D = _spawn("wolf", Vector3(5, 0, 0))
+	wolf._entity.is_dead = true
+	wolf.play_death_animation()
+	assert_false(wolf._animator.is_processing(), "it does not breathe any more")
+	await wait_seconds(0.7)
+	assert_almost_eq(wolf._own_copies[0].get_shader_parameter("fade"), 1.0, 0.01)
+
+
+func test_every_size_of_body_lies_on_the_ground() -> void:
+	var species: Array[String] = ["goblin", "bandit", "troll"]
+	for i in range(species.size()):
+		var enemy: Node3D = _spawn(species[i], Vector3(5, 0, 0))
+		enemy._entity.is_dead = true
+		enemy.play_death_animation()
+		enemy._pose_player._process(5.0)
+		assert_between(_hip_height(enemy), 0.0, _hip_standing(enemy) * 0.15, species[i])
+
+
+func test_a_blow_shakes_only_a_fighter_who_stands() -> void:
+	var hero: Node3D = _spawn_hero()
+	hero.play_hurt_animation()
+	assert_true(hero._pose_player.is_playing())
+	hero.show_ko_pose()
+	hero._pose_player._process(5.0)
+	hero._entity.is_dead = true
+	hero.play_hurt_animation()
+	assert_false(hero._pose_player.is_playing(), "the body stays down")
+
+
+func test_each_weapon_has_its_blow() -> void:
+	assert_eq(_spawn_hero(["sword_common"])._strike_clip(0), "attack_slash")
+	assert_eq(_spawn_hero(["sword_common"])._strike_clip(1), "attack_slash_back")
+	assert_eq(_spawn_hero(["mace_common"])._strike_clip(1), "attack_heavy")
+
+
+func test_the_clips_of_the_library_are_complete() -> void:
+	var events: Dictionary[String, String] = {"attack_slash": "hit", "attack_slash_back": "hit",
+		"attack_heavy": "hit", "cast": "release"}
+	var names: Array[String] = ["run", "stance_melee", "stance_spell", "stance_guard", "stance_bow", "attack_slash",
+		"attack_slash_back", "attack_heavy", "cast", "defend", "hurt", "death", "stand_up"]
+	for clip_name in names:
+		var clip: Dictionary = PoseAnimPlayer.load_clip(clip_name)
+		assert_false(clip.is_empty(), clip_name)
+		if events.has(clip_name):
+			assert_true(clip["events"].has(events[clip_name]), clip_name)
 
 
 func test_effects_appear_on_the_target() -> void:

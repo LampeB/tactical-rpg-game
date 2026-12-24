@@ -3,16 +3,21 @@ extends Node3D
 ## Keeps the hero's other hand on a two-handed weapon, whatever moves the arms: walk, clips
 ## of the fights, pose of the camp. The animations know nothing of it: just before each
 ## picture the arms are bent so that the second fist closes on the weapon's "off_grip"
-## socket, and they get their animated pose back before the next one is computed.
+## socket, and once their place is sent to the picture they get their animated pose back:
+## no animation, nor what the player does between two pictures, ever reads ours.
 
 const _REACH := 0.985  ## Part of the arm's length used: a fully straight arm looks stiff.
-const _PASSES := 4  ## The wrist depends on the turn of the fist, and the other way round.
+const _PASSES := 10  ## The wrist depends on the turn of the fist, and the other way round.
+const _SLIDE := 1.5  ## The handle does not point straight at the shoulder.
 
 var _lead: Array[Node3D] = []  ## Arm, forearm, hand and grip marker holding the weapon.
 var _off: Array[Node3D] = []  ## The same for the hand that joins it.
 var _weapon: Node3D
 var _off_grip: Vector3  ## In the space of the weapon.
-var _animated: Dictionary[Node3D, Basis] = {}  ## Pose of the animation, while ours shows.
+## Pose of the animation while ours is on, in angles: read back from a basis, an arm past
+## 90 degrees would come back with others, and a tween would go the long way round.
+var _animated: Dictionary[Node3D, Vector3] = {}
+var _moved: Array[Node3D] = []  ## The arms and all they carry.
 
 
 ## `side` ("Right" or "Left") holds `weapon`, a node of its hand with the handle along Y; null
@@ -27,6 +32,9 @@ static func create(model: Node3D, side: String, weapon: Node3D, off_grip: Vector
 	if null in grip._lead or null in grip._off:
 		grip.free()
 		return null
+	for arm: Node3D in [grip._lead[0], grip._off[0]]:
+		grip._moved.append(arm)
+		grip._moved.append_array(arm.find_children("*", "Node3D", true, false))
 	model.add_child(grip)
 	return grip
 
@@ -39,12 +47,10 @@ static func _get_arm(model: Node3D, side: String) -> Array[Node3D]:
 
 
 func _enter_tree() -> void:
-	get_tree().process_frame.connect(release)
 	RenderingServer.frame_pre_draw.connect(_before_picture)
 
 
 func _exit_tree() -> void:
-	get_tree().process_frame.disconnect(release)
 	RenderingServer.frame_pre_draw.disconnect(_before_picture)
 	release()
 
@@ -53,7 +59,7 @@ func _exit_tree() -> void:
 func release() -> void:
 	for part in _animated:
 		if is_instance_valid(part):
-			part.basis = _animated[part]
+			part.rotation = _animated[part]
 	_animated.clear()
 
 
@@ -61,7 +67,7 @@ func release() -> void:
 func hold() -> void:
 	release()
 	for part in _lead.slice(0, 3) + _off.slice(0, 3):
-		_animated[part] = part.basis
+		_animated[part] = part.rotation
 	# The weapon comes closer when the other arm is too short to reach it.
 	var hold_at: Vector3 = _weapon.global_transform * _off_grip
 	for i in range(_PASSES):
@@ -74,6 +80,11 @@ func hold() -> void:
 		_bend(_lead, _lead[2].global_position + gap.normalized() * missing)
 		_lead[2].global_basis = lead_turn
 		hold_at = _weapon.global_transform * _off_grip
+	# Still too far (a long hilt pulled back in a run): the fist slides along the handle.
+	var too_far: float = _off[0].global_position.distance_to(_get_wrist(hold_at)) - _get_length(_off)
+	if too_far > 0.001:
+		var lead: Vector3 = _lead[3].global_position
+		hold_at = hold_at.move_toward(lead, minf(too_far * _SLIDE, hold_at.distance_to(lead) * 0.4))
 	for i in range(_PASSES):
 		_bend(_off, _get_wrist(hold_at))
 		_close_fist()
@@ -83,11 +94,11 @@ func _before_picture() -> void:
 	if not is_visible_in_tree():
 		return
 	hold()
-	# The scene has already sent its moves of this frame.
-	for arm in [_lead[0], _off[0]]:
-		arm.force_update_transform()
-		for node in arm.find_children("*", "Node3D", true, false):
-			(node as Node3D).force_update_transform()
+	# The scene has already sent its moves of this frame: send these too.
+	for node in _moved:
+		if is_instance_valid(node):
+			node.force_update_transform()
+	release()
 
 
 ## Where the wrist must be for the fist, turned as it is, to hold this point.

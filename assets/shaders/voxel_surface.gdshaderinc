@@ -13,10 +13,11 @@ uniform float surf_roughness[MAX_SURFACES];
 uniform float surf_metallic[MAX_SURFACES];
 uniform float surf_porous[MAX_SURFACES];   // 1 = soaks water (darkens), 0 = water beads on it
 uniform int surf_grain[MAX_SURFACES];      // GRAIN_*
+uniform bool grained = true;               // off without an atlas (kit, props): nothing gives the size of a voxel
 uniform vec3 glow_color = vec3(0.0);       // linear; outline, hit flash...
 uniform float glow_energy = 0.0;
 
-const int GRAIN_BRUSHED = 1;   // metal: brushed along its length, each voxel hammered a little askew
+const int GRAIN_BRUSHED = 1;   // metal: brushed along its length, each bit hammered a little askew
 const int GRAIN_WOVEN = 2;     // cloth: a twill, faded in places
 const int GRAIN_HIDE = 3;      // leather: worn, shinier patches
 const int GRAIN_FIBRE = 4;     // wood, hair, plants: long strands
@@ -63,9 +64,10 @@ void fragment() {
 	float rough = surf_roughness[surface];
 	float metal = surf_metallic[surface];
 	float porous = surf_porous[surface];
-	int grain = surf_grain[surface];
+	int grain = grained ? surf_grain[surface] : 0;
 
-	// --- grain: one texel of the atlas is one face of a voxel; too small to see, it fades out
+	// --- grain, as fine as the texels of the atlas: a quarter of the side of a voxel each.
+	// Too small to see, it fades out
 	vec2 texel = UV * vec2(textureSize(albedo_tex, 0));
 	vec2 face = floor(texel);
 	float seen = 1.0 - smoothstep(0.6, 1.6, max(fwidth(texel.x), fwidth(texel.y)));
@@ -85,7 +87,7 @@ void fragment() {
 		float sheen = smoothstep(-0.55, 0.15, slant) - 0.6 * smoothstep(0.2, 0.6, slant);
 		albedo *= mix(0.38, 1.75, clamp(sheen, 0.0, 1.0)) * (1.0 + brushed * 0.12 * seen + worn * 0.1);
 		rough = clamp(rough + brushed * 0.2 * seen + worn * 0.15, 0.08, 1.0);
-		rough = max(rough, mix(0.65, 0.0, seen));   // from afar, single voxels would sparkle
+		rough = max(rough, mix(0.65, 0.0, seen));   // from afar, single texels would sparkle
 	} else if (grain == GRAIN_WOVEN) {
 		float twill = mod(face.x + face.y, 3.0) < 1.0 ? -0.16 : 0.08;
 		float worn = noise(part_pos * 0.2) - 0.5;

@@ -113,9 +113,13 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
+- Fight animations: blows, run, spells, Defend, blow taken, fall and getting up come from
+  a free library ([decision](docs/decisions/2026-12-24-library-animations.md)); the bow
+  and the creatures keep hand-made ones.
 - Sounds: the files are kept, each with its own volume and without a late start; the
   levels are measured, to adjust by ear ([decision](docs/decisions/2026-12-24-sound-levels.md)).
-- GUT: the runner reports 960 tests, all passing (2026-12-24).
+  No music on the loot screen of a fight.
+- GUT: the runner reports 976 tests, all passing (2026-12-24).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -170,8 +174,8 @@ Order agreed on 2026-12-21
   slime have no clips yet (no wing, eight-leg or blob rig): they go to their target
   with the plain walk cycle and throw their body forward; the humanoid enemies use
   the hero clips.
-- Metal, leather and cloth have their own shine and grain on characters and what they
-  carry only; scenery (rooms, village, camp) is still plain.
+- Metal, leather and cloth have their own shine and grain on heroes, enemies and gear
+  only; scenery (rooms, village and its keepers, camp) is still plain.
 - The "Developer tools" setting, which lists the editors in the main menu, outlines the fighters in a fight and gives gold and items with F1, is open to every player.
 
 ## Open questions
