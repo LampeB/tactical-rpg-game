@@ -285,16 +285,16 @@ def draw_snake_fang(c):
 
 
 def draw_mace(c):
-    with c.moved(97, 103, 45), c.moved(-100, -112):
-        haft(c, "M100 90 V212", 17)
+    with c.moved(97, 103, 45), c.moved(-100, -92):
+        haft(c, "M100 90 V204", 19)
         for turn in range(0, 360, 45):
             with c.moved(100, 50, turn):
-                c.shape("M-13 -34 L0 -62 L13 -34Z", STEEL[1] if turn in (0, 270, 315, 225) else STEEL[2], True)
-        c.disc(100, 50, 40, Bands(STEEL, 72, 22, 128, 82))
-        c.shape("M80 26 H96 V34 H88 V46 H80Z", WHITE)
-        c.shape("M84 88 H116 V104 H84Z", Bands(GOLD, 84, 0, 116, 0), True)
-        grip(c, "M100 146 V200", 20)
-        c.shape("M85 200 H115 V214 L108 222 H92 L85 214Z", Bands(GOLD, 85, 0, 115, 0), True)
+                c.shape("M-15 -42 L0 -72 L15 -42Z", STEEL[1] if turn in (0, 270, 315, 225) else STEEL[2], True)
+        c.disc(100, 50, 48, Bands(STEEL, 66, 16, 134, 88))
+        c.shape("M76 22 H94 V31 H85 V44 H76Z", WHITE)
+        c.shape("M82 96 H118 V112 H82Z", Bands(GOLD, 82, 0, 118, 0), True)
+        grip(c, "M100 136 V194", 22)
+        c.shape("M84 192 H116 V206 L108 214 H92 L84 206Z", Bands(GOLD, 84, 0, 116, 0), True)
 
 
 def draw_axe(c):
