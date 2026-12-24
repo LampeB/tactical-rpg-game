@@ -55,8 +55,7 @@ func compute_home() -> void:
 	## Home shot from the config (or a default behind the party). Sets the fov.
 	var home_preset: Resource = config.home if config and config.home else null
 	if home_preset:
-		_home_pos  = arena_center + home_preset.position_offset.rotated(Vector3.UP, arena_rotation_y)
-		_home_look = arena_center + home_preset.look_offset.rotated(Vector3.UP, arena_rotation_y)
+		_place_home(home_preset)
 		if camera and home_preset.fov > 0:
 			camera.fov = home_preset.fov
 	else:
@@ -64,6 +63,11 @@ func compute_home() -> void:
 		_home_look = arena_center + Vector3(2.0, 0.6, -0.3).rotated(Vector3.UP, arena_rotation_y)
 		if camera:
 			camera.fov = 40.0
+
+
+func _place_home(preset: Resource) -> void:
+	_home_pos  = arena_center + preset.position_offset.rotated(Vector3.UP, arena_rotation_y)
+	_home_look = arena_center + preset.look_offset.rotated(Vector3.UP, arena_rotation_y)
 
 
 func intro_orbit(duration: float, shortest: bool = false) -> void:
@@ -283,7 +287,7 @@ func _show_menu_shot(preset: Resource, entity: CombatEntity, is_open: bool = fal
 	if shot == _last_shot:
 		return
 	var pivot: Vector3 = get_entity_anchor(entity) + Vector3.UP * preset.look_offset.y
-	var offset: Vector3 = preset.position_offset - preset.look_offset
+	var offset: Vector3 = preset.position_offset - Vector3.UP * preset.look_offset.y
 	if is_open:
 		offset *= config.menu_list_closeness
 	var pose: Transform3D = _find_clear_pose(pivot, offset, preset.fov, entity)
@@ -343,10 +347,9 @@ func _show_battlefield(entity: CombatEntity) -> void:
 	var shot: Array = [preset, null, false]
 	if not preset or not camera or shot == _last_shot:
 		return
-	var position: Vector3 = arena_center + preset.position_offset.rotated(Vector3.UP, arena_rotation_y)
-	var look: Vector3 = arena_center + preset.look_offset.rotated(Vector3.UP, arena_rotation_y)
-	var angles: Vector3 = Basis.looking_at(look - position).get_euler()
-	swing_to(get_entity_anchor(entity), position, angles.y, angles.x, preset.fov, config.target_swing_time)
+	_place_home(preset)
+	var angles: Vector3 = Basis.looking_at(_home_look - _home_pos).get_euler()
+	swing_to(get_entity_anchor(entity), _home_pos, angles.y, angles.x, preset.fov, config.target_swing_time)
 	_last_shot = shot
 
 

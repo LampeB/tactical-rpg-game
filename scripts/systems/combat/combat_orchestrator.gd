@@ -104,7 +104,9 @@ func get_entity_sprite(entity: CombatEntity) -> Node3D:
 ## Where the fighters still in the arena stand, without `entity`.
 func get_other_positions(entity: CombatEntity) -> Array[Vector3]:
 	var positions: Array[Vector3] = []
-	for other: CombatEntity in _entity_sprites:
+	var fighters: Array = _entity_sprites.keys()
+	for i in range(fighters.size()):
+		var other: CombatEntity = fighters[i]
 		var sprite: Node3D = _entity_sprites[other]
 		if other != entity and not other.is_dead and is_instance_valid(sprite):
 			positions.append(sprite.global_position)

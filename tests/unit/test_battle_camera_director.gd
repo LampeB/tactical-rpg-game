@@ -238,4 +238,21 @@ func test_an_action_on_oneself_leaves_the_camera_on_the_hero() -> void:
 	_finish_move()
 	var before: Transform3D = _camera.global_transform
 	_director._on_target_selection_started(hero, Enums.TargetType.SELF)
+	_finish_move()
 	assert_eq(_camera.global_transform, before)
+
+
+func test_a_rush_is_filmed_from_the_side_of_the_blow() -> void:
+	var fight: _Fight = _start_fight(false)
+	var fighters: Array = fight.spots.values()
+	var attacker: Node3D = fighters[0]
+	var target: Node3D = fighters[4]
+	var middle: Vector3 = (attacker.global_position + target.global_position) / 2.0
+	for side: float in [2.5, -2.5]:  # someone stands on the side the camera comes from
+		_camera.global_position = attacker.global_position + Vector3(0, 2, side)
+		(fighters[1] as Node3D).global_position = middle + Vector3(0, 0, side)
+		var cinematic := AttackCinematic.new()
+		add_child_autofree(cinematic)
+		cinematic.start(_camera, attacker, target, [fighters[1]])
+		assert_gt(cinematic._impact_off.dot(cinematic._side), 0.0)
+		cinematic.set_process(false)

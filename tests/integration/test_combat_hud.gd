@@ -370,6 +370,18 @@ func test_the_menu_stands_on_the_left_of_the_hero() -> void:
 	assert_lt(menu._detail.global_position.x + CommandMenu._DETAIL_WIDTH, hero_x - 100.0)
 
 
+func test_the_menu_stands_where_the_camera_shows_the_hero() -> void:
+	var orch: Node = _Orchestrator.new()
+	autofree(orch)
+	orch.hud = CombatHud.new()
+	add_child_autofree(orch.hud)
+	orch._encounter_data = _orch._encounter_data
+	orch.camera_config = BattleCameraConfig.new()
+	orch.camera_config.menu_hero_at = Vector2(0.7, 0.4)
+	orch._connect_hud()
+	assert_eq(orch.hud.menu.hero_at, Vector2(0.7, 0.4))
+
+
 func test_what_is_aimed_goes_to_the_corner_and_the_menu_comes_back() -> void:
 	var menu: CommandMenu = _hud.menu
 	var beside: Vector2 = menu._sheet.position
