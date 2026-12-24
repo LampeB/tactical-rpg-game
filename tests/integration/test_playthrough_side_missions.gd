@@ -17,6 +17,7 @@ extends GutTest
 ## own dedicated coverage elsewhere.
 
 const HubScene = preload("res://scenes/hub/hub.tscn")
+const RoomInstance = preload("res://scenes/dungeon_world/room_instance.gd")
 
 var _hub: Node
 
@@ -126,7 +127,7 @@ func _walk_into_room(dw: Node, room_id: String) -> void:
 ## World position of one local cell inside a room's footprint — mirrors
 ## room_cell_at()'s forward math for walking into embedded combat cells.
 func _cell_world_pos(rd: RoomData, cell: Vector2i) -> Vector3:
-	return Vector3((rd.grid_position.x + cell.x) * 24.0, 0.0, (rd.grid_position.y + cell.y) * 24.0)
+	return Vector3((rd.grid_position.x + cell.x) * RoomInstance.ROOM_SIZE, 0.0, (rd.grid_position.y + cell.y) * RoomInstance.ROOM_SIZE)
 
 
 ## Waits for a just-started real combat's async bridge to spin up, force-

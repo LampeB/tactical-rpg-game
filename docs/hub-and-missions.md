@@ -235,7 +235,8 @@ departure table → Set out → mission dungeon → boss room → exit → rewar
      ([save system](save-system.md#dungeon-run)).
 4. In the dungeon, the exit stays sealed until the boss room is cleared
    (`DungeonWorld.is_boss_defeated`).
-5. Leave at the exit → `_do_exit_leave()` calls
+5. Leave at the exit, or when the game offers it once all is explored
+   ([way out](dungeon-world-system.md#way-out)) → `_do_exit_leave()` calls
    `MissionLauncher.finish_mission(mission_id, boss_beaten)` (true only when
    the dungeon has a BOSS room and it is cleared) before popping
    back to the village with `{mission_done: id, gold}`; the hub then tells the mission

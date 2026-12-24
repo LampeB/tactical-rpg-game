@@ -1,16 +1,19 @@
 extends Node3D
-## One room in the 3D dungeon world. Builds the floor, walls (with door gaps
-## where connections exist), wall torches, a ceiling light, and a room-type prop
-## for interactable rooms. Starts invisible (fog of war).
+## One room in the 3D dungeon world. Builds the floor, two storeys of walls (with
+## door gaps where connections exist), a ceiling, wall torches, a chandelier, and a
+## room-type prop for interactable rooms. Starts invisible (fog of war).
+## The doors themselves are dungeon_door.gd, owned by dungeon_world.
 ## Visuals are VoxelGen kit pieces (assets/voxelgen/kit/, 2 m modules), drawn
-## with one MultiMesh per piece type; collision stays as plain boxes under a
+## with one MultiMesh per group and piece; collision stays as plain boxes under a
 ## single StaticBody3D (decision 2026-12-20: only VoxelGen art in the game).
 ## When the room library is implemented, setup() will instance an authored .tscn instead.
 
-const ROOM_SIZE   := 24.0
-const WALL_HEIGHT := 3.0
+const ROOM_SIZE   := 16.0
+## Two kit storeys: wall_segment below, wall_upper above.
+const WALL_HEIGHT := 6.0
 const WALL_THICK  := 0.3
 const DOOR_WIDTH  := 4.0
+const DOOR_HEIGHT := 3.0
 ## Distance from room centre to the interactable prop — player must be within this to interact.
 const INTERACT_RADIUS := 5.0
 
@@ -23,6 +26,14 @@ const FLOOR_TILE_Y := -0.2
 ## inside its own edge, so two rooms sharing an edge put their rows back to
 ## back instead of on top of each other (no z-fighting).
 const KIT_WALL_HALF := 0.25
+## Height of one kit storey (walls and pillars are 3 m).
+const KIT_STOREY := 3.0
+## A fight hides the walls and the ceiling the camera is this close to, or past.
+const CUTAWAY_MARGIN := 0.4
+## Group of the ceiling pieces, next to the wall sides "N", "S", "W", "E".
+const CEILING := "C"
+## Drop of the chandelier's origin (its lowest point) below the ceiling.
+const CHANDELIER_DROP := 1.59
 ## Half the kit pillar width (0.625 m).
 const KIT_PILLAR_HALF := 0.3125
 ## Wall collision depth, measured inward from the room edge. It covers the kit
@@ -46,10 +57,14 @@ var _footprint:          Vector2i     = Vector2i.ONE
 var _prop_origin:        Vector3      = Vector3.ZERO
 ## Combat-cell markers by local cell — removed when the cell is cleared.
 var _cell_markers:       Dictionary   = {}
-## Kit piece name -> Array[Transform3D] collected while building, turned
-## into one MultiMeshInstance3D per piece by _flush_kit(). Kept afterwards
-## (small) so tests can check the layout without a rendering server.
+## Group -> {kit piece name -> Array[Transform3D]} collected while building, turned
+## into one MultiMeshInstance3D per group and piece by _flush_kit(). Kept afterwards
+## (small) so tests can check the layout without a rendering server. A group is what a
+## fight hides together: "" (the floor, never hidden), a wall side ("N"), a corner
+## ("NW", hidden with either of its sides) or CEILING.
 var _kit_batches:        Dictionary   = {}
+## Group -> Node3D holding its drawn pieces.
+var _kit_groups:         Dictionary   = {}
 ## Invisible barrier + ward visual per locked doorway, keyed "side_offset".
 var _door_barriers:      Dictionary   = {}
 ## door_specs this room was built with (see setup()).
@@ -68,6 +83,7 @@ func setup(data: RoomData, door_specs: Array = [],
 	_prop_origin = Vector3(
 		(_footprint.x - 1) * ROOM_SIZE * 0.5, 0.0, (_footprint.y - 1) * ROOM_SIZE * 0.5)
 	_body = StaticBody3D.new()
+	_body.input_ray_pickable = false  # a fight hides walls between the camera and its targets
 	add_child(_body)
 	_build_floor()
 	var specs: Array = door_specs
@@ -77,6 +93,7 @@ func setup(data: RoomData, door_specs: Array = [],
 			specs.append({"side": str(sides[i]), "offset": 0})
 	_door_specs = specs
 	_build_walls(specs)
+	_build_ceiling()
 	_build_lights()
 	_build_prop(data.room_type)
 	_build_combat_cell_markers(data.combat_cells)
@@ -90,15 +107,15 @@ func get_door_specs() -> Array:
 	return _door_specs
 
 
-## Seals a doorway built by setup()'s door_specs: an invisible physical
-## barrier plus a translucent red "ward" so the player sees it's blocked
-## rather than walking into thin air. Idempotent.
+## Seals a doorway built by setup()'s door_specs: a physical barrier plus a
+## translucent red "ward", seen from inside the room. Idempotent.
 func lock_door(side: String, offset: int) -> void:
 	var key: String = "%s_%d" % [side, offset]
 	if _door_barriers.has(key):
 		return
-	var geo: Dictionary = _door_gap_geometry(side, offset)
+	var geo: Dictionary = door_gap_geometry(side, offset)
 	var barrier := StaticBody3D.new()
+	barrier.input_ray_pickable = false
 	add_child(barrier)
 	barrier.position = geo["pos"]
 
@@ -124,8 +141,7 @@ func lock_door(side: String, offset: int) -> void:
 	_door_barriers[key] = barrier
 
 
-## Removes a barrier added by lock_door(). Fog-of-war reveal is untouched —
-## the room only becomes visible once the player actually walks in.
+## Removes a barrier added by lock_door(). The room shows once its door is open.
 func unlock_door(side: String, offset: int) -> void:
 	var key: String = "%s_%d" % [side, offset]
 	if not _door_barriers.has(key):
@@ -138,22 +154,22 @@ func unlock_door(side: String, offset: int) -> void:
 
 ## World-space rect of a door gap built by _build_walls, for the barrier
 ## above. Must mirror _add_wall_edge's door-gap math exactly.
-func _door_gap_geometry(side: String, offset: int) -> Dictionary:
+func door_gap_geometry(side: String, offset: int) -> Dictionary:
 	var half: float = ROOM_SIZE / 2.0
-	var cy: float = WALL_HEIGHT / 2.0
+	var cy: float = DOOR_HEIGHT / 2.0
 	match side:
 		"N":
 			return {"pos": Vector3(offset * ROOM_SIZE, cy, -half),
-				"size": Vector3(DOOR_WIDTH, WALL_HEIGHT, WALL_THICK)}
+				"size": Vector3(DOOR_WIDTH, DOOR_HEIGHT, WALL_THICK)}
 		"S":
 			return {"pos": Vector3(offset * ROOM_SIZE, cy, (_footprint.y - 1) * ROOM_SIZE + half),
-				"size": Vector3(DOOR_WIDTH, WALL_HEIGHT, WALL_THICK)}
+				"size": Vector3(DOOR_WIDTH, DOOR_HEIGHT, WALL_THICK)}
 		"W":
 			return {"pos": Vector3(-half, cy, offset * ROOM_SIZE),
-				"size": Vector3(WALL_THICK, WALL_HEIGHT, DOOR_WIDTH)}
+				"size": Vector3(WALL_THICK, DOOR_HEIGHT, DOOR_WIDTH)}
 		"E":
 			return {"pos": Vector3((_footprint.x - 1) * ROOM_SIZE + half, cy, offset * ROOM_SIZE),
-				"size": Vector3(WALL_THICK, WALL_HEIGHT, DOOR_WIDTH)}
+				"size": Vector3(WALL_THICK, DOOR_HEIGHT, DOOR_WIDTH)}
 	return {"pos": Vector3.ZERO, "size": Vector3.ONE}
 
 
@@ -196,6 +212,50 @@ func _build_combat_cell_markers(combat_cells: Array) -> void:
 
 func reveal() -> void:
 	visible = true
+
+
+# =============================================================
+# Cutaway: what a fight hides so its camera sees the arena
+# =============================================================
+
+## Hides the walls and the ceiling that stand between `camera_pos` and the room. The
+## fight's camera orbits further out and higher than the room.
+func update_cutaway(camera_pos: Vector3) -> void:
+	var hidden: String = hidden_sides(camera_pos - global_position, _footprint)
+	for group in _kit_groups:
+		var is_hidden: bool = false
+		for letter in str(group):
+			is_hidden = is_hidden or hidden.contains(letter)
+		(_kit_groups[group] as Node3D).visible = not is_hidden
+
+
+## False while the cutaway hides this wall ("N", "S", "W" or "E").
+func is_side_shown(side: String) -> bool:
+	return not _kit_groups.has(side) or (_kit_groups[side] as Node3D).visible
+
+
+## Shows the whole room again.
+func end_cutaway() -> void:
+	for group in _kit_groups:
+		(_kit_groups[group] as Node3D).visible = true
+
+
+## Letters of the wall sides, and CEILING, that a camera at `local` (relative to the
+## room's origin cell) is past or almost touches.
+static func hidden_sides(local: Vector3, footprint: Vector2i) -> String:
+	var inner: float = ROOM_SIZE / 2.0 - WALL_COLLISION_DEPTH - CUTAWAY_MARGIN
+	var hidden: String = ""
+	if local.z < -inner:
+		hidden += "N"
+	if local.z > (footprint.y - 1) * ROOM_SIZE + inner:
+		hidden += "S"
+	if local.x < -inner:
+		hidden += "W"
+	if local.x > (footprint.x - 1) * ROOM_SIZE + inner:
+		hidden += "E"
+	if local.y > WALL_HEIGHT - CUTAWAY_MARGIN:
+		hidden += CEILING
+	return hidden
 
 
 ## Returns true if this room has an interactable prop the player can activate.
@@ -345,7 +405,23 @@ func _build_floor() -> void:
 				for j in range(tiles):
 					var pos := Vector3(cx * ROOM_SIZE - half + (i + 0.5) * KIT_STEP, FLOOR_TILE_Y,
 						cz * ROOM_SIZE - half + (j + 0.5) * KIT_STEP)
-					_kit_at("floor_tile", pos, (i * 7 + j * 3) % 4 * PI / 2.0)
+					_kit_at("", "floor_tile", pos, (i * 7 + j * 3) % 4 * PI / 2.0)
+
+
+## Ceiling tiles over the whole footprint, with a chandelier in each cell. Its collision
+## keeps the follow camera under it.
+func _build_ceiling() -> void:
+	_add_collision(_prop_origin + Vector3(0.0, WALL_HEIGHT + 0.1, 0.0),
+		Vector3(_footprint.x * ROOM_SIZE, 0.2, _footprint.y * ROOM_SIZE))
+	var half := ROOM_SIZE / 2.0
+	var tiles: int = int(ROOM_SIZE / KIT_STEP)
+	for cx in range(_footprint.x):
+		for cz in range(_footprint.y):
+			var cell := Vector3(cx * ROOM_SIZE, 0.0, cz * ROOM_SIZE)
+			for i in range(tiles):
+				for j in range(tiles):
+					_kit_at(CEILING, "ceiling_tile", cell + Vector3(-half + (i + 0.5) * KIT_STEP,
+						WALL_HEIGHT, -half + (j + 0.5) * KIT_STEP), (i * 3 + j * 7) % 4 * PI / 2.0)
 
 
 ## Builds perimeter walls cell-edge by cell-edge. A cell edge gets a door gap
@@ -355,15 +431,15 @@ func _build_walls(door_specs: Array) -> void:
 	for cx in range(_footprint.x):
 		var x: float = cx * ROOM_SIZE
 		_add_wall_edge(Vector3(x, 0, -half), true,
-			_has_door(door_specs, "N", cx), 0.0)
+			_has_door(door_specs, "N", cx), 0.0, "N")
 		_add_wall_edge(Vector3(x, 0, (_footprint.y - 1) * ROOM_SIZE + half), true,
-			_has_door(door_specs, "S", cx), PI)
+			_has_door(door_specs, "S", cx), PI, "S")
 	for cz in range(_footprint.y):
 		var z: float = cz * ROOM_SIZE
 		_add_wall_edge(Vector3(-half, 0, z), false,
-			_has_door(door_specs, "W", cz), PI / 2.0)
+			_has_door(door_specs, "W", cz), PI / 2.0, "W")
 		_add_wall_edge(Vector3((_footprint.x - 1) * ROOM_SIZE + half, 0, z), false,
-			_has_door(door_specs, "E", cz), -PI / 2.0)
+			_has_door(door_specs, "E", cz), -PI / 2.0, "E")
 	# pillars hide the seams at the four outer corners
 	var x0: float = -half
 	var x1: float = (_footprint.x - 1) * ROOM_SIZE + half
@@ -372,10 +448,16 @@ func _build_walls(door_specs: Array) -> void:
 	# each corner gets its own small extra inset, so the pillars of two rooms
 	# meeting at a corner never share a face plane (no z-fighting)
 	var k: float = KIT_WALL_HALF
-	_kit_at("pillar", Vector3(x0 + k, 0, z0 + k), 0.0)
-	_kit_at("pillar", Vector3(x1 - k - 0.01, 0, z0 + k + 0.01), 0.0)
-	_kit_at("pillar", Vector3(x0 + k + 0.02, 0, z1 - k - 0.02), 0.0)
-	_kit_at("pillar", Vector3(x1 - k - 0.03, 0, z1 - k - 0.03), 0.0)
+	_pillar_at("NW", Vector3(x0 + k, 0, z0 + k))
+	_pillar_at("NE", Vector3(x1 - k - 0.01, 0, z0 + k + 0.01))
+	_pillar_at("SW", Vector3(x0 + k + 0.02, 0, z1 - k - 0.02))
+	_pillar_at("SE", Vector3(x1 - k - 0.03, 0, z1 - k - 0.03))
+
+
+## A pillar over the two storeys.
+func _pillar_at(group: String, pos: Vector3) -> void:
+	_kit_at(group, "pillar", pos, 0.0)
+	_kit_at(group, "pillar_top", pos + Vector3(0.0, KIT_STOREY, 0.0), 0.0)
 
 
 static func _has_door(door_specs: Array, side: String, offset: int) -> bool:
@@ -388,9 +470,11 @@ static func _has_door(door_specs: Array, side: String, offset: int) -> bool:
 
 ## One cell-edge wall (length ROOM_SIZE) centred at `center`, running along X
 ## when along_x, else along Z. A door cuts a centred DOOR_WIDTH gap, framed by
-## two pillars. `facing` turns the kit pieces' front (+Z) into the room.
+## two pillars and closed above DOOR_HEIGHT. `facing` turns the kit pieces' front (+Z)
+## into the room; `side` is the group the pieces are hidden with.
 ## Each edge also gets two torches on its inner face.
-func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: float) -> void:
+func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: float,
+		side: String) -> void:
 	var seg := (ROOM_SIZE - DOOR_WIDTH) / 2.0
 	var off := seg / 2.0 + DOOR_WIDTH / 2.0
 	var cy  := WALL_HEIGHT / 2.0
@@ -407,30 +491,35 @@ func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: floa
 	if has_door:
 		_add_collision(col_pos - axis * off, seg_size)
 		_add_collision(col_pos + axis * off, seg_size)
+		var lintel: float = WALL_HEIGHT - DOOR_HEIGHT
+		_add_collision(Vector3(col_pos.x, DOOR_HEIGHT + lintel / 2.0, col_pos.z),
+			Vector3(DOOR_WIDTH, lintel, d) if along_x else Vector3(d, lintel, DOOR_WIDTH))
 	else:
 		_add_collision(col_pos, thick)
-	# visual: 2 m wall segments just inside the edge, skipping the door slots
+	# visual: 2 m wall segments just inside the edge, skipping the door slots; the
+	# upper storey runs over the door
 	var half := ROOM_SIZE / 2.0
 	var row := Vector3(center.x, 0.0, center.z) + inward * KIT_WALL_HALF
 	var slots: int = int(ROOM_SIZE / KIT_STEP)
 	for i in range(slots):
 		var t: float = -half + (i + 0.5) * KIT_STEP
+		_kit_at(side, "wall_upper", row + axis * t + Vector3(0.0, KIT_STOREY, 0.0), facing)
 		if has_door and absf(t) < DOOR_WIDTH / 2.0:
 			continue
-		_kit_at("wall_segment", row + axis * t, facing)
+		_kit_at(side, "wall_segment", row + axis * t, facing)
 	if has_door:
 		# door frame pillars stand at the 4 m opening, nudged a few cm into it so
 		# their jamb face is not coplanar with the wall end. The two rooms of a
 		# shared doorway use different nudges so their pillars never share a face.
 		var nudge: float = 0.02 if (facing > -0.1 and facing < PI / 2.0 + 0.1) else 0.04
 		var frame: float = DOOR_WIDTH / 2.0 + KIT_PILLAR_HALF - nudge
-		_kit_at("pillar", row - axis * frame, 0.0)
-		_kit_at("pillar", row + axis * frame, 0.0)
+		_pillar_at(side, row - axis * frame)
+		_pillar_at(side, row + axis * frame)
 	# two torches on the inner face, a quarter of the way from each end,
 	# and one warm light between them
 	var face: Vector3 = Vector3(center.x, 1.5, center.z) + inward * (2.0 * KIT_WALL_HALF)
-	_kit_at("torch", face - axis * (ROOM_SIZE / 4.0) + inward * 0.11, facing)
-	_kit_at("torch", face + axis * (ROOM_SIZE / 4.0) + inward * 0.11, facing)
+	_kit_at(side, "torch", face - axis * (ROOM_SIZE / 4.0) + inward * 0.11, facing)
+	_kit_at(side, "torch", face + axis * (ROOM_SIZE / 4.0) + inward * 0.11, facing)
 	var light := OmniLight3D.new()
 	light.position = face + inward * 0.5 + Vector3(0, 0.5, 0)
 	light.light_color = Color(1.0, 0.62, 0.32)
@@ -440,13 +529,16 @@ func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: floa
 	add_child(light)
 
 
-## One ceiling light per footprint cell so large rooms stay evenly lit.
+## One chandelier and its light per footprint cell so large rooms stay evenly lit.
 func _build_lights() -> void:
 	for cx in range(_footprint.x):
 		for cz in range(_footprint.y):
 			var light := OmniLight3D.new()
-			light.position = Vector3(cx * ROOM_SIZE, WALL_HEIGHT - 0.3, cz * ROOM_SIZE)
-			light.omni_range = 30.0
+			var hang := Vector3(cx * ROOM_SIZE, WALL_HEIGHT - CHANDELIER_DROP, cz * ROOM_SIZE)
+			_kit_at(CEILING, "chandelier", hang, 0.0)
+			light.position = hang
+			# reaches the corners of the cell, not the next room's far wall
+			light.omni_range = 14.0
 			light.light_energy = 4.0
 			light.light_color = Color(1.0, 0.85, 0.7)
 			add_child(light)
@@ -463,11 +555,22 @@ func _add_collision(pos: Vector3, size: Vector3) -> void:
 	_body.add_child(col)
 
 
-## Queues one instance of a kit piece (drawn later by _flush_kit()).
-func _kit_at(piece: String, pos: Vector3, rot_y: float) -> void:
-	if not _kit_batches.has(piece):
-		_kit_batches[piece] = []
-	(_kit_batches[piece] as Array).append(Transform3D(Basis(Vector3.UP, rot_y), pos))
+## Queues one instance of a kit piece in a group (drawn later by _flush_kit()).
+func _kit_at(group: String, piece: String, pos: Vector3, rot_y: float) -> void:
+	if not _kit_batches.has(group):
+		_kit_batches[group] = {}
+	var pieces: Dictionary = _kit_batches[group]
+	if not pieces.has(piece):
+		pieces[piece] = []
+	(pieces[piece] as Array).append(Transform3D(Basis(Vector3.UP, rot_y), pos))
+
+
+## Every queued transform of a kit piece, all groups together.
+func kit_transforms(piece: String) -> Array:
+	var all: Array = []
+	for group in _kit_batches:
+		all.append_array((_kit_batches[group] as Dictionary).get(piece, []))
+	return all
 
 
 ## A kit piece placed as a room prop, relative to the room centre.
@@ -481,26 +584,34 @@ func _add_kit_prop(piece: String, pos: Vector3, rot_y: float) -> void:
 	add_child(node)
 
 
-## One MultiMeshInstance3D per queued kit piece.
+## One MultiMeshInstance3D per queued kit piece, under one node per group.
 func _flush_kit() -> void:
-	for piece in _kit_batches:
-		var mesh: Mesh = kit_mesh(piece)
-		if mesh == null:
-			continue
-		var xforms: Array = _kit_batches[piece]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = xforms.size()
-		for i in range(xforms.size()):
-			mm.set_instance_transform(i, xforms[i])
-		var inst := MultiMeshInstance3D.new()
-		inst.name = "Kit_" + str(piece)
-		inst.multimesh = mm
-		add_child(inst)
+	for group in _kit_batches:
+		var holder := Node3D.new()
+		holder.name = "Kit_" + (str(group) if not str(group).is_empty() else "floor")
+		add_child(holder)
+		_kit_groups[group] = holder
+		var pieces: Dictionary = _kit_batches[group]
+		for piece in pieces:
+			var mesh: Mesh = kit_mesh(piece)
+			if mesh:
+				holder.add_child(_make_multimesh(str(piece), mesh, pieces[piece]))
 
 
-## The single mesh of a kit piece (floor, wall, pillar, torch), cached.
+static func _make_multimesh(piece: String, mesh: Mesh, xforms: Array) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in range(xforms.size()):
+		mm.set_instance_transform(i, xforms[i])
+	var inst := MultiMeshInstance3D.new()
+	inst.name = piece
+	inst.multimesh = mm
+	return inst
+
+
+## The single mesh of a kit piece (floor, wall, pillar, torch, door leaf), cached.
 static func kit_mesh(piece: String) -> Mesh:
 	if _kit_meshes.has(piece):
 		return _kit_meshes[piece]

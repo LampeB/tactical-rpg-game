@@ -50,7 +50,7 @@ bounds) during the 0.6 s transition.
 ```text
 DungeonWorld (Node3D)
 ├── RoomGrid (Node3D)         — all rooms instantiated at grid positions
-│   ├── RoomInstance_0
+│   ├── RoomInstance_0, dungeon_door.gd per connection
 │   └── ...
 ├── DungeonPlayer             — CharacterBody3D, party leader
 ├── DungeonCamera             — Camera3D, perspective since 2026-10-26
@@ -63,7 +63,7 @@ DungeonWorld (Node3D)
 
 | State | Description |
 | --- | --- |
-| `NAVIGATING` | Player moves freely, enemies idle/patrol in revealed rooms |
+| `NAVIGATING` | Player moves freely |
 | `COMBAT` | Player controller disabled, battle UI visible |
 | `EVENT` | Player controller disabled, dialogue/interaction UI visible |
 | `TRANSITION` | Brief camera tween between states (not interruptible) |
@@ -72,21 +72,25 @@ DungeonWorld (Node3D)
 
 ### Grid layout
 
-`world_pos = Vector3(grid_x * (ROOM_WIDTH + CORRIDOR_LENGTH), 0, grid_y * (ROOM_HEIGHT + CORRIDOR_LENGTH))`
+`world_pos = Vector3(grid_x * ROOM_SIZE, 0, grid_y * ROOM_SIZE)`
 
 All rooms exist in the scene at once; visibility is per room (fog of war).
-Dimensions: **24×24** units for standard rooms, **8×24** for long/corridor
-rooms (24 divides cleanly by 2, 3, 4, 6, 8).
+Dimensions: `ROOM_SIZE` = **16×16** m per grid cell
+([decision](decisions/2026-12-24-closed-rooms.md); 24 m before), walls 6 m high. A room
+with a `footprint` of several cells is that many times larger.
 
 ### Room visuals (VoxelGen kit)
 
 Since 2026-12-20 `RoomInstance` draws its rooms with VoxelGen kit pieces from
 `assets/voxelgen/kit/` (2 m modules): `floor_tile` over the whole footprint,
-`wall_segment` along each edge, drawn 0.25 m inside the edge so two rooms
-sharing an edge put their walls back to back (the 4 m doorway is left open
-and framed by two `pillar`s), a `pillar` at each outer corner, and two
+`wall_segment` along each edge with `wall_upper` above it (two 3 m storeys), drawn 0.25 m inside the edge so two rooms
+sharing an edge put their walls back to back (the doorway, 4 m wide and
+3 m high, is framed by two `pillar`s; the upper storey runs over it), a `pillar` and its
+`pillar_top` at each outer corner, a `ceiling_tile` ceiling with a `chandelier` and its
+light in each cell, and two
 `torch`es with one warm light on the inner face of each edge. Each piece type is one
-`MultiMeshInstance3D` per room, so a room costs a handful of draw calls.
+`MultiMeshInstance3D` per group: the floor, each wall side, each corner and the ceiling,
+so that a fight can hide a side ([cutaway](#cutaway)). A room costs about thirty draw calls.
 Collision stays as plain boxes under the room's `StaticBody3D`; each wall box
 runs from the edge to `WALL_COLLISION_DEPTH` (0.7 m) inside, deeper than the
 deepest kit piece (torch tip, about 0.64 m), so the camera, pulled in front of the
@@ -99,6 +103,20 @@ centre: event `lectern`, shop `counter`, rest `bedroll`, cure `basin`, shrine
 (with a warm `OmniLight3D`). No room mesh is code-built any more. The old `.vox` kit is in
 [history](history/voxel-kit-and-mesh-pipeline.md).
 
+### Doors
+
+`dungeon_door.gd`: one wooden double door (`door_leaf`, two leaves of 2 m) per pair of
+connected rooms, owned by `dungeon_world` (`_doors`, key `room_a|room_b`) and standing on
+the edge the rooms share. It shows as soon as one of its rooms does.
+
+- Shut at the start: it blocks the party and the follow camera (layer 1).
+- Within `DOOR_REACH` (2.8 m) the prompt says "Open the door". The Interact key opens it
+  for the whole run; the leaves swing away from the party and stop blocking.
+- Opening shows the room behind. The room is *entered* (map, fight, events) only when the
+  party crosses the line.
+- A door to a secret room whose condition is not met says "Sealed door" and stays shut.
+- Open doors are saved with the run ([save system](save-system.md#dungeon-run)).
+
 ### Room shapes
 
 Corridors are rooms with different geometry, not separate hallway nodes; all
@@ -109,22 +127,22 @@ L_SHAPED, T_SHAPED, CROSS. `RoomInstance` builds geometry procedurally from it.
 
 | State | Description |
 | --- | --- |
-| `UNVISITED` | Never entered. Invisible in 3D. Not on the minimap |
+| `UNVISITED` | Never entered. Invisible in 3D until its door is open. Not on the minimap |
 | `ACTIVE` | Entered, combat room with enemies alive. Visible |
-| `FLED` | Player fled combat. Visible. Enemies patrol |
+| `FLED` | Player fled combat. Visible |
 | `CLEARED` | Combat won, event resolved or chest opened. Visible |
 
 ### Fog of war
 
 Applies to the 3D world and the minimap. `UNVISITED` rooms are invisible
 (`room.visible = false`, not shader-based); entered rooms are visible.
-Doorways to unvisited rooms are visible a short distance, then dark.
+A shut door hides an unvisited room; opening it reveals the room in 3D, and entering
+puts it on the map.
 
 ### Lighting
 
-Each room has one or two `OmniLight3D` (ceiling or wall), set per room in
-`DungeonRoomData` (`light_type`: CEILING / WALL, `light_color`, default warm
-white). Low global ambient (`WorldEnvironment.ambient_light_energy`) so room
+Each cell of a room has the light of its chandelier, and each wall edge the light of its
+torches (warm `OmniLight3D`s). Low global ambient (`WorldEnvironment.ambient_light_energy`) so room
 lights dominate.
 
 ## Player & movement
@@ -156,8 +174,8 @@ so BattleSprites spawn where each member stood and walk to their slots.
 - Walls: a ray from the pivot to the camera (layer 1 "world", the player
   excluded) pulls the camera in front of the first hit, `WALL_MARGIN =
   0.3` short of it, and never past it: with the party flat against a wall
-  the camera comes to the leader's head. Rooms have no ceiling and walls are
-  3 m high, so the default pitch looks over them.
+  the camera comes to the leader's head. The ceiling has a collision too, so
+  the camera never looks at a room from above.
 - Party models the camera is inside of (within `HIDE_MODEL_RADIUS = 1.0`
   on the ground plane and below the model's top) are hidden, so a wall
   behind the party never puts the camera inside a model
@@ -181,12 +199,10 @@ var dir := fwd.normalized() * (-raw.y) + rgt.normalized() * raw.x
   one by PI to show its back to the camera, and hides its name label.
 - Followers trail the leader's path and step `FOLLOWER_SIDE_OFFSET = 0.9` m
   to its right (slot 1) or left (slot 2), so the camera sees all three. A
-  ray shortens the step in front of a wall (`_side_step`), so followers and
+  ray shortens the step in front of a wall (`_step_short_of_wall`), so followers and
   the BattleSprites spawned where they stand stay out of walls. Turning in
-  place swings them around without a walk cycle. Known limit: after a jump
-  (`teleport_party`) the trail points behind the leader are not checked, so
-  for under a second the followers can stand beyond a wall at the party's
-  back.
+  place swings them around without a walk cycle. After a jump
+  (`teleport_party`) they line up behind the leader, closer together when a wall is near.
   `_place_party()` lines them up behind the leader after a spawn, a passage
   jump or a resumed save.
 - Combat still hides the whole player body while BattleSprites stand in.
@@ -194,14 +210,15 @@ var dir := fwd.normalized() * (-raw.y) + rgt.normalized() * raw.x
 
 ### Door threshold detection
 
-Each doorway has an `Area3D`. On entry: `UNVISITED` → the room becomes
+Entering is read from the party's position on the grid (`room_cell_at()`), so it happens
+on the line of the door. On entry: `UNVISITED` → the room becomes
 visible and combat/event triggers; `FLED` → combat re-triggers; `CLEARED` → walk through.
 
 ## Combat integration
 
 ### First entry
 
-1. The player crosses into an `UNVISITED` combat room; it becomes visible
+1. The player crosses into an `UNVISITED` combat room, already visible through its open door
 2. Controller → `TRANSITION`, camera tweens to combat framing (~0.6 s), BattleOverlay fades in, PlayerController disabled
 3. Combat starts with the encounter from `DungeonRoomData.encounter_id`,
    arena centre = room centre (a `Marker3D` per room; party on −X, enemies on
@@ -210,18 +227,17 @@ visible and combat/event triggers; `FLED` → combat re-triggers; `CLEARED` → 
 
 ### Re-entry after fleeing
 
-The fled room is visible, so the player sees enemies patrolling through the
-doorway before crossing. Same transition; enemies tween to their spawn
-positions (~0.3 s); room stays `FLED` until cleared.
+The fight starts again, with the same transition, when the party comes back into
+the room. The room stays `FLED` until cleared.
 
 ### Flee
 
 Existing flee action → camera back to navigation, overlay fades out,
-controller re-enabled, room → `FLED`, player placed back in the previous room.
+controller re-enabled, room → `FLED`. The party stays where the fight ended.
 
 ### Room clear
 
-Particle burst, doors open, overlay fades out, camera back to navigation,
+Particle burst, doors drawn as the party left them, overlay fades out, camera back to navigation,
 controller re-enabled, room → `CLEARED`, minimap border turns white.
 
 ### Combat camera
@@ -236,11 +252,18 @@ bridge gives back the exploration fov and clears the shake offsets;
 melee rush ([combat-system.md](combat-system.md#cinematic-melee-rush)) uses
 the same camera when the model supports it.
 
+### Cutaway
+
+The shots orbit further out and higher than a 16 m room. During a fight
+`dungeon_world` draws only the room of the fight, its doors shut, and each frame
+`RoomInstance.update_cutaway()` hides the walls and the ceiling the camera is past or
+within `CUTAWAY_MARGIN` of. All is shown again when the fight ends.
+
 ## Enemy behavior
 
 - Unvisited rooms: enemies don't exist until combat triggers
 - First entry: enemies spawn at combat positions (walk-in animation)
-- Fled rooms: enemies persist and patrol slowly (purely visual)
+- Fled rooms: the enemies come back with the fight
 
 ## Interaction system (event and special rooms)
 
@@ -263,8 +286,8 @@ approach the room prop and press the Interact key (E):
 | Type | Value | Behaviour |
 | --- | --- | --- |
 | ENTRANCE | 0 | Starting room. Always revealed. No enemies |
-| EXIT | 1 | Sealed ("the dungeon's master still lives") until every BOSS room is cleared (`is_boss_defeated()`); then Leave/Stay, Leave pays the mission rewards (mission runs) and goes back to the village |
-| COMBAT | 2 | Auto-triggers battle on entry. Doors lock until cleared |
+| EXIT | 1 | Sealed ("the dungeon's master still lives") until every BOSS room is cleared (`is_boss_defeated()`); then Leave/Stay (also offered [once everything is explored](#way-out)), Leave pays the mission rewards (mission runs) and goes back to the village |
+| COMBAT | 2 | Auto-triggers battle on entry. Its doors are drawn shut during the fight |
 | BOSS | 3 | Auto-triggers the boss battle on entry |
 | EVENT | 4 | Lectern prop, narrative only |
 | JUNCTION | 5 | Routing room |
@@ -291,9 +314,18 @@ answers in a `BrushList`. `Esc` leaves or goes back; an event choice
 `show_shrine()`, `show_vault(has_key, is_empty)`,
 `show_item_deal(deals, squad_names)` (dark red title; a deal
 paid with a stat then asks which hero pays), `show_npc(npcs)`, `show_challenge(desc)`,
-`show_cache(is_empty)`, `show_passage(target_name)`, `show_exit(can_leave)`,
+`show_cache(is_empty)`, `show_passage(target_name)`, `show_exit(can_leave)`, `show_explored()`,
 `show_info(title, desc)`. Emits `closed(action: String, payload: Variant)`
 then frees itself. Player input is disabled while it is open.
+
+### Way out
+
+When every room that is not `is_secret` has been entered and every fight is won
+(`is_dungeon_fully_cleared()`), `_check_exit_offer()` opens `show_explored()`: leave now,
+or stay. It waits until the party walks freely and is done with the prop of the room it
+is in (used, or left behind), and is asked once per run. Leaving does the same as at the exit.
+Rooms behind a secret one count: the offer waits until they are entered too. A declined
+challenge fight does not hold it back.
 
 ### Vault / cache loot caching
 
@@ -350,7 +382,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Known gaps (2026-10-26)
 
-1. **No ceilings.** Rooms are built open-top for the overhead camera; the VoxelGen `ceiling_tile` kit piece can close them once the camera allows it.
+1. ~~**No ceilings.**~~ Closed since 2026-12-24.
 2. **Wall proximity shader** (`assets/shaders/dungeon_wall.gdshader`, fades walls near the player so they don't block an overhead camera) is no longer applied since the walls became VoxelGen kit pieces (2026-12-20). The third-person camera (2026-12-22) pulls in front of walls instead; keep the file in case a fade is wanted later.
 3. **ZQSD does not work on AZERTY.** The `move_*` actions are bound by `keycode`, not `physical_keycode`. Arrow keys work.
 4. **Minimap carries no heading.** It is a room graph, not a spatial map.
@@ -365,6 +397,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Changelog
 
+- **2026-12-24** — Rooms of 16 m with 6 m walls and a ceiling; doors the party opens; walls hidden in front of the fight's camera; a way out offered once all is explored.
 - **2026-12-24** — The dungeon replaces the departure table and is left for the village.
 - **2026-12-23** — Room panels, map, quest and prompt in the style of the camp; Esc leaves a room panel; the prompt names the room.
 - **2026-12-23** — Everything opens with the Interact key (E unless changed); the prompt shows it.

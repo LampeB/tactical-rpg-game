@@ -72,6 +72,13 @@ func show_exit(can_leave: bool) -> void:
 		_offer([_answer("Continue", _LEAVE)])
 
 
+## Every room that is not hidden has been entered, and every fight won.
+func show_explored() -> void:
+	_tell("Nothing left to explore",
+		"The party has explored every room it found.\nLeave the dungeon now, or walk to its exit later.")
+	_offer([_answer("Leave", "exit_leave"), _answer("Stay", _LEAVE)])
+
+
 ## Something to read (shrine results, cure results, deal feedback).
 func show_info(title: String, desc: String) -> void:
 	_tell(title, desc)

@@ -7,6 +7,7 @@ extends Node3D
 ## For F6 testing: set debug_dungeon_id in the editor and run the scene directly.
 
 const _RoomInstance        = preload("res://scenes/dungeon_world/room_instance.tscn")
+const _DungeonDoor         = preload("res://scenes/dungeon_world/dungeon_door.gd")
 const _DungeonCombatBridge = preload("res://scenes/dungeon_world/dungeon_combat_bridge.gd")
 const _QuestTracker        = preload("res://scenes/dungeon_world/dungeon_quest_tracker.gd")
 const _GameMenuScene       = preload("res://scenes/menus/game_menu.tscn")
@@ -16,8 +17,11 @@ const _RoomPanel           = preload("res://scenes/dungeon_world/dungeon_room_pa
 const _CACHE_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_cache.tres")
 const _VAULT_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_vault.tres")
 
-const ROOM_SIZE       := 24.0
+const ROOM_SIZE       := preload("res://scenes/dungeon_world/room_instance.gd").ROOM_SIZE
 const INTERACT_RADIUS := 5.0
+## Reach of a shut door. With INTERACT_RADIUS it stays under half a room, so a door and
+## the prop in the middle never answer together.
+const DOOR_REACH      := 2.8
 
 ## Shrine blessing pool. Each entry: {key, value, text}.
 ## "key" maps to a _dungeon_modifiers dict key.
@@ -75,6 +79,17 @@ var _current_cell:      Vector2i    = Vector2i(-1, -1)  # local cell within the 
 var _prev_room_id:      String      = ""
 var _room_nodes:        Dictionary  = {}
 var _room_grid:         Node3D      = null
+## Rooms and doors drawn before the fight, hidden during it (_begin_combat_view).
+var _shown_before_combat: Array[Node3D] = []
+var _fight_room_id: String = ""
+## key (dungeon_door.gd key_of) -> door node, one per pair of connected rooms.
+var _doors:             Dictionary  = {}
+## room_id -> Array of {door, side}: the doors around each room.
+var _room_doors:        Dictionary  = {}
+## Shut door the prompt speaks of, null when it speaks of the room's prop.
+var _door_in_reach:     _DungeonDoor = null
+## The party was told that every room is explored (once per run).
+var _exit_offered:      bool        = false
 var _cleared_rooms:     Dictionary  = {}  # room_id → true (combat cleared or one-time room used)
 var _room_loot:         Dictionary  = {}  # room_id → Array[ItemData] (generated once, emptied on take)
 var _combat_bridge:      Node        = null
@@ -186,7 +201,10 @@ func _process(delta: float) -> void:
 	if not _combat_bridge and not _in_loot_transition and not _room_panel:
 		# Snapped to the pivot: the leader stays at the same place on screen.
 		_sync_follow_camera()
+	elif _combat_bridge and _room_nodes.has(_fight_room_id):
+		_update_combat_cutaway()
 	_check_room_entry()
+	_check_exit_offer()
 	_check_interact_prompt()
 	# No material reads this since the kit walls (PR 7); it stays for the
 	# planned Phase 3 wall fade (dungeon_wall.gdshader).
@@ -219,6 +237,10 @@ func _check_interact_prompt() -> void:
 	if _combat_bridge or _room_panel or _in_loot_transition:
 		_set_prompt_visible(false)
 		return
+	var door: _DungeonDoor = _find_door_in_reach()
+	if door:
+		_set_prompt_visible(true, door)
+		return
 	var room_node = _room_nodes.get(_current_room_id)
 	if not room_node or not room_node.has_interactable():
 		_set_prompt_visible(false)
@@ -228,16 +250,20 @@ func _check_interact_prompt() -> void:
 	_set_prompt_visible(dist <= INTERACT_RADIUS)
 
 
-func _set_prompt_visible(show: bool) -> void:
-	if _prompt_visible == show:
+## `door`: the shut door the prompt speaks of, null for the room's prop.
+func _set_prompt_visible(show: bool, door: _DungeonDoor = null) -> void:
+	if _prompt_visible == show and _door_in_reach == door:
 		return
 	_prompt_visible = show
+	_door_in_reach = door
 	_refresh_prompt()
 
 
 ## The key may have been changed in the menu.
 func _refresh_prompt() -> void:
-	if _prompt_visible:
+	if _prompt_visible and _door_in_reach:
+		_world_hud.show_prompt("Sealed door" if _is_door_sealed(_door_in_reach) else "Open the door")
+	elif _prompt_visible:
 		var room: RoomData = _find_room(_current_room_id)
 		_world_hud.show_prompt(room.display_name if room and not room.display_name.is_empty() else "Interact")
 	else:
@@ -245,6 +271,9 @@ func _refresh_prompt() -> void:
 
 
 func _try_interact() -> void:
+	if _door_in_reach:
+		_try_open_door(_door_in_reach)
+		return
 	var rd: RoomData = _find_room(_current_room_id)
 	if not rd:
 		return
@@ -371,6 +400,7 @@ func _spawn_rooms(dungeon_data: DungeonData) -> void:
 		_room_nodes[room_data.id] = inst
 		if room_data.is_secret and room_data.unlock_condition:
 			_secret_rooms[room_data.id] = room_data
+	_spawn_doors(dungeon_data)
 	_refresh_secret_room_locks()
 
 
@@ -396,6 +426,7 @@ func _door_specs_for(rd: RoomData) -> Array:
 func _reveal_room(room_id: String) -> void:
 	if _room_nodes.has(room_id):
 		_room_nodes[room_id].reveal()
+		_show_doors_of(room_id)
 
 
 ## World-space centre of a room (footprint-aware for multi-cell rooms).
@@ -423,6 +454,71 @@ func _find_room(room_id: String) -> RoomData:
 
 
 # =============================================================
+# Doors (dungeon_door.gd): shut until the party opens them
+# =============================================================
+
+func _spawn_doors(dungeon_data: DungeonData) -> void:
+	for i in range(dungeon_data.rooms.size()):
+		var rd: RoomData = dungeon_data.rooms[i]
+		var room_node: Node3D = _room_nodes[rd.id]
+		var specs: Array = room_node.get_door_specs()
+		for s in range(specs.size()):
+			var side: String = str(specs[s]["side"])
+			var other: String = str(rd.connections[side])
+			if not _room_nodes.has(other):
+				continue
+			var key: String = _DungeonDoor.key_of(rd.id, other)
+			if not _doors.has(key):
+				var door: _DungeonDoor = _DungeonDoor.new()
+				_room_grid.add_child(door)
+				door.setup(rd.id, other)
+				var gap: Vector3 = room_node.door_gap_geometry(side, int(specs[s]["offset"]))["pos"]
+				door.position = room_node.position + Vector3(gap.x, 0.0, gap.z)
+				door.rotation.y = 0.0 if side == "N" or side == "S" else PI / 2.0
+				door.visible = false
+				_doors[key] = door
+			if not _room_doors.has(rd.id):
+				_room_doors[rd.id] = []
+			(_room_doors[rd.id] as Array).append({"door": _doors[key], "side": side})
+
+
+## A door shows as soon as one of its rooms does.
+func _show_doors_of(room_id: String) -> void:
+	var doors: Array = _room_doors.get(room_id, [])
+	for i in range(doors.size()):
+		(doors[i]["door"] as Node3D).visible = true
+
+
+func _find_door_in_reach() -> _DungeonDoor:
+	var doors: Array = _room_doors.get(_current_room_id, [])
+	for i in range(doors.size()):
+		var door: _DungeonDoor = doors[i]["door"]
+		var away: Vector3 = door.global_position - _player.global_position
+		if not door.is_open() and Vector2(away.x, away.z).length() <= DOOR_REACH:
+			return door
+	return null
+
+
+## True while either side is a secret room whose condition is not met.
+func _is_door_sealed(door: _DungeonDoor) -> bool:
+	for id in door.room_ids:
+		if _secret_locked.get(id, false):
+			return true
+	return false
+
+
+## Opens a door, for good, and shows the room behind it.
+func _try_open_door(door: _DungeonDoor) -> void:
+	if _is_door_sealed(door):
+		_world_hud.say("Something holds this door shut.")
+		AudioManager.play_sfx("error_invalid")
+		return
+	door.open_from(_player.global_position)
+	AudioManager.play_sfx("chest_open")
+	_reveal_room(door.get_other_room(_current_room_id))
+
+
+# =============================================================
 # Secret rooms (is_secret + unlock_condition)
 # =============================================================
 
@@ -433,8 +529,8 @@ static func is_room_locked(is_secret: bool, has_unlock_condition: bool, conditio
 
 ## Locks/unlocks every doorway on each registered secret room based on its
 ## unlock_condition. Called once after rooms are built and again whenever a
-## story flag changes. Newly-unlocked rooms get a toast — fog-of-war reveal
-## still only happens when the player physically walks in.
+## story flag changes. Newly-unlocked rooms get a toast; they are revealed when
+## the party opens their door.
 func _refresh_secret_room_locks() -> void:
 	var ids: Array = _secret_rooms.keys()
 	for i in range(ids.size()):
@@ -458,6 +554,7 @@ func _refresh_secret_room_locks() -> void:
 			if was_locked:
 				_world_hud.say("A new path has been revealed.")
 		_secret_locked[room_id] = locked
+	_refresh_prompt()  # the party may stand at one of these doors
 
 
 func _on_secret_room_flag_changed(_flag_key: String, _flag_value: String) -> void:
@@ -548,7 +645,46 @@ func _start_dungeon_combat(rd: RoomData, encounter_override: String = "",
 			arena_cell.x * ROOM_SIZE, 0.0, arena_cell.y * ROOM_SIZE)
 	var key: String = clear_key if not clear_key.is_empty() else rd.id
 	_combat_bridge.combat_ended.connect(_on_combat_ended.bind(key))
+	_begin_combat_view(rd.id)
 	_combat_bridge.start(encounter_id)
+
+
+## The fight's camera orbits outside the room: only the room it is in stays drawn, its
+## doors shut, and _update_combat_cutaway opens the side the camera looks from.
+func _begin_combat_view(room_id: String) -> void:
+	_fight_room_id = room_id
+	_shown_before_combat.clear()
+	var nodes: Array = _room_nodes.values() + _doors.values()
+	for i in range(nodes.size()):
+		var node: Node3D = nodes[i]
+		if node.visible:
+			_shown_before_combat.append(node)
+			node.visible = node == _room_nodes[room_id]
+	var doors: Array = _room_doors.get(room_id, [])
+	for i in range(doors.size()):
+		var door: _DungeonDoor = doors[i]["door"]
+		door.show_shut(true)
+	_update_combat_cutaway()
+
+
+func _update_combat_cutaway() -> void:
+	var room_node: Node3D = _room_nodes[_fight_room_id]
+	room_node.update_cutaway(_camera.global_position)
+	var doors: Array = _room_doors.get(_fight_room_id, [])
+	for i in range(doors.size()):
+		(doors[i]["door"] as Node3D).visible = room_node.is_side_shown(doors[i]["side"])
+
+
+func _end_combat_view() -> void:
+	for i in range(_shown_before_combat.size()):
+		_shown_before_combat[i].visible = true
+	_shown_before_combat.clear()
+	if _room_nodes.has(_fight_room_id):
+		_room_nodes[_fight_room_id].end_cutaway()
+	var doors: Array = _room_doors.get(_fight_room_id, [])
+	for i in range(doors.size()):
+		var door: _DungeonDoor = doors[i]["door"]
+		door.show_shut(false)
 
 
 ## Fires the embedded combat cell the player just stepped onto (if uncleared).
@@ -613,20 +749,11 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 	_combat_bridge = null
 
 	if not victory:
+		_end_combat_view()
 		_sync_follow_camera()
 		return
 
-	# Restore the camera size + rotation once the loot screen signals it is fully visible.
-	# This hides the snap behind the loot overlay so the player never sees it.
-	var nav_size: float   = float(result.get("_nav_cam_size",     24.0))
-	var nav_rot:  Vector3 = result.get("_nav_cam_rotation", _camera.rotation_degrees)
-	EventBus.loot_screen_shown.connect(
-		func() -> void:
-			_camera.size             = nav_size
-			_camera.rotation_degrees = nav_rot,
-		CONNECT_ONE_SHOT
-	)
-
+	_wait_for_loot_screen(result)
 	_in_loot_transition = true
 	var enc_data: EncounterData = result.get("encounter_data") as EncounterData
 	var loot: Array = _LootGen.generate_loot(enc_data, result.get("enemy_entities", []))
@@ -637,6 +764,20 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 		"title":              "Victory!",
 	}
 	SceneManager.push_scene("res://scenes/loot/loot.tscn", loot_data)
+
+
+## Restores the camera and the hidden walls once the loot screen signals it is fully
+## visible, so the player never sees the snap.
+func _wait_for_loot_screen(result: Dictionary) -> void:
+	var nav_size: float   = float(result.get("_nav_cam_size",     24.0))
+	var nav_rot:  Vector3 = result.get("_nav_cam_rotation", _camera.rotation_degrees)
+	EventBus.loot_screen_shown.connect(
+		func() -> void:
+			_camera.size             = nav_size
+			_camera.rotation_degrees = nav_rot
+			_end_combat_view(),
+		CONNECT_ONE_SHOT
+	)
 
 
 # =============================================================
@@ -997,9 +1138,44 @@ static func is_dungeon_fully_cleared(rooms: Array, cleared: Dictionary) -> bool:
 	return true
 
 
+## True when every room that is not secret has been entered. Static for unit testing.
+static func is_fully_explored(rooms: Array, entered_ids: Array) -> bool:
+	for i in range(rooms.size()):
+		var rd: RoomData = rooms[i]
+		if not rd.is_secret and not entered_ids.has(rd.id):
+			return false
+	return true
+
+
+## Every fight won and every room that is not secret entered.
+func _is_dungeon_finished() -> bool:
+	return _dungeon_data != null and is_dungeon_fully_cleared(_dungeon_data.rooms, _cleared_rooms) \
+		and is_fully_explored(_dungeon_data.rooms, _minimap.get_revealed_ids())
+
+
+## Offers the way out, once, when nothing is left to explore nor to fight. It
+## waits until the party walks freely and is done with the last room: its prop is used, or
+## they have left it.
+func _check_exit_offer() -> void:
+	if _exit_offered or not _dungeon_data or not _is_walking():
+		return
+	if not _is_dungeon_finished():
+		return
+	var room_node: Node3D = _room_nodes.get(_current_room_id)
+	if room_node and room_node.has_interactable() and not _minimap.is_room_used(_current_room_id):
+		return
+	_exit_offered = true
+	var panel: Node = _RoomPanel.new()
+	add_child(panel)
+	panel.show_explored()
+	_open_panel(panel)
+
+
 func _open_exit_panel() -> void:
 	var rooms: Array = _dungeon_data.rooms if _dungeon_data else []
 	var can_leave: bool = is_boss_defeated(rooms, _cleared_rooms)
+	if _is_dungeon_finished():
+		_exit_offered = true  # this panel already asks
 	DebugLogger.log_info("Exit check — cleared rooms: %s, can leave: %s"
 		% [str(_cleared_rooms.keys()), can_leave], "DungeonWorld")
 	var panel: Node = _RoomPanel.new()
@@ -1446,6 +1622,12 @@ func snapshot_run() -> Dictionary:
 			if item:
 				ids.append(item.id)
 		loot[str(loot_rooms[i])] = ids
+	var open_doors: Dictionary = {}
+	var door_keys: Array = _doors.keys()
+	for i in range(door_keys.size()):
+		var door: _DungeonDoor = _doors[door_keys[i]]
+		if door.is_open():
+			open_doors[door_keys[i]] = door.get_swing()
 	return {
 		"dungeon_id": _dungeon_id,
 		"generator": generator,
@@ -1460,6 +1642,8 @@ func snapshot_run() -> Dictionary:
 		"room_loot": loot,
 		"modifiers": _dungeon_modifiers.duplicate(),
 		"cleared_fired": _dungeon_cleared_fired,
+		"open_doors": open_doors,
+		"exit_offered": _exit_offered,
 	}
 
 
@@ -1491,6 +1675,8 @@ func apply_run_state(run: Dictionary) -> void:
 		var rid: String = str(revealed[i])
 		_reveal_room(rid)
 		_minimap.reveal_room(rid)
+	_restore_doors(run)
+	_exit_offered = bool(run.get("exit_offered", false))
 	var used: Array = run.get("used", [])
 	for i in range(used.size()):
 		_minimap.set_room_used(str(used[i]))
@@ -1520,7 +1706,8 @@ func apply_run_state(run: Dictionary) -> void:
 	if room_id.is_empty() or not _find_room(room_id):
 		return
 	var pos: Array = run.get("player_position", [])
-	if pos.size() == 3:
+	# A run saved before the doors has positions of the wider rooms: a wall may be there now.
+	if pos.size() == 3 and run.has("open_doors"):
 		_player.position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
 	else:
 		_player.position = _room_world_pos(room_id) + Vector3(0.0, 1.0, 0.0)
@@ -1539,6 +1726,34 @@ func apply_run_state(run: Dictionary) -> void:
 	_minimap.reveal_room(room_id)
 	_minimap.set_current_room(room_id)
 	_sync_follow_camera()
+	_line_up_again()
+
+
+## The walls of rooms just built stop no ray before the physics has run: the followers
+## may have been lined up beyond one.
+func _line_up_again() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_place_party(_player.position)
+
+
+## Opens the doors the party had opened, with the room behind each. A run saved before
+## doors existed has none listed: those between two rooms already entered are open.
+func _restore_doors(run: Dictionary) -> void:
+	var is_old_run: bool = not run.has("open_doors")
+	var open_doors: Dictionary = run.get("open_doors", {})
+	var entered: Array = run.get("revealed", [])
+	var keys: Array = _doors.keys()
+	for i in range(keys.size()):
+		var door: _DungeonDoor = _doors[keys[i]]
+		var was_open: bool = open_doors.has(keys[i])
+		if is_old_run:
+			was_open = entered.has(door.room_ids[0]) and entered.has(door.room_ids[1])
+		if not was_open:
+			continue
+		door.open(int(open_doors.get(keys[i], 1)), false)
+		for id in door.room_ids:
+			_reveal_room(id)
 
 
 func _clear_rooms() -> void:
@@ -1548,6 +1763,12 @@ func _clear_rooms() -> void:
 	_current_cell    = Vector2i(-1, -1)
 	_pending_choice_options.clear()
 	_room_nodes.clear()
+	_doors.clear()
+	_room_doors.clear()
+	_door_in_reach = null
+	_shown_before_combat.clear()
+	_fight_room_id = ""
+	_exit_offered = false
 	_cleared_rooms.clear()
 	_room_loot.clear()
 	_dungeon_modifiers = {

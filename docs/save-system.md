@@ -141,6 +141,8 @@ dungeon, in the same room
 | current_room_id, player_position, player_yaw | Where the party stands |
 | cleared | Cleared fights: room ids and `room#x_y` combat cells |
 | revealed, used | Minimap: rooms seen, rooms whose content is spent |
+| open_doors | Doors the party opened: `room_a\|room_b` → side the leaves swing to. Missing in older saves: doors between two rooms already entered are then open |
+| exit_offered | Whether leaving was already offered, everything being explored |
 | room_loot | Item ids left in vault / cache rooms (`[]` once taken) |
 | modifiers | Shrine modifiers of the run |
 | cleared_fired | `dungeon_completed` already sent for this run |
@@ -157,7 +159,8 @@ dungeon, in the same room
   the saved id (or the entry room if there is none), and progress may not
   match. Secret rooms already open show their "new path" toast again. A run
   saved in the exit room does not reopen the exit panel: step out and back
-  in. The hub shows for one fade before the dungeon reopens.
+  in. A run saved before 2026-12-24, when rooms were 24 m wide, reopens in the middle
+  of its room. The hub shows for one fade before the dungeon reopens.
 
 ## Auto-save triggers
 
