@@ -184,11 +184,12 @@ func get_held_items() -> Dictionary[PlacedItem, int]:
 func _get_hands_to_hold(item_data: ItemData) -> int:
 	if item_data.hand_slots_required < 2 or commands_plants:
 		return item_data.hand_slots_required
-	var heavy: int = 0
-	for placed in get_held_items():
-		if placed.item_data.hand_slots_required > 1:
-			heavy += 1
-	return 1 if heavy < count_plant_arms() else item_data.hand_slots_required
+	var free_arms: int = count_plant_arms()
+	var held: Dictionary[PlacedItem, int] = get_held_items()
+	for placed in held:
+		if held[placed] < placed.item_data.hand_slots_required:
+			free_arms -= 1
+	return 1 if free_arms > 0 else item_data.hand_slots_required
 
 
 ## Every item with `bonus_hand_slots` is a Plant Arm, whatever its rarity.

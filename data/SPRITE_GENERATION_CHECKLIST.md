@@ -1069,7 +1069,7 @@ X
 
 ### Gloves
 
-- [ ] **Plant Arm** (`plant_arm.png` | 128x320)
+- [x] **Plant Arm** (`plant_arm.png` | 128x320)
   - Shape: `shape_custom_176317` (6 cells)
   ```
 X .

@@ -107,6 +107,9 @@ func test_a_loaded_backpack_keeps_the_weapons_a_plant_arm_helps_to_hold() -> voi
 		var party: Party = SaveManager._build_party(SaveManager._serialize())
 		assert_eq(party.grid_inventories[case[0]].get_all_placed_items().size(), count, case[0])
 		assert_eq(party.stash.size(), stash, "nothing goes to the stash")
+		assert_eq(party.grid_inventories[case[0]].get_available_hand_slots(), bag.get_available_hand_slots())
+		EventBus.item_database_reloaded.emit()
+		assert_eq(bag.get_all_placed_items().size(), count, "kept when the items are reloaded")
 
 
 func _place(bag: GridInventory, id: String) -> GridInventory.PlacedItem:

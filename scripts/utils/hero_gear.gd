@@ -153,19 +153,16 @@ static func make_weapon(model_name: String) -> Node3D:
 	return held
 
 
-static func _get_meshes(gear: Node3D) -> Array[Node]:
-	var meshes: Array[Node] = gear.find_children("*", "MeshInstance3D", true, false)
-	if gear is MeshInstance3D:
-		meshes.append(gear)
-	return meshes
-
-
 ## Instances of a .glb share their materials: without a copy, the glow of a fighter
 ## would light the same weapon in another hand.
 static func _own_materials(gear: Node3D) -> void:
-	for mesh: MeshInstance3D in _get_meshes(gear):
+	var copies: Dictionary[Material, Material] = {}
+	for mesh: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 		for i in range(mesh.mesh.get_surface_count()):
-			mesh.set_surface_override_material(i, mesh.mesh.surface_get_material(i).duplicate())
+			var shared: Material = mesh.mesh.surface_get_material(i)
+			if not copies.has(shared):
+				copies[shared] = shared.duplicate()
+			mesh.set_surface_override_material(i, copies[shared])
 
 
 ## The armour pieces of the backpack, over the hero's clothes.
@@ -173,8 +170,11 @@ static func _add_armor(model: Node3D, inventory: GridInventory) -> Array[Node3D]
 	var gear: Array[Node3D] = []
 	for placed in inventory.get_all_placed_items():
 		var item: ItemData = placed.item_data
-		if item.item_type == Enums.ItemType.PASSIVE_GEAR and _ARMOR_PIECES.has(item.armor_slot):
-			gear.append_array(_wear(model, _ARMOR % [_get_body(model), get_armor_material(item)],
+		if item.item_type != Enums.ItemType.PASSIVE_GEAR or not _ARMOR_PIECES.has(item.armor_slot):
+			continue
+		var material: String = get_armor_material(item)
+		if not material.is_empty():
+			gear.append_array(_wear(model, _ARMOR % [_get_body(model), material],
 				_ARMOR_PIECES[item.armor_slot]))
 	return gear
 
@@ -214,6 +214,7 @@ static func _wear(model: Node3D, path: String, piece: String, side: String = "")
 			push_warning("[HeroGear] Missing worn model: %s" % path)
 		return worn
 	var source: Node3D = (load(path) as PackedScene).instantiate()
+	_own_materials(source)
 	for part: Node3D in source.find_children(piece + "_*", "Node3D", true, false):
 		if not String(part.name).ends_with(side):
 			continue
@@ -225,7 +226,6 @@ static func _wear(model: Node3D, path: String, piece: String, side: String = "")
 		part.get_parent().remove_child(part)
 		part.transform = Transform3D.IDENTITY
 		limb.add_child(part)
-		_own_materials(part)
 		worn.append(part)
 	source.free()
 	return worn
