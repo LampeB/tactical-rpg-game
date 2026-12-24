@@ -28,4 +28,5 @@ interface was a little too big.
 ## Consequences
 
 - Starting another mission means walking back to the departure table.
-- The colour-blind palette is now the eight Okabe-Ito colours, grey for common.
+- The colour-blind palette is now seven Okabe-Ito colours, grey for common and ivory
+  for unique.

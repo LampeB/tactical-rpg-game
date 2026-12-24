@@ -238,7 +238,7 @@ departure table → Set out → mission dungeon → boss room → exit → rewar
 5. Leave at the exit → `_do_exit_leave()` calls
    `MissionLauncher.finish_mission(mission_id, boss_beaten)` (true only when
    the dungeon has a BOSS room and it is cleared) before popping
-   back to the village with `{mission_done: id}`; the hub then tells the mission
+   back to the village with `{mission_done: id, gold}`; the hub then tells the mission
    and its pay. The table opens on the next mission to do.
 
 Leaving any other way (game menu, party wipe) pays nothing.

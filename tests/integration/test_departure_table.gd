@@ -1,5 +1,5 @@
 extends GutTest
-## The departure table screen: groups, selection, setting out once, coming back.
+## The departure table screen: groups, selection, setting out once.
 
 const TableScene := preload("res://scenes/hub/departure/departure_table.tscn")
 const _Brief := preload("res://scenes/hub/departure/departure_brief.gd")

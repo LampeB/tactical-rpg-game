@@ -32,7 +32,7 @@ combat. Two subsystems toggle:
 - **Combat mode**: PlayerController disabled, the combat camera director takes the camera, BattleOverlay fades in
 
 The departure table launches it with
-`SceneManager.push_scene("res://scenes/dungeon_world/dungeon_world.tscn", {dungeon_id, quest_id})`,
+`SceneManager.replace_scene("res://scenes/dungeon_world/dungeon_world.tscn", {dungeon_id, quest_id})`,
 the same data contract as the old `dungeon.tscn`. The hub reopens a saved run
 with `{resume_run}` ([save system](save-system.md#dungeon-run)). For a mission,
 `mission_id` is added; leaving at the exit then calls
@@ -263,7 +263,7 @@ approach the room prop and press the Interact key (E):
 | Type | Value | Behaviour |
 | --- | --- | --- |
 | ENTRANCE | 0 | Starting room. Always revealed. No enemies |
-| EXIT | 1 | Sealed ("the dungeon's master still lives") until every BOSS room is cleared (`is_boss_defeated()`); then Leave/Stay, Leave pays the mission rewards (mission runs) and pops back to the scene that opened the dungeon |
+| EXIT | 1 | Sealed ("the dungeon's master still lives") until every BOSS room is cleared (`is_boss_defeated()`); then Leave/Stay, Leave pays the mission rewards (mission runs) and goes back to the village |
 | COMBAT | 2 | Auto-triggers battle on entry. Doors lock until cleared |
 | BOSS | 3 | Auto-triggers the boss battle on entry |
 | EVENT | 4 | Lectern prop, narrative only |
@@ -365,6 +365,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Changelog
 
+- **2026-12-24** — The dungeon replaces the departure table and is left for the village.
 - **2026-12-23** — Room panels, map, quest and prompt in the style of the camp; Esc leaves a room panel; the prompt names the room.
 - **2026-12-23** — Everything opens with the Interact key (E unless changed); the prompt shows it.
 - **2026-12-23** — The cursor is free in fights, room panels and on the way out; it stayed captured before.

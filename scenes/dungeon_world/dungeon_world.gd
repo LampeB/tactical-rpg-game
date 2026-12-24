@@ -1015,8 +1015,9 @@ func _do_exit_leave() -> void:
 		# A mission pays only for a beaten boss: no data or no BOSS room pays nothing.
 		var rooms: Array = _dungeon_data.rooms if _dungeon_data else []
 		var boss_beaten: bool = has_boss_room(rooms) and is_boss_defeated(rooms, _cleared_rooms)
-		if MissionLauncher.finish_mission(_mission_id, boss_beaten).complete:
-			news["mission_done"] = _mission_id
+		var outcome: Dictionary = MissionLauncher.finish_mission(_mission_id, boss_beaten)
+		if outcome.complete:
+			news = {"mission_done": _mission_id, "gold": outcome.gold_awarded}
 		_mission_id = ""
 	SceneManager.pop_scene(news)
 

@@ -52,14 +52,14 @@ func _draw() -> void:
 	if item_data == null:
 		return
 	var tile := Rect2(Vector2.ZERO, size)
+	var inside: Rect2 = tile
 	if _upgradeable or _is_returnable:
 		ItemArt.draw_tile(self, tile, DesignTokens.GAIN if _upgradeable else DesignTokens.FLAME_PALE)
-		tile = tile.grow(-_MARKED_EDGE)
+		inside = tile.grow(-_MARKED_EDGE)
 	if _upgradeable:
-		ItemArt.draw_tile(self, tile, DesignTokens.CELL_VALID)
+		ItemArt.draw_tile(self, inside, DesignTokens.CELL_VALID)
 	else:
-		ItemArt.draw_item_tile(self, tile, item_data)
-	tile = Rect2(Vector2.ZERO, size)
+		ItemArt.draw_item_tile(self, inside, item_data)
 	if _price < 0 and not _stays:
 		ItemArt.draw_picture(self, item_data, tile.grow(-_PADDING))
 		return

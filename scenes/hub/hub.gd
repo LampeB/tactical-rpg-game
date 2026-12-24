@@ -150,7 +150,7 @@ func receive_data(data: Dictionary) -> void:
 	_refresh_gold()
 	if data.has("mission_done"):
 		var mission: MissionData = MissionDatabase.get_mission(data["mission_done"])
-		_world_hud.say("%s: done, %d gold earned" % [mission.display_name, mission.gold_reward])
+		_world_hud.say("%s: done, %d gold earned" % [mission.display_name, int(data.get("gold", 0))])
 	_player.refresh_visuals()
 	_player.set_physics_process(true)
 

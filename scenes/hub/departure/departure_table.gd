@@ -45,7 +45,8 @@ var _burn := CubeBurn.new()
 
 
 func _ready() -> void:
-	# Opened alone with F6: start a game so that the dungeon has a party.
+	# Opened alone with F6: start a game so that the dungeon has a party
+	# (there is no village to go back to then: leave with the game menu).
 	if GameManager.party == null or GameManager.party.roster.is_empty():
 		GameManager.new_game()
 	_build_ui()
