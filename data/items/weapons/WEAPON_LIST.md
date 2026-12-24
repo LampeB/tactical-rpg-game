@@ -13,12 +13,12 @@ All items (shown at Common tier). Each exists in 6 rarity tiers: Common, Uncommo
 □ □ □ □ □      □ □ □ □ □      □ ■ □ □ □      □ ■ □ □ □      □ □ □ □ □     □ ■ ■ □ □
 □ □ □ □ □      □ □ □ □ □      □ □ □ □ □      □ ■ □ □ □      □ □ □ □ □     □ □ □ □ □
 
-L-shape        Axe (T)        great-axe (T)  Oak Staff      Double scythe
-□ □ □ □ □      □ □ □ □ □      □ □ □ □ □      □ □ □ □ □      □ □ □ □ □
-□ ■ □ □ □      ■ ■ ■ □ □      ■ ■ ■ □ □      ■ ■ □ □ □      ■ ■ □ □ □
-□ ■ □ □ □      □ ■ □ □ □      □ ■ □ □ □      □ ■ □ □ □      □ ■ □ □ □
-□ ■ ■ □ □      □ ■ □ □ □      □ ■ □ □ □      □ ■ □ □ □      □ ■ □ □ □
-□ □ □ □ □      □ □ □ □ □      □ ■ □ □ □      □ ■ □ □ □      □ ■ ■ □ □
+L-shape        Axe (T)        great-axe (T)  Double scythe
+□ □ □ □ □      □ □ □ □ □      □ □ □ □ □      □ □ □ □ □
+□ ■ □ □ □      ■ ■ ■ □ □      ■ ■ ■ □ □      ■ ■ □ □ □
+□ ■ □ □ □      □ ■ □ □ □      □ ■ □ □ □      □ ■ □ □ □
+□ ■ ■ □ □      □ ■ □ □ □      □ ■ □ □ □      □ ■ □ □ □
+□ □ □ □ □      □ □ □ □ □      □ ■ □ □ □      □ ■ ■ □ □
 
 reverse
 L-shape        Short bow      Bow            Long Bow       Skeletal Arm  Bold U-shape
@@ -96,7 +96,7 @@ Cross-shape    Double L       crossbow       Long Bow       X-shape       U-shap
 | Scepter | 1H | 1x4 | Elemental scepter, crit bonus. Grants Ice Shard. |
 | Oracle Staff | 2H | 1x4 | Ancient reality-bending staff. Grants Fire Bolt, Ice Shard. |
 | Grimoire | 1H | 2x2 | Tome of forbidden knowledge. Grants Fire Bolt, Ice Shard. |
-| Arcanum | 2H | Oak Staff | Crafted arcane staff. Grants Fire Bolt, Ice Shard. |
+| Arcanum | 2H | 1x4 | Crafted arcane staff. Grants Fire Bolt, Ice Shard. |
 | Ember Wand | 1H | 1x1 | Smoldering wand. Innate Burn (35%). Grants Fire Bolt. |
 | Frostspire | 2H | 1x4 | Icicle staff. Innate Chilled (45%). Grants Ice Shard. |
 

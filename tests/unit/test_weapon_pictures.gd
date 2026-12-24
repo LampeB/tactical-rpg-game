@@ -4,6 +4,7 @@ extends GutTest
 
 const PIXELS_PER_CELL := 24
 const RARITIES := 6  ## item files per weapon
+const FILLED := 0.1  ## share of a cell that is drawn, at least
 const SEEN := 0.5  ## alpha: the frame of a picture has two nearly invisible corners
 const FAMILIES: Array[String] = ["sword", "sword_lshaped", "dagger", "dagger_lshaped", "dagger_snake_fang",
 	"mace", "axe", "bow", "bow_frostbow", "staff", "staff_long", "shield"]
@@ -24,14 +25,20 @@ func test_a_picture_fills_the_cells_of_its_shape_and_no_other() -> void:
 		var image: Image = item.icon.get_image()
 		var cells := Vector2i(item.shape.get_width(), item.shape.get_height())
 		assert_eq(image.get_size(), cells * PIXELS_PER_CELL, family)
+		if item.shape.cells.size() < cells.x * cells.y:
+			assert_eq(image.get_used_rect().size, image.get_size(), "%s keeps its frame" % family)
 		for x in cells.x:
 			for y in cells.y:
 				var cell := Vector2i(x, y)
-				assert_eq(_is_drawn(image, cell), cell in item.shape.cells, "%s, cell %s" % [family, cell])
+				var drawn: float = _drawn_share(image, cell)
+				if cell in item.shape.cells:
+					assert_gt(drawn, FILLED, "%s, cell %s" % [family, cell])
+				else:
+					assert_eq(drawn, 0.0, "%s, cell %s" % [family, cell])
 
 
-## An older save can hold weapons that sat side by side with their old shapes.
-func test_a_weapon_that_no_longer_fits_in_an_older_save_goes_to_the_stash() -> void:
+## Two weapons that overlap in a save, as after a change of shape.
+func test_a_weapon_that_no_longer_fits_in_a_save_goes_to_the_stash() -> void:
 	GameManager.new_game()
 	var data: Dictionary = SaveManager._serialize()
 	var stash_before: int = GameManager.party.stash.size()
@@ -57,9 +64,10 @@ func _items_of(family: String) -> Array[ItemData]:
 	return items
 
 
-func _is_drawn(image: Image, cell: Vector2i) -> bool:
+func _drawn_share(image: Image, cell: Vector2i) -> float:
+	var seen: int = 0
 	for x in PIXELS_PER_CELL:
 		for y in PIXELS_PER_CELL:
 			if image.get_pixelv(cell * PIXELS_PER_CELL + Vector2i(x, y)).a > SEEN:
-				return true
-	return false
+				seen += 1
+	return float(seen) / (PIXELS_PER_CELL * PIXELS_PER_CELL)

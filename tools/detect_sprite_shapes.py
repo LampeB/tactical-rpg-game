@@ -1,7 +1,7 @@
 """Detect item shapes from sprite PNGs by analyzing alpha channels.
 
-Scans all item .tres files, reads their referenced sprite, detects which 64x64
-cells are filled, and compares against the currently assigned shape. Outputs a
+Scans all item .tres files, reads their referenced sprite, detects which cells
+(64x64, or 24x24 for draw_item_icons.py) are filled, and compares against the currently assigned shape. Outputs a
 JSON report at tools/shape_report.json listing mismatches for Claude to process.
 
 Usage:

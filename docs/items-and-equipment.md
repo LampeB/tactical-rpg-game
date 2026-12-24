@@ -195,16 +195,17 @@ shortbow, cross, bold-U, double-L, double-scythe, great crossbow, U, X.
 A **basic weapon** is drawn upright and has the plain shape of its silhouette. A
 **special weapon** (named, with a power of its own) with a long shape is drawn leaning,
 and takes the cells it passes over: its outline is unusual and the weapon is never bent.
-Small weapons (1x1, 1x2) keep their shape
-([decision](decisions/2026-12-24-weapon-pictures-and-shapes.md)). The 12 weapons the
-alpha gives follow this rule; the others still have their old shape and picture.
+Among the 12 weapons the alpha gives, only the Frostbow leans. Small weapons (1x1, 1x2) keep their shape
+([decision](decisions/2026-12-24-weapon-pictures-and-shapes.md)).
+The weapons the alpha does not give still have their old shape and picture.
 
 ### Pictures
 
 `python tools/draw_item_icons.py` draws the pictures of these 12 weapons
 (`assets/sprites/items/<family>.png`): true pixel art, 24 art pixels per cell, one
 palette. It stops if a drawing leaves the cells of its shape. To change a weapon, change
-its function there and run it again.
+its function there and run it again. An L-shaped picture has two nearly invisible corner
+pixels: they keep it on its cells in the game, so do not remove them.
 
 ### Generator scripts
 
