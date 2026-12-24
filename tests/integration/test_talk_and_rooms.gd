@@ -140,7 +140,7 @@ func test_a_gift_goes_to_the_stash() -> void:
 	var before: int = GameManager.party.stash.size()
 	_talk._give_item("spatial_rune")
 	assert_eq(GameManager.party.stash.size(), before + 1)
-	assert_string_contains(_talk._toast.text, "in your stash")
+	assert_string_contains(_talk._toast.text, "in the stash")
 
 
 func test_a_full_stash_is_told() -> void:

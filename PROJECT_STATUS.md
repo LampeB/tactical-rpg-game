@@ -85,7 +85,8 @@ started on 2026-12-21 with the mission loop.
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
   rooms, in-room combat, minimap, quest tracker. Closed rooms of 16 m with doors to open
-  (2026-12-24). Explored in third person
+  (2026-12-24). The stash is closed there: what the party does not carry stays in the room, in a sack,
+  until it leaves ([loot-and-economy.md](docs/loot-and-economy.md#in-a-dungeon)). Explored in third person
   (camera behind the party, 2026-12-22); reached from the departure table.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for heroes, enemies and
@@ -109,7 +110,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 893 tests, all passing (2026-12-24).
+- GUT: the runner reports 915 tests, all passing (2026-12-24).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

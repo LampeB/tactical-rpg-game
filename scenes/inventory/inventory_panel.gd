@@ -1,6 +1,7 @@
 extends Control
 ## Inventory page of the game menu: the backpack in the middle, the item under
-## the cursor and the stash on the right, with drag and drop.
+## the cursor and the stash on the right, with drag and drop. In a dungeon the stash is
+## closed, and its list shows what lies in the room (Party.get_store()).
 ## counter_panel.gd extends it with a second list in place of the stash.
 
 ## The stats the hero would have with the dragged item where the cursor is.
@@ -59,7 +60,7 @@ func _ready() -> void:
 	_stash_panel.item_use_requested.connect(_on_stash_item_use_requested)
 	_stash_panel.filter_changed.connect(_on_filter_changed)
 	if GameManager.party:
-		_stash_panel.refresh(GameManager.party.stash)
+		_stash_panel.refresh(GameManager.party.get_store())
 	_stash_panel.item_clicked.connect(_on_stash_item_clicked)
 	_stash_panel.item_hovered.connect(_on_stash_item_hovered)
 	_stash_panel.item_exited.connect(_on_hover_exited)
@@ -92,12 +93,23 @@ func setup_embedded(character_id: String) -> void:
 
 
 func _refresh_all() -> void:
+	_name_store()
 	var inv: GridInventory = _inventory()
 	if inv:
 		_grid_panel.setup(inv)
 		_refresh_slots()
 	if GameManager.party:
-		_stash_panel.refresh(GameManager.party.stash)
+		_stash_panel.refresh(GameManager.party.get_store())
+
+
+## The list is the stash, or the ground of the room in a dungeon.
+func _name_store() -> void:
+	if GameManager.party:
+		_stash_panel.set_label_prefix(_get_store_name(), not GameManager.party.is_stash_closed)
+
+
+func _get_store_name() -> String:
+	return "On the ground" if GameManager.party.is_stash_closed else "Stash"
 
 
 func _refresh_slots() -> void:
@@ -261,7 +273,7 @@ func _drop_on_cell(cell: Vector2i) -> void:
 	var twin: GridInventory.PlacedItem = _twin_at(cell)
 	if twin == null:
 		_try_place_item(cell - _drag_preview.get_center_cell_offset())
-	elif ItemUpgradeSystem.has_catalyst(GameManager.party.stash, _drag.item.rarity, _drag.item.item_type):
+	elif ItemUpgradeSystem.has_catalyst(GameManager.party.list_reachable(), _drag.item.rarity, _drag.item.item_type):
 		_perform_item_upgrade(_inventory(), twin)
 	else:
 		EventBus.show_message.emit("Requires "
@@ -367,13 +379,13 @@ func _on_discard_confirmed() -> void:
 		_inventory().remove_item(_pending_discard_placed)
 		EventBus.inventory_changed.emit(_current_character_id)
 	else:
-		GameManager.party.stash.remove_at(_pending_discard_index)
+		GameManager.party.get_store().remove_at(_pending_discard_index)
 		EventBus.stash_changed.emit()
 
 
 func _on_stash_changed() -> void:
 	if GameManager.party:
-		_stash_panel.refresh(GameManager.party.stash)
+		_stash_panel.refresh(GameManager.party.get_store())
 
 
 func _on_inventory_changed(_char_id: String) -> void:
@@ -433,7 +445,7 @@ func _use_from_backpack(grid_pos: Vector2i) -> void:
 
 func _on_stash_item_use_requested(item: ItemData, index: int) -> void:
 	if _use(item):
-		GameManager.party.stash.remove_at(index)
+		GameManager.party.get_store().remove_at(index)
 		EventBus.stash_changed.emit()
 		EventBus.inventory_changed.emit(_current_character_id)
 
@@ -481,8 +493,8 @@ func _start_drag_from_grid(placed: GridInventory.PlacedItem, clicked_pos: Vector
 
 func _start_drag_from_stash(item: ItemData, index: int) -> void:
 	_drag.start_from_stash(item, index, Engine.get_process_frames())
-	GameManager.party.stash.remove_at(index)
-	_stash_panel.refresh(GameManager.party.stash)
+	GameManager.party.get_store().remove_at(index)
+	_stash_panel.refresh(GameManager.party.get_store())
 	_show_lifted()
 
 
@@ -525,13 +537,13 @@ func _try_place_item(grid_pos: Vector2i) -> void:
 			inv.restore_item(blockers[bi])
 		return
 
-	var first_displaced_idx: int = GameManager.party.stash.size()
+	var first_displaced_idx: int = GameManager.party.get_store().size()
 	for bi in range(blockers.size()):
-		GameManager.party.stash.append(blockers[bi].item_data)
+		GameManager.party.get_store().append(blockers[bi].item_data)
 
 	_end_drag()
 	_grid_panel.refresh()
-	_stash_panel.refresh(GameManager.party.stash)
+	_stash_panel.refresh(GameManager.party.get_store())
 	for di in range(blockers.size()):
 		_stash_panel.highlight_displaced_item(first_displaced_idx + di)
 	_announce_landing(placed)
@@ -568,7 +580,7 @@ func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.Plac
 	var from_type: Enums.ItemType = target_placed.item_data.item_type
 	var needs_cat: bool = not ItemUpgradeSystem.requires_catalyst(from_rarity, from_type).is_empty()
 	var upgraded_item: ItemData = ItemUpgradeSystem.create_upgraded_item(target_placed.item_data)
-	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, from_rarity, from_type)
+	_consume_catalyst(from_rarity, from_type)
 	inv.remove_item(target_placed)
 	target_placed.item_data = upgraded_item
 	inv.restore_item(target_placed)
@@ -577,6 +589,17 @@ func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.Plac
 	EventBus.inventory_changed.emit(_current_character_id)
 	if needs_cat:
 		EventBus.stash_changed.emit()
+
+
+## From the store, else from a backpack of the squad (a dungeon: the stash is closed).
+func _consume_catalyst(rarity: Enums.Rarity, type: Enums.ItemType) -> void:
+	var party: Party = GameManager.party
+	if ItemUpgradeSystem.consume_catalyst(party.get_store(), rarity, type):
+		return
+	var needed: String = ItemUpgradeSystem.requires_catalyst(rarity, type)
+	var carried: Dictionary = party.find_carried(func(item: ItemData) -> bool: return item.id == needed)
+	party.grid_inventories[carried["hero_id"]].remove_item(carried["placed"])
+	EventBus.inventory_changed.emit(carried["hero_id"])
 
 
 ## shop_panel.gd: an unpaid good does not.
@@ -591,7 +614,7 @@ func _merge_in_stash(slot: Dictionary) -> bool:
 	if twin == null or not _merges_in_stash() or not _drag_travelled \
 			or not ItemUpgradeSystem.can_upgrade(_drag.item, twin):
 		return false
-	if ItemUpgradeSystem.has_catalyst(GameManager.party.stash, twin.rarity, twin.item_type):
+	if ItemUpgradeSystem.has_catalyst(GameManager.party.list_reachable(), twin.rarity, twin.item_type):
 		_perform_stash_upgrade(twin, slot["index"])
 	else:
 		EventBus.show_message.emit("Requires "
@@ -602,17 +625,17 @@ func _merge_in_stash(slot: Dictionary) -> bool:
 
 func _perform_stash_upgrade(target_item: ItemData, target_index: int) -> void:
 	var upgraded_item: ItemData = ItemUpgradeSystem.create_upgraded_item(target_item)
-	GameManager.party.stash.remove_at(target_index)
-	if not GameManager.party.add_to_stash(upgraded_item):
-		GameManager.party.force_add_to_stash(upgraded_item)
-	ItemUpgradeSystem.consume_catalyst(GameManager.party.stash, target_item.rarity, target_item.item_type)
+	GameManager.party.get_store().remove_at(target_index)
+	if not GameManager.party.add_to_store(upgraded_item):
+		GameManager.party.force_add_to_store(upgraded_item)
+	_consume_catalyst(target_item.rarity, target_item.item_type)
 	_finish_drag_to_stash()
 
 
 func _return_to_stash() -> void:
 	if not _drag.item:
 		return
-	if not GameManager.party.add_to_stash(_drag.item):
+	if not GameManager.party.add_to_store(_drag.item):
 		EventBus.show_message.emit("Stash is full!")
 		return
 	_finish_drag_to_stash()
@@ -622,7 +645,7 @@ func _return_to_stash() -> void:
 func _finish_drag_to_stash() -> void:
 	var from_backpack: bool = _drag.source == InventoryDragState.Source.GRID
 	_end_drag()
-	_stash_panel.refresh(GameManager.party.stash)
+	_stash_panel.refresh(GameManager.party.get_store())
 	if from_backpack:
 		EventBus.inventory_changed.emit(_current_character_id)
 	EventBus.stash_changed.emit()
@@ -638,8 +661,8 @@ func _cancel_drag() -> void:
 			inv.restore_item(_drag.source_placed)
 			_grid_panel.refresh()
 	elif _drag.source == InventoryDragState.Source.STASH:
-		GameManager.party.stash.insert(mini(_drag.source_stash_index, GameManager.party.stash.size()), _drag.item)
-		_stash_panel.refresh(GameManager.party.stash)
+		GameManager.party.get_store().insert(mini(_drag.source_stash_index, GameManager.party.get_store().size()), _drag.item)
+		_stash_panel.refresh(GameManager.party.get_store())
 	else:
 		_put_back_on_counter()
 	_end_drag()
@@ -699,7 +722,7 @@ func _update_drag_preview() -> void:
 		if stash_item and ItemUpgradeSystem.can_upgrade(_drag.item, stash_item):
 			merge_candidate = stash_item
 	if merge_candidate:
-		_item_tooltip.show_merge_preview(_drag.item, GameManager.party.stash, get_global_mouse_position())
+		_item_tooltip.show_merge_preview(_drag.item, GameManager.party.list_reachable(), get_global_mouse_position())
 	elif _refusal.is_empty():
 		_describe_held()
 	else:

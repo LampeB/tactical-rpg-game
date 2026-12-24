@@ -178,6 +178,15 @@ func _auto_equip_starter_loadouts() -> void:
 				party.remove_from_stash(item)
 
 
+## Gives an item to the party and tells the screens. Returns where it went, "" when the
+## stash is full (Party.receive).
+func receive_item(item: ItemData) -> String:
+	var place: String = party.receive(item)
+	EventBus.stash_changed.emit()
+	EventBus.inventory_changed.emit("")
+	return place
+
+
 ## Gems go where they link: the starting staff and its gem already make a spell.
 func _try_place_in_grid(inv, item) -> bool:
 	if item.item_type == Enums.ItemType.MODIFIER:

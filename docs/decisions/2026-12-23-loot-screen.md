@@ -1,7 +1,8 @@
 # What is found goes to the stash
 
 - **Decided by**: Thomas (plan of screens), 2026-12-23; details by Claude
-- **Status**: applies
+- **Status**: applies outside dungeons; in a dungeon, replaced by
+  [the stash stays in the village](2026-12-24-stash-stays-in-the-village.md)
 
 ## Context
 

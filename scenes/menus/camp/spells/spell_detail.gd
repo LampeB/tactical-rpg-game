@@ -75,9 +75,9 @@ func _locate(matches: Callable, character_id: String) -> String:
 		if count > 0:
 			places.append("%d in %s" % [count, "this backpack" if id == character_id
 				else party.roster[id].display_name + "'s backpack"])
-	var stored: int = party.stash.filter(matches).size()
+	var stored: int = party.get_store().filter(matches).size()
 	if stored > 0:
-		places.append("%d in the stash" % stored)
+		places.append("%d %s" % [stored, party.tell_store()])
 	return ", ".join(places) if not places.is_empty() else "None left"
 
 

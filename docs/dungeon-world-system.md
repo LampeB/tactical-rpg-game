@@ -211,8 +211,8 @@ var dir := fwd.normalized() * (-raw.y) + rgt.normalized() * raw.x
 ### Door threshold detection
 
 Entering is read from the party's position on the grid (`room_cell_at()`), so it happens
-on the line of the door. On entry: `UNVISITED` → the room becomes
-visible and combat/event triggers; `FLED` → combat re-triggers; `CLEARED` → walk through.
+on the line of the door. The room is visible
+as soon as its door is open. On entry: `UNVISITED` → combat/event triggers; `FLED` → combat re-triggers; `CLEARED` → walk through.
 
 ## Combat integration
 
@@ -278,7 +278,7 @@ approach the room prop and press the Interact key (E):
 - `INTERACT_RADIUS = 5.0` world units
 - `WorldHud` (layer 10) shows the key and the name of the room at the bottom centre, and the short messages
 - `_check_interact_prompt()` — each frame, distance to `room_node.interactable_world_position()`
-- `_try_interact()` — dispatches to the matching `_open_*_panel()`
+- `_try_interact()` — dispatches to the matching `_open_*_panel()`; a shut door comes first, then the sack of the room, then its prop
 - Each `RoomInstance` builds a prop per room type and registers it with `_register_interactable(local_pos)`
 
 ## Special room types (`Enums.RoomType`, 16 entries)
@@ -296,7 +296,7 @@ approach the room prop and press the Interact key (E):
 | CURE | 8 | One-time. Lifts curse-type `_dungeon_modifiers` (`remove_curse_modifiers()`), keeps blessings; not consumed when nothing to cleanse |
 | SHRINE | 9 | One-time. 70% blessing / 30% curse on `_dungeon_modifiers` |
 | VAULT | 10 | Persistent chest, loot generated once from `loot_dungeon_vault.tres` |
-| ITEM_DEAL | 11 | "Deviled Bargain": items for gold, an item sacrifice, or a permanent stat cut (character picker); unpayable deals disabled |
+| ITEM_DEAL | 11 | "Deviled Bargain": items for gold, an item sacrifice (the cheapest carried one of its kind, named on the deal), or a permanent stat cut (character picker); unpayable deals disabled |
 | CHALLENGE | 12 | One-time. Tougher combat for bonus loot |
 | CACHE | 13 | Persistent cache, loot generated once from `loot_dungeon_cache.tres` |
 | PASSAGE | 14 | Teleport to `passage_target_room_id` |
@@ -314,7 +314,8 @@ answers in a `BrushList`. `Esc` leaves or goes back; an event choice
 `show_shrine()`, `show_vault(has_key, is_empty)`,
 `show_item_deal(deals, squad_names)` (dark red title; a deal
 paid with a stat then asks which hero pays), `show_npc(npcs)`, `show_challenge(desc)`,
-`show_cache(is_empty)`, `show_passage(target_name)`, `show_exit(can_leave)`, `show_explored()`,
+`show_cache(is_empty)`, `show_passage(target_name)`, `show_exit(can_leave, left_count)`,
+`show_explored(left_count)`,
 `show_info(title, desc)`. Emits `closed(action: String, payload: Variant)`
 then frees itself. Player input is disabled while it is open.
 
@@ -325,13 +326,15 @@ When every room that is not `is_secret` has been entered and every fight is won
 or stay. It waits until the party walks freely and is done with the prop of the room it
 is in (used, or left behind), and is asked once per run. Leaving does the same as at the exit.
 Rooms behind a secret one count: the offer waits until they are entered too. A declined
-challenge fight does not hold it back.
+challenge fight does not hold it back once the party has left its room. Both panels tell how
+many items [left in the rooms](loot-and-economy.md#in-a-dungeon) would be lost.
 
 ### Vault / cache loot caching
 
-`_room_loot: Dictionary` (room_id → Array[ItemData]) in `dungeon_world.gd`:
-generated once with `LootGenerator.roll_table()`; taking it pushes the loot
-screen and sets the entry to `[]`; leaving without taking keeps it; an emptied
+`_room_loot: Dictionary` (room_id → Array[ItemData]) in `dungeon_world.gd`, what the
+shut chest holds:
+generated once with `LootGenerator.roll_table()`; opening it pushes the loot
+screen, which lays it [on the ground](loot-and-economy.md#in-a-dungeon), and sets the entry to `[]`; leaving without taking keeps it; an emptied
 room shows a Leave-only panel. `_clear_rooms()` also clears `_room_loot`.
 
 ### Dungeon modifiers (shrine)
@@ -397,6 +400,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Changelog
 
+- **2026-12-24** — The stash is closed; what the party leaves stays in its room, in a sack; deals are paid from the backpacks.
 - **2026-12-24** — Rooms of 16 m with 6 m walls and a ceiling; doors the party opens; walls hidden in front of the fight's camera; a way out offered once all is explored.
 - **2026-12-24** — The dungeon replaces the departure table and is left for the village.
 - **2026-12-23** — Room panels, map, quest and prompt in the style of the camp; Esc leaves a room panel; the prompt names the room.

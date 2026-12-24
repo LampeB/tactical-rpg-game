@@ -63,9 +63,9 @@ func show_cure(room_name: String) -> void:
 
 
 ## can_leave: false while a BOSS room in the dungeon is still uncleared.
-func show_exit(can_leave: bool) -> void:
+func show_exit(can_leave: bool, left_count: int = 0) -> void:
 	if can_leave:
-		_tell("Dungeon Exit", "The way out stands open.\nLeave the dungeon?")
+		_tell("Dungeon Exit", "The way out stands open.\nLeave the dungeon?" + _tell_left(left_count))
 		_offer([_answer("Leave", "exit_leave"), _answer("Stay", _LEAVE)])
 	else:
 		_tell("Dungeon Exit", "A magical seal bars the way out.\nThe dungeon's master still lives.")
@@ -73,10 +73,18 @@ func show_exit(can_leave: bool) -> void:
 
 
 ## Every room that is not hidden has been entered, and every fight won.
-func show_explored() -> void:
+func show_explored(left_count: int = 0) -> void:
 	_tell("Nothing left to explore",
-		"The party has explored every room it found.\nLeave the dungeon now, or walk to its exit later.")
+		"The party has explored every room it found.\nLeave the dungeon now, or walk to its exit later."
+		+ _tell_left(left_count))
 	_offer([_answer("Leave", "exit_leave"), _answer("Stay", _LEAVE)])
+
+
+## What lies in the rooms is lost once the party is out.
+func _tell_left(count: int) -> String:
+	if count == 0:
+		return ""
+	return "\n%d item%s left in the rooms will be lost." % [count, "" if count == 1 else "s"]
 
 
 ## Something to read (shrine results, cure results, deal feedback).

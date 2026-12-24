@@ -41,14 +41,14 @@ Event types for EVENT rooms in dungeons. Only the relevant payload fields on
 | `NONE` | Room is empty — no event fires |
 | `CLUE` | Clue auto-collected on entry |
 | `TRAP` | Damage applied to the party on entry |
-| `LOOT` | Chest — rolls from `loot_table: LootTable`, adds items to the stash |
+| `LOOT` | Chest — rolls from `loot_table: LootTable`, gives the items (`Party.receive()`) |
 | `AMBUSH` | Hidden enemies — combat starts immediately |
 | `ENCOUNTER` | Standard combat |
 | `UNIQUE_ENCOUNTER` | Boss/story fight — does not respawn |
 | `NPC_DIALOGUE` | Character present, triggers dialogue |
 | `REST_POINT` | Safe spot to heal |
 | `INSPECTION` | Description panel |
-| `ADD_ITEM` | Give specific item(s) to the stash (`add_item_id`, `add_item_quantity`) |
+| `ADD_ITEM` | Give specific item(s) (`Party.receive()`; `add_item_id`, `add_item_quantity`) |
 | `UNLOCK_RECIPE` | Sets a crafting unlock flag (`unlock_recipe_flag`, `unlock_recipe_name`) |
 | `CHOICE` | Branching decision panel with 2–3 options (`choice_prompt`, `choice_options: Array[DungeonChoiceOption]`) |
 | `BLESSING` | Sets a beneficial story flag (`blessing_flag`, `blessing_text`) |

@@ -59,6 +59,19 @@ func test_one_door_per_connection_shut_at_the_start() -> void:
 		assert_eq(door.visible, door.room_ids.has(_dw._current_room_id), "only the doors of the first room show")
 
 
+func test_a_door_stands_in_the_gap_of_both_its_rooms() -> void:
+	for key in _dw._doors:
+		var door: Node3D = _dw._doors[key]
+		for id in door.room_ids:
+			var room: Node3D = _dw._room_nodes[id]
+			var nearest: float = INF
+			for side in ["N", "S", "E", "W"]:
+				for offset in range(2):  # no room is wider than two cells
+					var gap: Vector3 = room.position + room.door_gap_geometry(side, offset)["pos"]
+					nearest = minf(nearest, Vector2(gap.x - door.position.x, gap.z - door.position.z).length())
+			assert_lt(nearest, 0.5, "%s in %s" % [key, id])
+
+
 func test_a_shut_door_blocks_the_way() -> void:
 	var door: Node3D = _stand_at_first_door()
 	await get_tree().physics_frame

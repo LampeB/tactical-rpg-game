@@ -152,8 +152,8 @@ func unlock_door(side: String, offset: int) -> void:
 	_door_barriers.erase(key)
 
 
-## World-space rect of a door gap built by _build_walls, for the barrier
-## above. Must mirror _add_wall_edge's door-gap math exactly.
+## Rect of a door gap built by _build_walls, in the room's own space, for the barrier
+## above and the doors (dungeon_world.gd). Must mirror _add_wall_edge's door-gap math exactly.
 func door_gap_geometry(side: String, offset: int) -> Dictionary:
 	var half: float = ROOM_SIZE / 2.0
 	var cy: float = DOOR_HEIGHT / 2.0

@@ -125,7 +125,7 @@ Example: L-shape = `[(0,0), (0,1), (0,2), (1,2)]`
 
 ### Items in the way
 
-Every item under the one dropped goes to the stash, however many they are, on the
+Every item under the one dropped goes to the stash (on the ground in a dungeon), however many they are, on the
 inventory page as at the merchant's, at the forge and on the loot screen.
 
 ## Grid panel highlight methods

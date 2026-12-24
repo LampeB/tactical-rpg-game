@@ -61,6 +61,7 @@ grid template file (not shared).
 | `roster` | Dictionary | char_id → CharacterData (all recruited characters) |
 | `squad` | Array[String] | Active squad member IDs (max 4) |
 | `stash` | Array | Shared item storage (max 100 slots) |
+| `is_stash_closed` | bool | In a dungeon: `get_store()` is then [the ground of the room](loot-and-economy.md#in-a-dungeon) |
 | `grid_inventories` | Dictionary | char_id → GridInventory (persistent per character) |
 | `unlocked_passives` | Dictionary | char_id → Array[String] of node IDs |
 | `character_vitals` | Dictionary | char_id → `{current_hp, current_mp}` |
@@ -71,7 +72,7 @@ grid template file (not shared).
 
 - `squad_changed` — squad composition updated
 - `roster_changed` — character added/removed
-- `stash_changed` — stash contents modified
+- `stash_changed` — contents of the stash, or of the ground, modified
 - `passives_changed` — passive node unlocked
 - `vitals_changed` — HP/MP updated
 

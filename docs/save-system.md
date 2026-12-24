@@ -76,7 +76,7 @@ quest of the open dungeon, else "The village"; saves made before 2026-12-23 say
 | dungeon_states | `DungeonManager.serialize()` |
 | roster_ids | `Party.roster` keys |
 | squad | `Party.squad` |
-| stash | `Party.stash` (item IDs) |
+| stash | `Party.stash` (`{item_id, rarity}` each), also while it is closed in a dungeon |
 | grid_inventories | Per-character placed items (item_id, pos, rotation) |
 | backpack_states | Per-character `{tier, purchased_cells}` |
 | unlocked_passives | Per-character unlocked node IDs |
@@ -143,7 +143,8 @@ dungeon, in the same room
 | revealed, used | Minimap: rooms seen, rooms whose content is spent |
 | open_doors | Doors the party opened: `room_a\|room_b` → side the leaves swing to. Missing in older saves: doors between two rooms already entered are then open |
 | exit_offered | Whether leaving was already offered, everything being explored |
-| room_loot | Item ids left in vault / cache rooms (`[]` once taken) |
+| room_loot | Items in the shut vaults and caches, `{item_id, rarity}` (`[]` once opened; bare ids in older saves) |
+| left_items | What lies [on the ground](loot-and-economy.md#in-a-dungeon): room id → `{items: [{item_id, rarity}], at: [x, z]}`. Missing in older saves: nothing |
 | modifiers | Shrine modifiers of the run |
 | cleared_fired | `dungeon_completed` already sent for this run |
 
@@ -206,6 +207,7 @@ date, place, squad, time played and gold.
 
 ## Changelog
 
+- **2026-12-24** — `dungeon_run.left_items`; vault and cache loot keeps its rarity.
 - **2026-12-23** — The list of saves is a page of the camp; a save tells its place; leaving to the desktop saves too.
 - **2026-12-23** — v13 `known_recipes`; an older save knows what its backpacks make.
 - **2026-12-22** — v12 `dungeon_run`: a save made in a dungeon reopens it at the same place on load.

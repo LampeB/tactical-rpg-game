@@ -8,7 +8,7 @@ Reference wireframes for every screen. Edit this file to communicate layout chan
 
 ## 2. Loot Screen
 
-The inventory page of the camp, with the spoils in place of the stash. No
+The inventory page of the camp, with the spoils in place of the stash (in a dungeon, one list: On the ground). No
 wireframe: see [loot-and-economy.md](loot-and-economy.md#the-loot-screen).
 
 ---

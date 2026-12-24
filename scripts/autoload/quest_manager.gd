@@ -193,7 +193,7 @@ func complete_quest(quest_id: String) -> void:
 		GameManager.add_gold(gold)
 	for i in range(items.size()):
 		var item: ItemData = items[i]
-		if not GameManager.party.add_to_stash(item):
+		if GameManager.receive_item(item).is_empty():
 			DebugLogger.log_warn("Stash full, quest reward lost: %s" % item.display_name, "QuestManager")
 
 	# Consume quest items for COLLECT objectives

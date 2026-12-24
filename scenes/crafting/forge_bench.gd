@@ -200,7 +200,7 @@ func _tell_picks(ingredients: Array[CraftingIngredient]) -> String:
 
 func _tell_place(pick: CraftingSystem.Pick) -> String:
 	if pick.placed == null:
-		return "stash"
+		return GameManager.party.tell_store()
 	var hero: CharacterData = GameManager.party.roster.get(pick.character_id)
 	return "worn by %s" % (hero.display_name if hero else pick.character_id)
 

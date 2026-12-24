@@ -20,55 +20,70 @@ func before_each() -> void:
 	await get_tree().process_frame
 
 
-func _count_stash_items(item_id: String) -> int:
-	var count: int = 0
-	for i in range(GameManager.party.stash.size()):
-		var item = GameManager.party.stash[i]
-		if item and item.id == item_id:
-			count += 1
-	return count
+## In the backpacks and on the ground: the stash is closed in a dungeon.
+func _count_items(item_id: String) -> int:
+	return GameManager.party.list_reachable().filter(
+		func(item: ItemData) -> bool: return item.id == item_id).size()
+
+
+func _count_carried(type: Enums.ItemType) -> int:
+	return GameManager.party.list_carried().filter(
+		func(item: ItemData) -> bool: return item.item_type == type).size()
 
 
 # =============================================================
 # Deviled Bargain (ITEM_DEAL) — real purchase flows
 # =============================================================
 
-func test_gold_deal_deducts_gold_and_adds_item_to_stash() -> void:
+func test_gold_deal_deducts_gold_and_gives_the_item() -> void:
 	GameManager.gold = 200
-	var potions_before: int = _count_stash_items("potion_rare")
+	var potions_before: int = _count_items("potion_rare")
 	_dw._open_item_deal_panel(_dw._find_room("item_deal"))
 	_dw._do_deal_buy({"index": 0, "char_idx": 0})
 	assert_eq(GameManager.gold, 50, "150 gold deal cost must be deducted")
-	assert_eq(_count_stash_items("potion_rare"), potions_before + 1)
+	assert_eq(_count_items("potion_rare"), potions_before + 1)
 
 
 func test_gold_deal_refused_when_gold_insufficient() -> void:
 	GameManager.gold = 50
-	var potions_before: int = _count_stash_items("potion_rare")
+	var potions_before: int = _count_items("potion_rare")
 	_dw._open_item_deal_panel(_dw._find_room("item_deal"))
 	_dw._do_deal_buy({"index": 0, "char_idx": 0})
 	assert_eq(GameManager.gold, 50, "gold must not change on refused deal")
-	assert_eq(_count_stash_items("potion_rare"), potions_before)
+	assert_eq(_count_items("potion_rare"), potions_before)
 
 
-func test_item_type_deal_consumes_stash_item_and_gives_reward() -> void:
-	var pot: ItemData = ItemDatabase.get_item("potion_common").duplicate() as ItemData
-	GameManager.party.force_add_to_stash(pot)
-	var axes_before: int = _count_stash_items("axe_elite")
-	var consumables_before: int = 0
-	for i in range(GameManager.party.stash.size()):
-		var item = GameManager.party.stash[i]
-		if item and item.item_type == Enums.ItemType.CONSUMABLE:
-			consumables_before += 1
+func test_item_type_deal_takes_the_cheapest_carried_item() -> void:
+	var stash: Array = GameManager.party.stash.duplicate()
+	var hero: String = GameManager.party.squad[1]
+	for id in GameManager.party.squad:
+		var bag: GridInventory = GameManager.party.grid_inventories[id]
+		for placed in bag.get_all_placed_items().duplicate():
+			bag.remove_item(placed)
+	var potion: ItemData = ItemDatabase.get_item("potion_common")
+	assert_eq(GameManager.party.receive(ItemDatabase.get_item("potion_rare")),
+		"in %s's backpack" % GameManager.party.roster[GameManager.party.squad[0]].display_name)
+	GameManager.party.receive(potion, hero)
+	_dw._open_item_deal_panel(_dw._find_room("item_deal"))
+	assert_string_contains(_dw._deal_cost_label(_dw._active_deals[1]),
+		"%s, from %s" % [potion.display_name, GameManager.party.roster[hero].display_name])
+	_dw._do_deal_buy({"index": 1, "char_idx": 0})
+	assert_eq(_count_carried(Enums.ItemType.CONSUMABLE), 1, "one consumable is sacrificed")
+	assert_eq(_count_items("potion_common"), 0, "the cheapest one")
+	assert_eq(_count_items("axe_elite"), 1)
+	assert_eq(GameManager.party.stash, stash, "the stash stays in the village")
+
+
+func test_item_type_deal_ignores_the_stash_and_the_ground() -> void:
+	for id in GameManager.party.squad:
+		var bag: GridInventory = GameManager.party.grid_inventories[id]
+		for placed in bag.get_all_placed_items().duplicate():
+			bag.remove_item(placed)
+	GameManager.party.stash.append(ItemDatabase.get_item("potion_common"))
+	GameManager.party.add_to_store(ItemDatabase.get_item("potion_common"))
 	_dw._open_item_deal_panel(_dw._find_room("item_deal"))
 	_dw._do_deal_buy({"index": 1, "char_idx": 0})
-	var consumables_after: int = 0
-	for i in range(GameManager.party.stash.size()):
-		var item = GameManager.party.stash[i]
-		if item and item.item_type == Enums.ItemType.CONSUMABLE:
-			consumables_after += 1
-	assert_eq(consumables_after, consumables_before - 1, "one consumable must be sacrificed")
-	assert_eq(_count_stash_items("axe_elite"), axes_before + 1)
+	assert_eq(_count_items("axe_elite"), 0)
 
 
 func test_stat_deal_reduces_chosen_member_stat_only() -> void:
@@ -82,7 +97,7 @@ func test_stat_deal_reduces_chosen_member_stat_only() -> void:
 	_dw._do_deal_buy({"index": 2, "char_idx": 1})
 	assert_eq(cd_1.max_hp, hp_1_before - 5, "chosen member pays the stat cost")
 	assert_eq(cd_0.max_hp, hp_0_before, "member 0 must be untouched")
-	assert_eq(_count_stash_items("axe_legendary"), 1)
+	assert_eq(_count_items("axe_legendary"), 1)
 	# Restore: CharacterData is currently the SHARED database resource — a
 	# reduction would leak into every later test (and new game). See the
 	# "new_game roster uses shared CharacterData" task.
@@ -172,14 +187,14 @@ func test_teleport_party_places_leader_and_followers_behind() -> void:
 # EVENT room dispatch (ported event system)
 # =============================================================
 
-func test_add_item_event_adds_items_to_stash() -> void:
+func test_add_item_event_gives_the_items() -> void:
 	var ev := DungeonEventData.new()
 	ev.event_type = Enums.DungeonEventType.ADD_ITEM
 	ev.add_item_id = "potion_common"
 	ev.add_item_quantity = 2
-	var before: int = _count_stash_items("potion_common")
+	var before: int = _count_items("potion_common")
 	_dw._handle_event_add_item(ev, "Test Room")
-	assert_eq(_count_stash_items("potion_common"), before + 2)
+	assert_eq(_count_items("potion_common"), before + 2)
 
 
 func test_trap_event_damages_squad_but_never_kills() -> void:

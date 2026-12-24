@@ -54,6 +54,22 @@ func test_only_known_recipes_are_listed() -> void:
 	assert_eq(_bench._recipes.size(), ids.size() + 1)
 
 
+func test_in_a_dungeon_the_forge_uses_the_ground_and_fills_a_backpack() -> void:
+	var ground: Array = []
+	GameManager.party.close_stash(ground)
+	_select("venom_dagger")
+	for id in ["dagger_common", "poison_gem_common"]:
+		ground.append(ItemDatabase.get_item(id))
+	EventBus.stash_changed.emit()
+	var before: int = ground.size()
+	assert_true(_bench.can_forge())
+	_page.forge()
+	assert_lt(ground.size(), before)
+	assert_eq(GameManager.party.list_carried().map(func(item: ItemData) -> String: return item.id),
+		[_bench.recipe.result_item_id])
+	assert_true(GameManager.party.stash.is_empty())
+
+
 func test_nothing_is_forged_while_something_is_missing() -> void:
 	_give(["dagger_common"])
 	_select("venom_dagger")

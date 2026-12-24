@@ -376,6 +376,7 @@ hall.
 - **2026-12-23** — Inside a house the roof stays; the camera comes closer (2.5 m) and stays under the ceiling instead (Thomas's editor test). The camera jumps once at the doorway (no smoothing).
 - **2026-12-23** — The briefing is part of the mission board; `mission_briefing.tscn` is deleted ([decision](decisions/2026-12-23-dark-oak-ui.md)).
 - **2026-12-23** — The "Party camp" station opens the game menu ([decision](decisions/2026-12-23-camp-ui.md)).
+- **2026-12-24** — Leaving is offered once a dungeon is explored, from any room.
 - **2026-12-24** — A dungeon is left for the village, which tells what the mission paid.
 - **2026-12-23** — The departure table replaces the mission board, the guild board and the travel map; the journal screen is deleted ([decision](decisions/2026-12-23-departure-table.md)).
 - **2026-12-23** — Goals have a box; the Quests page of the game menu uses the lines and the brief of the departure table.

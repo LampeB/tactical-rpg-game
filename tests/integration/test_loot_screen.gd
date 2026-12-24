@@ -207,3 +207,79 @@ func test_an_empty_find_lets_the_party_go() -> void:
 	_page.depart()
 	assert_signal_emitted(_page, "departed")
 	assert_eq(_stash().size(), 1)
+
+
+# === In a dungeon: the spoils lie in the room ===
+
+## Opens a find with the stash closed. Returns what lies on the ground.
+func _open_in_dungeon(found: Array, lying: Array = []) -> Array:
+	GameManager.party.close_stash(lying)
+	_loot = LootScene.instantiate()
+	add_child_autofree(_loot)
+	_loot.receive_data({"loot": found, "source": "dungeon", "title": "Vault"})
+	_page = _loot._page
+	watch_signals(_page)
+	return lying
+
+
+func test_in_a_dungeon_the_find_lies_on_the_ground_before_what_was_there() -> void:
+	var mace: ItemData = ItemDatabase.get_item("mace_common")
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	var ground: Array = _open_in_dungeon([sword], [mace])
+	assert_eq(ground, [sword, mace])
+	assert_eq(_page._action.text, "Leave 2 here")
+	assert_string_contains(_page._stash_panel._name_label.text, "On the ground")
+	assert_false(_page._counter_word.visible)
+	_page.show_counter(true)
+	assert_false(_page.is_counter_shown(), "there is only one list")
+
+
+func test_in_a_dungeon_what_is_not_taken_stays() -> void:
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	var potion: ItemData = ItemDatabase.get_item("potion_common")
+	var ground: Array = _open_in_dungeon([sword, potion])
+	_page._on_stash_item_double_clicked(sword, ground.find(sword))
+	assert_has(_bag(), sword)
+	_page.depart()
+	assert_signal_emitted(_page, "departed")
+	assert_eq(ground, [potion])
+	assert_eq(_stash().size(), 1, "nothing went to the stash")
+
+
+func test_in_a_dungeon_the_party_can_put_down_its_own_item() -> void:
+	var ground: Array = _open_in_dungeon([])
+	assert_eq(_page._action.text, "Go on")
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	var place: Dictionary = ItemPlacer.find_best(_page._inventory(), sword)
+	var placed: GridInventory.PlacedItem = _page._inventory().place_item(sword, place["pos"], place["rotation"])
+	_page._on_grid_cell_double_clicked(placed.get_occupied_cells()[0])
+	assert_eq(ground, [sword])
+	assert_eq(_page._action.text, "Leave 1 here")
+	assert_does_not_have(_bag(), sword)
+
+
+func test_the_ground_takes_more_than_the_stash() -> void:
+	var ground: Array = []
+	for i in range(Constants.MAX_STASH_SLOTS):
+		ground.append(ItemDatabase.get_item("potion_common"))
+	_open_in_dungeon([ItemDatabase.get_item("sword_common")], ground)
+	assert_eq(ground.size(), Constants.MAX_STASH_SLOTS + 1)
+	_page.depart()
+	assert_signal_emitted(_page, "departed")
+
+
+func test_a_carried_catalyst_merges_on_the_ground() -> void:
+	var twin: ItemData = ItemDatabase.get_item("sword_common")
+	while ItemUpgradeSystem.requires_catalyst(twin.rarity, twin.item_type).is_empty():
+		twin = ItemUpgradeSystem.create_upgraded_item(twin)
+	var catalyst: ItemData = ItemDatabase.get_item(
+		ItemUpgradeSystem.requires_catalyst(twin.rarity, twin.item_type))
+	GameManager.party.close_stash([])
+	assert_string_contains(GameManager.party.receive(catalyst), "backpack")
+	var ground: Array = _open_in_dungeon([twin, twin.duplicate()])
+	_page._on_stash_item_clicked(ground[0], 0)
+	_page._drag_travelled = true
+	assert_true(_page._merge_in_stash({"index": 0, "item": ground[0]}))
+	assert_eq(ground.size(), 1)
+	assert_eq(ground[0].rarity, twin.rarity + 1)
+	assert_does_not_have(GameManager.party.list_carried(), catalyst)

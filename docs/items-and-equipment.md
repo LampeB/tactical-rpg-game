@@ -125,8 +125,8 @@ type: weapons use **Whetstones**, armor uses **Tailor's Needles**, gems use
 | Ascended → Unique | Master's Whetstone | `whetstone_t4` | 5000g |
 
 Catalysts are MATERIAL items (1×1, no icon yet). They live in the stash or the
-active inventory grid. During dungeon exploration only grid items are
-accessible, so the player must carry catalysts to merge mid-dungeon.
+backpacks. In a dungeon the stash is closed: only those carried by the squad or lying in
+the room can be used, so the player must carry catalysts to merge mid-dungeon.
 
 #### ItemUpgradeSystem API
 
@@ -138,8 +138,8 @@ All helpers take `item_type` as their second parameter:
 - `count_catalyst(...)` — counts catalysts in the collection
 - `consume_catalyst(items: Array, from_rarity, item_type) → bool` — removes one catalyst
 
-Callers pass the appropriate item array (`GameManager.party.stash` at
-hub/loot screens; active grid items during a dungeon). The loot screen
+Callers pass `Party.list_reachable()`: the stash or, in a dungeon, the ground and the
+backpacks of the squad. The loot screen
 and the inventory page check for the catalyst before a
 gated merge, show a message on failure and consume one on success. Hovering a
 matching item during drag shows a merge preview tooltip ("Stat: 15 (+5)",

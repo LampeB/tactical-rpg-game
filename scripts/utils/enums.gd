@@ -278,7 +278,7 @@ enum DungeonEventType {
 	NPC_DIALOGUE,      ## Character present, triggers dialogue on entry
 	REST_POINT,        ## Safe spot to heal or take a short rest
 	INSPECTION,        ## Description panel explaining what the party observes
-	ADD_ITEM,          ## Give specific item(s) directly to the party stash
+	ADD_ITEM,          ## Give specific item(s) to the party (Party.receive)
 	UNLOCK_RECIPE,     ## Party finds a recipe book — sets a crafting unlock flag
 	CHOICE,            ## Branching decision: 2-3 options each with DungeonAction outcomes
 	BLESSING,          ## Shrine or font that sets a beneficial story flag

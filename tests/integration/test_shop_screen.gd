@@ -103,6 +103,17 @@ func test_a_good_dropped_in_the_backpack_is_paid_once() -> void:
 	assert_does_not_have(_stash(), good)
 
 
+func test_in_a_dungeon_a_good_put_down_lies_on_the_ground() -> void:
+	var ground: Array = []
+	var stash: Array = _stash().duplicate()
+	GameManager.party.close_stash(ground)
+	EventBus.stash_changed.emit()
+	var good: ItemData = _take(0)
+	_page._return_to_stash()
+	assert_eq(ground, [good])
+	assert_eq(_stash(), stash)
+
+
 func test_a_full_stash_takes_nothing() -> void:
 	while _stash().size() < Constants.MAX_STASH_SLOTS:
 		_stash().append(ItemDatabase.get_item("potion_common"))

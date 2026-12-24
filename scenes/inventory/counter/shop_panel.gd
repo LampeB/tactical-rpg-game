@@ -91,7 +91,7 @@ func _on_good_double_clicked(good: ItemData, index: int) -> void:
 	if place.is_empty():
 		_return_to_stash()
 		if not _drag.is_dragging():
-			EventBus.show_message.emit("%s goes to the stash" % good.display_name)
+			EventBus.show_message.emit("%s: %s" % [good.display_name, GameManager.party.tell_store()])
 	elif _pay():
 		_drag.rotation = place["rotation"]
 		_put_down(inv, place["pos"])
@@ -119,7 +119,7 @@ func _can_land(cell: Vector2i) -> bool:
 	if twin:
 		var rarity: Enums.Rarity = twin.item_data.rarity
 		var type: Enums.ItemType = twin.item_data.item_type
-		var merges: bool = ItemUpgradeSystem.has_catalyst(GameManager.party.stash, rarity, type)
+		var merges: bool = ItemUpgradeSystem.has_catalyst(GameManager.party.list_reachable(), rarity, type)
 		if not merges:
 			EventBus.show_message.emit("Requires " + ItemUpgradeSystem.get_catalyst_name(rarity, type))
 		return merges
@@ -129,7 +129,7 @@ func _can_land(cell: Vector2i) -> bool:
 
 func _return_to_stash() -> void:
 	if _is_buying():
-		if GameManager.party.stash.size() >= Constants.MAX_STASH_SLOTS:
+		if GameManager.party.is_store_full():
 			EventBus.show_message.emit("Stash is full!")
 			return
 		if not _pay():
@@ -149,7 +149,7 @@ func _pay() -> bool:
 		EventBus.show_message.emit("Not enough gold: it costs %d" % price)
 		AudioManager.play_sfx("error_invalid")
 		return false
-	_drag.own(GameManager.party.stash.size())
+	_drag.own(GameManager.party.get_store().size())
 	traded.emit(-price, get_global_mouse_position())
 	return true
 

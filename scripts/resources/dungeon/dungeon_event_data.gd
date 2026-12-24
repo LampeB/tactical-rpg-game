@@ -39,7 +39,7 @@ const _ChoiceOption := preload("res://scripts/resources/dungeon/dungeon_choice_o
 @export var trap_damage: int = 0
 
 @export_group("Payload — ADD_ITEM")
-## Item ID to give to the party stash.
+## Item ID to give to the party (Party.receive).
 @export var add_item_id: String = ""
 ## How many copies to add (default 1).
 @export var add_item_quantity: int = 1
