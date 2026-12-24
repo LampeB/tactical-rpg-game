@@ -56,6 +56,8 @@ var _history_positions:   Array[Vector3] = []
 ## and the model face where the camera looks; pitch is read by dungeon_world
 ## when it places the camera.
 var look_pitch:           float        = PITCH_DEFAULT
+## What the party walks on, for the sound of its steps.
+var floor_kind:           StringName   = Footsteps.STONE
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -253,6 +255,7 @@ func _build_visuals() -> void:
 		_lead_animator = ModelAnimator.new()
 		add_child(_lead_animator)
 		_lead_animator.setup(_visual_model)
+		_lead_animator.stepped.connect(_on_stepped.bind(true))
 	else:
 		_build_fallback_capsule()
 
@@ -277,7 +280,14 @@ func _build_visuals() -> void:
 		var anim: ModelAnimator = ModelAnimator.new()
 		follower.add_child(anim)
 		anim.setup(model)
+		anim.stepped.connect(_on_stepped.bind(false))
 		_follower_animators.append(anim)
+
+
+## The models go on walking on the spot while a fight or a panel holds the party.
+func _on_stepped(is_leader: bool) -> void:
+	if is_physics_processing():
+		AudioManager.play_step(floor_kind, is_leader)
 
 
 ## Puts what the hero carries in their hands, and remembers whose model it is.

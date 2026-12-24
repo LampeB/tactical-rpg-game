@@ -143,6 +143,7 @@ func _ready() -> void:
 	EventBus.story_flag_set.connect(_on_secret_room_flag_changed)
 	# A save made while this scene exists stores the run (snapshot_run).
 	DungeonManager.set_run_owner(self)
+	AudioManager.enter_place("dungeon")
 	if not debug_dungeon_id.is_empty():
 		if not GameManager.party:
 			GameManager.new_game()
@@ -193,6 +194,7 @@ func receive_data(data: Dictionary) -> void:
 		if _player:
 			_player.set_process_input(true)
 			_player.set_physics_process(true)
+		AudioManager.enter_place("dungeon")
 		if _quest_tracker:
 			_quest_tracker.refresh()
 		return
@@ -785,6 +787,8 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 	if not victory:
 		_end_combat_view()
 		_sync_follow_camera()
+		if result.get("player_fled", false):
+			AudioManager.enter_place("dungeon")
 		return
 
 	_wait_for_loot_screen(result)

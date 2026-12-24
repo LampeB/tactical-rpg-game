@@ -72,9 +72,9 @@ static func make_sound() -> Array[_Setting]:
 			func(volume: float) -> void: AudioManager.master_volume_db = linear_to_db(volume)),
 		_make_volume("Music", "The music alone.", AudioManager.music_volume,
 			func(volume: float) -> void: AudioManager.music_volume = volume),
-		_make_volume("SFX", "Hits, spells and menus.", AudioManager.sfx_volume,
+		_make_volume("SFX", "Steps, hits, spells and menus.", AudioManager.sfx_volume,
 			func(volume: float) -> void: AudioManager.sfx_volume = volume),
-		_make_volume("Ambient", "Wind, fire and water.", AudioManager.ambient_volume,
+		_make_volume("Ambient", "What is heard around the party.", AudioManager.ambient_volume,
 			func(volume: float) -> void: AudioManager.ambient_volume = volume),
 	]
 

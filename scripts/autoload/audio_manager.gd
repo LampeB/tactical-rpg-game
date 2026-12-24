@@ -135,6 +135,39 @@ const VFX_SFX_MAP := {
 	12: "explosion",    # EXPLOSION
 }
 
+## Volume of each ambience in dB: the recordings are 20 dB apart.
+const AMBIENT_LEVEL_DB: Dictionary[String, float] = {
+	"forest": 14.0,
+	"town": 11.0,
+	"dungeon": -5.0,
+	"night": 2.0,
+}
+
+const _DETAIL := "res://assets/audio/ambient/details/%s.ogg"
+## Distant sounds heard now and then over an ambience.
+const AMBIENT_DETAILS := {
+	"town": ["town_hammer_1", "town_hammer_2", "town_hammer_3", "town_wood_1", "town_wood_2",
+		"town_wood_3"],
+	"dungeon": ["dungeon_creak_1", "dungeon_creak_2", "dungeon_creak_3", "dungeon_stone_1",
+		"dungeon_stone_2", "dungeon_stone_3"],
+}
+
+## Volume of the music in dB, by track; 0 for the others. Low where the party walks
+## (docs/decisions/2026-12-24-steps-and-ambience.md).
+const MUSIC_LEVEL_DB: Dictionary[String, float] = {
+	"overworld": -15.0,
+	"town_shop": -6.0,
+}
+
+## Music of each place the party walks in, "" for none. The ambience has the name of the place.
+const PLACE_MUSIC: Dictionary[String, String] = {
+	"town": "overworld",
+	"dungeon": "overworld",
+}
+## Seconds without music between two plays of a place's music.
+const MUSIC_PAUSE_MIN := 60.0
+const MUSIC_PAUSE_MAX := 120.0
+
 const CROSSFADE_DURATION := 1.0  ## Seconds to crossfade between music tracks
 const SFX_POOL_SIZE := 8  ## Max concurrent SFX players
 
@@ -142,12 +175,14 @@ const SFX_POOL_SIZE := 8  ## Max concurrent SFX players
 var _bus_music: int = -1
 var _bus_sfx: int = -1
 var _bus_ambient: int = -1
+var _bus_steps: int = -1
 
 # --- Players ---
 var _music_a: AudioStreamPlayer  ## Currently playing music
 var _music_b: AudioStreamPlayer  ## Crossfade target
 var _music_fade: Tween  ## Fade playing: a new one replaces it
-var _ambient_player: AudioStreamPlayer
+var _ambience: Ambience
+var _footsteps: Footsteps
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_next: int = 0  ## Round-robin index
 
@@ -218,20 +253,37 @@ func _setup_audio_buses() -> void:
 	AudioServer.set_bus_send(_bus_ambient, "Master")
 	AudioServer.set_bus_volume_db(_bus_ambient, linear_to_db(ambient_volume))
 
+	# Steps follow the SFX volume; they echo in a dungeon
+	_bus_steps = AudioServer.bus_count
+	AudioServer.add_bus(_bus_steps)
+	AudioServer.set_bus_name(_bus_steps, "Steps")
+	AudioServer.set_bus_send(_bus_steps, "SFX")
+	var echo := AudioEffectReverb.new()
+	echo.room_size = 0.6
+	echo.damping = 0.6
+	echo.wet = 0.18
+	AudioServer.add_bus_effect(_bus_steps, echo)
+	AudioServer.set_bus_effect_enabled(_bus_steps, 0, false)
+
 
 func _create_players() -> void:
 	_music_a = AudioStreamPlayer.new()
 	_music_a.bus = "Music"
+	_music_a.finished.connect(_on_music_finished.bind(_music_a))
 	add_child(_music_a)
 
 	_music_b = AudioStreamPlayer.new()
 	_music_b.bus = "Music"
 	_music_b.volume_db = -80.0
+	_music_b.finished.connect(_on_music_finished.bind(_music_b))
 	add_child(_music_b)
 
-	_ambient_player = AudioStreamPlayer.new()
-	_ambient_player.bus = "Ambient"
-	add_child(_ambient_player)
+	_ambience = Ambience.new()
+	add_child(_ambience)
+	_ambience.setup(&"Ambient")
+	_footsteps = Footsteps.new()
+	add_child(_footsteps)
+	_footsteps.setup(&"Steps")
 
 	for i in range(SFX_POOL_SIZE):
 		var p := AudioStreamPlayer.new()
@@ -354,6 +406,24 @@ func play_sfx_for_vfx(vfx_type: int) -> void:
 		play_sfx(sfx_key)
 
 
+## The party walks in `place` (a key of PLACE_MUSIC): its ambience, and its music very low.
+func enter_place(place: String) -> void:
+	if not PLACE_MUSIC.has(place):
+		DebugLogger.log_warn("Unknown place: %s" % place, "Audio")
+		return
+	AudioServer.set_bus_effect_enabled(_bus_steps, 0, place == "dungeon")
+	play_ambient(place)
+	if PLACE_MUSIC[place].is_empty():
+		stop_music(CROSSFADE_DURATION)
+	else:
+		play_music(PLACE_MUSIC[place])
+
+
+## A hero puts a foot down on `floor_kind` (Footsteps.STONE...).
+func play_step(floor_kind: StringName, is_leader: bool) -> void:
+	_footsteps.play(floor_kind, is_leader)
+
+
 func play_ambient(key: String) -> void:
 	## Start an ambient loop. Crossfades if already playing a different one.
 	if key == _current_ambient_key:
@@ -365,27 +435,15 @@ func play_ambient(key: String) -> void:
 	if not stream:
 		return
 	_current_ambient_key = key
-	if _ambient_player.playing:
-		var tween := create_tween()
-		tween.tween_property(_ambient_player, "volume_db", -80.0, 0.5)
-		tween.tween_callback(func() -> void:
-			_ambient_player.stream = stream
-			_ambient_player.volume_db = 0.0
-			_ambient_player.play()
-		)
-	else:
-		_ambient_player.stream = stream
-		_ambient_player.volume_db = 0.0
-		_ambient_player.play()
+	var details: Array[AudioStream] = []
+	for detail: String in AMBIENT_DETAILS.get(key, []):
+		details.append(load(_DETAIL % detail))
+	_ambience.play(stream, AMBIENT_LEVEL_DB[key], details)
 
 
 func stop_ambient(fade_out: float = 0.5) -> void:
 	_current_ambient_key = ""
-	if not _ambient_player.playing:
-		return
-	var tween := create_tween()
-	tween.tween_property(_ambient_player, "volume_db", -80.0, fade_out)
-	tween.tween_callback(_ambient_player.stop)
+	_ambience.stop(fade_out)
 
 
 # ========== Music for scenes ==========
@@ -426,10 +484,24 @@ func _crossfade_music(new_stream: AudioStream) -> void:
 
 	var tween: Tween = _new_music_fade()
 	tween.set_parallel(true)
-	tween.tween_property(fresh, "volume_db", 0.0, CROSSFADE_DURATION)
+	tween.tween_property(fresh, "volume_db", _get_music_level_db(), CROSSFADE_DURATION)
 	tween.tween_property(old, "volume_db", -80.0, CROSSFADE_DURATION)
 	tween.set_parallel(false)
 	tween.tween_callback(old.stop)
+
+
+func _get_music_level_db() -> float:
+	return MUSIC_LEVEL_DB.get(_current_music_key, 0.0)
+
+
+## A place is left without music for a while before it plays again.
+func _on_music_finished(player: AudioStreamPlayer) -> void:
+	var key: String = _current_music_key
+	if player != _music_a or key not in PLACE_MUSIC.values():
+		return
+	await get_tree().create_timer(randf_range(MUSIC_PAUSE_MIN, MUSIC_PAUSE_MAX), false).timeout
+	if _current_music_key == key and not _music_a.playing:
+		play_music(key, true)
 
 
 func _new_music_fade() -> Tween:
@@ -489,7 +561,9 @@ func _on_loot_screen_closed() -> void:
 
 func _resume_after_fight() -> void:
 	_is_fight_won = false
-	if not _music_before_battle.is_empty():
+	if _music_before_battle.is_empty():
+		stop_music()
+	else:
 		play_music(_music_before_battle)
 	if not _ambient_before_battle.is_empty():
 		play_ambient(_ambient_before_battle)
@@ -521,14 +595,14 @@ func _on_dialogue_started(_npc_id: String) -> void:
 	# Duck music during dialogue — lower the active music player's volume
 	if _music_a and _music_a.playing:
 		var tween := create_tween()
-		tween.tween_property(_music_a, "volume_db", linear_to_db(0.4), 0.3)
+		tween.tween_property(_music_a, "volume_db", _get_music_level_db() + linear_to_db(0.4), 0.3)
 
 
 func _on_dialogue_ended(_npc_id: String) -> void:
 	# Restore music volume
 	if _music_a and _music_a.playing:
 		var tween := create_tween()
-		tween.tween_property(_music_a, "volume_db", 0.0, 0.5)
+		tween.tween_property(_music_a, "volume_db", _get_music_level_db(), 0.5)
 
 
 func _on_item_placed(_character_id: String, _item: Resource, _grid_pos: Vector2i) -> void:
