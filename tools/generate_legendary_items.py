@@ -66,7 +66,6 @@ SHAPES = {
     "great_axe": "res://data/shapes/shape_great_axe.tres",
     "double_scythe": "res://data/shapes/shape_double_scythe.tres",
     "longbow": "res://data/shapes/shape_longbow.tres",
-    "staff_custom": "res://data/shapes/shape_custom_212525.tres",
 }
 
 # --- Icon paths by category ---

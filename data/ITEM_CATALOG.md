@@ -13,7 +13,7 @@ Sprite sizes: 1 cell = 64x64 px. A 2x1 item = 128x64 px, etc.
 | Item              | Shape              | Rarities |
 |-------------------|--------------------|----------|
 | Sword             | 1x2                | All 6    |
-| Broadsword        | L-shape            | All 6    |
+| Broadsword        | 1x3                | All 6    |
 | Claymore          | 1x3                | All 6    |
 | Falchion          | 1x2                | All 6    |
 | Flamberge         | 1x2                | All 6    |
@@ -43,8 +43,8 @@ Sprite sizes: 1 cell = 64x64 px. A 2x1 item = 128x64 px, etc.
 
 | Item              | Shape              | Rarities |
 |-------------------|--------------------|----------|
-| Bow               | bow-shape          | All 6    |
-| Frostbow          | bow-shape          | All 6    |
+| Bow               | 1x3                | All 6    |
+| Frostbow          | L-shape            | All 6    |
 | Greatbow          | bow-shape          | All 6    |
 | Hawkeye           | bow-shape          | All 6    |
 | Longbow           | bow-shape          | All 6    |
@@ -59,7 +59,7 @@ Sprite sizes: 1 cell = 64x64 px. A 2x1 item = 128x64 px, etc.
 
 | Item              | Shape              | Rarities |
 |-------------------|--------------------|----------|
-| Staff             | custom (oak)       | All 6    |
+| Staff             | 1x4                | All 6    |
 | Elder's Staff     | 1x4                | All 6    |
 | Frostspire        | 1x4                | All 6    |
 | Grimoire          | 2x2                | All 6    |
@@ -105,7 +105,7 @@ Sprite sizes: 1 cell = 64x64 px. A 2x1 item = 128x64 px, etc.
 
 | Item              | Shape              | Rarities |
 |-------------------|--------------------|----------|
-| Axe               | axe-shape          | All 6    |
+| Axe               | single-axe-shape   | All 6    |
 | Cleaver           | 1x2                | All 6    |
 | Great Axe         | axe-shape          | All 6    |
 | Hatchet           | 1x1                | All 6    |
@@ -253,13 +253,13 @@ Sprite sizes: 1 cell = 64x64 px. A 2x1 item = 128x64 px, etc.
 | shape_2x3             | 2x3     | 6     | 2         | `XX XX XX`            |
 | shape_l               | 3x2     | 4     | 4         | `X. XX X.` (L)        |
 | shape_axe             | 3x3     | 5     | 4         | `XXX .X. .X.` (T)     |
+| shape_single_axe      | 2x3     | 4     | 4         | `XX X. X.`            |
 | shape_bow             | 2x4     | 6     | 4         | bow pattern            |
 | shape_shortbow        | 2x4     | 4     | 4         | smaller bow            |
 | shape_longbow         | 2x5     | 5     | 4         | tall bow               |
 | shape_great_axe       | 3x4     | 6     | 4         | extended T             |
 | shape_bold_u          | 3x3     | 8     | 4         | thick U                |
 | shape_double_scythe   | 3x4     | 6     | 4         | curved double          |
-| shape_custom_212525   | 2x5     | 6     | 4         | oak staff pattern      |
 | shape_custom_176317   | 2x5     | 6     | 4         | skeleton arm pattern   |
 
 ---
@@ -269,7 +269,7 @@ Sprite sizes: 1 cell = 64x64 px. A 2x1 item = 128x64 px, etc.
 Each item has its own sprite file named `{item_base_id}.png` (e.g., `sword.png`, `katana.png`, `claymore.png`).
 Rarity distinction is cell tint only — all rarities of an item share the same sprite.
 
-Currently all sprites are placeholder copies. Edit each `.png` to give items unique art.
+The 12 weapons of the alpha are drawn by `tools/draw_item_icons.py`; the others are still placeholders.
 
 Naming convention: `{item_base_id}.png` where item_base_id matches the id without the rarity suffix.
 

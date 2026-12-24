@@ -7,15 +7,7 @@ Style: **fantasy pixel art, top-down view, transparent background, warm palette,
 
 ## Active Tool (Weapon)
 
-- [ ] **Broadsword** (`sword_lshaped.png` | 128x192)
-  - Shape: `shape_l` (4 cells)
-  ```
-X .
-X .
-X X
-```
-  - *An unusual broad-bladed sword with an L-shaped profile. Takes up more space but hits harder.*
-  - **Prompt:** Pixel art icon of a "Broadsword" (An unusual broad-bladed sword with an L-shaped profile. Takes up more space but hits harder.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x192 pixels. The sprite must fill a l grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Broadsword** (`sword_lshaped.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Claymore** (`claymore.png` | 64x192)
   - Shape: `shape_1x3` (3 cells)
@@ -82,14 +74,7 @@ X
   - *A cursed blade that drinks deeply of every wound it inflicts. The wielder heals with each strike.*
   - **Prompt:** Pixel art icon of a "Soulreaver" (A cursed blade that drinks deeply of every wound it inflicts. The wielder heals with each strike.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x192 pixels. The sprite must fill a 1x3 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Sword** (`sword.png` | 64x128)
-  - Shape: `shape_1x2` (2 cells)
-  ```
-X
-X
-```
-  - *A basic iron sword. Reliable if unexceptional.*
-  - **Prompt:** Pixel art icon of a "Sword" (A basic iron sword. Reliable if unexceptional.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Sword** (`sword.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Vorpal Blade** (`vorpal_blade.png` | 64x128)
   - Shape: `shape_1x2` (2 cells)
@@ -137,14 +122,7 @@ X
   - *A hammer forged from glacier ice that never melts. Each blow numbs the foe.*
   - **Prompt:** Pixel art icon of a "Frostmallet" (A hammer forged from glacier ice that never melts. Each blow numbs the foe.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Mace** (`mace.png` | 128x128)
-  - Shape: `shape_2x2` (4 cells)
-  ```
-X X
-X X
-```
-  - *A heavy iron mace. Slow but powerful.*
-  - **Prompt:** Pixel art icon of a "Mace" (A heavy iron mace. Slow but powerful.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x128 pixels. The sprite must fill a 2x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Mace** (`mace.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Maul** (`maul.png` | 64x192)
   - Shape: `shape_1x3` (3 cells)
@@ -207,16 +185,7 @@ X X X
 
 ### Bow
 
-- [ ] **Bow** (`bow.png` | 128x256)
-  - Shape: `shape_bow` (6 cells)
-  ```
-X X
-X .
-X .
-X X
-```
-  - *A lightweight hunting bow. Ranged weapon with a distinctive zigzag profile.*
-  - **Prompt:** Pixel art icon of a "Bow" (A lightweight hunting bow. Ranged weapon with a distinctive zigzag profile.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x256 pixels. The sprite must fill a bow grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Bow** (`bow.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Crossbow** (`crossbow.png` | 64x128)
   - Shape: `shape_1x2` (2 cells)
@@ -227,16 +196,7 @@ X
   - *A mechanical bow that trades speed for raw penetration.*
   - **Prompt:** Pixel art icon of a "Crossbow" (A mechanical bow that trades speed for raw penetration.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Frostbow** (`bow_frostbow.png` | 128x256)
-  - Shape: `shape_bow` (6 cells)
-  ```
-X X
-X .
-X .
-X X
-```
-  - *A bow threaded with frozen sinew. Every arrow carries a chill. Critical shots freeze even deeper.*
-  - **Prompt:** Pixel art icon of a "Frostbow" (A bow threaded with frozen sinew. Every arrow carries a chill. Critical shots freeze even deeper.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x256 pixels. The sprite must fill a bow grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Frostbow** (`bow_frostbow.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Greatbow** (`greatbow.png` | 128x256)
   - Shape: `shape_bow` (6 cells)
@@ -327,16 +287,7 @@ X .
 
 ### Staff
 
-- [ ] **Elder's Staff** (`staff_long.png` | 64x256)
-  - Shape: `shape_1x4` (4 cells)
-  ```
-X
-X
-X
-X
-```
-  - *An exceptionally long staff of ancient wood. Channels immense magical power.*
-  - **Prompt:** Pixel art icon of a "Elder's Staff" (An exceptionally long staff of ancient wood. Channels immense magical power.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x256 pixels. The sprite must fill a 1x4 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Elder's Staff** (`staff_long.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Ember Wand** (`ember_wand.png` | 64x64)
   - Shape: `shape_1x1` (1 cells)
@@ -395,17 +346,7 @@ X
   - *An ornate scepter crackling with elemental power.*
   - **Prompt:** Pixel art icon of a "Scepter" (An ornate scepter crackling with elemental power.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Staff** (`staff.png` | 128x320)
-  - Shape: `shape_custom_212525` (6 cells)
-  ```
-X X
-. X
-. X
-. X
-. X
-```
-  - *A staff carved from ancient oak. Channels magical energy.*
-  - **Prompt:** Pixel art icon of a "Staff" (A staff carved from ancient oak. Channels magical energy.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x320 pixels. The sprite must fill a custom 212525 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Staff** (`staff.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Stormcaller** (`stormcaller.png` | 64x256)
   - Shape: `shape_1x4` (4 cells)
@@ -428,13 +369,7 @@ X
 
 ### Dagger
 
-- [ ] **Dagger** (`dagger.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A lightweight dagger. Quick and easy to conceal.*
-  - **Prompt:** Pixel art icon of a "Dagger" (A lightweight dagger. Quick and easy to conceal.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Dagger** (`dagger.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Dirk** (`dirk.png` | 64x128)
   - Shape: `shape_1x2` (2 cells)
@@ -469,15 +404,7 @@ X
   - *A dagger that unerringly finds the heart. Low base damage, devastating crits.*
   - **Prompt:** Pixel art icon of a "Heartseeker" (A dagger that unerringly finds the heart. Low base damage, devastating crits.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Hooked Dagger** (`dagger_lshaped.png` | 128x192)
-  - Shape: `shape_l` (4 cells)
-  ```
-X .
-X .
-X X
-```
-  - *A wicked dagger with a hooked blade. The L-shape makes it awkward to store.*
-  - **Prompt:** Pixel art icon of a "Hooked Dagger" (A wicked dagger with a hooked blade. The L-shape makes it awkward to store.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x192 pixels. The sprite must fill a l grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Hooked Dagger** (`dagger_lshaped.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Kris** (`kris.png` | 64x64)
   - Shape: `shape_1x1` (1 cells)
@@ -495,13 +422,7 @@ X
   - *A curved chopping knife from distant highlands.*
   - **Prompt:** Pixel art icon of a "Kukri" (A curved chopping knife from distant highlands.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Snake Fang** (`dagger_snake_fang.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A blade carved from a serpent's tooth. Even a glancing blow leaves the target poisoned.*
-  - **Prompt:** Pixel art icon of a "Snake Fang" (A blade carved from a serpent's tooth. Even a glancing blow leaves the target poisoned.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Snake Fang** (`dagger_snake_fang.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Stiletto** (`stiletto.png` | 64x64)
   - Shape: `shape_1x1` (1 cells)
@@ -574,14 +495,7 @@ X
   - *A versatile circular shield, sturdy and balanced.*
   - **Prompt:** Pixel art icon of a "Round Shield" (A versatile circular shield, sturdy and balanced.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Shield** (`shield.png` | 128x128)
-  - Shape: `shape_2x2` (4 cells)
-  ```
-X X
-X X
-```
-  - *A sturdy wooden shield. Offers basic protection.*
-  - **Prompt:** Pixel art icon of a "Shield" (A sturdy wooden shield. Offers basic protection.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x128 pixels. The sprite must fill a 2x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Shield** (`shield.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Spellward** (`spellward.png` | 64x128)
   - Shape: `shape_1x2` (2 cells)
@@ -603,15 +517,7 @@ X X
 
 ### Axe
 
-- [ ] **Axe** (`axe.png` | 192x192)
-  - Shape: `shape_axe` (5 cells)
-  ```
-X X X
-. X .
-. X .
-```
-  - *A heavy two-handed battle axe. The wide blade takes up significant space but delivers devastating blows.*
-  - **Prompt:** Pixel art icon of a "Axe" (A heavy two-handed battle axe. The wide blade takes up significant space but delivers devastating blows.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 192x192 pixels. The sprite must fill a axe grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Axe** (`axe.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Cleaver** (`cleaver.png` | 64x128)
   - Shape: `shape_1x2` (2 cells)
