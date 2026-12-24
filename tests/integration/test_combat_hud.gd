@@ -280,7 +280,6 @@ func test_what_was_lit_before_the_aim_goes_out() -> void:
 
 func test_the_aim_stays_when_the_model_slides_from_under_the_cursor() -> void:
 	_hud.menu._activate(_ATTACK)
-	watch_signals(_orch)
 	_orch._on_entity_bar_mouse_entered(_enemies[0])
 	_orch._on_entity_bar_mouse_exited(_enemies[0])
 	assert_eq(_orch._aimed, _enemies[0])
@@ -288,7 +287,6 @@ func test_the_aim_stays_when_the_model_slides_from_under_the_cursor() -> void:
 	_orch._on_entity_bar_mouse_entered(_enemies[1])
 	_move_mouse()
 	assert_eq(_orch._aimed, _enemies[0], "another one slid under a cursor that hardly moved")
-	assert_signal_emit_count(_orch, "target_hovered", 1, "the camera moves once")
 
 
 func test_the_aim_follows_a_mouse_that_really_moves() -> void:
@@ -355,6 +353,33 @@ func test_leaving_the_aim_puts_the_light_out() -> void:
 	_press("escape")
 	assert_null(_orch._aimed)
 	assert_eq(_highlight_of(_enemies[0]), FighterPlate.HighlightType.NONE)
+
+
+# =============================================================
+# Where the menu stands
+# =============================================================
+
+func test_the_menu_stands_on_the_left_of_the_hero() -> void:
+	var menu: CommandMenu = _hud.menu
+	menu.show_for_entity(_hero, true)
+	var hero_x: float = menu.size.x * menu.hero_at.x
+	for row in menu._rows:
+		assert_between(row.get_global_rect().end.x, hero_x - 400.0, hero_x - 100.0)
+	menu._activate(_SPELLS)
+	assert_between(menu._rows[0].get_global_rect().end.x, hero_x - 400.0, hero_x - 100.0)
+	assert_lt(menu._detail.global_position.x + CommandMenu._DETAIL_WIDTH, hero_x - 100.0)
+
+
+func test_what_is_aimed_goes_to_the_corner_and_the_menu_comes_back() -> void:
+	var menu: CommandMenu = _hud.menu
+	var beside: Vector2 = menu._sheet.position
+	menu._activate(_ATTACK)
+	assert_eq(menu._sheet.position.x, CommandMenu._CORNER.x)
+	assert_gt(menu._sheet.position.y, menu.size.y * 0.8)
+	assert_false(menu._shade.visible, "the battlefield is not in the dark")
+	_press("escape")
+	assert_eq(menu._sheet.position, beside)
+	assert_true(menu._shade.visible)
 
 
 # =============================================================

@@ -322,7 +322,7 @@ orchestrator (`hud`), which works without one in the tests.
 
 | Part | What it does |
 | --- | --- |
-| `CommandMenu` | Attack, Spells, Items, Defend, Flee, then the list of weapons, spells or potions; an unusable spell says why; Flee asks for a second press |
+| `CommandMenu` | beside the hero who plays: Attack, Spells, Items, Defend, Flee, then the list of weapons, spells or potions; an unusable spell says why; Flee asks for a second press |
 | `FighterPlate` | portrait, name, health, mana (heroes), blocks and status effects; a stroke marks who plays and who is aimed at |
 | `TurnStrip` | the next eight turns; pointing at one lights the fighter |
 | `FaceBooth` | takes one portrait per model with a small viewport |
@@ -330,14 +330,16 @@ orchestrator (`hud`), which works without one in the tests.
 | `DefeatScreen` | saves, main menu, desktop; only in the battle scene |
 
 `announce()` writes the name of the fight, Victory or Defeat across the arena;
-`show_deed()` names the enemy who plays and its spell where the menu stands.
+`show_deed()` names the enemy who plays and its spell, bottom left. The menu stands on the
+left of the hero, whom the camera shows at `BattleCameraConfig.menu_hero_at`; while a target
+is chosen it only tells what is aimed, in the bottom left corner.
 
 **Keys.** Arrows and Enter choose an action, then a line, then the target: the first
 arrow (or Enter) aims at the first valid target, Enter strikes the one that is aimed at.
 The arrows hold the aim until the mouse moves.
-Esc or a right click goes back. The mouse does the same with one click. The camera
-moves towards the target, so the model slides under the cursor: the target stays aimed
-at until the mouse goes to another fighter (at least `AIM_SLACK` pixels further), and a
+Esc or a right click goes back. The mouse does the same with one click. A target
+can be aimed at while the camera is still on its way behind the party, and the models move
+in place, so one may slide under the cursor: the target stays aimed at until the mouse goes to another fighter (at least `AIM_SLACK` pixels further), and a
 click beside the models strikes it. The models glow only while a target is chosen, and
 only if they can be one.
 
@@ -409,7 +411,7 @@ skills give all their blows in one rush.
    `attack_hit` (when the blade lands), not after the animation.
 3. `scenes/battle/attack_cinematic.gd` — `AttackCinematic` drives the camera:
    over-the-shoulder chase, impact shot chosen among several angles so no
-   other combatant blocks it, hitstop (0.09 s at time scale 0.05) and shake
+   other combatant blocks it (the chase and the way back stay on that side), hitstop (0.09 s at time scale 0.05) and shake
    on the hit, then follows the attacker back.
 
 Other actions keep the tween animations.
@@ -436,9 +438,8 @@ hosts use it:
 - the dungeon combat (`scenes/dungeon_world/dungeon_combat_bridge.gd`) on the
   dungeon camera: it orbits the short way from the follow camera behind the party (rising
   above the heads first, 2.2 s) to the home shot during the walk-in. The bridge retunes a
-  copy of the config for the deeper dungeon slots: higher home and player-turn
-  shots (`DUNGEON_HOME_OFFSET`, `DUNGEON_TURN_OFFSET`) and menu shots raised by
-  `DUNGEON_MENU_LIFT`, so the heroes behind the active one do not block the view.
+  copy of the config for the deeper dungeon slots: a higher home shot
+  (`DUNGEON_HOME_OFFSET`). The menu shots are the same as in the battle scene.
   The director then follows the same shots during the fight and gives the camera
   back (fov, offsets) when the fight ends. Exploration is unchanged. The walls and the
   ceiling in front of the camera are hidden
@@ -451,14 +452,21 @@ follow the room's entry side in the dungeon.
   `category_unhovered`, `skill_hovered`, `weapon_hovered`,
   `submenu_unhovered` and `returned_to_root`. The orchestrator relays them as
   `action_category_hovered`, `action_category_unhovered` and
-  `action_menu_returned`; with `preview_on_hover` the director previews the
-  category preset (Attack, Skill, Defend, Item, Flee) before the click.
-- **Target choice.** `target_selection_started(entity, target_type)` cuts to an
-  over-the-shoulder shot from the acting hero towards the targets
-  (`target_select`; self-target actions skip it; actions for allies show the party from
-  the front, the mirrored `action_impact_area` shot); `target_hovered(target)` moves
-  to `target_focus` (enemy) or `ally_focus` (ally), anchored on the hovered
-  model; `null` returns to the base shot.
+  `action_menu_returned`. The menu shots (`player_turn`, `attack`, `skill`, `item`,
+  `defend`, `flee`) show the acting hero from the front, each from its angle; with
+  `preview_on_hover` the shot changes before the click, and an open list brings the camera
+  closer (`menu_list_closeness`).
+- **The hero does not move on the screen.** Every menu shot shows them at `menu_hero_at`,
+  and `swing_to()` turns the camera around them between two shots, so the menu beside them
+  stays where it is under the mouse. When another fighter stands before the lens, the
+  angle is reduced, then taken on the other side (`_find_clear_pose()`).
+- **Target choice.** `target_selection_started(entity, target_type)` swings from the hero
+  to the `home` shot, which shows the whole battlefield, in `target_swing_time`: the
+  camera turns and rises first, and steps back once behind the hero, so it stays inside the
+  walls. Self-target actions keep the hero's shot; actions for allies show the party from
+  the front, the mirrored `action_impact_area` shot. The camera then keeps still: pointing
+  at a fighter only lights them
+  ([decision](decisions/2026-12-24-combat-menu-beside-the-hero.md)).
 - **Action shots.** When `action_sequence_enabled` is on (and
   `enemy_turns_use_sequence` for enemies), the orchestrator emits
   `action_shot_requested(kind, anchor, mirror, cut)` with `kind` in
@@ -467,9 +475,6 @@ follow the room's entry side in the dungeon.
   then a hold (`impact_hold`). Enemy turns use a held side shot
   (`enemy_windup_hold`). Actions that use the melee rush, enemies included, keep the
   `AttackCinematic` camera instead.
-- The presets are anchored on the acting model, not on the arena centre; the
-  Skill preset was lowered to (-2.2, 2.3, -1.8) looking at (2.5, 0.9, 0) for
-  that reason.
 - An enemy that defends gets its side shot too, so the camera never stays on
   the previous impact.
 - Esc or a right click cancels the target choice.
@@ -567,6 +572,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-24** — The menu stands beside the hero, the camera turns around them, targets are chosen on the whole battlefield with a still camera ([decision](decisions/2026-12-24-combat-menu-beside-the-hero.md)).
 - **2026-12-24** — Enemies have mana (`EnemyData.max_mp`) and cast their spells.
 - **2026-12-24** — Fights fixed after a filmed review: enemies, creatures and physical skills go to their target, fighters stand on the floor, effects appear on their target, the aim holds, heals show the party, rounds count real rounds, "Victory!" waits for the last blow.
 - **2026-12-23** — `CombatHud` for every fight, targets with the keyboard ([decision](decisions/2026-12-23-combat-hud.md)).

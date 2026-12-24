@@ -1,7 +1,8 @@
 # One HUD for every fight, with portraits taken from the models
 
 - **Decided by**: Thomas (camp direction, plan of screens), 2026-12-23; details by Claude
-- **Status**: applies
+- **Status**: applies; the place of the menu and the camera of a hero's turn are replaced by
+  [2026-12-24](2026-12-24-combat-menu-beside-the-hero.md)
 
 ## Context
 

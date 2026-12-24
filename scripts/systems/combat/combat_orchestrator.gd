@@ -54,10 +54,8 @@ signal action_category_hovered(action_type: int, entity: CombatEntity)
 signal action_category_unhovered(action_type: int)
 signal action_menu_returned(entity: CombatEntity)
 
-## Target selection started, a single target is hovered (null when the hover leaves
-## or covers several targets), so the host can frame the choice.
+## Target selection started, so the host can show who can be aimed at.
 signal target_selection_started(entity: CombatEntity, target_type: int)
-signal target_hovered(target: CombatEntity)
 
 ## Shot of the action sequence while an action resolves (needs camera_config with
 ## action_sequence_enabled). kind: "windup", "travel", "impact", "impact_area".
@@ -103,6 +101,16 @@ func get_entity_sprite(entity: CombatEntity) -> Node3D:
 	return _entity_sprites.get(entity)
 
 
+## Where the fighters still in the arena stand, without `entity`.
+func get_other_positions(entity: CombatEntity) -> Array[Vector3]:
+	var positions: Array[Vector3] = []
+	for other: CombatEntity in _entity_sprites:
+		var sprite: Node3D = _entity_sprites[other]
+		if other != entity and not other.is_dead and is_instance_valid(sprite):
+			positions.append(sprite.global_position)
+	return positions
+
+
 ## World positions of party members at the moment combat triggered (from DungeonPlayer
 ## followers). When set, player BattleSprites spawn here instead of the fixed entry
 ## offset, creating a seamless visual continuation from dungeon exploration.
@@ -128,7 +136,8 @@ var _pending_target_type:  int       = -1
 var _pending_item:         ItemData  = null
 var _pending_weapon:       ItemData  = null
 var _aimed:                CombatEntity = null  ## under the cursor, or reached with the arrows
-## Aiming moves the camera, which makes the models slide under the cursor: the aim holds
+## The camera leaves the hero while the target is already being chosen, which makes the
+## models slide under the cursor, and they move in place: the aim holds
 ## until the mouse has travelled _aim_slack more pixels (any move after the arrows).
 var _is_aim_held:          bool = false
 var _aim_slack:            float = 0.0
@@ -198,6 +207,8 @@ func _connect_hud() -> void:
 	if not hud:
 		return
 	var menu: CommandMenu = hud.menu
+	if camera_config:
+		menu.hero_at = camera_config.menu_hero_at
 	menu.action_chosen.connect(_on_action_chosen)
 	menu.category_selected.connect(_on_action_category_fwd)
 	menu.weapon_attack_chosen.connect(_on_weapon_attack_chosen)
@@ -847,9 +858,6 @@ func _point_at_entity(entity: CombatEntity) -> void:
 	if _state == BattleState.TARGET_SELECT:
 		_aimed = entity
 		_update_target_highlights(entity)
-		var hovered: Array = _get_targets_for_hover(entity)
-		if hovered.size() == 1:
-			target_hovered.emit(hovered[0])
 
 
 ## A valid target stays aimed at when the cursor leaves it, until another one is pointed at.
@@ -861,7 +869,6 @@ func _leave_entity(entity: CombatEntity) -> void:
 	if _state == BattleState.TARGET_SELECT:
 		_aimed = null
 		_clear_target_highlights()
-		target_hovered.emit(null)
 
 
 func _highlight_entity_all(entity: CombatEntity, active: bool) -> void:
