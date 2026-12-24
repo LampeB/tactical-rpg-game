@@ -169,7 +169,7 @@ X X .
 
 ## Custom Shapes
 
-### shape_custom_176317 — Skeleton Arm (6 cells)
+### shape_custom_176317 — Plant Arm (6 cells)
 ```
 X .
 X .

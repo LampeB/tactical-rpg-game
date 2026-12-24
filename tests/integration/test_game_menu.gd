@@ -370,6 +370,22 @@ func test_moving_an_arm_announces_no_loss() -> void:
 	panel._cancel_drag()
 
 
+func test_preview_of_a_weapon_in_the_third_hand() -> void:
+	var panel: Control = _inventory_page()
+	for placed in _backpack().get_all_placed_items().duplicate():
+		_backpack().remove_item(placed)
+	_backpack().commands_plants = true
+	_wear(ItemDatabase.get_item("plant_arm_common"))
+	var dagger: ItemData = ItemDatabase.get_item("dagger_lshaped_common")
+	_wear(dagger)
+	_wear(dagger)
+	panel._start_drag_from_stash(dagger, 0)
+	var at: Dictionary = ItemPlacer.find_best(_backpack(), dagger)
+	panel._drag.rotation = at["rotation"]
+	assert_not_null(panel._entity_with(_backpack(), at["pos"]))
+	panel._cancel_drag()
+
+
 func test_slots_show_what_is_taken_and_what_is_free() -> void:
 	var panel: Control = _inventory_page()
 	for placed in _backpack().get_all_placed_items().duplicate():

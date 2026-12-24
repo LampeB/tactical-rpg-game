@@ -85,16 +85,15 @@ static func show_items(model: Node3D, inventory: GridInventory) -> void:
 		return
 	var gear: Array[Node3D] = _add_armor(model, inventory)
 	var free_hands: Array[Node3D] = [right, left]
-	var plant_arms: int = mini(_count_plant_arms(inventory), _MAX_PLANT_ARMS)
+	var plant_arms: int = mini(inventory.count_plant_arms(), _MAX_PLANT_ARMS)
 	if inventory.commands_plants:
 		for i in range(plant_arms):
 			var arm: Node3D = _add_plant_arm(model, i == 1)
 			if arm:
 				gear.append(arm)
 				free_hands.append(arm.find_child("Grip", true, false) as Node3D)
-		plant_arms = 0
 	var vine_sides: Array[String] = []
-	var held: Dictionary = inventory.get_held_items()
+	var held: Dictionary[GridInventory.PlacedItem, int] = inventory.get_held_items()
 	for placed in _sort_weapons(held):
 		if free_hands.is_empty():
 			break
@@ -118,11 +117,8 @@ static func show_items(model: Node3D, inventory: GridInventory) -> void:
 			model.set_meta(HOLD_LEFT, _BENDS.get(model_name, _BEND))
 		if held[placed] < item.hand_slots_required:
 			vine_sides.append("l" if hand == left else "r")
-	for side: String in ["r", "l"]:  # the vines that hold nothing yet
-		if vine_sides.size() < plant_arms and not side in vine_sides:
-			vine_sides.append(side)
-	for side in vine_sides:
-		gear.append_array(_wear(model, _VINES % _get_body(model), "vines", "_" + side))
+	if not inventory.commands_plants:
+		gear.append_array(_add_vines(model, vine_sides, plant_arms))
 	model.set_meta(_GEAR, gear)
 
 
@@ -183,6 +179,18 @@ static func _add_armor(model: Node3D, inventory: GridInventory) -> Array[Node3D]
 	return gear
 
 
+## Vines around the arms that hold a big weapon in one hand, then around the free ones
+## for the Plant Arms that help with nothing yet.
+static func _add_vines(model: Node3D, sides: Array[String], plant_arms: int) -> Array[Node3D]:
+	for side: String in ["r", "l"]:
+		if sides.size() < plant_arms and not side in sides:
+			sides.append(side)
+	var gear: Array[Node3D] = []
+	for side in sides:
+		gear.append_array(_wear(model, _VINES % _get_body(model), "vines", "_" + side))
+	return gear
+
+
 ## "cloth", "leather", "chain" or "plate"; "" for an armour of no known material.
 static func get_armor_material(item: ItemData) -> String:
 	for material in _ARMOR_MATERIALS:
@@ -193,7 +201,7 @@ static func get_armor_material(item: ItemData) -> String:
 
 ## "warrior" for the model hero_warrior.glb; "" for a model that is not a hero's.
 static func _get_body(model: Node3D) -> String:
-	var asset: String = model.get_meta("asset", "")
+	var asset: String = model.get_meta(VoxelGenModel.META_ASSET, "")
 	return asset.trim_prefix("hero_") if asset.begins_with("hero_") else ""
 
 
@@ -234,24 +242,16 @@ static func _clear(model: Node3D) -> void:
 
 
 ## Two-handed weapons first: they need the hero's own hands.
-static func _sort_weapons(held: Dictionary) -> Array[GridInventory.PlacedItem]:
+static func _sort_weapons(held: Dictionary[GridInventory.PlacedItem, int]) -> Array[GridInventory.PlacedItem]:
 	var big: Array[GridInventory.PlacedItem] = []
 	var small: Array[GridInventory.PlacedItem] = []
-	for placed: GridInventory.PlacedItem in held:
+	for placed in held:
 		if placed.item_data.hand_slots_required > 1:
 			big.append(placed)
 		else:
 			small.append(placed)
 	big.append_array(small)
 	return big
-
-
-## Every item with `bonus_hand_slots` is a Plant Arm, whatever its rarity.
-static func _count_plant_arms(inventory: GridInventory) -> int:
-	var count: int = 0
-	for placed in inventory.get_all_placed_items():
-		count += placed.item_data.bonus_hand_slots
-	return count
 
 
 ## An arm of vines behind the shoulder, raised over it, with a "Grip" in its fist.

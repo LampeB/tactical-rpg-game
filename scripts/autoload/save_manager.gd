@@ -608,7 +608,7 @@ func _build_party(data: Dictionary) -> Party:
 
 			var pos := Vector2i(int(entry.x), int(entry.y))
 			var rot := int(entry.rotation)
-			var placed := grid.place_item(item, pos, rot)
+			var placed := grid.place_saved_item(item, pos, rot)
 			if not placed:
 				DebugLogger.log_warn("Failed to place %s at (%d,%d) rot %d for %s — moved to stash" % [
 					str(entry.item_id), pos.x, pos.y, rot, char_id

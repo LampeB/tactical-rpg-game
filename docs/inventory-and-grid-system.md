@@ -88,6 +88,9 @@ class PlacedItem:
    - Rings: max 10
    - Necklace: max 1
 
+A saved backpack is loaded with `place_saved_item()`, which only checks the cells: the
+rules above depend on the order of the items.
+
 `skip_equipment_checks: bool` — true lifts the slot restrictions.
 
 ## Item shapes & rotation

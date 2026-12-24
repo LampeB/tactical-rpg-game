@@ -114,8 +114,8 @@ func _add_body(inventory: GridInventory) -> void:
 ## (only one with the help of a Plant Arm).
 func _add_hands(inventory: GridInventory) -> void:
 	var held_in: Array[GridInventory.PlacedItem] = []
-	var held: Dictionary = inventory.get_held_items()
-	for placed: GridInventory.PlacedItem in held:
+	var held: Dictionary[GridInventory.PlacedItem, int] = inventory.get_held_items()
+	for placed in held:
 		for _hand in range(held[placed]):
 			held_in.append(placed)
 	var hands: int = inventory.get_available_hand_slots()

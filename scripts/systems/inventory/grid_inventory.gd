@@ -97,6 +97,19 @@ func get_blocking_items(item_data: ItemData, grid_pos: Vector2i, rotation: int) 
 func place_item(item_data: ItemData, grid_pos: Vector2i, rotation: int) -> PlacedItem:
 	if not can_place(item_data, grid_pos, rotation):
 		return null
+	return _add_item(item_data, grid_pos, rotation)
+
+
+## Places an item of a saved backpack: it only has to fit in the free cells. The
+## equipment rules depend on the order (a Plant Arm saved after the weapons it helps to
+## hold), and may no longer hold (see restore_item).
+func place_saved_item(item_data: ItemData, grid_pos: Vector2i, rotation: int) -> PlacedItem:
+	if not _are_cells_valid(_get_world_cells(item_data.shape, grid_pos, rotation)):
+		return null
+	return _add_item(item_data, grid_pos, rotation)
+
+
+func _add_item(item_data: ItemData, grid_pos: Vector2i, rotation: int) -> PlacedItem:
 	var placed: PlacedItem = PlacedItem.new()
 	placed.item_data = item_data
 	placed.grid_position = grid_pos
@@ -138,23 +151,24 @@ func clear() -> void:
 ## Returns the total number of hand slots available: the hero's two hands, and one
 ## more per Plant Arm for a hero who commands plants.
 func get_available_hand_slots() -> int:
-	return 2 + (_count_plant_arms() if commands_plants else 0)
+	return 2 + (count_plant_arms() if commands_plants else 0)
 
 
 ## Returns the number of hand slots currently used by equipped weapons.
 func get_used_hand_slots() -> int:
 	var used: int = 0
-	for hands: int in get_held_items().values():
-		used += hands
+	var held: Dictionary[PlacedItem, int] = get_held_items()
+	for placed in held:
+		used += held[placed]
 	return used
 
 
 ## The weapons and the hands each one takes: PlacedItem -> int, in backpack order.
 ## For a hero who does not command plants, each Plant Arm lets one two-handed
 ## weapon be held in one hand.
-func get_held_items() -> Dictionary:
-	var held: Dictionary = {}
-	var helped: int = 0 if commands_plants else _count_plant_arms()
+func get_held_items() -> Dictionary[PlacedItem, int]:
+	var held: Dictionary[PlacedItem, int] = {}
+	var helped: int = 0 if commands_plants else count_plant_arms()
 	for placed in placed_items:
 		if placed.item_data.item_type != Enums.ItemType.ACTIVE_TOOL:
 			continue
@@ -171,13 +185,14 @@ func _get_hands_to_hold(item_data: ItemData) -> int:
 	if item_data.hand_slots_required < 2 or commands_plants:
 		return item_data.hand_slots_required
 	var heavy: int = 0
-	for placed: PlacedItem in get_held_items():
+	for placed in get_held_items():
 		if placed.item_data.hand_slots_required > 1:
 			heavy += 1
-	return 1 if heavy < _count_plant_arms() else item_data.hand_slots_required
+	return 1 if heavy < count_plant_arms() else item_data.hand_slots_required
 
 
-func _count_plant_arms() -> int:
+## Every item with `bonus_hand_slots` is a Plant Arm, whatever its rarity.
+func count_plant_arms() -> int:
 	var arms: int = 0
 	for placed in placed_items:
 		arms += placed.item_data.bonus_hand_slots

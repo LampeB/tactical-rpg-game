@@ -212,7 +212,7 @@ The pictures drawn by `tools/draw_item_icons.py` have 24 px per cell.
 | Ripple Gem        | 1x1                | Common, Rare–Unique (5)|
 | Vampiric Gem      | 1x1                | Uncommon–Unique (5)    |
 | MeGummy           | 1x1                | All 6                  |
-| Plant Arm (C)  | custom (skeleton)  | Common                 |
+| Plant Arm (C)  | custom (plant arm)  | Common                 |
 | Plant Arm      | 1x3                | Uncommon–Unique (5)    |
 
 ---
@@ -261,7 +261,7 @@ The pictures drawn by `tools/draw_item_icons.py` have 24 px per cell.
 | shape_great_axe       | 3x4     | 6     | 4         | extended T             |
 | shape_bold_u          | 3x3     | 8     | 4         | thick U                |
 | shape_double_scythe   | 3x4     | 6     | 4         | curved double          |
-| shape_custom_176317   | 2x5     | 6     | 4         | skeleton arm pattern   |
+| shape_custom_176317   | 2x5     | 6     | 4         | plant arm pattern   |
 
 ---
 

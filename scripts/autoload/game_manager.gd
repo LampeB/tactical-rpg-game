@@ -370,7 +370,7 @@ func _on_item_database_reloaded() -> void:
 				DebugLogger.log_warn("Item %s has no shape — moved to stash" % item_to_place.id, "GameManager")
 				displaced_items.append(item_to_place)
 				continue
-			var placed: GridInventory.PlacedItem = grid.place_item(item_to_place, entry.pos, entry.rot)
+			var placed: GridInventory.PlacedItem = grid.place_saved_item(item_to_place, entry.pos, entry.rot)
 			if not placed:
 				DebugLogger.log_warn("Item %s no longer fits at (%d,%d) on %s — moved to stash" % [
 					item_to_place.id, entry.pos.x, entry.pos.y, char_id
