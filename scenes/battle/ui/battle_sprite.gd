@@ -28,6 +28,12 @@ const STANCE_CLIPS: Dictionary = {
 	Stance.BOW: "stance_bow",
 	Stance.GUARD: "stance_guard",
 }
+## Clips of the blows, one after the other when a skill strikes several times.
+const SLASH_CLIPS: Array[String] = ["attack_slash", "attack_slash_back"]
+const HEAVY_CLIP := "attack_heavy"
+const ACTION_BLEND := 0.08  ## Blend time into an action (seconds)
+const STAND_UP_BLEND := 0.3
+const FALL_TIME := 1.6  ## From the last blow to the body lying on the ground, in the death clip
 const STANCE_BLEND := 0.25  ## Blend time into a stance (seconds)
 
 var _entity: CombatEntity
@@ -38,6 +44,10 @@ var _stance: Stance = Stance.NEUTRAL
 var _pose_player: PoseAnimPlayer = null
 var _rushing: bool = false
 var _strikes_left: int = 0
+var _posed: bool = false  ## A clip holds the body: playing, or lying at the end of one
+var _action_waited: bool = false  ## animation_finished is due when the clip playing says so
+var _done_event: String = ""  ## Event of the clip that ends the action, "" for its last pose
+var _was_down: bool = false  ## Already down when the battle started
 var _own_copies: Array = []  ## Every material of the model, the glowing parts included
 
 const RUSH_SPEED: float = 6.5        ## m/s running to and from the target
@@ -68,6 +78,7 @@ var _right_foot: Node3D = null
 
 func setup(entity: CombatEntity) -> void:
 	_entity = entity
+	_was_down = entity.is_dead
 
 	# Build CSG model
 	if entity.is_player and entity.character_data:
@@ -378,7 +389,8 @@ func play_attack_animation() -> void:
 		return
 
 	var anim_type: AttackAnimType = _determine_attack_anim()
-	if _play_pose_clip(_pose_clip_for(anim_type)):
+	var clip: String = _pose_clip_for(anim_type)
+	if _play_action_clip(clip, "release" if clip == "cast" else ""):
 		return
 	var lunge_dir: float = 1.0 if _entity.is_player else -1.0
 	match anim_type:
@@ -395,27 +407,64 @@ func play_attack_animation() -> void:
 
 
 func _pose_clip_for(anim_type: AttackAnimType) -> String:
-	## Keyframed clip (data/animations/) for an attack type, or "" to keep the tweens.
+	## Clip (data/animations/) for an attack played from one's place, or "" to keep the tweens.
 	match anim_type:
-		AttackAnimType.SLASH, AttackAnimType.BASH, AttackAnimType.LUNGE:
-			return PoseAnimPlayer.rig_clip(_model, "attack_slash")
+		AttackAnimType.SLASH, AttackAnimType.LUNGE:
+			return SLASH_CLIPS[0]
+		AttackAnimType.BASH:
+			return HEAVY_CLIP
+		AttackAnimType.CAST:
+			return "cast"
 	return ""
 
 
-func _play_pose_clip(clip_name: String) -> bool:
-	## Plays a keyframed pose clip on models flagged with the "pose_rig" meta (rigid-part
-	## models whose parts use the battle names). Returns false if it cannot.
-	if clip_name.is_empty() or _model == null or not _model.has_meta("pose_rig"):
+func _strike_clip(strike: int) -> String:
+	## Clip of a blow at the target, the first one is 0. A bow or a staff strikes like a sword.
+	if _determine_attack_anim() == AttackAnimType.BASH:
+		return HEAVY_CLIP
+	return SLASH_CLIPS[strike % SLASH_CLIPS.size()]
+
+
+func _play_action_clip(clip_name: String, done_event: String = "") -> bool:
+	## Plays a clip, then emits animation_finished: at its event `done_event` when given (the
+	## clip goes on), else at its end. False when the model has no such clip.
+	if not _play_clip(clip_name):
 		return false
-	if not PoseAnimPlayer.has_clip(clip_name):
+	_action_waited = true
+	_done_event = done_event
+	return true
+
+
+func _play_clip(clip_name: String, blend: float = ACTION_BLEND, from: float = 0.0) -> bool:
+	## Plays a clip from the current pose, telling no one. False when the model has none.
+	var clip: String = _rig_clip(clip_name)
+	if clip.is_empty():
 		return false
-	_pause_animator()
-	_bind_pose_player()
-	_pose_player.finished.connect(func() -> void:
-		_resume_animator()
+	_take_pose()
+	_end_action()
+	return _pose_player.play(clip, blend, from)
+
+
+func _end_action() -> void:
+	## Whoever waits for the action playing is told, even when another clip replaces it.
+	if _action_waited:
+		_action_waited = false
 		animation_finished.emit()
-	, CONNECT_ONE_SHOT)
-	return _pose_player.play(clip_name, 0.08)
+
+
+func _on_clip_event(event_name: String) -> void:
+	if event_name == "hit" and _rushing:
+		attack_hit.emit()
+	elif _action_waited and event_name == _done_event:
+		_end_action()
+
+
+func _on_clip_finished() -> void:
+	if _rushing:
+		return  # rush_attack carries on
+	if not _ko_posed and not _entity.is_dead:  # else the body stays on the ground
+		_resume_animator()
+	_end_action()
 
 
 func can_rush_attack() -> bool:
@@ -438,8 +487,8 @@ func rush_attack(target: Node3D, strikes: int = 1) -> void:
 	_clear_stance()
 	_rushing = true
 	_strikes_left = strikes
-	_pause_animator()
-	_bind_pose_player()
+	_take_pose()
+	_end_action()
 	var home: Vector3 = global_position
 	var home_yaw: float = _model.rotation.y
 	var to_target: Vector3 = target.global_position - home
@@ -452,9 +501,11 @@ func rush_attack(target: Node3D, strikes: int = 1) -> void:
 
 	await _run_to(strike_pos, yaw_to, Tween.EASE_IN)
 	rush_arrived.emit()
+	var strike: int = 0
 	while _strikes_left > 0:
 		_strikes_left -= 1
-		await _strike()
+		await _strike(strike)
+		strike += 1
 	if _entity.is_dead and not _entity.is_player:
 		_rushing = false  # struck down by a counter: it stays there
 		animation_finished.emit()
@@ -472,7 +523,7 @@ func rush_attack(target: Node3D, strikes: int = 1) -> void:
 
 func _run_to(destination: Vector3, yaw: float, ease_type: Tween.EaseType) -> void:
 	## Turns and runs: the run clip of the rig, else the walk cycle of ModelAnimator.
-	var clip: String = _rush_clip("run")
+	var clip: String = _rig_clip("run")
 	if clip.is_empty():
 		_resume_animator()
 		set_walking(true)
@@ -494,19 +545,14 @@ func _stop_running() -> void:
 		_resume_animator()
 
 
-func _strike() -> void:
+func _strike(strike: int) -> void:
 	## One blow; attack_hit is emitted when it lands.
-	var clip: String = _rush_clip("attack_slash")
+	var clip: String = _rig_clip(_strike_clip(strike))
 	if clip.is_empty():
 		await _strike_with_body()
 		return
-	var on_event := func(event_name: String) -> void:
-		if event_name == "hit":
-			attack_hit.emit()
-	_pose_player.event_fired.connect(on_event)
-	_pose_player.play(clip, 0.08)
+	_pose_player.play(clip, ACTION_BLEND)
 	await _pose_player.finished
-	_pose_player.event_fired.disconnect(on_event)
 
 
 func _strike_with_body() -> void:
@@ -523,9 +569,9 @@ func _strike_with_body() -> void:
 	await tween.finished
 
 
-func _rush_clip(clip_name: String) -> String:
+func _rig_clip(clip_name: String) -> String:
 	## The clip this rig plays for a humanoid clip name, or "" when it has none.
-	if not _model.has_meta("pose_rig"):
+	if _model == null or clip_name.is_empty() or not _model.has_meta("pose_rig"):
 		return ""
 	var clip: String = PoseAnimPlayer.rig_clip(_model, clip_name)
 	return clip if not clip.is_empty() and PoseAnimPlayer.has_clip(clip) else ""
@@ -540,9 +586,12 @@ func play_hurt_animation() -> void:
 	## Flash red emission, shake, and play hit animation if available.
 	_set_emission(Color(1.0, 0.3, 0.3), 0.5)
 
-	# Play skeletal hit animation if model supports it
+	# Play the hit animation if the model has one; a fighter running or falling carries on
 	if _model.has_method("play"):
 		_model.play("hit", 0.1)
+	elif not _rushing and not _entity.is_dead:
+		_stance = Stance.NEUTRAL
+		_play_clip("hurt")
 
 	var tween := create_tween()
 	var base_x: float = position.x
@@ -566,15 +615,23 @@ func is_ko_posed() -> bool:
 	return _ko_posed
 
 
-## Lays the model flat on the ground, fully visible and targetable — used for
-## KO'd party members so single-target heals can revive them. Unlike
-## play_death_animation there is no sink/fade: the body stays on the field.
+## Lays a KO'd party member on the ground, fully visible and targetable, so that
+## single-target heals can revive them. Unlike play_death_animation there is no sink/fade:
+## the body stays on the field.
 func show_ko_pose() -> void:
 	if _ko_posed or not _model:
 		return
 	_ko_posed = true
-	_model.rotation_degrees.z += 90.0
-	_model.position.y += 0.3
+	while _rushing:
+		await animation_finished  # struck down by a counter: falls once back in place
+	if not _ko_posed:
+		return
+	_clear_stance()
+	var fallen: bool = _play_clip("death", 0.0, PoseAnimPlayer.clip_length("death")) if _was_down \
+			else _play_clip("death")
+	if not fallen:
+		_model.rotation_degrees.z += 90.0
+		_model.position.y += 0.3
 
 
 ## Reverses show_ko_pose when the character is revived mid-battle.
@@ -582,6 +639,9 @@ func stand_up() -> void:
 	if not _ko_posed or not _model:
 		return
 	_ko_posed = false
+	_was_down = false
+	if _rushing or _play_clip("stand_up", STAND_UP_BLEND):
+		return
 	_model.rotation_degrees.z -= 90.0
 	_model.position.y -= 0.3
 	if _model.has_method("play"):
@@ -590,20 +650,27 @@ func stand_up() -> void:
 
 func play_death_animation() -> void:
 	## Play death animation, then sink and fade out.
+	while _rushing:
+		await animation_finished  # struck down by a counter: the blow ends first
+	var fall_time: float = 0.8
 	if _model.has_method("play"):
 		_model.play("death", 0.1)
+	else:
+		_clear_stance()
+		if _play_clip("death"):
+			fall_time = FALL_TIME
 
 	var tween := create_tween()
-	# Wait for the death animation to play before fading
-	tween.tween_interval(0.8)
+	# The body falls first, then sinks and fades. A delay and not an interval, which would
+	# run at the same time as the first parallel tweens.
 	tween.set_parallel(true)
-	tween.tween_property(self, "position:y", position.y - 0.5, 0.5)
+	tween.tween_property(self, "position:y", position.y - 0.5, 0.5).set_delay(fall_time)
 	for i in range(_own_copies.size()):
 		var mat: BaseMaterial3D = _own_copies[i] as BaseMaterial3D
 		if mat == null:
 			continue
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		tween.tween_property(mat, "albedo_color:a", 0.0, 0.5)
+		tween.tween_property(mat, "transparency", BaseMaterial3D.TRANSPARENCY_ALPHA, 0.0).set_delay(fall_time)
+		tween.tween_property(mat, "albedo_color:a", 0.0, 0.5).set_delay(fall_time)
 	tween.chain().tween_callback(func() -> void: animation_finished.emit())
 
 
@@ -620,6 +687,8 @@ func play_cast_animation() -> void:
 			_model.play("idle", 0.3)
 			animation_finished.emit()
 		)
+		return
+	if _play_action_clip("cast", "release"):
 		return
 	if _has_limbs:
 		_play_cast_anim()
@@ -672,8 +741,18 @@ func _determine_attack_anim() -> AttackAnimType:
 	return AttackAnimType.LUNGE
 
 
+func _take_pose() -> void:
+	## The clips take the body over from the idle animation.
+	if _posed:
+		return
+	_pause_animator()
+	_bind_pose_player()
+	_posed = true
+
+
 func _pause_animator() -> void:
 	## Back to rest, but the elbows stay bent on the weapons: the next move starts from there.
+	_stop_clip()
 	if _animator:
 		var elbows: Vector2 = _get_elbows()
 		_animator.reset_pose()
@@ -682,6 +761,7 @@ func _pause_animator() -> void:
 
 
 func _resume_animator() -> void:
+	_posed = false
 	if _animator:
 		_animator.resume_hold()
 		_animator.set_process(true)
@@ -693,9 +773,14 @@ func _bind_pose_player() -> void:
 		_pose_player = PoseAnimPlayer.new()
 		_pose_player.name = "PoseAnimPlayer"
 		add_child(_pose_player)
+		_pose_player.finished.connect(_on_clip_finished)
+		_pose_player.event_fired.connect(_on_clip_event)
 	var elbows: Vector2 = _get_elbows()
 	_set_elbows(Vector2.ZERO)
 	_pose_player.bind(_model)
+	for part: Array in [["LeftForearm", HeroGear.HOLD_LEFT], ["RightForearm", HeroGear.HOLD_RIGHT]]:
+		if _model.has_meta(part[1]):
+			_pose_player.rest_forearm(part[0], _model.get_meta(part[1]))
 	_set_elbows(elbows)
 
 
@@ -985,6 +1070,9 @@ func play_defend_animation() -> void:
 			animation_finished.emit()
 		)
 		return
+	if _play_action_clip("defend"):
+		_set_emission(Color(0.4, 0.6, 1.0), 0.5)
+		return
 
 	_pause_animator()
 	var tween := create_tween()
@@ -1031,9 +1119,8 @@ func set_stance(stance: Stance) -> void:
 		return
 	if not PoseAnimPlayer.has_clip(clip):
 		return
-	if _pose_player == null or not _pose_player.is_playing():
-		_pause_animator()
-		_bind_pose_player()
+	_take_pose()
+	_end_action()
 	_pose_player.play(clip, STANCE_BLEND)
 
 
@@ -1042,21 +1129,24 @@ func get_stance() -> Stance:
 
 
 func _stop_stance_clip() -> void:
-	if _pose_player and _pose_player.is_playing():
-		var elbows: Vector2 = _get_elbows()
-		_pose_player.stop(true)
-		_set_elbows(elbows)
+	if _posed:
+		_stop_clip()
 		_resume_animator()
 
 
-func _clear_stance() -> void:
-	## Action animations take over from the ready pose (back to rest first, so the
-	## next clip binds on the rest pose).
-	if _stance == Stance.NEUTRAL:
+func _stop_clip() -> void:
+	## Back to rest from a clip; the elbows stay as they are.
+	if not _posed:
 		return
+	_posed = false
+	var elbows: Vector2 = _get_elbows()
+	_pose_player.stop(true)
+	_set_elbows(elbows)
+
+
+func _clear_stance() -> void:
+	## Action animations take over from the ready pose: a clip blends from it.
 	_stance = Stance.NEUTRAL
-	if not _model.has_method("play"):
-		_stop_stance_clip()
 
 
 func show_defend_indicator(active: bool) -> void:

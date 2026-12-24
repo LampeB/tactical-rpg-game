@@ -110,9 +110,12 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
+- Fight animations: blows, run, spells, Defend, blow taken, fall and getting up come from
+  a free library ([decision](docs/decisions/2026-12-24-library-animations.md)); the bow
+  and the creatures keep hand-made ones.
 - Sounds: the files are kept, each with its own volume and without a late start; the
   levels are measured, to adjust by ear ([decision](docs/decisions/2026-12-24-sound-levels.md)).
-- GUT: the runner reports 923 tests, all passing (2026-12-24).
+- GUT: the runner reports 931 tests, all passing (2026-12-24).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

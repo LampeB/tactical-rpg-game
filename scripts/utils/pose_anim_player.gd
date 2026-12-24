@@ -27,7 +27,9 @@ extends Node
 ## "root" moves the whole model (metres, model space: x side, y up, z forward).
 ## "ease" shapes the segment that ends at that key: linear, in, out, inout (default).
 ## "loop": true makes the clip cycle (its last key should equal its first); a looping
-## clip never emits `finished`. play() blends from the current pose over `blend` seconds.
+## clip never emits `finished`. "hold": true keeps the last pose at the end (a body on the
+## ground) instead of going back to rest. "hip_height": height of the hips the clip was
+## made for, `root` is scaled to the hips of the model. play() blends from the current pose over `blend` seconds.
 
 signal event_fired(event_name: String)
 signal finished
@@ -56,6 +58,8 @@ const PARTS: Array[String] = [
 const QUADRUPED_CLIPS: Dictionary = {
 	"run": "quadruped_run",
 	"attack_slash": "quadruped_bite",
+	"attack_slash_back": "quadruped_bite",
+	"attack_heavy": "quadruped_bite",
 	"stance_melee": "quadruped_stance",
 	"stance_guard": "quadruped_stance",
 }
@@ -76,9 +80,12 @@ var _nodes: Dictionary = {}       ## part name -> Node3D
 var _rest: Dictionary = {}        ## part name -> Basis
 var _corr: Dictionary = {}        ## part name -> Quaternion (straight-down -> rest limb axis)
 var _rest_q: Dictionary = {}      ## part name -> Quaternion used when a key omits the part
+var _held: Dictionary[String, Basis] = {}  ## parts that rest elsewhere (see rest_forearm)
 var _rest_pos: Vector3 = Vector3.ZERO
 var _fired: Dictionary = {}
 var _loop: bool = false
+var _hold: bool = false
+var _root_scale: float = 1.0
 var _blend: float = 0.0
 var _blend_from: Dictionary = {}  ## part name -> Quaternion (local) at play() time
 var _blend_root: Vector3 = Vector3.ZERO
@@ -170,6 +177,10 @@ static func has_clip(clip_name: String) -> bool:
 	return not load_clip(clip_name).is_empty()
 
 
+static func clip_length(clip_name: String) -> float:
+	return float(load_clip(clip_name).get("length", 0.0))
+
+
 static func clear_cache() -> void:
 	_cache.clear()
 
@@ -179,6 +190,7 @@ func bind(model: Node3D) -> void:
 	_model = model
 	_nodes.clear()
 	_rest.clear()
+	_held.clear()
 	for part_name in PARTS:
 		var node: Node = model.find_child(part_name, true, false)
 		if node is Node3D:
@@ -213,8 +225,20 @@ func _compute_corrections() -> void:
 		_rest_q[seg2] = cp.inverse() * (_corr[seg2] as Quaternion)
 
 
-func play(clip_name: String, blend: float = 0.0) -> bool:
-	## Starts a clip, blending from the current pose over `blend` seconds.
+func rest_forearm(part_name: String, bend: float) -> void:
+	## A forearm that carries something rests bent, by `bend` radians: clips go back to that.
+	## Call after bind.
+	if not _nodes.has(part_name):
+		return
+	var parent: String = part_name.replace("Forearm", "Arm")
+	var rest: Basis = _rest[part_name]
+	_held[part_name] = Basis(Vector3.RIGHT, bend)
+	_rest_q[part_name] = (_corr[parent] as Quaternion).inverse() \
+			* (rest.inverse() * _held[part_name]).get_rotation_quaternion() * (_corr[part_name] as Quaternion)
+
+
+func play(clip_name: String, blend: float = 0.0, from: float = 0.0) -> bool:
+	## Starts a clip at `from` seconds, blending from the current pose over `blend` seconds.
 	## Returns false if the clip does not exist.
 	var clip: Dictionary = load_clip(clip_name)
 	if clip.is_empty() or _model == null:
@@ -226,11 +250,11 @@ func play(clip_name: String, blend: float = 0.0) -> bool:
 			_blend_from[part_name] = (_nodes[part_name] as Node3D).transform.basis.get_rotation_quaternion()
 		_blend_root = _model.position
 	_set_clip(clip)
-	_time = 0.0
+	_time = from
 	_fired.clear()
 	_playing = true
 	set_process(true)
-	apply_at(0.0)
+	apply_at(from)
 	return true
 
 
@@ -256,7 +280,7 @@ func get_length() -> float:
 
 func reset_pose() -> void:
 	for part_name in _nodes:
-		(_nodes[part_name] as Node3D).transform.basis = _rest[part_name]
+		(_nodes[part_name] as Node3D).transform.basis = _held.get(part_name, _rest[part_name])
 	if _model:
 		_model.position = _rest_pos
 
@@ -266,6 +290,18 @@ func _set_clip(clip: Dictionary) -> void:
 	_keys = clip.get("keys", [])
 	_length = float(clip.get("length", 0.0))
 	_loop = bool(clip.get("loop", false))
+	_hold = bool(clip.get("hold", false))
+	_root_scale = _hip_height() / float(clip["hip_height"]) if clip.has("hip_height") else 1.0
+
+
+func _hip_height() -> float:
+	## Height of the hips at rest, in model space; the parts above them have no turn at rest.
+	var height := 0.0
+	var node: Node3D = _nodes.get("Hip")
+	while node != null and node != _model:
+		height += node.position.y
+		node = node.get_parent() as Node3D
+	return height
 
 
 func _process(delta: float) -> void:
@@ -284,7 +320,8 @@ func _process(delta: float) -> void:
 		apply_at(_length)
 		_playing = false
 		set_process(false)
-		reset_pose()
+		if not _hold:
+			reset_pose()
 		finished.emit()
 		return
 	apply_at(_time)
@@ -319,7 +356,7 @@ func apply_at(t: float) -> void:
 		(_nodes[part_name] as Node3D).transform.basis = target
 	var ra: Vector3 = _vec(a.get("root", null))
 	var rb: Vector3 = _vec(b.get("root", null))
-	var root: Vector3 = ra.lerp(rb, f)
+	var root: Vector3 = ra.lerp(rb, f) * _root_scale
 	if front_is_minus_z:
 		root = Vector3(-root.x, root.y, -root.z)
 	var root_pos: Vector3 = _rest_pos + _model.transform.basis * root

@@ -384,8 +384,9 @@ and conventions: [animation_format.md](animation_format.md).
   `events` (e.g. `hit`), `loop`, blend between clips. Arm and leg angles are
   measured from the limb hanging straight down, whatever the rest pose
   (VoxelGen A-pose is corrected automatically).
-- Clips: `attack_slash` (overhead diagonal cut, hit at 0.56 s), `run` (loop),
-  `calibrate` (checks a new model).
+- Clips: the blows, `run`, `cast`, `defend`, `hurt`, `death`, `stand_up` and the stances,
+  most of them from a free library
+  ([list](animation_format.md#clips-of-the-library)); `calibrate` checks a new model.
 - `tools/anim_preview/` — renders a clip on any .glb as a pose sheet (side +
   three-quarter view) or a video (Movie Maker).
 - Weapons attach on `RightHandAttach`, placed on the VoxelGen hand's `grip`
@@ -401,7 +402,7 @@ their place and fire a dark projectile, like the skills with a projectile. Multi
 skills give all their blows in one rush.
 
 1. `BattleSprite.rush_attack(target, strikes)` — turns and runs to the target
-   (6.5 m/s, stops 1.55 m away), plays `attack_slash`, emits `attack_hit` on
+   (6.5 m/s, stops 1.55 m away), plays the clip of its weapon, emits `attack_hit` on
    the clip's `hit` event, then turns, runs back and emits `animation_finished`.
    Creatures without clips (bat, spider, slime) use their walk cycle and throw their
    body forward.
@@ -412,7 +413,7 @@ skills give all their blows in one rush.
    other combatant blocks it, hitstop (0.09 s at time scale 0.05) and shake
    on the hit, then follows the attacker back.
 
-Other actions keep the tween animations.
+Spells and Defend play their clip too; only shooting, and the models without clips, keep the tweens.
 
 ### Models, floor and effects
 
@@ -490,8 +491,8 @@ back to the menu stance when the pointer leaves.
 - Pose-rig models play the looping clips `stance_melee`, `stance_spell`,
   `stance_bow`, `stance_guard` (`data/animations/`) through `PoseAnimPlayer`,
   blended in over 0.25 s.
-- Every attack, cast, defend or rush clears the stance first, so the action
-  starts from rest.
+- Every attack, cast, defend or rush clears the stance; its clip starts from the pose
+  the body is in.
 
 ### Video capture of a battle
 
