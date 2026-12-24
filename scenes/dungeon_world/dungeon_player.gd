@@ -28,6 +28,8 @@ const PITCH_DEFAULT: float = -0.35
 const FOLLOWER_SIDE_OFFSET: float = 0.9
 ## Seconds each follower lags behind the character ahead of it.
 const FOLLOW_DELAY_STEP:  float = 0.3
+## Distance between two party members lined up by teleport_party, when no wall is near.
+const TELEPORT_SPACING:   float = 1.4
 ## How many seconds of position history to retain (must cover all follower delays).
 const HISTORY_MAX_TIME:   float = 1.2
 
@@ -43,7 +45,7 @@ var _follower_animators:  Array        = []
 ## from turning.
 var _follower_trail:      Array[Vector3] = []
 var _accum_time:          float        = 0.0
-## Reused by _side_step for every follower and tick.
+## Reused by _step_short_of_wall for every follower and tick.
 var _side_ray:            PhysicsRayQueryParameters3D = null
 var _history_times:       Array[float]   = []
 var _history_positions:   Array[Vector3] = []
@@ -110,9 +112,9 @@ func _physics_process(delta: float) -> void:
 	_update_followers()
 
 
-## Sideways step from the trail, shortened in front of a wall so a follower
+## A step from a point of the trail, shortened in front of a wall so a follower
 ## (and the BattleSprite spawned where it stands) never ends up inside one.
-func _side_step(trail_pos: Vector3, step: Vector3) -> Vector3:
+func _step_short_of_wall(trail_pos: Vector3, step: Vector3) -> Vector3:
 	var world: World3D = get_world_3d() if is_inside_tree() else null
 	if world == null:
 		return step
@@ -175,7 +177,7 @@ func get_party_world_positions() -> Array[Vector3]:
 
 ## Teleports the whole party: the leader lands at pos and the followers slot
 ## in staggered BEHIND him along -facing_dir. The position-history buffer is
-## reseeded with a short backwards trail so trailing resumes seamlessly.
+## reseeded with a short backwards trail, kept in front of any wall, so trailing resumes seamlessly.
 ## Used after combat: the leader stays where the fight ended instead of
 ## snapping back to the room entrance.
 func teleport_party(pos: Vector3, facing_dir: Vector3) -> void:
@@ -188,9 +190,10 @@ func teleport_party(pos: Vector3, facing_dir: Vector3) -> void:
 	_history_times.clear()
 	_history_positions.clear()
 	var steps: int = _follower_nodes.size() + 1
+	var trail: Vector3 = _step_short_of_wall(global_position, -flat_dir * TELEPORT_SPACING * steps)
 	for i in range(steps, -1, -1):
 		_history_times.append(_accum_time - i * FOLLOW_DELAY_STEP)
-		_history_positions.append(global_position - flat_dir * 1.4 * float(i))
+		_history_positions.append(global_position + trail * float(i) / float(steps))
 	_update_followers()
 
 
@@ -308,7 +311,7 @@ func _update_followers() -> void:
 		var delay: float   = (i + 1) * FOLLOW_DELAY_STEP
 		var trail_pos: Vector3 = _world_pos_at_delay(delay)
 		var side: float = FOLLOWER_SIDE_OFFSET if i % 2 == 0 else -FOLLOWER_SIDE_OFFSET
-		var past_pos: Vector3 = trail_pos + _side_step(trail_pos, global_transform.basis.x * side)
+		var past_pos: Vector3 = trail_pos + _step_short_of_wall(trail_pos, global_transform.basis.x * side)
 		follower.global_position = past_pos
 		# Walking follows the trail, not the side step: turning in place
 		# swings the followers around without a walk cycle.

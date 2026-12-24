@@ -159,7 +159,8 @@ dungeon, in the same room
   the saved id (or the entry room if there is none), and progress may not
   match. Secret rooms already open show their "new path" toast again. A run
   saved in the exit room does not reopen the exit panel: step out and back
-  in. The hub shows for one fade before the dungeon reopens.
+  in. A run saved before 2026-12-24, when rooms were 24 m wide, reopens in the middle
+  of its room. The hub shows for one fade before the dungeon reopens.
 
 ## Auto-save triggers
 

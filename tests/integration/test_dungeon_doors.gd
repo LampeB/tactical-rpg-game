@@ -4,6 +4,7 @@ extends GutTest
 
 const DungeonWorldScene = preload("res://scenes/dungeon_world/dungeon_world.tscn")
 const DungeonDoor = preload("res://scenes/dungeon_world/dungeon_door.gd")
+const RoomInstance = preload("res://scenes/dungeon_world/room_instance.gd")
 const _MissionLauncher = preload("res://scripts/utils/mission_launcher.gd")
 
 var _dw: Node3D = null
@@ -125,7 +126,45 @@ func test_a_run_saved_before_doors_opens_those_already_crossed() -> void:
 	run.erase("open_doors")
 	var again: Node3D = await _open_dungeon()
 	again.apply_run_state(run)
-	assert_true(again._doors[DungeonDoor.key_of(door.room_ids[0], door.room_ids[1])].is_open())
+	var crossed: String = DungeonDoor.key_of(door.room_ids[0], door.room_ids[1])
+	for key in again._doors:
+		assert_eq(again._doors[key].is_open(), key == crossed)
+
+
+func test_a_run_saved_in_the_wider_rooms_resumes_in_the_middle_of_its_room() -> void:
+	var centre: Vector3 = _dw._room_world_pos(_dw._current_room_id)
+	_dw._player.position = centre + Vector3(-7.8, 0.1, 0.0)  # inside today's wall
+	var run: Dictionary = _dw.snapshot_run()
+	run.erase("open_doors")
+	var again: Node3D = await _open_dungeon()
+	again.apply_run_state(run)
+	assert_almost_eq(again._player.position.x, centre.x, 0.01)
+	assert_almost_eq(again._player.position.z, centre.z, 0.01)
+
+
+func test_the_party_lines_up_in_front_of_a_wall() -> void:
+	var centre: Vector3 = _dw._room_world_pos(_dw._current_room_id)
+	var spot: Vector3 = centre + Vector3(-5.5, 0.1, 3.4)
+	_dw._player.global_position = spot
+	await get_tree().physics_frame
+	_dw._player.teleport_party(spot, Vector3(1, 0, 0))
+	var wall: float = centre.x - RoomInstance.ROOM_SIZE / 2.0 + RoomInstance.WALL_COLLISION_DEPTH
+	for place in _dw._player.get_party_world_positions():
+		assert_gt(place.x, wall)
+	assert_gt(_dw._player._history_positions[0].x, wall, "nor does the trail they follow")
+
+
+func test_a_fight_hides_the_door_with_its_wall() -> void:
+	var entry: Dictionary = _dw._room_doors[_dw._current_room_id][0]
+	var door: Node3D = entry["door"]
+	_dw._begin_combat_view(_dw._current_room_id)
+	_dw._camera.global_position = door.global_position + Vector3(0.0, 4.0, 0.0)
+	_dw._update_combat_cutaway()
+	assert_false(door.visible)
+	_dw._camera.global_position = _dw._room_world_pos(_dw._current_room_id) + Vector3(0.0, 4.0, 0.0)
+	_dw._update_combat_cutaway()
+	assert_true(door.visible)
+	_dw._end_combat_view()
 
 
 func test_a_fight_draws_only_its_room() -> void:

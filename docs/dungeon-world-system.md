@@ -200,12 +200,10 @@ var dir := fwd.normalized() * (-raw.y) + rgt.normalized() * raw.x
   one by PI to show its back to the camera, and hides its name label.
 - Followers trail the leader's path and step `FOLLOWER_SIDE_OFFSET = 0.9` m
   to its right (slot 1) or left (slot 2), so the camera sees all three. A
-  ray shortens the step in front of a wall (`_side_step`), so followers and
+  ray shortens the step in front of a wall (`_step_short_of_wall`), so followers and
   the BattleSprites spawned where they stand stay out of walls. Turning in
-  place swings them around without a walk cycle. Known limit: after a jump
-  (`teleport_party`) the trail points behind the leader are not checked, so
-  for under a second the followers can stand beyond a wall at the party's
-  back.
+  place swings them around without a walk cycle. After a jump
+  (`teleport_party`) they line up behind the leader, closer together when a wall is near.
   `_place_party()` lines them up behind the leader after a spawn, a passage
   jump or a resumed save.
 - Combat still hides the whole player body while BattleSprites stand in.
@@ -291,7 +289,7 @@ approach the room prop and press the Interact key (E):
 | --- | --- | --- |
 | ENTRANCE | 0 | Starting room. Always revealed. No enemies |
 | EXIT | 1 | Sealed ("the dungeon's master still lives") until every BOSS room is cleared (`is_boss_defeated()`); then Leave/Stay (also offered [once everything is explored](#way-out)), Leave pays the mission rewards (mission runs) and goes back to the village |
-| COMBAT | 2 | Auto-triggers battle on entry. Doors lock until cleared |
+| COMBAT | 2 | Auto-triggers battle on entry. Its doors are drawn shut during the fight |
 | BOSS | 3 | Auto-triggers the boss battle on entry |
 | EVENT | 4 | Lectern prop, narrative only |
 | JUNCTION | 5 | Routing room |
