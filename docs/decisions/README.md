@@ -30,6 +30,7 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-23 | [Rooms and dialogues are answered from one list, and Esc leaves](2026-12-23-rooms-and-dialogues.md) |
 | 2026-12-23 | [One HUD for every fight, with portraits taken from the models](2026-12-23-combat-hud.md) |
 | 2026-12-23 | [The main menu is the camp, and the UI scale setting goes](2026-12-23-main-menu-and-options.md) |
+| 2026-12-24 | [The combat menu stands beside the hero, the target is chosen from behind the party](2026-12-24-combat-menu-beside-the-hero.md) |
 | 2026-12-24 | [A debug window on F1, to get gold and items](2026-12-24-debug-window.md) |
 | 2026-12-24 | [Home after a dungeon, rarity on the tile, smaller interface](2026-12-24-home-rarity-and-size.md) |
 | 2026-12-24 | [In a dungeon the stash is closed: carry it or leave it in the room](2026-12-24-stash-stays-in-the-village.md) |
