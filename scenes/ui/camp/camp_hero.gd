@@ -1,7 +1,5 @@
 extends Node3D
-## One hero at the camp: body, stand-in clothes, resting pose, breathing.
-
-const _Outfit := preload("res://scenes/ui/camp/camp_outfit.gd")
+## One hero at the camp: their model with what they carry, resting pose, breathing.
 
 const PART_NAMES: Array[String] = ["Hip", "Chest", "Neck", "Head", "LeftArm", "LeftForearm",
 	"RightArm", "RightForearm", "LeftThigh", "LeftLeg", "RightThigh", "RightLeg",
@@ -25,6 +23,11 @@ const _RESTS := {
 		"LeftThigh": Vector3(-14, 0, 7), "LeftLeg": Vector3(16, 0, 0),
 		"RightThigh": Vector3(3, 0, -5)},
 }
+## Used instead for the arm that holds a weapon: the blade stays clear of face and hip.
+const _ARMED_RESTS := {
+	"warrior": {"RightForearm": Vector3(-42, 0, -12)},
+	"rogue": {"RightArm": Vector3(-6, 0, -4), "RightForearm": Vector3(-34, 0, -8)},
+}
 ## Short move when the hero is chosen or gets a new item.
 const _STRIKES := {
 	"warrior": {"RightArm": Vector3(-150, 0, -24), "RightForearm": Vector3(-26, 0, 0),
@@ -38,6 +41,7 @@ const _STRIKES := {
 var focused: bool = false
 
 var _hero_id: String = ""
+var _model: Node3D
 var _parts: Dictionary = {}  ## part name -> Node3D
 var _rim: SpotLight3D
 var _clock: float = 0.0
@@ -49,24 +53,44 @@ var _strike_tween: Tween = null
 func setup(hero: CharacterData, phase: float, seat: float) -> void:
 	_hero_id = hero.id
 	_phase = phase
-	var model: Node3D = make_body(hero)
-	add_child(model)
-	_parts = _find_parts(model)
-	_pose(_RESTS.get(_hero_id, {}))
+	_model = make_body(hero)
+	add_child(_model)
+	_parts = _find_parts(_model)
+	_pose(_get_rest())
 	if seat > 0.0 and _parts.has("Hip"):
 		_parts["Hip"].position.y = seat + _SEAT_LIFT
 	_add_rim_light()
+	EventBus.inventory_changed.connect(_on_inventory_changed)
 
 
-## The hero's model in their stand-in clothes, arms down.
+## `id` is empty when any backpack may have changed.
+func _on_inventory_changed(id: String) -> void:
+	if id.is_empty() or id == _hero_id:
+		show_items(_model, _hero_id)
+		if _strike_tween == null or not _strike_tween.is_running():
+			_pose(_get_rest())
+
+
+func _get_rest() -> Dictionary:
+	var rest: Dictionary = _RESTS.get(_hero_id, {}).duplicate()
+	if _model.has_meta(HeroGear.HOLD_RIGHT):
+		rest.merge(_ARMED_RESTS.get(_hero_id, {}), true)
+	return rest
+
+
+## The hero's model with what is in their backpack, arms down.
 static func make_body(hero: CharacterData) -> Node3D:
 	var model: Node3D = CSGCharacterFactory.create_from_character(hero)
 	for label in model.find_children("*", "Label3D", true, false):
 		(label as Label3D).visible = false
-	var parts: Dictionary = _find_parts(model)
-	if parts.size() == PART_NAMES.size():
-		_Outfit.dress(hero.id, parts)
+	show_items(model, hero.id)
 	return model
+
+
+## Nothing in hand without a game (main menu).
+static func show_items(model: Node3D, hero_id: String) -> void:
+	HeroGear.show_items(model, GameManager.party.grid_inventories.get(hero_id) \
+		if GameManager.party else null)
 
 
 static func _find_parts(model: Node3D) -> Dictionary:
@@ -84,13 +108,15 @@ func strike() -> void:
 		return
 	if _strike_tween:
 		_strike_tween.kill()
-	var rest: Dictionary = _RESTS[_hero_id]
+	var rest: Dictionary = _get_rest()
 	_strike_tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for part in pose:
 		_strike_tween.tween_property(_parts[part], "rotation_degrees", pose[part], 0.22)
 	for part in pose:
 		var back: Vector3 = rest.get(part, Vector3.ZERO)
 		_strike_tween.tween_property(_parts[part], "rotation_degrees", back, 0.5).set_delay(0.57)
+	# The hero may have taken or left a weapon during the move.
+	_strike_tween.chain().tween_callback(func() -> void: _pose(_get_rest()))
 
 
 func _pose(angles: Dictionary) -> void:

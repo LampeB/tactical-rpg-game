@@ -31,3 +31,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-23 | [One HUD for every fight, with portraits taken from the models](2026-12-23-combat-hud.md) |
 | 2026-12-23 | [The main menu is the camp, and the UI scale setting goes](2026-12-23-main-menu-and-options.md) |
 | 2026-12-24 | [Home after a dungeon, rarity on the tile, smaller interface](2026-12-24-home-rarity-and-size.md) |
+| 2026-12-24 | [A hero looks the same everywhere, with their items](2026-12-24-heroes-look-the-same.md) |

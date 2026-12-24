@@ -115,12 +115,34 @@ HP and MP persist across battles:
 - **Rogue** (Vex) — high speed/luck, crit focus
 
 The three heroes use VoxelGen models from `assets/voxelgen/characters/`:
-Kael `body_warrior.glb`, Lyra `body_female.glb`, Vex `body_male.glb`. They are
+Kael `hero_warrior.glb`, Lyra `hero_mage.glb`, Vex `hero_rogue.glb`, dressed after
+their portraits. The same model is shown on every screen. They are
 loaded by `CSGCharacterFactory` through `VOXELGEN_CHARACTER_MAP` and prepared
 by `VoxelGenModel` (part renaming, `pose_rig` meta, hand attach). A character
 with no entry gets the grey VoxelGen silhouette.
 
 Starter items are added to the stash. Starting gold: 100.
+
+## Items on the model
+
+`HeroGear` (`scripts/utils/hero_gear.gd`) shows on the model what the backpack
+holds, and follows `EventBus.inventory_changed`. It is used by the camp and the
+inventory, the departure map, the hub, the dungeon and the fights
+([decision](decisions/2026-12-24-heroes-look-the-same.md)).
+
+- **Weapons** (`ACTIVE_TOOL`) fill the right hand, the left hand, then the
+  skeletal hand, in backpack order. Two-handed weapons are placed first and take
+  both hands. Bows and shields prefer the left hand. A weapon with no hand left
+  is not shown.
+- **Skeletal Arm** (any item with `bonus_hand_slots`): an arm of bones behind the
+  shoulder, two at most, each with a hand that holds a weapon.
+- **Models**: 23 in `assets/voxelgen/weapons/`. The item id without its rarity
+  picks one, else the weapon's category does. A new weapon family needs a line in
+  `_FAMILY_MODELS` only when the category's model does not fit.
+- Armour, rings and amulets are not shown yet.
+
+To hold a weapon up, the elbows bend at rest (`hold_right` / `hold_left` metas,
+read by `ModelAnimator`).
 
 ## Related pages
 

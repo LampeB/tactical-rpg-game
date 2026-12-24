@@ -2,7 +2,7 @@ extends GutTest
 ## Unit tests for VoxelGenModel (VoxelGen glb -> battle-ready rig) and for the
 ## factory loading Kael from the VoxelGen model.
 
-const KAEL_GLB := "res://assets/voxelgen/characters/body_warrior.glb"
+const KAEL_GLB := "res://assets/voxelgen/characters/hero_warrior.glb"
 
 var _nodes: Array[Node] = []
 

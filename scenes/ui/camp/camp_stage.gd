@@ -3,7 +3,6 @@ extends SubViewportContainer
 ## The party's camp at night, in 3D, behind the game menu: the heroes around
 ## the fire and a camera that goes to the one whose page is open.
 
-const _Outfit := preload("res://scenes/ui/camp/camp_outfit.gd")
 const _Hero := preload("res://scenes/ui/camp/camp_hero.gd")
 const _MODELS := "res://assets/voxelgen/%s.glb"
 
@@ -134,7 +133,7 @@ func set_squad(squad: Array) -> void:
 		if not id in squad:
 			_heroes[id].queue_free()
 			_heroes.erase(id)
-	_plant_sword("warrior" in squad)
+	_plant_sword("warrior" in squad and GameManager.party == null)
 	for i in range(squad.size()):
 		var id: String = squad[i]
 		var data: CharacterData = GameManager.party.roster.get(id) if GameManager.party \
@@ -150,14 +149,18 @@ func set_squad(squad: Array) -> void:
 		_heroes[id] = hero
 
 
-## The warrior's sword, in the ground beside them.
+## The warrior's sword, in the ground beside them on the main menu: there is no
+## backpack yet to tell what they hold.
 func _plant_sword(shown: bool) -> void:
-	if _sword == null:
-		_sword = _Outfit.make_sword()
-		_sword.position = Vector3(-1.78, 0.02, 0.18)
-		_sword.rotation_degrees = Vector3(4, 24, 9)
+	if _sword == null and shown:
+		_sword = HeroGear.make_weapon("claymore")
+		if _sword == null:
+			return
+		_sword.position = Vector3(-1.78, 1.0, 0.18)
+		_sword.rotation_degrees = Vector3(176, 24, 9)
 		_world.add_child(_sword)
-	_sword.visible = shown
+	if _sword:
+		_sword.visible = shown
 
 
 static func has_counter(kind: String) -> bool:

@@ -376,8 +376,9 @@ and conventions: [animation_format.md](animation_format.md).
 - `tools/anim_preview/` — renders a clip on any .glb as a pose sheet (side +
   three-quarter view) or a video (Movie Maker).
 - Weapons attach on `RightHandAttach`, placed on the VoxelGen hand's `grip`
-  socket (glTF node extras). `PlaceholderSword` stands in for the weapon props
-  missing from the repo.
+  socket (glTF node extras). `HeroGear` puts the weapons of the backpack there, on
+  `LeftHandAttach` and in the skeletal hand
+  ([characters-and-party.md](characters-and-party.md#items-on-the-model)).
 
 ### Cinematic melee rush
 
@@ -545,3 +546,4 @@ by room type" (Phase 3).
 - **2026-12-20** — Dungeon shots raised over the party, wider dungeon home shot (fov 68); fainter hover outline (0.12) and target-choice highlight (0.1) so close shots do not burn the model (all combats); target-focus shot frames the whole head (all combats).
 - **2026-12-20** — Battle background is the VoxelGen hall (forest clearing removed); melee weapons show `PlaceholderSword`, bows and staves nothing.
 - **2026-12-21** — Mission fights happen in the mission dungeon (board → briefing → dungeon world), no longer as a standalone battle.
+- **2026-12-24** — Heroes hold the weapons of their backpack (`HeroGear`); `PlaceholderSword` removed.

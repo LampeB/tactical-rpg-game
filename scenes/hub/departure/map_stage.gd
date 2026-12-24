@@ -113,7 +113,10 @@ func flare(strength: float = 1.0) -> void:
 func set_party(leader: CharacterData) -> void:
 	for child in _party.get_children():
 		child.queue_free()
-	_party.add_child(_make_pawn(_Hero.make_body(leader), _HERO_HEIGHT))
+	# The pawn is sized on the body alone, then takes its items.
+	var body: Node3D = CSGCharacterFactory.create_from_character(leader)
+	_party.add_child(_make_pawn(body, _HERO_HEIGHT))
+	_Hero.show_items(body, leader.id)
 	_party.position = _get_ground(_MapModel.to_map(_MapModel.VILLAGE) + Vector2(0.1, 0.35))
 	_party.rotation.y = 0.0
 
