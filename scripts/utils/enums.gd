@@ -256,7 +256,7 @@ enum RoomType {
 ## Cost types for ITEM_DEAL rooms.
 enum DealCostType {
 	GOLD,       ## Pay with gold
-	ITEM_TYPE,  ## Sacrifice an item of a given ItemType from the stash
+	ITEM_TYPE,  ## Sacrifice a carried item of a given ItemType
 	STAT,       ## Permanently reduce a chosen character's stat
 }
 

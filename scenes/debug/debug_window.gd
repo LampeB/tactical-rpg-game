@@ -207,7 +207,7 @@ func _refresh_gold() -> void:
 
 
 func _offer_takers() -> void:
-	var takers: Array = [["Stash", _STASH]]
+	var takers: Array = [["On the ground" if GameManager.party.is_stash_closed else "Stash", _STASH]]
 	for id in GameManager.party.roster:
 		takers.append([GameManager.party.roster[id].display_name, id])
 	_takers.offer(takers)
@@ -278,9 +278,9 @@ func _give_chosen() -> void:
 	if item.is_quest_item:
 		_result.text = "%d × %s with the quest items" % [given, item.display_name]
 		return
-	var place: String = "the stash" if taker == _STASH \
-		else "the backpack of " + party.roster[taker].display_name
-	_result.text = "%d × %s in %s" % [given, item.display_name, place]
+	var place: String = party.tell_store() if taker == _STASH \
+		else "in the backpack of " + party.roster[taker].display_name
+	_result.text = "%d × %s %s" % [given, item.display_name, place]
 	if given < count:
 		_result.text += ". No more: " + DebugGifts.explain_refusal(party, item, taker)
 

@@ -166,7 +166,9 @@ func test_a_gift_goes_to_a_backpack_else_on_the_ground() -> void:
 
 func test_the_way_out_tells_what_will_be_lost() -> void:
 	_put_down("sword_common")
-	var panel: Node = preload("res://scenes/dungeon_world/dungeon_room_panel.gd").new()
-	add_child_autofree(panel)
-	assert_string_contains(panel._tell_left(_dw._ground.count_left()), "1 item left")
-	assert_eq(panel._tell_left(0), "")
+	for rd in _dw._dungeon_data.rooms:
+		_dw._cleared_rooms[rd.id] = true
+	_dw._open_exit_panel()
+	var texts: Array = _dw._room_panel.find_children("*", "Label", true, false).map(
+		func(label: Label) -> String: return label.text)
+	assert_true(texts.any(func(text: String) -> bool: return text.contains("1 item left in the rooms")), str(texts))

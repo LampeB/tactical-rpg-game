@@ -22,7 +22,7 @@ func receive_data(data: Dictionary) -> void:
 		return
 	_page.open_station(station)
 	_open(station.display_name, "Up / Down  recipe     Enter  forge     Drag  move (R  turn)     "
-		+ "Double click  best place     F  find     Tab  workbench, stash", CampStage.SMITH)
+		+ "Double click  best place     F  find     Tab  workbench, " + _page.get_store_word(), CampStage.SMITH)
 
 
 func _on_forged(at: Vector2) -> void:

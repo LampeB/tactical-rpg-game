@@ -94,7 +94,9 @@ page (loot, inventory, merchant, forge). It has no limit.
   placed 1.5 m from the leader. The Interact key within 1.8 m opens it again. It is
   hidden during fights.
 - A gift, a deal, an event, a quest reward or a forged item goes to the first backpack of
-  the squad with room for it, else on the ground (`Party.receive()`); a message tells where.
+  the squad with room for it, else on the ground (`Party.receive()`). Deals, chests, events,
+  gifts in a dialogue and the forge tell where.
+- A quest that asks for items counts those in the stash and the backpacks, not on the ground.
 - What lies on the ground is [saved with the run](save-system.md#dungeon-run) and lost when
   the party leaves the dungeon; the panel of the way out tells how many items that is.
 

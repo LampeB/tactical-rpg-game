@@ -1503,13 +1503,16 @@ func _handle_event_add_item(ev: DungeonEventData, room_name: String) -> void:
 		DebugLogger.log_warn("ADD_ITEM: item not found: %s" % ev.add_item_id, "DungeonWorld")
 		return
 	var qty: int = maxi(1, ev.add_item_quantity)
+	var places: String = ""
 	if item.is_quest_item:
 		GameManager.add_quest_item(ev.add_item_id, qty)
 	else:
 		for i in range(qty):
-			GameManager.receive_item(item.duplicate() as ItemData)
+			var place: String = GameManager.receive_item(item.duplicate() as ItemData)
+			if not place in places:
+				places += "\nIt is %s." % place
 	var qty_text: String = "x%d " % qty if qty > 1 else ""
-	_show_info_panel(room_name, "You found %s%s." % [qty_text, item.display_name])
+	_show_info_panel(room_name, "You found %s%s.%s" % [qty_text, item.display_name, places])
 
 
 func _handle_event_unlock_recipe(ev: DungeonEventData, room_name: String) -> void:
@@ -1579,7 +1582,8 @@ func _execute_actions(actions: Array) -> void:
 						if item.is_quest_item:
 							GameManager.add_quest_item(action.item_id)
 						else:
-							GameManager.receive_item(item.duplicate() as ItemData)
+							_world_hud.say("%s: %s" % [item.display_name,
+								GameManager.receive_item(item.duplicate() as ItemData)])
 			Enums.DungeonActionType.GIVE_GOLD:
 				if action.gold_amount > 0:
 					GameManager.add_gold(action.gold_amount)

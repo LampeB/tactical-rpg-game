@@ -276,7 +276,7 @@ for the volume of each sound) show when Developer tools is on in the settings.
 F1 opens it over the village, a dungeon or a menu, when Developer tools is on in
 the settings ([decision](decisions/2026-12-24-debug-window.md)). It gives gold,
 and any item of `ItemDatabase` (search by name or id, filters by type and
-rarity), 1 to 20 at a time, to the stash or to the backpack of a hero.
+rarity), 1 to 20 at a time, to the stash (on the ground in a dungeon) or to the backpack of a hero.
 
 - `scenes/debug/debug_menu.gd` (autoload `DebugMenu`) says when it can open: a game
   is running, no fight, no scene transition, no tutorial, no mouse button held

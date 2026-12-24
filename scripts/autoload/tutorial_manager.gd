@@ -19,7 +19,7 @@ const TUTORIALS: Dictionary = {
 	},
 	"first_shop": {
 		"title": "Shop",
-		"body": "Double click an item of the stall to buy it, or one of yours to sell it. You can also drag them: the backpack, the stall and the stash all take a drop.\n\nWhat you sell stays on the stall at the same price until you leave.",
+		"body": "Double click an item of the stall to buy it, or one of yours to sell it. You can also drag them: the backpack, the stall and the list behind it all take a drop.\n\nWhat you sell stays on the stall at the same price until you leave.",
 	},
 	"first_skill_tree": {
 		"title": "Passives",

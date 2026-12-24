@@ -578,7 +578,8 @@ func _announce_landing(placed: GridInventory.PlacedItem) -> void:
 func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.PlacedItem) -> void:
 	var from_rarity: Enums.Rarity = target_placed.item_data.rarity
 	var from_type: Enums.ItemType = target_placed.item_data.item_type
-	var needs_cat: bool = not ItemUpgradeSystem.requires_catalyst(from_rarity, from_type).is_empty()
+	var store_changed: bool = _drag.source == InventoryDragState.Source.STASH \
+		or not ItemUpgradeSystem.requires_catalyst(from_rarity, from_type).is_empty()
 	var upgraded_item: ItemData = ItemUpgradeSystem.create_upgraded_item(target_placed.item_data)
 	_consume_catalyst(from_rarity, from_type)
 	inv.remove_item(target_placed)
@@ -587,7 +588,7 @@ func _perform_item_upgrade(inv: GridInventory, target_placed: GridInventory.Plac
 	_end_drag()
 	_grid_panel.refresh()
 	EventBus.inventory_changed.emit(_current_character_id)
-	if needs_cat:
+	if store_changed:
 		EventBus.stash_changed.emit()
 
 

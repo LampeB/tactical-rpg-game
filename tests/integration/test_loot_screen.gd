@@ -283,3 +283,35 @@ func test_a_carried_catalyst_merges_on_the_ground() -> void:
 	assert_eq(ground.size(), 1)
 	assert_eq(ground[0].rarity, twin.rarity + 1)
 	assert_does_not_have(GameManager.party.list_carried(), catalyst)
+
+
+## A ground item merged on its twin of the backpack leaves the ground.
+func _merge_on_backpack_twin(twin: ItemData) -> void:
+	var place: Dictionary = ItemPlacer.find_best(_page._inventory(), twin)
+	var placed: GridInventory.PlacedItem = _page._inventory().place_item(twin, place["pos"], place["rotation"])
+	_page._on_stash_item_clicked(GameManager.party.get_store()[0], 0)
+	_page._perform_item_upgrade(_page._inventory(), placed)
+	assert_eq(placed.item_data.rarity, twin.rarity + 1)
+
+
+func test_the_last_item_merged_in_a_backpack_empties_the_ground() -> void:
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	var ground: Array = _open_in_dungeon([sword])
+	watch_signals(EventBus)
+	_merge_on_backpack_twin(sword.duplicate())
+	assert_true(ground.is_empty())
+	assert_signal_emitted(EventBus, "stash_changed", "the sack goes away")
+	assert_eq(_page._action.text, "Go on")
+
+
+func test_a_carried_catalyst_merges_in_a_backpack() -> void:
+	var twin: ItemData = ItemDatabase.get_item("sword_common")
+	while ItemUpgradeSystem.requires_catalyst(twin.rarity, twin.item_type).is_empty():
+		twin = ItemUpgradeSystem.create_upgraded_item(twin)
+	var catalyst: ItemData = ItemDatabase.get_item(
+		ItemUpgradeSystem.requires_catalyst(twin.rarity, twin.item_type))
+	GameManager.party.close_stash([])
+	GameManager.party.receive(catalyst)
+	_open_in_dungeon([twin])
+	_merge_on_backpack_twin(twin.duplicate())
+	assert_does_not_have(GameManager.party.list_carried(), catalyst)

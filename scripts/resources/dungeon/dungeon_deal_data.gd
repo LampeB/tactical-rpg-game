@@ -13,7 +13,7 @@ extends Resource
 ## GOLD cost: gold deducted on accept.
 @export var gold_cost: int = 100
 
-## ITEM_TYPE cost: player must sacrifice one item of this type from the stash.
+## ITEM_TYPE cost: player must sacrifice one item of this type carried in a backpack.
 @export var required_item_type: Enums.ItemType = Enums.ItemType.CONSUMABLE
 
 ## STAT cost: which CharacterData stat to reduce permanently on the chosen character.

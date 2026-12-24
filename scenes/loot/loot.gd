@@ -44,7 +44,8 @@ func _on_greeted() -> void:
 
 
 func _on_shown() -> void:
-	TutorialManager.show_tutorial("first_loot")
+	if GameManager.party.is_stash_closed:  # it tells the rule of the dungeons
+		TutorialManager.show_tutorial("first_loot")
 
 
 func _refresh_gold() -> void:
