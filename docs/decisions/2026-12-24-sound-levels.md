@@ -32,12 +32,17 @@ almost a second after its cast.
 | Menus and moving items | -21 |
 | Button click | -24 |
 
-- A sound is only raised as far as its peak allows (1 dB of margin).
+- A mono file is measured as Godot plays it, at full level on both sides.
+- A sound is only raised as far as its peak allows (1 dB of margin). This keeps five below
+  their target: stab (-17), dodge (-16), projectile impact (-21.5), button click (-25) and,
+  barely, chest (-15.3).
 - A volume set in the sound editor (`scenes/debug/sound_editor.tscn`) replaces the level.
 
 ## Consequences
 
-- The levels come from measures, not from listening: Thomas adjusts them by ear.
-- The battle music plays at about -16 LUFS, so the hits stay above it. The loudest sounds
-  are quieter than before, the faintest louder.
+- The levels come from measures, not from listening: Thomas adjusts them by ear. The sound
+  editor saves on his machine only, so the values he keeps are copied into `SFX_LEVEL_DB`.
+- The battle music plays at about -14 LUFS with the default settings: strong hits are above
+  it, the other combat sounds level with it.
+- The loudest sounds are quieter than before, the faintest louder.
 - A new sound needs a line in `SFX_LEVEL_DB`; a test checks it.
