@@ -20,6 +20,8 @@ const DUNGEON_TURN_LOOK:   Vector3 = Vector3(3.0, 0.4, 0.0)
 ## same reason (the slots behind stand closer to the camera).
 const DUNGEON_MENU_LIFT:   float   = 1.0
 
+## Top of the room floor (RoomInstance._build_floor), where the fighters stand.
+const FLOOR_TOP:          float = 0.05
 ## Exploration camera size handed back to dungeon_world in the combat result.
 const NAV_CAM_SIZE:       float = 24.0
 ## Camera orbit duration from the follow camera to the combat home shot.
@@ -124,7 +126,7 @@ func start(encounter_id: String) -> void:
 	_orchestrator.hud = _hud
 
 	# Inject 3D refs.
-	var room_center: Vector3 = room_node.global_position + arena_offset + Vector3(0, 1.5, 0) \
+	var room_center: Vector3 = room_node.global_position + arena_offset + Vector3(0, FLOOR_TOP, 0) \
 		if room_node else Vector3.ZERO
 	_orchestrator.battle_world          = room_node
 	_orchestrator.popup_camera          = dungeon_camera

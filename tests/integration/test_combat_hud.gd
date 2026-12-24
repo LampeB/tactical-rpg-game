@@ -7,6 +7,20 @@ const _SPELLS := 1
 const _ITEMS := 2
 const _FLEE := 4
 
+
+class _GlowSpy extends Node3D:
+	var glows: bool = false
+
+	func set_outline(active: bool) -> void:
+		glows = active
+
+	func set_highlight(_active: bool) -> void:
+		pass
+
+	func set_stance(_stance: int) -> void:
+		pass
+
+
 var _hud: CombatHud
 var _orch: Node
 var _hero: CombatEntity
@@ -51,9 +65,9 @@ func _press(action: String) -> void:
 	get_viewport().push_input(event)
 
 
-func _move_mouse() -> void:
+func _move_mouse(travel: float = 3.0) -> void:
 	var event := InputEventMouseMotion.new()
-	event.relative = Vector2(3, 0)
+	event.relative = Vector2(travel, 0)
 	get_viewport().push_input(event)
 
 
@@ -264,6 +278,58 @@ func test_what_was_lit_before_the_aim_goes_out() -> void:
 		assert_eq(tile.rim.a > 0.0, tile.entity == _enemies[0])
 
 
+func test_the_aim_stays_when_the_model_slides_from_under_the_cursor() -> void:
+	_hud.menu._activate(_ATTACK)
+	watch_signals(_orch)
+	_orch._on_entity_bar_mouse_entered(_enemies[0])
+	_orch._on_entity_bar_mouse_exited(_enemies[0])
+	assert_eq(_orch._aimed, _enemies[0])
+	assert_eq(_highlight_of(_enemies[0]), FighterPlate.HighlightType.PRIMARY)
+	_orch._on_entity_bar_mouse_entered(_enemies[1])
+	_move_mouse()
+	assert_eq(_orch._aimed, _enemies[0], "another one slid under a cursor that hardly moved")
+	assert_signal_emit_count(_orch, "target_hovered", 1, "the camera moves once")
+
+
+func test_the_aim_follows_a_mouse_that_really_moves() -> void:
+	_hud.menu._activate(_ATTACK)
+	_orch._on_entity_bar_mouse_entered(_enemies[0])
+	_orch._on_entity_bar_mouse_exited(_enemies[0])
+	_orch._on_entity_bar_mouse_entered(_enemies[1])
+	_move_mouse(_orch.AIM_SLACK)
+	assert_eq(_orch._aimed, _enemies[1])
+
+
+func test_a_click_strikes_the_aimed_one() -> void:
+	_hud.menu._activate(_ATTACK)
+	_orch._on_entity_bar_mouse_entered(_enemies[0])
+	_orch._on_entity_bar_mouse_exited(_enemies[0])
+	_enemies[0].current_hp = 1
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	await _orch._unhandled_input(click)
+	assert_ne(_orch._state, _orch.BattleState.TARGET_SELECT)
+	assert_true(_enemies[0].is_dead)
+
+
+func test_the_models_glow_only_as_valid_targets() -> void:
+	var model := _GlowSpy.new()
+	add_child_autofree(model)
+	for entity: CombatEntity in [_hero, _enemies[0]]:
+		_orch._entity_sprites[entity] = model
+	_orch._on_entity_bar_mouse_entered(_hero)
+	assert_false(model.glows, "no target is being chosen")
+	_hud.menu._activate(_ATTACK)
+	_orch._on_entity_bar_mouse_entered(_hero)
+	assert_false(model.glows, "a hero is not a target for an attack")
+	_orch._on_entity_bar_mouse_entered(_enemies[0])
+	assert_true(model.glows)
+	_press("escape")
+	assert_false(model.glows)
+	_orch._entity_sprites.clear()
+
+
 func test_enter_on_a_wrong_target_aims_at_a_right_one() -> void:
 	_hud.menu._activate(_ATTACK)
 	_orch._on_entity_bar_mouse_entered(_hero)
@@ -335,7 +401,15 @@ func test_the_menu_makes_room_for_an_enemy() -> void:
 func test_the_menu_closes_with_the_fight() -> void:
 	_orch._on_combat_finished(true)
 	assert_false(_hud.menu.visible)
-	assert_not_null(_hud._word)
+
+
+func test_victory_waits_for_the_last_number() -> void:
+	var word_before: Control = _hud._word
+	_orch._on_combat_finished(true)
+	await wait_seconds(_orch.LAST_BLOW_TIME - 0.3)
+	assert_eq(_hud._word, word_before)
+	await wait_seconds(0.4)
+	assert_ne(_hud._word, word_before)
 
 
 func test_the_log_hides_the_notes_for_the_file() -> void:

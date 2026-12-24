@@ -31,6 +31,9 @@ time_increment = TURN_TIME_BASE / speed
 - **Chilled** status: reduces speed, increasing time between turns
 - **Shocked** status: random chance to skip the turn entirely
 
+A **round** ends when every living fighter has played at least once (`round_number`,
+0 during the first one; the turn strip shows it from 1).
+
 The entity with the lowest `time_until_turn` acts next. After acting, its
 timer is reset by its speed-based increment.
 
@@ -331,7 +334,15 @@ orchestrator (`hud`), which works without one in the tests.
 **Keys.** Arrows and Enter choose an action, then a line, then the target: the first
 arrow (or Enter) aims at the first valid target, Enter strikes the one that is aimed at.
 The arrows hold the aim until the mouse moves.
-Esc or a right click goes back. The mouse does the same with one click.
+Esc or a right click goes back. The mouse does the same with one click. The camera
+moves towards the target, so the model slides under the cursor: the target stays aimed
+at until the mouse goes to another fighter (at least `AIM_SLACK` pixels further), and a
+click beside the models strikes it. The models glow only while a target is chosen, and
+only if they can be one.
+
+"Victory!" or "Defeat" is written once the last blow and its number are over
+(`LAST_BLOW_TIME`), and the fight closes when the attacker is back in place.
+Damage and heal numbers follow the fighter on screen while the camera moves.
 
 ## Battle animations
 
@@ -381,20 +392,32 @@ and conventions: [animation_format.md](animation_format.md).
 
 ### Cinematic melee rush
 
-Basic ATTACK by a sprite where `can_rush_attack()` is true (pose rig + `run`
-and `attack_slash` clips):
+Heroes and enemies go to their target for every blow that needs contact: basic
+attacks and physical skills on one enemy. Enemies whose `damage_type` is magical keep
+their place and fire a dark projectile, like the skills with a projectile. Multi-strike
+skills give all their blows in one rush.
 
-1. `BattleSprite.rush_attack(target)` — turns and runs to the target
+1. `BattleSprite.rush_attack(target, strikes)` — turns and runs to the target
    (6.5 m/s, stops 1.55 m away), plays `attack_slash`, emits `attack_hit` on
    the clip's `hit` event, then turns, runs back and emits `animation_finished`.
-2. `battle.gd` applies damage, popups, VFX and the hurt reaction on
+   Creatures without clips (bat, spider, slime) use their walk cycle and throw their
+   body forward.
+2. The orchestrator applies damage, popups, VFX and the hurt reaction on
    `attack_hit` (when the blade lands), not after the animation.
 3. `scenes/battle/attack_cinematic.gd` — `AttackCinematic` drives the camera:
    over-the-shoulder chase, impact shot chosen among several angles so no
    other combatant blocks it, hitstop (0.09 s at time scale 0.05) and shake
    on the hit, then follows the attacker back.
 
-Other models and actions keep the tween animations.
+Other actions keep the tween animations.
+
+### Models, floor and effects
+
+- Each `BattleSprite` owns a copy of its model's materials: a red flash or the fade of
+  a dead fighter shows on that fighter only.
+- In the dungeon the arena lies on the top of the room floor
+  (`DungeonCombatBridge.FLOOR_TOP`).
+- `BattleVFX` takes world positions, whatever the position of the room.
 
 ### Dynamic combat camera
 
@@ -427,7 +450,8 @@ follow the room's entry side in the dungeon.
   category preset (Attack, Skill, Defend, Item, Flee) before the click.
 - **Target choice.** `target_selection_started(entity, target_type)` cuts to an
   over-the-shoulder shot from the acting hero towards the targets
-  (`target_select`; self-target actions skip it); `target_hovered(target)` moves
+  (`target_select`; self-target actions skip it; actions for allies show the party from
+  the front, the mirrored `action_impact_area` shot); `target_hovered(target)` moves
   to `target_focus` (enemy) or `ally_focus` (ally), anchored on the hovered
   model; `null` returns to the base shot.
 - **Action shots.** When `action_sequence_enabled` is on (and
@@ -436,7 +460,7 @@ follow the room's entry side in the dungeon.
   `windup`, `travel`, `impact`, `impact_area`: windup on the attacker,
   travel for projectiles, impact on the target (skipped for dead targets),
   then a hold (`impact_hold`). Enemy turns use a held side shot
-  (`enemy_windup_hold`). Basic attacks that use the melee rush keep the
+  (`enemy_windup_hold`). Actions that use the melee rush, enemies included, keep the
   `AttackCinematic` camera instead.
 - The presets are anchored on the acting model, not on the arena centre; the
   Skill preset was lowered to (-2.2, 2.3, -1.8) looking at (2.5, 0.9, 0) for
@@ -538,6 +562,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-24** — Fights fixed after a filmed review: enemies, creatures and physical skills go to their target, fighters stand on the floor, effects appear on their target, the aim holds, heals show the party, rounds count real rounds, "Victory!" waits for the last blow.
 - **2026-12-23** — `CombatHud` for every fight, targets with the keyboard ([decision](decisions/2026-12-23-combat-hud.md)).
 - **2026-12-23** — Heroes cast the spells assembled in their backpack ([spell-recipes.md](spell-recipes.md)); element points are gone.
 - **2026-12-20** — Dynamic combat camera (menu, target choice, action shots), ready stances and the battle capture tool.

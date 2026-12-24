@@ -17,8 +17,10 @@ const BattleSpriteScript                = preload("res://scenes/battle/ui/battle
 
 const ACTION_DELAY:      float = 0.6
 const ENCOUNTER_NAME_TIME: float = 1.4  ## during the walk-in
+const LAST_BLOW_TIME:    float = 0.9  ## the last blow and its number, before "Victory!" or "Defeat"
 const VICTORY_DELAY:     float = 1.5
 const DEFEAT_DELAY:      float = 2.0
+const AIM_SLACK:         float = 24.0  ## travel of the mouse (px) before it may aim at someone else
 const BATTLE_LOG_PATH         := "res://battle_log.txt"
 
 # ---------- Signals ----------
@@ -62,6 +64,9 @@ signal target_hovered(target: CombatEntity)
 ## anchor may be null (arena center). mirror: flip a player-side shot to the enemy side.
 ## cut: switch instantly instead of blending.
 signal action_shot_requested(kind: String, anchor: CombatEntity, mirror: bool, cut: bool)
+
+## The attacker is back at its place and the shots of the action are over.
+signal _action_played
 
 # ---------- Injected UI (set before start()) ----------
 
@@ -123,9 +128,11 @@ var _pending_target_type:  int       = -1
 var _pending_item:         ItemData  = null
 var _pending_weapon:       ItemData  = null
 var _aimed:                CombatEntity = null  ## under the cursor, or reached with the arrows
-## The arrows hold the aim until the mouse moves: aiming moves the camera, which makes
-## the models slide under a cursor at rest.
-var _is_aiming_with_keys:  bool = false
+## Aiming moves the camera, which makes the models slide under the cursor: the aim holds
+## until the mouse has travelled _aim_slack more pixels (any move after the arrows).
+var _is_aim_held:          bool = false
+var _aim_slack:            float = 0.0
+var _is_action_playing:    bool = false
 var _under_cursor:         CombatEntity = null
 
 var _log_lines: Array[String] = []
@@ -211,10 +218,12 @@ func _connect_hud() -> void:
 
 func _input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
-	if motion and motion.relative != Vector2.ZERO and _is_aiming_with_keys:
-		_is_aiming_with_keys = false
-		if _under_cursor:
-			_point_at_entity(_under_cursor)
+	if motion and motion.relative != Vector2.ZERO and _is_aim_held:
+		_aim_slack -= motion.relative.length()
+		if _aim_slack <= 0.0:
+			_is_aim_held = false
+			if _under_cursor and _under_cursor != _aimed:
+				_point_with_mouse(_under_cursor)
 	if _state == BattleState.INIT or _state == BattleState.ANIMATING:
 		return
 	var is_back: bool = (
@@ -232,6 +241,17 @@ func _input(event: InputEvent) -> void:
 		if hud:
 			hud.menu.go_back()
 		get_viewport().set_input_as_handled()
+
+
+## A click beside the models strikes the aimed one, which may have slid from under the cursor.
+func _unhandled_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT or _aimed == null:
+		return
+	for i in range(2):  # a model under the cursor gets the click first, on the next physics frame
+		await get_tree().physics_frame
+	if _aimed:
+		_on_sprite_clicked(_aimed)
 
 
 ## The arrows go from one valid target to the next, Enter strikes the aimed one.
@@ -257,10 +277,13 @@ func _aim_next(step: int) -> void:
 		return
 	var index: int = targets.find(_aimed)
 	index = posmod(index + step, targets.size()) if index >= 0 else 0
-	if _aimed:
-		_leave_entity(_aimed)
 	_point_at_entity(targets[index])
-	_is_aiming_with_keys = true
+	_hold_aim(0.0)
+
+
+func _hold_aim(slack: float) -> void:
+	_is_aim_held = true
+	_aim_slack = slack
 
 
 ## Every fighter the pending action can be aimed at; only one when it reaches them all.
@@ -497,8 +520,6 @@ func _on_combat_finished(victory: bool) -> void:
 
 	if victory:
 		_state = BattleState.VICTORY
-		if hud:
-			hud.announce("Victory!", DesignTokens.FLAME)
 		DebugLogger.log_info("State -> VICTORY", "CombatOrch")
 		var defeated_ids: Array = []
 		var enemy_ents: Array = _combat_manager.enemy_entities
@@ -508,7 +529,7 @@ func _on_combat_finished(victory: bool) -> void:
 				defeated_ids.append(entity.enemy_data.id)
 		EventBus.combat_ended.emit(true, defeated_ids)
 		GameManager.add_gold(_combat_manager.gold_earned)
-		await get_tree().create_timer(VICTORY_DELAY).timeout
+		await _show_outcome("Victory!", DesignTokens.FLAME, VICTORY_DELAY)
 		combat_finished.emit(result)
 	elif _combat_manager and _combat_manager.player_fled:
 		DebugLogger.log_info("Player fled", "CombatOrch")
@@ -517,12 +538,20 @@ func _on_combat_finished(victory: bool) -> void:
 		combat_finished.emit(result)
 	else:
 		_state = BattleState.DEFEAT
-		if hud:
-			hud.announce("Defeat", DesignTokens.INK)
 		DebugLogger.log_info("State -> DEFEAT", "CombatOrch")
 		EventBus.combat_ended.emit(false, [])
-		await get_tree().create_timer(DEFEAT_DELAY).timeout
+		await _show_outcome("Defeat", DesignTokens.INK, DEFEAT_DELAY)
 		combat_finished.emit(result)
+
+
+## The word comes after the last blow, and the fight closes once the attacker is back.
+func _show_outcome(word: String, color: Color, delay: float) -> void:
+	await get_tree().create_timer(LAST_BLOW_TIME).timeout
+	if hud:
+		hud.announce(word, color)
+	await get_tree().create_timer(delay).timeout
+	if _is_action_playing:
+		await _action_played
 
 
 func _on_entity_died(entity: CombatEntity) -> void:
@@ -736,7 +765,7 @@ func _enter_target_selection() -> void:
 
 
 func _drop_aim() -> void:
-	_is_aiming_with_keys = false
+	_is_aim_held = false
 	if _aimed:
 		_highlight_entity_all(_aimed, false)
 		_aimed = null
@@ -785,7 +814,8 @@ func _on_entity_bar_input(event: InputEvent, entity: CombatEntity) -> void:
 func _on_sprite_clicked(entity: CombatEntity) -> void:
 	if _state != BattleState.TARGET_SELECT:
 		return
-	var targets: Array = _get_targets_for_hover(entity)
+	var struck: CombatEntity = _aimed if _is_aim_held and _aimed else entity
+	var targets: Array = _get_targets_for_hover(struck)
 	if targets.is_empty():
 		return
 	_execute_player_action(targets)
@@ -793,19 +823,25 @@ func _on_sprite_clicked(entity: CombatEntity) -> void:
 
 func _on_entity_bar_mouse_entered(entity: CombatEntity) -> void:
 	_under_cursor = entity
-	if not _is_aiming_with_keys:
-		_point_at_entity(entity)
+	if not _is_aim_held:
+		_point_with_mouse(entity)
 
 
 func _on_entity_bar_mouse_exited(entity: CombatEntity) -> void:
 	if _under_cursor == entity:
 		_under_cursor = null
-	if not _is_aiming_with_keys:
+	if not _is_aim_held:
 		_leave_entity(entity)
 
 
+func _point_with_mouse(entity: CombatEntity) -> void:
+	_point_at_entity(entity)
+	if _state == BattleState.TARGET_SELECT and not _get_targets_for_hover(entity).is_empty():
+		_hold_aim(AIM_SLACK)
+
+
 func _point_at_entity(entity: CombatEntity) -> void:
-	if _aimed and _aimed != entity:  # reached with the arrows: the cursor takes over
+	if _aimed and _aimed != entity:
 		_highlight_entity_all(_aimed, false)
 	_highlight_entity_all(entity, true)
 	if _state == BattleState.TARGET_SELECT:
@@ -816,9 +852,11 @@ func _point_at_entity(entity: CombatEntity) -> void:
 			target_hovered.emit(hovered[0])
 
 
+## A valid target stays aimed at when the cursor leaves it, until another one is pointed at.
 func _leave_entity(entity: CombatEntity) -> void:
-	if _state == BattleState.TARGET_SELECT and _aimed and _aimed != entity:
-		return  # the aim is already on another one
+	if _state == BattleState.TARGET_SELECT and _aimed \
+			and (_aimed != entity or not _get_targets_for_hover(entity).is_empty()):
+		return
 	_highlight_entity_all(entity, false)
 	if _state == BattleState.TARGET_SELECT:
 		_aimed = null
@@ -833,8 +871,8 @@ func _highlight_entity_all(entity: CombatEntity, active: bool) -> void:
 	if plate:
 		plate.set_highlight(FighterPlate.HighlightType.PRIMARY if active else FighterPlate.HighlightType.NONE)
 	var sprite: Node3D = _entity_sprites.get(entity)
-	if sprite and sprite.has_method("set_outline"):
-		sprite.set_outline(active)
+	if sprite and _state == BattleState.TARGET_SELECT:  # the models only glow while a target is chosen
+		sprite.set_outline(active and not _get_targets_for_hover(entity).is_empty())
 	if hud:
 		hud.turn_strip.highlight_entity(entity, active)
 
@@ -911,42 +949,19 @@ func _execute_player_action(targets: Array) -> void:
 	if hud:
 		hud.menu.hide_menu()
 	_state = BattleState.ANIMATING
+	_is_action_playing = true
 
 	var source: CombatEntity = _combat_manager.current_entity
 
+	var strikes: int = 1
+	if _pending_skill and _pending_skill.has_meta("multi_strike_count"):
+		strikes = mini(_pending_skill.get_meta("multi_strike_count"), source.get_equipped_weapons().size())
 	var attacker_sprite: Node3D = _entity_sprites.get(source)
-	# Melee rush: the attacker runs to the target and the damage lands on the blow
-	var rush_target: Node3D = null
-	if attacker_sprite and popup_camera and _pending_action_type == Enums.CombatAction.ATTACK \
-			and not targets.is_empty() and attacker_sprite.has_method("can_rush_attack") \
-			and attacker_sprite.can_rush_attack():
-		rush_target = _entity_sprites.get(targets[0])
-	var cinematic: AttackCinematic = null
-	if rush_target:
-		cinematic_camera_started.emit()
-		cinematic = AttackCinematic.new()
-		add_child(cinematic)
-		var others: Array = []
-		for sp: Node3D in _entity_sprites.values():
-			if sp != attacker_sprite and sp != rush_target:
-				others.append(sp)
-		cinematic.start(popup_camera, attacker_sprite, rush_target, others)
-		attacker_sprite.rush_attack(rush_target)
+	var cinematic: AttackCinematic = _start_rush(source, targets, _pending_action_type, _pending_skill, strikes)
+	if cinematic:
 		await attacker_sprite.attack_hit
-	elif attacker_sprite:
-		await _shot_windup(source)
-		if _is_magical_action(_pending_action_type, _pending_skill):
-			attacker_sprite.play_cast_animation()
-		else:
-			attacker_sprite.play_attack_animation()
-		await attacker_sprite.animation_finished
-
-	if _pending_skill and (_pending_action_type == Enums.CombatAction.SKILL or _pending_action_type == Enums.CombatAction.ITEM):
-		if _skill_fires_projectile(_pending_skill):
-			_shot_travel(source)
-		await _fire_projectiles(source, targets, _pending_skill)
-	if not rush_target:
-		_shot_impact(targets)
+	else:
+		await _play_from_place(source, targets, _pending_action_type, _pending_skill)
 
 	var result: Dictionary
 	match _pending_action_type:
@@ -972,8 +987,7 @@ func _execute_player_action(targets: Array) -> void:
 			if _pending_skill:
 				if _pending_skill.has_meta("multi_strike_count"):
 					var weapons: Array = source.get_equipped_weapons()
-					var strike_count: int = mini(_pending_skill.get_meta("multi_strike_count"), weapons.size())
-					for wi in range(strike_count):
+					for wi in range(strikes):
 						var weapon: ItemData = weapons[wi]
 						result = _combat_manager.execute_attack(source, targets[0], weapon)
 						_spawn_damage_popup(targets[0], result)
@@ -985,10 +999,15 @@ func _execute_player_action(targets: Array) -> void:
 						else:
 							AudioManager.play_sfx("miss_dodge")
 						await _play_target_reactions(targets, result)
-						if wi < strike_count - 1 and not targets[0].is_dead:
-							await get_tree().create_timer(0.3).timeout
 						if targets[0].is_dead:
+							if cinematic:
+								attacker_sprite.stop_striking()
 							break
+						if wi < strikes - 1:
+							if cinematic:
+								await attacker_sprite.attack_hit
+							else:
+								await get_tree().create_timer(0.3).timeout
 				else:
 					result = _combat_manager.execute_skill(source, _pending_skill, targets)
 					_spawn_popups_for_results(result)
@@ -1012,12 +1031,7 @@ func _execute_player_action(targets: Array) -> void:
 							EventBus.inventory_changed.emit(char_id)
 							break
 
-	if rush_target:
-		if attacker_sprite.is_rushing():
-			await attacker_sprite.animation_finished
-		cinematic.stop()
-	else:
-		await _shot_hold()
+	await _end_action_shots(attacker_sprite, cinematic)
 
 	_clear_pending_action()
 	_advance_after_action()
@@ -1032,31 +1046,22 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 	var decision: Dictionary = EnemyAI.choose_action(entity, alive_players)
 
 	_state = BattleState.ANIMATING
+	_is_action_playing = true
 	var action_type: int  = decision.action
 	var skill: SkillData  = decision.skill
 	var targets: Array    = decision.targets
 	if hud and action_type != Enums.CombatAction.ATTACK:
 		hud.show_deed(entity, skill.display_name if skill else "Defend")
 
-	if action_type == Enums.CombatAction.DEFEND:
+	var enemy_sprite: Node3D = _entity_sprites.get(entity)
+	var cinematic: AttackCinematic = _start_rush(entity, targets, action_type, skill)
+	if cinematic:
+		await enemy_sprite.attack_hit
+	elif action_type == Enums.CombatAction.DEFEND:
 		# Defend has no attack shots: still frame the enemy instead of the last impact
 		await _shot_windup(entity)
 	else:
-		var enemy_sprite: Node3D = _entity_sprites.get(entity)
-		await _shot_windup(entity)
-		if enemy_sprite:
-			if _is_magical_action(action_type, skill):
-				enemy_sprite.play_cast_animation()
-			else:
-				enemy_sprite.play_attack_animation()
-			await enemy_sprite.animation_finished
-
-	if skill and action_type == Enums.CombatAction.SKILL:
-		if _skill_fires_projectile(skill):
-			_shot_travel(entity)
-		await _fire_projectiles(entity, targets, skill)
-	if action_type != Enums.CombatAction.DEFEND:
-		_shot_impact(targets)
+		await _play_from_place(entity, targets, action_type, skill)
 
 	var result: Dictionary
 	match action_type:
@@ -1064,7 +1069,8 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 			if not targets.is_empty():
 				result = _combat_manager.execute_attack(entity, targets[0])
 				_spawn_damage_popup(targets[0], result)
-				_spawn_vfx_on_targets(targets, Enums.SkillVFX.SLASH, Color.WHITE, result.get("is_crit", false))
+				var hit_vfx: int = Enums.SkillVFX.SLASH if cinematic else Enums.SkillVFX.DARK
+				_spawn_vfx_on_targets(targets, hit_vfx, Color.WHITE, result.get("is_crit", false))
 				await _play_target_reactions(targets, result)
 
 		Enums.CombatAction.SKILL:
@@ -1075,16 +1081,82 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 				await _play_target_reactions_from_results(result)
 
 		Enums.CombatAction.DEFEND:
-			var def_sprite: Node3D = _entity_sprites.get(entity)
-			if def_sprite:
-				def_sprite.play_defend_animation()
-				await def_sprite.animation_finished
-				def_sprite.show_defend_indicator(true)
+			if enemy_sprite:
+				enemy_sprite.play_defend_animation()
+				await enemy_sprite.animation_finished
+				enemy_sprite.show_defend_indicator(true)
 			_combat_manager.execute_defend(entity)
 
 	if action_type != Enums.CombatAction.DEFEND:
-		await _shot_hold()
+		await _end_action_shots(enemy_sprite, cinematic)
 	_advance_after_action()
+
+
+# =============================================================
+# Melee rush and actions played from one's place
+# =============================================================
+
+## Blows that need contact: basic attacks, and physical skills on one enemy. Enemies whose
+## basic attack is magical strike from their place.
+func _is_melee(source: CombatEntity, action_type: int, skill: SkillData) -> bool:
+	if action_type == Enums.CombatAction.ATTACK:
+		return source.is_player or source.enemy_data == null \
+				or source.enemy_data.damage_type != Enums.DamageType.MAGICAL
+	if action_type != Enums.CombatAction.SKILL or skill == null or skill.target_type != Enums.TargetType.SINGLE_ENEMY:
+		return false
+	return skill.has_meta("multi_strike_count") \
+			or (skill.physical_scaling > skill.magical_scaling and not skill.has_projectile)
+
+
+## Sends the attacker to its target under the cinematic camera; the damage lands on its
+## attack_hit. Null when the action is played from the attacker's place.
+func _start_rush(source: CombatEntity, targets: Array, action_type: int, skill: SkillData,
+		strikes: int = 1) -> AttackCinematic:
+	var attacker: Node3D = _entity_sprites.get(source)
+	if attacker == null or popup_camera == null or targets.is_empty() or strikes < 1 \
+			or not _is_melee(source, action_type, skill) or not attacker.can_rush_attack():
+		return null
+	var target: Node3D = _entity_sprites.get(targets[0])
+	if target == null:
+		return null
+	cinematic_camera_started.emit()
+	var cinematic := AttackCinematic.new()
+	add_child(cinematic)
+	var others: Array = _entity_sprites.values().filter(
+		func(sprite: Node3D) -> bool: return sprite != attacker and sprite != target)
+	cinematic.start(popup_camera, attacker, target, others)
+	attacker.rush_attack(target, strikes)
+	return cinematic
+
+
+## Windup, projectiles, then the shot on the targets, without leaving one's place.
+func _play_from_place(source: CombatEntity, targets: Array, action_type: int, skill: SkillData) -> void:
+	var sprite: Node3D = _entity_sprites.get(source)
+	if sprite:
+		await _shot_windup(source)
+		if _is_magical_action(action_type, skill):
+			sprite.play_cast_animation()
+		else:
+			sprite.play_attack_animation()
+		await sprite.animation_finished
+	if action_type == Enums.CombatAction.ATTACK:
+		if not _is_melee(source, action_type, skill):
+			_shot_travel(source)
+			await _fire_projectiles(source, targets, Enums.SkillVFX.DARK, Color.WHITE)
+	elif skill and _skill_fires_projectile(skill):
+		_shot_travel(source)
+		var vfx_type: int = skill.vfx_type if skill.vfx_type != Enums.SkillVFX.NONE else Enums.SkillVFX.FIRE
+		await _fire_projectiles(source, targets, vfx_type, skill.vfx_color)
+	_shot_impact(targets)
+
+
+func _end_action_shots(attacker: Node3D, cinematic: AttackCinematic) -> void:
+	if cinematic == null:
+		await _shot_hold()
+		return
+	if attacker.is_rushing():
+		await attacker.animation_finished
+	cinematic.stop()
 
 
 # =============================================================
@@ -1151,6 +1223,8 @@ func _shot_hold() -> void:
 # =============================================================
 
 func _advance_after_action() -> void:
+	_is_action_playing = false
+	_action_played.emit()
 	_refresh_all_ui()
 	if _combat_manager and _combat_manager.is_combat_active:
 		await get_tree().create_timer(ACTION_DELAY).timeout
@@ -1279,11 +1353,8 @@ func _spawn_skill_vfx(targets: Array, skill: SkillData, result: Dictionary) -> v
 		camera_shake_requested.emit(0.2 if skill.screen_shake else 0.15, 0.3)
 
 
-func _fire_projectiles(source: CombatEntity, targets: Array, skill: SkillData) -> void:
-	var should_fire: bool = skill.has_projectile
-	if not should_fire and skill.magical_scaling > 0.0 and skill.has_damage():
-		should_fire = true
-	if not should_fire or not battle_world:
+func _fire_projectiles(source: CombatEntity, targets: Array, vfx_type: int, color: Color) -> void:
+	if not battle_world:
 		return
 
 	var source_sprite: Node3D = _entity_sprites.get(source)
@@ -1292,14 +1363,13 @@ func _fire_projectiles(source: CombatEntity, targets: Array, skill: SkillData) -
 
 	AudioManager.play_sfx("projectile_launch")
 	var from_pos: Vector3 = source_sprite.global_position + Vector3(0, 1.0, 0)
-	var vfx_type: int     = skill.vfx_type if skill.vfx_type != 0 else 5
 
 	var max_flight: float = 0.0
 	for i in range(targets.size()):
 		var target_sprite: Node3D = _entity_sprites.get(targets[i])
 		if target_sprite and is_instance_valid(target_sprite):
 			var to_pos: Vector3 = target_sprite.global_position + Vector3(0, 1.0, 0)
-			var flight: float   = BattleVFX.spawn_projectile(battle_world, from_pos, to_pos, vfx_type, skill.vfx_color)
+			var flight: float   = BattleVFX.spawn_projectile(battle_world, from_pos, to_pos, vfx_type, color)
 			if flight > max_flight:
 				max_flight = flight
 
@@ -1341,12 +1411,11 @@ func _spawn_popup_at_entity(entity: CombatEntity, amount: int,
 
 	var sprite: Node3D = _entity_sprites.get(entity)
 	if sprite and is_instance_valid(sprite) and popup_camera:
-		var world_pos: Vector3  = sprite.global_position + Vector3(0, 1.0, 0)
-		var viewport_pos: Vector2 = popup_camera.unproject_position(world_pos)
-		popup.global_position = viewport_pos + popup_viewport_offset + Vector2(randf_range(-20, 20), -40)
+		popup.pin_to(popup_camera, sprite.global_position + Vector3(0, 1.0, 0),
+			popup_viewport_offset + Vector2(randf_range(-20, 20), -40))
 	elif _entity_bars.has(entity):
 		var plate: FighterPlate = _entity_bars[entity]
-		popup.global_position = plate.get_global_center() + Vector2(randf_range(-20, 20), -10)
+		popup.place_at(plate.get_global_center() + Vector2(randf_range(-20, 20), -10))
 	else:
 		popup.queue_free()
 		return

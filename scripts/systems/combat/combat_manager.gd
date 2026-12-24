@@ -17,10 +17,10 @@ var all_entities: Array[CombatEntity] = []
 var player_entities: Array[CombatEntity] = []
 var enemy_entities: Array[CombatEntity] = []
 var turn_order: Array[CombatEntity] = []
-var current_turn_index: int = -1
 var current_entity: CombatEntity = null
 var is_combat_active: bool = false
-var round_number: int = 0
+var round_number: int = 0  ## 0 during the first round; a round ends when everyone alive has played
+var _waiting_this_round: Array[CombatEntity] = []  ## Still to play in the current round
 var gold_earned: int = 0  ## Set on victory for the scene to read
 var player_fled: bool = false  ## True when the player chose to flee (not a defeat)
 
@@ -38,6 +38,7 @@ func start_combat(
 	all_entities.append_array(enemy_entities)
 	is_combat_active = true
 	round_number = 0
+	_waiting_this_round.assign(all_entities)
 	log_message.emit("[INIT] Players: %d, Enemies: %d" % [player_entities.size(), enemy_entities.size()], Color.WHITE)
 	for i in range(player_entities.size()):
 		var e: CombatEntity = player_entities[i]
@@ -104,10 +105,7 @@ func advance_turn() -> void:
 
 		current_entity = next_entity
 
-		# Increment turn counter every ~10 actions for round tracking
-		current_turn_index += 1
-		if current_turn_index % 10 == 0:
-			round_number += 1
+		_count_round(current_entity)
 
 		log_message.emit("[TURN] %s's turn (time=%.1f, HP:%d/%d)" % [current_entity.entity_name, current_entity.time_until_turn, current_entity.current_hp, current_entity.max_hp], Color(0.6, 0.6, 0.6))
 
@@ -161,6 +159,15 @@ func advance_turn() -> void:
 		log_message.emit("[TURN] Emitting turn_ready for %s (is_player=%s)" % [current_entity.entity_name, str(current_entity.is_player)], Color(0.6, 0.6, 0.6))
 		turn_ready.emit(current_entity)
 		return
+
+
+func _count_round(acting: CombatEntity) -> void:
+	_waiting_this_round.assign(_waiting_this_round.filter(
+		func(entity: CombatEntity) -> bool: return not entity.is_dead))
+	if _waiting_this_round.is_empty():
+		round_number += 1
+		_waiting_this_round.assign(get_alive_players() + get_alive_enemies())
+	_waiting_this_round.erase(acting)
 
 
 func execute_attack(source: CombatEntity, target: CombatEntity, weapon: ItemData = null) -> Dictionary:

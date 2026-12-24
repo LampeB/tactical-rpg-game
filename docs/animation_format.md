@@ -97,9 +97,9 @@ old tween animations run.
 
 ## Melee rush (cinematic attack)
 
-For a basic attack, a sprite whose `can_rush_attack()` is true (pose rig + `run` and
-`attack_slash` clips) runs to its target (`BattleSprite.rush_attack`), slashes, and runs
-back. The damage, popups and hurt reaction are applied on the `hit` event of the slash
+For a blow that needs contact (basic attack, physical skill on one enemy), the fighter
+runs to its target (`BattleSprite.rush_attack`, `run` clip), slashes (`attack_slash`),
+and runs back. Models without these clips use their walk cycle and a body lunge. The damage, popups and hurt reaction are applied on the `hit` event of the slash
 (`attack_hit` signal), not after the animation. `AttackCinematic`
 (`scenes/battle/attack_cinematic.gd`) drives the camera meanwhile: over-the-shoulder
 chase, a shot of the blow picked so that no other combatant blocks it, a short hitstop
@@ -107,4 +107,5 @@ and shake on the hit, then it follows the attacker back.
 
 ## Changelog
 
+- **2026-12-24** — enemies and models without clips also run to their target.
 - **2026-12-20** — four-legged rigs: quadruped part names, `rig` meta, `rig_clip` and the wolf clips (`quadruped_run`, `quadruped_bite`, `quadruped_stance`).

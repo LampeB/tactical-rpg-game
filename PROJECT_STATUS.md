@@ -153,8 +153,8 @@ Order agreed on 2026-12-21
 - The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
-  slime have no clips yet (no wing, eight-leg or blob rig): they attack with the
-  old lunge tweens; the humanoid enemies use the hero clips. Melee weapons are a placeholder
+  slime have no clips yet (no wing, eight-leg or blob rig): they go to their target
+  with the plain walk cycle and throw their body forward; the humanoid enemies use the hero clips. Melee weapons are a placeholder
   sword; bows and staves show nothing. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
 - The "Developer tools" setting, which lists the editors in the main menu and outlines the fighters in a fight, is open to every player.

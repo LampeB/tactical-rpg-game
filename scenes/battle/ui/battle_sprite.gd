@@ -43,10 +43,13 @@ var _animator: ModelAnimator = null
 var _stance: Stance = Stance.NEUTRAL
 var _pose_player: PoseAnimPlayer = null
 var _rushing: bool = false
+var _strikes_left: int = 0
+var _own_copies: Array = []  ## Every material of the model, the glowing parts included
 
 const RUSH_SPEED: float = 6.5        ## m/s running to and from the target
 const RUSH_STOP_DISTANCE: float = 1.55  ## stop this far from the target (the slash lunges ~0.4 m)
 const RUSH_TURN_TIME: float = 0.18
+const LUNGE_REACH: float = 0.7       ## how far a body without an attack clip throws itself
 
 # Cached limb references for attack animations (humanoid models only)
 var _left_arm: Node3D = null
@@ -81,6 +84,9 @@ func setup(entity: CombatEntity) -> void:
 		_model = CSGCharacterFactory.create_humanoid(Constants.CHARACTER_DEFAULT_COLOR)
 
 	add_child(_model)
+	var copies: Dictionary = {}
+	_own_materials(_model, copies)
+	_own_copies = copies.values()
 
 	# Remove floating name label (not needed in battle — turn order shows portraits)
 	var name_label: Node = _model.find_child("NameLabel", false, false)
@@ -284,6 +290,22 @@ func set_outline(active: bool) -> void:
 
 # === Material Helpers ===
 
+func _own_materials(node: Node, copies: Dictionary) -> void:
+	## Gives this fighter its own copy of the materials of its model: a glb shares them
+	## between all its instances, so a flash or a fade would show on the whole species.
+	var mesh_node: MeshInstance3D = node as MeshInstance3D
+	if mesh_node and mesh_node.mesh:
+		for i in range(mesh_node.mesh.get_surface_count()):
+			var shared: Material = mesh_node.get_active_material(i)
+			if shared == null:
+				continue
+			if not copies.has(shared):
+				copies[shared] = shared.duplicate()
+			mesh_node.set_surface_override_material(i, copies[shared])
+	for i in range(node.get_child_count()):
+		_own_materials(node.get_child(i), copies)
+
+
 func _get_all_materials() -> Array:
 	## Collects all StandardMaterial3D instances from the model tree.
 	## Recursively handles nested structures (hands inside arms, feet inside legs).
@@ -319,7 +341,7 @@ static func _get_node_material(node: Node) -> StandardMaterial3D:
 	if node is MeshInstance3D:
 		var mi: MeshInstance3D = node as MeshInstance3D
 		if mi.mesh and mi.mesh.get_surface_count() > 0:
-			var mat: Material = mi.mesh.surface_get_material(0)
+			var mat: Material = mi.get_active_material(0)
 			if mat is StandardMaterial3D:
 				return mat as StandardMaterial3D
 	return null
@@ -390,10 +412,7 @@ func _play_pose_clip(clip_name: String) -> bool:
 	if not PoseAnimPlayer.has_clip(clip_name):
 		return false
 	_pause_animator()
-	if _pose_player == null:
-		_pose_player = PoseAnimPlayer.new()
-		_pose_player.name = "PoseAnimPlayer"
-		add_child(_pose_player)
+	_ensure_pose_player()
 	_pose_player.bind(_model)
 	_pose_player.finished.connect(func() -> void:
 		_resume_animator()
@@ -402,27 +421,34 @@ func _play_pose_clip(clip_name: String) -> bool:
 	return _pose_player.play(clip_name)
 
 
+func _ensure_pose_player() -> void:
+	if _pose_player == null:
+		_pose_player = PoseAnimPlayer.new()
+		_pose_player.name = "PoseAnimPlayer"
+		add_child(_pose_player)
+
+
 func can_rush_attack() -> bool:
-	## True when this sprite can run to its target and strike (keyframed rig + clips).
-	return _model != null and _model.has_meta("pose_rig") \
-		and PoseAnimPlayer.has_clip(PoseAnimPlayer.rig_clip(_model, "run")) \
-		and PoseAnimPlayer.has_clip(PoseAnimPlayer.rig_clip(_model, "attack_slash"))
+	## True when this sprite can run to its target and strike: every rigid-part model.
+	return _model != null and not _model.has_method("play")
 
 
 func is_rushing() -> bool:
 	return _rushing
 
 
-func rush_attack(target: Node3D) -> void:
-	## Runs to the target, slashes (emits attack_hit on the blow), runs back, then emits
+func stop_striking() -> void:
+	## The strike being played is the last one (the target is down).
+	_strikes_left = 0
+
+
+func rush_attack(target: Node3D, strikes: int = 1) -> void:
+	## Runs to the target, strikes (emits attack_hit on each blow), runs back, then emits
 	## animation_finished. Not awaitable: connect to the signals.
 	_clear_stance()
 	_rushing = true
-	_pause_animator()
-	if _pose_player == null:
-		_pose_player = PoseAnimPlayer.new()
-		_pose_player.name = "PoseAnimPlayer"
-		add_child(_pose_player)
+	_strikes_left = strikes
+	_ensure_pose_player()
 	_pose_player.bind(_model)
 	var home: Vector3 = global_position
 	var home_yaw: float = _model.rotation.y
@@ -431,44 +457,88 @@ func rush_attack(target: Node3D) -> void:
 	var dist: float = to_target.length()
 	var dir: Vector3 = to_target / maxf(dist, 0.001)
 	var strike_pos: Vector3 = home + dir * maxf(dist - RUSH_STOP_DISTANCE, 0.0)
-	var yaw_to: float = atan2(dir.x, dir.z)   # model front is +Z
-	var run_time: float = maxf(home.distance_to(strike_pos) / RUSH_SPEED, 0.25)
+	# The model front is +Z; its yaw is relative to this node, which is turned with the arena.
+	var yaw_to: float = atan2(dir.x, dir.z) - global_rotation.y
 
-	# 1. turn toward the target and run
-	_pose_player.play(PoseAnimPlayer.rig_clip(_model, "run"), 0.15)
-	var tw := create_tween()
-	tw.tween_property(_model, "rotation:y", _closest_angle(home_yaw, yaw_to), RUSH_TURN_TIME)
-	tw.parallel().tween_property(self, "global_position", strike_pos, run_time) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	await tw.finished
-
-	# 2. strike: the hit event is the blow landing
+	await _run_to(strike_pos, yaw_to, Tween.EASE_IN)
 	rush_arrived.emit()
-	var on_event := func(ev: String) -> void:
-		if ev == "hit":
+	while _strikes_left > 0:
+		_strikes_left -= 1
+		await _strike()
+	if _entity.is_dead and not _entity.is_player:
+		_rushing = false  # struck down by a counter: it stays there
+		animation_finished.emit()
+		return
+	rush_returning.emit()
+	await _run_to(home, yaw_to + PI, Tween.EASE_OUT)
+	_stop_running()
+	var tween := create_tween()
+	tween.tween_property(_model, "rotation:y", _closest_angle(_model.rotation.y, home_yaw), 0.25)
+	await tween.finished
+	_model.rotation.y = home_yaw
+	_rushing = false
+	animation_finished.emit()
+
+
+func _run_to(destination: Vector3, yaw: float, ease_type: Tween.EaseType) -> void:
+	## Turns and runs: the run clip of the rig, else the walk cycle of ModelAnimator.
+	var clip: String = _rush_clip("run")
+	if clip.is_empty():
+		_resume_animator()
+		set_walking(true)
+	else:
+		_pause_animator()
+		_pose_player.play(clip, 0.15)
+	var run_time: float = maxf(global_position.distance_to(destination) / RUSH_SPEED, 0.25)
+	var tween := create_tween()
+	tween.tween_property(_model, "rotation:y", _closest_angle(_model.rotation.y, yaw), RUSH_TURN_TIME)
+	tween.parallel().tween_property(self, "global_position", destination, run_time) \
+		.set_trans(Tween.TRANS_SINE).set_ease(ease_type)
+	await tween.finished
+
+
+func _stop_running() -> void:
+	if _pose_player.is_playing():
+		_pose_player.stop(true)
+	set_walking(false)
+	_resume_animator()
+
+
+func _strike() -> void:
+	## One blow; attack_hit is emitted when it lands.
+	var clip: String = _rush_clip("attack_slash")
+	if clip.is_empty():
+		await _strike_with_body()
+		return
+	var on_event := func(event_name: String) -> void:
+		if event_name == "hit":
 			attack_hit.emit()
 	_pose_player.event_fired.connect(on_event)
-	_pose_player.play(PoseAnimPlayer.rig_clip(_model, "attack_slash"), 0.08)
+	_pose_player.play(clip, 0.08)
 	await _pose_player.finished
 	_pose_player.event_fired.disconnect(on_event)
 
-	# 3. turn around, run home, face the enemies again
-	rush_returning.emit()
-	_pose_player.play(PoseAnimPlayer.rig_clip(_model, "run"), 0.12)
-	var back_yaw: float = _closest_angle(_model.rotation.y, yaw_to + PI)
-	var tw2 := create_tween()
-	tw2.tween_property(_model, "rotation:y", back_yaw, RUSH_TURN_TIME)
-	tw2.parallel().tween_property(self, "global_position", home, run_time) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	await tw2.finished
-	_pose_player.stop(true)
-	var tw3 := create_tween()
-	tw3.tween_property(_model, "rotation:y", _closest_angle(_model.rotation.y, home_yaw), 0.25)
-	await tw3.finished
-	_model.rotation.y = home_yaw
-	_rushing = false
-	_resume_animator()
-	animation_finished.emit()
+
+func _strike_with_body() -> void:
+	## Creatures without an attack clip draw back, then throw themselves at the target.
+	_pause_animator()
+	var rest: Vector3 = _model.position
+	var forward: Vector3 = _model.basis.z.normalized()
+	var tween := create_tween().set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(_model, "position", rest - forward * 0.25, 0.25).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_model, "position", rest + forward * LUNGE_REACH, 0.12).set_ease(Tween.EASE_IN)
+	tween.tween_callback(attack_hit.emit)
+	tween.tween_interval(0.12)
+	tween.tween_property(_model, "position", rest, 0.3).set_ease(Tween.EASE_OUT)
+	await tween.finished
+
+
+func _rush_clip(clip_name: String) -> String:
+	## The clip this rig plays for a humanoid clip name, or "" when it has none.
+	if not _model.has_meta("pose_rig"):
+		return ""
+	var clip: String = PoseAnimPlayer.rig_clip(_model, clip_name)
+	return clip if not clip.is_empty() and PoseAnimPlayer.has_clip(clip) else ""
 
 
 static func _closest_angle(from: float, to: float) -> float:
@@ -538,7 +608,10 @@ func play_death_animation() -> void:
 	tween.tween_interval(0.8)
 	tween.set_parallel(true)
 	tween.tween_property(self, "position:y", position.y - 0.5, 0.5)
-	for mat in _get_all_materials():
+	for i in range(_own_copies.size()):
+		var mat: BaseMaterial3D = _own_copies[i] as BaseMaterial3D
+		if mat == null:
+			continue
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		tween.tween_property(mat, "albedo_color:a", 0.0, 0.5)
 	tween.chain().tween_callback(func() -> void: animation_finished.emit())
@@ -960,10 +1033,7 @@ func set_stance(stance: Stance) -> void:
 		return
 	if not PoseAnimPlayer.has_clip(clip):
 		return
-	if _pose_player == null:
-		_pose_player = PoseAnimPlayer.new()
-		_pose_player.name = "PoseAnimPlayer"
-		add_child(_pose_player)
+	_ensure_pose_player()
 	if not _pose_player.is_playing():
 		_pause_animator()
 		_pose_player.bind(_model)  # Bind at rest, before the first stance
