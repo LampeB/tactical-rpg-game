@@ -126,6 +126,7 @@ func _ready() -> void:
 	_follow_cam.sync(_camera, _player)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_gold()
+	AudioManager.enter_place("town")
 	_resume_saved_dungeon()
 
 
@@ -148,6 +149,7 @@ func _ensure_party_initialized() -> void:
 ## Back from a pushed screen (shop, board, dungeon...): refresh and resume.
 func receive_data(data: Dictionary) -> void:
 	_refresh_gold()
+	AudioManager.enter_place("town")
 	if data.has("mission_done"):
 		var mission: MissionData = MissionDatabase.get_mission(data["mission_done"])
 		_world_hud.say("%s: done, %d gold earned" % [mission.display_name, int(data.get("gold", 0))])
@@ -157,6 +159,7 @@ func receive_data(data: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	_update_houses()
+	_player.floor_kind = floor_kind(_player.global_position, _in_house)
 	_follow_cam.sync(_camera, _player,
 		INDOOR_CAMERA_DISTANCE if _in_house else _FollowCamera.DISTANCE)
 	# Only while the hub is the live scene: during the fade to a pushed screen
@@ -384,6 +387,13 @@ func _build_ground() -> void:
 		xforms.assign(by_kind[kind])
 		_multimesh(str(kind), xforms)
 	_add_box(Vector3(0.0, -0.5, 0.0), Vector3(HALF_SIZE * 2.0, 1.0, HALF_SIZE * 2.0), 0.0)
+
+
+## What the party walks on: planks in a house, dirt in the streets, else cobbles.
+static func floor_kind(at: Vector3, in_house: bool) -> StringName:
+	if in_house:
+		return Footsteps.WOOD
+	return Footsteps.DIRT if ground_kind(at.x, at.z) == "path_tile" else Footsteps.STONE
 
 
 ## Ground tile at (x, z): cobbles on the square, dirt in the four streets up

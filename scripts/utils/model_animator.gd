@@ -5,6 +5,9 @@ extends Node
 ## Auto-detects CSG humanoid vs voxel model and animates accordingly.
 ## Supports both 10-part (legacy) and 16-part (full skeleton) formats.
 
+## A foot touches the ground.
+signal stepped
+
 enum ModelType { CSG_HUMANOID, VOXEL, SLIME, QUADRUPED, UNKNOWN }
 
 # --- Animation constants (inline — class_name scripts cannot use autoloads) ---
@@ -175,7 +178,10 @@ func _process(delta: float) -> void:
 
 	# Advance phases
 	if _blend > 0.01:
+		var steps_before: int = _count_steps()
 		_walk_phase += WALK_CYCLE_SPEED * speed_scale * delta
+		if _is_walking and _blend > 0.5 and _count_steps() != steps_before:
+			stepped.emit()
 	_idle_phase += IDLE_BOB_SPEED * delta
 	for hold in _holds:
 		_holds[hold] = move_toward(_holds[hold], 1.0, HOLD_SPEED * delta)
@@ -189,6 +195,11 @@ func _process(delta: float) -> void:
 			_animate_slime()
 		ModelType.QUADRUPED:
 			_animate_quadruped()
+
+
+## Steps since the start of the cycle: a foot lands when the legs are widest apart.
+func _count_steps() -> int:
+	return floori(_walk_phase / PI + 0.5)
 
 
 func _animate_csg() -> void:

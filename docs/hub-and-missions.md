@@ -380,3 +380,4 @@ hall.
 - **2026-12-24** — A dungeon is left for the village, which tells what the mission paid.
 - **2026-12-23** — The departure table replaces the mission board, the guild board and the travel map; the journal screen is deleted ([decision](decisions/2026-12-23-departure-table.md)).
 - **2026-12-23** — Goals have a box; the Quests page of the game menu uses the lines and the brief of the departure table.
+- **2026-12-24** — The village is heard: ambience, distant sounds, very low music, steps by floor (cobbles, dirt, planks) ([decision](decisions/2026-12-24-steps-and-ambience.md)).
