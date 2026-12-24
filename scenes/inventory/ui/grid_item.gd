@@ -2,7 +2,6 @@ extends Control
 ## One item placed on the grid: its tile over the cells it takes, and its picture.
 
 const _GAP := 2.0
-const _EDGE := 2.0
 const _HOT_SCALE := 1.08
 
 var _item: ItemData
@@ -57,8 +56,7 @@ func _draw() -> void:
 	var room := Rect2(Vector2.ZERO, size)
 	if _cells.size() * _cell_size * _cell_size >= size.x * size.y - 1.0:
 		var tile := Rect2(Vector2.ONE * _GAP, size - Vector2.ONE * _GAP * 2.0)
-		ItemArt.draw_tile(self, tile, ItemArt.edge(_item))
-		ItemArt.draw_tile(self, tile.grow(-_EDGE), ItemArt.fill(_item))
+		ItemArt.draw_item_tile(self, tile, _item)
 	else:
 		_draw_cells()
 		if not ItemArt.has_picture(_item):
@@ -80,9 +78,9 @@ func _longest_row() -> Rect2:
 
 ## Items that are not a rectangle: one tile per cell, joined to its neighbours.
 func _draw_cells() -> void:
-	for pass_index in range(2):
-		var inset: float = _GAP + _EDGE * pass_index
-		var color: Color = ItemArt.edge(_item) if pass_index == 0 else ItemArt.fill(_item)
+	for pass_index in range(3):  # outline, night, glow
+		var inset: float = _GAP + ItemArt.EDGE * mini(pass_index, 1)
+		var color: Color = ItemArt.edge(_item) if pass_index == 0 else ItemArt.TILE_NIGHT
 		for cell in _cells:
 			var from: Vector2 = Vector2(cell) * _cell_size
 			var to: Vector2 = from + Vector2.ONE * _cell_size
@@ -90,4 +88,7 @@ func _draw_cells() -> void:
 			from.y += 0.0 if _cells.has(cell + Vector2i.UP) else inset
 			to.x -= 0.0 if _cells.has(cell + Vector2i.RIGHT) else inset
 			to.y -= 0.0 if _cells.has(cell + Vector2i.DOWN) else inset
-			draw_rect(Rect2(from, to - from), color)
+			if pass_index == 2:
+				ItemArt.draw_glow(self, Rect2(from, to - from), Rect2(Vector2.ZERO, size), _item)
+			else:
+				draw_rect(Rect2(from, to - from), color)

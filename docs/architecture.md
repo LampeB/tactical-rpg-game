@@ -79,7 +79,7 @@ The departure table is a station of the walkable 3D hub
 5. **Boss** — the last room fights the mission's encounter; beating it
    unseals the exit.
 6. **Leave** — mission marked complete, gold paid once, back
-   to the departure table.
+   to the village.
 
 Story quests and contracts leave from the same table. See [hub-and-missions.md](hub-and-missions.md) and
 [dungeon-world-system.md](dungeon-world-system.md).
@@ -196,7 +196,7 @@ graph TD
 
 **Stashing model:** `push_scene` keeps the previous scene alive (detached).
 `pop_scene` re-adds it to the tree without re-running `_ready()` and calls its
-`receive_data()`; the departure table lists its group again there.
+`receive_data()`; the hub tells there what a mission paid.
 
 ## Data flow examples
 
@@ -214,9 +214,9 @@ graph TD
 1. Departure table (hub station) → select a mission
 2. Set out → `Departures.prepare()` → `MissionLauncher.build_dungeon(mission, run_id)` generates the mission's dungeon (template rooms, mission encounter as the boss)
 3. `DungeonManager.register_generated_dungeon(dungeon)`
-4. `SceneManager.push_scene(dungeon_world.tscn, {dungeon_id, quest_id: "", mission_id})`
+4. `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id, quest_id: "", mission_id})`
 5. Boss cleared → exit opens → Leave → `MissionLauncher.finish_mission(mission_id, true)` (completion, gold)
-6. Pop: dungeon → departure table (refreshed) → hub
+6. Pop: dungeon → hub, which tells the pay
 
 See [hub-and-missions.md](hub-and-missions.md#mission-loop).
 

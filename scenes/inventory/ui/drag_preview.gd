@@ -83,7 +83,7 @@ func _draw() -> void:
 	for cell in get_cells():
 		extent = extent.max(cell + Vector2i.ONE)
 		var tile := Rect2(Vector2(cell) * cell_size, Vector2.ONE * cell_size).grow(-1.0)
-		ItemArt.draw_tile(self, tile, Color(ItemArt.fill(item_data), 0.75))
+		ItemArt.draw_tile(self, tile, Color(ItemArt.edge(item_data).darkened(0.35), 0.75))
 	var whole := Rect2(Vector2.ZERO, Vector2(extent) * cell_size)
 	ItemArt.draw_picture(self, item_data, whole.grow(-cell_size * 0.05), current_rotation)
 

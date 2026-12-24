@@ -22,7 +22,8 @@ Option 2.
 
 - The main menu shows the three starting heroes around the fire. The painted
   picture, not made with VoxelGen, is deleted; the title is written over the camp.
-- The UI scale setting is deleted. Every screen is laid out for 1920 × 1080 and
+- The UI scale setting is deleted. Every screen is laid out for 1920 × 1080 (2160 × 1215 since
+  [2026-12-24](2026-12-24-home-rarity-and-size.md)) and
   follows the size of the window. The font size setting (80 to 140 %) stays.
 - Only keys that do something are listed. Esc cannot be changed: every screen uses it.
 - The sound previews move from the settings to the developer tools.

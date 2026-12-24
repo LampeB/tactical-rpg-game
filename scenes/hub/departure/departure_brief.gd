@@ -11,7 +11,7 @@ const _REWARD_TILE := 48.0
 ## Set before the first show_departure().
 var width: float = 440.0
 ## Height above the main action.
-var room: float = 810.0:
+var room: float = 945.0:
 	set(value):
 		room = value
 		_fit()

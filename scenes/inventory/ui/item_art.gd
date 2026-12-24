@@ -1,8 +1,14 @@
 class_name ItemArt
 extends RefCounted
-## Draws an item the same way everywhere: a cut-corner tile coloured by what
-## the item is, its picture, and its name when it has no picture yet.
+## Draws an item the same way everywhere: a cut-corner tile in the colour of its
+## rarity, its picture, and its name when it has no picture yet.
 
+const EDGE := 3.0
+const _NAME_OUTLINE := 5
+const TILE_NIGHT := Color("1b1720")
+const _GLOW := 0.62
+const _COMMON_GLOW := 0.22  ## a common item stays plain
+const _GLOW_TOP := 0.3  ## share of the glow left at the top
 const _MIN_CUT := 3.0
 const _CUT_RATIO := 0.07
 const _NAME_SIZE_RATIO := 0.2
@@ -13,26 +19,29 @@ const _NAME_MAX_SIZE := 18
 static var _drawn_areas: Dictionary = {}
 
 
-static func fill(item: ItemData) -> Color:
-	match item.item_type:
-		Enums.ItemType.ACTIVE_TOOL:
-			return DesignTokens.ITEM_WEAPON
-		Enums.ItemType.MODIFIER:
-			return DesignTokens.ITEM_GEM
-		Enums.ItemType.CONSUMABLE:
-			return DesignTokens.ITEM_CONSUMABLE
-		Enums.ItemType.PASSIVE_GEAR:
-			var jewel: bool = item.armor_slot in [Enums.EquipmentCategory.RING,
-				Enums.EquipmentCategory.NECKLACE]
-			return DesignTokens.ITEM_JEWEL if jewel else DesignTokens.ITEM_ARMOR
-	return DesignTokens.ITEM_OTHER
-
-
-## Outline of the tile: the rarity, or a lighter edge for a common item.
+## The colour of its rarity, bright enough for an outline on the night.
 static func edge(item: ItemData) -> Color:
-	if item.rarity == Enums.Rarity.COMMON:
-		return fill(item).lightened(0.25)
 	return DesignTokens.on_dark(Constants.get_rarity_color(item.rarity))
+
+
+## The tile behind an item: its rarity as a thick outline and a glow from the bottom.
+static func draw_item_tile(on: CanvasItem, rect: Rect2, item: ItemData, edge_width: float = EDGE) -> void:
+	draw_tile(on, rect, edge(item))
+	var inside: Rect2 = rect.grow(-edge_width)
+	draw_tile(on, inside, TILE_NIGHT)
+	draw_glow(on, inside.grow(-1.0), inside, item)
+
+
+## The part of the glow of `whole` that falls in `rect`.
+static func draw_glow(on: CanvasItem, rect: Rect2, whole: Rect2, item: ItemData) -> void:
+	var strength: float = _COMMON_GLOW if item.rarity == Enums.Rarity.COMMON else _GLOW
+	var top: float = strength * _GLOW_TOP
+	var from: float = lerpf(top, strength, (rect.position.y - whole.position.y) / whole.size.y)
+	var to: float = lerpf(top, strength, (rect.end.y - whole.position.y) / whole.size.y)
+	var color: Color = edge(item)
+	on.draw_polygon(
+		[rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)],
+		[Color(color, from), Color(color, from), Color(color, to), Color(color, to)])
 
 
 static func has_picture(item: ItemData) -> bool:
@@ -68,9 +77,13 @@ static func _draw_name(on: CanvasItem, item: ItemData, rect: Rect2) -> void:
 	var words: Vector2 = font.get_multiline_string_size(item.display_name,
 		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size)
 	var top: float = rect.position.y + maxf(0.0, (rect.size.y - words.y) / 2.0)
-	on.draw_multiline_string(font, Vector2(rect.position.x, top + font.get_ascent(size)),
-		item.display_name, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size,
-		maxi(1, int(rect.size.y / font.get_height(size))), DesignTokens.BONE)
+	var at := Vector2(rect.position.x, top + font.get_ascent(size))
+	var lines: int = maxi(1, int(rect.size.y / font.get_height(size)))
+	# the outline keeps it readable over the glow of a light rarity
+	on.draw_multiline_string_outline(font, at, item.display_name, HORIZONTAL_ALIGNMENT_CENTER,
+		rect.size.x, size, lines, _NAME_OUTLINE, DesignTokens.INK)
+	on.draw_multiline_string(font, at, item.display_name, HORIZONTAL_ALIGNMENT_CENTER,
+		rect.size.x, size, lines, DesignTokens.BONE)
 
 
 static func _drawn_area(texture: Texture2D) -> Rect2:

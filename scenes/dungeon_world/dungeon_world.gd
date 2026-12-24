@@ -1,7 +1,7 @@
 extends Node3D
 ## Root scene for the 3D isometric dungeon world.
 ## Loads DungeonData, spawns RoomInstance nodes on a grid, reveals rooms as the player enters.
-## The departure table pushes it with {dungeon_id, quest_id}; a mission
+## The departure table gives it its place on the stack, with {dungeon_id, quest_id}; a mission
 ## opens it with {dungeon_id, quest_id: "", mission_id} (MissionLauncher); the
 ## hub reopens a saved run with {resume_run} (snapshot_run / _resume_run).
 ## For F6 testing: set debug_dungeon_id in the editor and run the scene directly.
@@ -1008,14 +1008,18 @@ func _open_exit_panel() -> void:
 	_open_panel(panel)
 
 
+## Back to the village, which tells what a mission paid.
 func _do_exit_leave() -> void:
+	var news: Dictionary = {}
 	if not _mission_id.is_empty():
 		# A mission pays only for a beaten boss: no data or no BOSS room pays nothing.
 		var rooms: Array = _dungeon_data.rooms if _dungeon_data else []
 		var boss_beaten: bool = has_boss_room(rooms) and is_boss_defeated(rooms, _cleared_rooms)
-		MissionLauncher.finish_mission(_mission_id, boss_beaten)
+		var outcome: Dictionary = MissionLauncher.finish_mission(_mission_id, boss_beaten)
+		if outcome.complete:
+			news = {"mission_done": _mission_id, "gold": outcome.gold_awarded}
 		_mission_id = ""
-	SceneManager.pop_scene()
+	SceneManager.pop_scene(news)
 
 
 # --- CHALLENGE ---

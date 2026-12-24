@@ -45,10 +45,11 @@ On `pop_scene`, the stashed scene is **restored instantly** (no `_ready()`, no r
 3. Re-add the stashed scene to the tree
 4. Call `receive_data(data)` (always, even if empty — allows a HUD refresh).
    Scenes that need to refresh on restore implement `receive_data()`; e.g.
-   `departure_table.gd` lists its group again after a dungeon.
+   `hub.gd` tells what a mission paid.
 5. Fade in
 
-Stashing keeps the departure table alive while its dungeon is on top.
+Stashing keeps the village alive while a dungeon is on top; the departure table
+is replaced by its dungeon, so it is not on the way back.
 
 An empty `receive_data` leaves `dungeon_world` as it is (GUT
 `test_empty_receive_data_keeps_the_dungeon`).
@@ -134,7 +135,7 @@ left or confirmed twice checks it first.
 | Main Menu | Entry point | — |
 | Hub | replace from main menu (New Game / Continue / Load) | — |
 | [Departure table](hub-and-missions.md#departure-table) | push from hub (its station) | — |
-| Dungeon world | push from the departure table | `{dungeon_id, quest_id}`, plus `mission_id` for a mission |
+| Dungeon world | replaces the departure table; push from the hub for a saved run | `{dungeon_id, quest_id}`, plus `mission_id` for a mission |
 | Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |
 | Loot | push from battle or from the dungeon world after a victory | `{loot, gold, source, title}` |
 | Shop | push from hub (market stall station) | `{shop_id}` |
@@ -317,6 +318,7 @@ the trigger point.
 - **2026-12-23** — Options page and main menu in the camp; `save_load_menu`, `settings_menu` and the UI scale setting deleted.
 - **2026-12-23** — Passives and Quests are pages of the camp; `passive_tree`, `quest_log_ui` and `character_tabs` deleted.
 - **2026-12-23** — Merchant and forge: the inventory page with a counter; `CampToast`; an item can be dropped on a slot of the hero.
+- **2026-12-24** — The dungeon replaces the departure table; base size 2160 × 1215.
 - **2026-12-23** — The hero's slots on the inventory page; departure table; `ScreenFrame` and `world_backdrop` deleted.
 - **2026-12-23** — Spells page and `SpellBanner`; `character_skills` deleted.
 - **2026-12-23** — The game menu is the party's camp; inventory page with double click, right click, search and stats preview; `character_hub` and `character_stats.tscn` deleted ([decision](decisions/2026-12-23-camp-ui.md)).

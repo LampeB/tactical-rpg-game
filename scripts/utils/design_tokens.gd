@@ -61,6 +61,10 @@ const STATUS_COLORS := {                ## Ailments put by gems
 	Enums.StatusEffectType.SHOCKED: Color("a8851a"),
 }
 
+## What is left to absorb hits, on a plate in a fight.
+const BLOCK_ARMOR := Color("4d5d79")
+const BLOCK_SPIRIT := Color("46325f")
+
 # === Inventory grid ===
 const GRID_BACKING := Color("090810db")
 const CELL := Color("2e2224")
@@ -75,13 +79,6 @@ const CELL_INVALID := Color("8c3428")
 const CELL_REACH := Color("3d5590")
 const CELL_GOLD := Color("8a6426")
 const CELL_INGREDIENT := Color("2f7680")
-## Tile behind an item, by what it is.
-const ITEM_WEAPON := Color("a3471b")
-const ITEM_ARMOR := Color("4d5d79")
-const ITEM_JEWEL := Color("755a1c")
-const ITEM_GEM := Color("46325f")
-const ITEM_CONSUMABLE := Color("6d2630")
-const ITEM_OTHER := Color("4a4f36")
 
 # === Spacing scale (px) ===
 const GAP_XS := 4

@@ -94,15 +94,15 @@ old MAGIC and MYTHIC identifiers were renamed to UNCOMMON and ELITE.
 
 | Rarity | Enum int | Color | Price multiplier | Catalyst gate |
 | --- | --- | --- | --- | --- |
-| Common | 0 | Green | 1.0× | — |
-| Uncommon | 1 | Steel blue | 2.5× | — |
+| Common | 0 | Stone grey | 1.0× | — |
+| Uncommon | 1 | Blue | 2.5× | — |
 | Rare | 2 | Purple | 6.0× | T1 catalyst required ↑ |
 | Elite | 3 | Orange | 15.0× | — |
-| Superior | 4 | Deep amber | 25.0× | T2 catalyst required ↑ |
-| Epic | 5 | Crimson | 40.0× | — |
-| Legendary | 6 | Dark red | 65.0× | T3 catalyst required ↑ |
-| Ascended | 7 | Deep purple | 100.0× | — |
-| Unique | 8 | Gold/olive | 150.0× | T4 catalyst required ↑ |
+| Superior | 4 | Yellow | 25.0× | T2 catalyst required ↑ |
+| Epic | 5 | Red | 40.0× | — |
+| Legendary | 6 | Pink | 65.0× | T3 catalyst required ↑ |
+| Ascended | 7 | Turquoise | 100.0× | — |
+| Unique | 8 | Pale gold | 150.0× | T4 catalyst required ↑ |
 
 Tier multipliers affect pricing (`Constants.TIER_PRICE_MULTIPLIER`) and base
 power scaling (`Constants.TIER_BASE_POWER`).
@@ -183,7 +183,7 @@ Cleaver (burn), Permafrost Axe (chill), Snake Fang (poison), Frostbow (chill).
 ### Display names
 
 Item display names do NOT include rarity prefixes. Rarity is shown via
-border/text color (`Constants.RARITY_COLORS`) and the tooltip label
+the item tile and the text color (`Constants.RARITY_COLORS`) and the tooltip label
 (`Constants.RARITY_NAMES`).
 
 ### Custom inventory shapes

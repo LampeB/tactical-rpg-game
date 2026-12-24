@@ -129,3 +129,29 @@ func test_full_atalake_playthrough_hub_to_sealed_room() -> void:
 	assert_eq(room_node._door_barriers.size(), 0,
 		"the SAME sealed-room mechanism must open live once the story flag the player would " +
 		"earn by finishing Part I is set — proves the whole chain end to end")
+
+	# --- Leaving goes straight back to the village ---
+	dw._do_exit_leave()
+	await _wait_for_scene_manager()
+	assert_eq(get_tree().current_scene, _hub, "no stop at the departure table on the way home")
+	assert_false(SceneManager.can_go_back())
+
+
+func test_a_mission_is_left_for_the_village_which_tells_its_pay() -> void:
+	_hub.use_station("departure")
+	await _wait_for_scene_manager()
+	var table: Node = get_tree().current_scene
+	assert_eq(table._get_selected_id(), "mission_easy_01")
+	table._action.pressed.emit()
+	while get_tree().current_scene == table:
+		await get_tree().process_frame
+	await _wait_for_scene_manager()
+
+	var dw: Node = get_tree().current_scene
+	for room in dw._dungeon_data.rooms:
+		dw._cleared_rooms[room.id] = true
+	dw._do_exit_leave()
+	await _wait_for_scene_manager()
+	assert_eq(get_tree().current_scene, _hub)
+	assert_true(GameManager.is_mission_complete("mission_easy_01"))
+	assert_eq(_hub._world_hud._toast.text, "Wolves at the Edge: done, 20 gold earned")
