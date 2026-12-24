@@ -43,7 +43,7 @@ gems modify adjacent weapons, armor provides passive stats).
 - `base_power: int` — physical damage pool
 - `magical_power: int` — magic damage pool
 - `hand_slots_required: int` — 1 (one-hand) or 2 (two-hand)
-- `bonus_hand_slots: int` — extra hand slots granted
+- `bonus_hand_slots: int` — extra hand slots granted (the Skeletal Arm, [shown on the model](characters-and-party.md#items-on-the-model))
 - `granted_skills: Array[SkillData]` — skills when equipped
 - `innate_status_effect: StatusEffect` — built-in proc on hit
 - `innate_status_effect_chance: float`, `innate_status_stacks: int`, `innate_crit_status_stacks: int`

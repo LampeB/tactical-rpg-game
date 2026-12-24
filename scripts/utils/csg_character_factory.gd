@@ -6,9 +6,9 @@ class_name CSGCharacterFactory
 
 ## Character ID → VoxelGen model.
 const VOXELGEN_CHARACTER_MAP: Dictionary = {
-	"warrior": "res://assets/voxelgen/characters/body_warrior.glb",
-	"mage": "res://assets/voxelgen/characters/body_female.glb",
-	"rogue": "res://assets/voxelgen/characters/body_male.glb",
+	"warrior": "res://assets/voxelgen/characters/hero_warrior.glb",
+	"mage": "res://assets/voxelgen/characters/hero_mage.glb",
+	"rogue": "res://assets/voxelgen/characters/hero_rogue.glb",
 }
 
 ## Enemy ID → VoxelGen model.
