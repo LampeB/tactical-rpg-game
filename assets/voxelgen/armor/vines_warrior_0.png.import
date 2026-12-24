@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnvklkl8r8kr1"
-path="res://.godot/imported/skeletal_arm_0.png-aaca105ca68b11cb6306ecda6d1980dc.ctex"
+uid="uid://bujbygd0ljm7d"
+path="res://.godot/imported/vines_warrior_0.png-7df6a7999b30166c2efcd7d5ec68ae73.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b30e7b39821859cd6948c63b3766a196"
+"md5": "735382d568dc94eadbb5e7848e6a2514"
 }
 
 [deps]
 
-source_file="res://assets/voxelgen/characters/skeletal_arm_0.png"
-dest_files=["res://.godot/imported/skeletal_arm_0.png-aaca105ca68b11cb6306ecda6d1980dc.ctex"]
+source_file="res://assets/voxelgen/armor/vines_warrior_0.png"
+dest_files=["res://.godot/imported/vines_warrior_0.png-7df6a7999b30166c2efcd7d5ec68ae73.ctex"]
 
 [params]
 

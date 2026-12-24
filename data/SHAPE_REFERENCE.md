@@ -204,4 +204,4 @@ X X
 | shape_u               | 7     | 3x3   | 4         | (available)                      |
 | shape_bold_u          | 8     | 3x3   | 4         | Worldsplitter                    |
 | shape_double_l        | 8     | 3x5   | 4         | (available)                      |
-| shape_custom_176317   | 6     | 2x5   | 4         | Skeletal Arm (common)            |
+| shape_custom_176317   | 6     | 2x5   | 4         | Plant Arm (common)            |

@@ -753,6 +753,7 @@ func _preview_at(inv: GridInventory, target: Vector2i) -> void:
 func _entity_with(inv: GridInventory, target: Vector2i) -> CombatEntity:
 	var blockers: Array = inv.get_blocking_items(_drag.item, target, _drag.rotation)
 	var trial := GridInventory.new(inv.grid_template)
+	trial.commands_plants = inv.commands_plants
 	for placed in inv.get_all_placed_items():
 		if not placed in blockers:
 			trial.restore_item(placed)

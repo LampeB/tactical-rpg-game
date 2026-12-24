@@ -43,7 +43,7 @@ gems modify adjacent weapons, armor provides passive stats).
 - `base_power: int` — physical damage pool
 - `magical_power: int` — magic damage pool
 - `hand_slots_required: int` — 1 (one-hand) or 2 (two-hand)
-- `bonus_hand_slots: int` — extra hand slots granted (the Skeletal Arm, [shown on the model](characters-and-party.md#items-on-the-model))
+- `bonus_hand_slots: int` — the Plant Arm: a two-handed weapon held in one hand, or extra hand slots for who commands plants ([rules](inventory-and-grid-system.md#placement-validation), [on the model](characters-and-party.md#items-on-the-model))
 - `granted_skills: Array[SkillData]` — skills when equipped
 - `innate_status_effect: StatusEffect` — built-in proc on hit
 - `innate_status_effect_chance: float`, `innate_status_stacks: int`, `innate_crit_status_stacks: int`
@@ -418,5 +418,6 @@ SHIELD, BOW, STAFF) and a `target_armor_slot` field on `ConditionalModifierRule`
 
 ## Changelog
 
+- **2026-12-24** — the Skeletal Arm is a Plant Arm (`plant_arm_*`), with a picture; armour shows on the heroes.
 - **2026-12-24** — new pictures for the 12 weapons of the alpha; axe, bow, frostbow,
   broadsword and staff take the shape of their picture.

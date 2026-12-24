@@ -1,5 +1,5 @@
 extends GutTest
-## HeroGear: the items of a backpack shown on the hero's model, the Skeletal Arm
+## HeroGear: the items of a backpack shown on the hero's model, the Plant Arm
 ## and the weapon in its hand (docs/characters-and-party.md).
 
 const HEROES: Array[String] = ["warrior", "mage", "rogue"]
@@ -14,8 +14,9 @@ func before_each() -> void:
 
 
 ## A backpack holding the items in this order, wherever they fit on a real grid.
-func _pack(ids: Array) -> GridInventory:
+func _pack(ids: Array, commands_plants: bool = false) -> GridInventory:
 	var inventory := GridInventory.new(GameManager.party.roster["warrior"].grid_template)
+	inventory.commands_plants = commands_plants
 	for id in ids:
 		var placed := GridInventory.PlacedItem.new()
 		placed.item_data = ItemDatabase.get_item(id)
@@ -29,7 +30,7 @@ func _held_by(marker: String) -> Node:
 	return hand.get_node_or_null("HeldWeapon") if hand else null
 
 
-func _bone_grip() -> Node:
+func _plant_grip() -> Node:
 	return _model.find_child("Grip", true, false)
 
 
@@ -64,7 +65,7 @@ func test_weapon_model_ignores_the_rarity() -> void:
 func test_empty_backpack_shows_nothing() -> void:
 	HeroGear.show_items(_model, _pack([]))
 	assert_null(_held_by("RightHandAttach"))
-	assert_null(_bone_grip())
+	assert_null(_plant_grip())
 	HeroGear.show_items(_model, null)
 	assert_null(_held_by("RightHandAttach"))
 
@@ -84,38 +85,38 @@ func test_shield_and_bow_go_in_the_left_hand() -> void:
 		assert_null(_held_by("RightHandAttach"), id)
 
 
-func test_skeletal_arm_shows_and_holds_the_third_weapon() -> void:
-	HeroGear.show_items(_model, _pack(["skeleton_arm_common", "sword_common", "mace_common"]))
-	assert_not_null(_bone_grip(), "the arm shows as soon as it is in the backpack")
-	assert_null(_bone_grip().get_node_or_null("HeldWeapon"), "two weapons: the bone hand is free")
-	HeroGear.show_items(_model, _pack(["skeleton_arm_common", "sword_common", "mace_common", "dagger_common"]))
-	assert_not_null(_bone_grip().get_node_or_null("HeldWeapon"))
+func test_plant_arm_shows_and_holds_the_third_weapon() -> void:
+	HeroGear.show_items(_model, _pack(["plant_arm_common", "sword_common", "mace_common"], true))
+	assert_not_null(_plant_grip(), "the arm shows as soon as it is in the backpack")
+	assert_null(_plant_grip().get_node_or_null("HeldWeapon"), "two weapons: the plant hand is free")
+	HeroGear.show_items(_model, _pack(["plant_arm_common", "sword_common", "mace_common", "dagger_common"], true))
+	assert_not_null(_plant_grip().get_node_or_null("HeldWeapon"))
 
 
-func test_two_handed_weapon_leaves_the_next_one_to_the_bone_hand() -> void:
+func test_two_handed_weapon_leaves_the_next_one_to_the_plant_hand() -> void:
 	var claymore: ItemData = ItemDatabase.get_item("claymore_common")
 	assert_eq(claymore.hand_slots_required, 2)
-	HeroGear.show_items(_model, _pack(["dagger_common", "claymore_common", "skeleton_arm_common"]))
+	HeroGear.show_items(_model, _pack(["dagger_common", "claymore_common", "plant_arm_common"], true))
 	assert_not_null(_held_by("RightHandAttach"))
 	assert_null(_held_by("LeftHandAttach"), "the claymore takes both hands")
-	assert_not_null(_bone_grip().get_node_or_null("HeldWeapon"))
+	assert_not_null(_plant_grip().get_node_or_null("HeldWeapon"))
 
 
-func test_every_skeletal_arm_item_shows_the_arm() -> void:
+func test_every_plant_arm_item_shows_the_arm() -> void:
 	var count: int = 0
 	for item: ItemData in ItemDatabase.get_all_items():
 		if item.bonus_hand_slots > 0:
-			HeroGear.show_items(_model, _pack([item.id]))
-			assert_not_null(_bone_grip(), item.id)
+			HeroGear.show_items(_model, _pack([item.id], true))
+			assert_not_null(_plant_grip(), item.id)
 			count += 1
 	assert_eq(count, 6)
 
 
 func test_items_taken_out_leave_the_model() -> void:
-	HeroGear.show_items(_model, _pack(["skeleton_arm_common", "sword_common"]))
+	HeroGear.show_items(_model, _pack(["plant_arm_common", "sword_common"], true))
 	HeroGear.show_items(_model, _pack([]))
 	assert_null(_held_by("RightHandAttach"))
-	assert_null(_bone_grip())
+	assert_null(_plant_grip())
 	assert_false(_model.has_meta(HeroGear.HOLD_RIGHT))
 
 
@@ -146,14 +147,17 @@ func test_party_in_the_dungeon_follows_the_backpack() -> void:
 	assert_eq(player.find_children("HeldWeapon", "", true, false).size(), 1, "kept when the party is rebuilt")
 
 
-func test_two_skeletal_arms_at_most_one_per_side() -> void:
-	HeroGear.show_items(_model, _pack(["skeleton_arm_common", "skeleton_arm_common", "skeleton_arm_common"]))
+func test_two_plant_arms_at_most_one_per_side() -> void:
+	HeroGear.show_items(_model, _pack(["plant_arm_common", "plant_arm_common", "plant_arm_common"], true))
 	var grips: Array[Node] = _model.find_children("Grip", "", true, false)
 	assert_eq(grips.size(), 2)
 	var chest: Node3D = _model.find_child("Chest", true, false)
 	var first: Vector3 = chest.global_transform.affine_inverse() * (grips[0] as Node3D).global_position
 	var second: Vector3 = chest.global_transform.affine_inverse() * (grips[1] as Node3D).global_position
 	assert_lt(first.x * second.x, 0.0, "one arm on each side")
+	for shoulder: Node3D in _model.find_children("plant_shoulder", "", true, false):
+		var at: Vector3 = chest.global_transform.affine_inverse() * shoulder.global_position
+		assert_lt(at.length(), 0.45, "the arm grows out of the back")
 
 
 func test_weapon_without_a_free_hand_is_not_shown() -> void:
@@ -242,3 +246,65 @@ func test_defending_keeps_the_weapon_up() -> void:
 	await get_tree().process_frame
 	sprite._animator._process(0.01)
 	assert_lt(forearm.rotation.x, -1.0, "after it")
+
+
+## The names of the parts worn on a limb, without the hand marker and the weapons.
+func _worn_on(limb: String, piece: String) -> Array:
+	return _model.find_child(limb, true, false).get_children().map(
+		func(n: Node) -> String: return n.name).filter(
+		func(n: String) -> bool: return n.begins_with(piece + "_"))
+
+
+func test_plant_arm_helps_the_others_hold_a_big_weapon_in_one_hand() -> void:
+	HeroGear.show_items(_model, _pack(["plant_arm_common", "claymore_common", "shield_common"]))
+	assert_null(_plant_grip(), "no arm on the back")
+	assert_not_null(_held_by("RightHandAttach"))
+	assert_not_null(_held_by("LeftHandAttach"), "the shield next to the claymore")
+	assert_eq(_worn_on("RightForearm", "vines").size(), 1)
+	assert_eq(_worn_on("LeftForearm", "vines").size(), 0)
+	HeroGear.show_items(_model, _pack(["plant_arm_common", "shortbow_common", "dagger_common"]))
+	assert_eq(_worn_on("LeftForearm", "vines").size(), 1, "around the arm that holds the bow")
+	assert_eq(_worn_on("RightForearm", "vines").size(), 0)
+
+
+func test_plant_arm_shows_before_there_is_a_big_weapon() -> void:
+	HeroGear.show_items(_model, _pack(["plant_arm_common"]))
+	assert_eq(_worn_on("RightArm", "vines").size(), 1)
+	HeroGear.show_items(_model, _pack(["plant_arm_common", "plant_arm_common", "claymore_common"]))
+	assert_eq(_worn_on("RightArm", "vines").size(), 1)
+	assert_eq(_worn_on("LeftArm", "vines").size(), 1)
+	HeroGear.show_items(_model, _pack([]))
+	assert_eq(_worn_on("RightArm", "vines").size(), 0)
+
+
+func test_every_armour_has_a_model_on_every_hero() -> void:
+	var looks: Dictionary = {}
+	for item: ItemData in ItemDatabase.get_all_items():
+		if item.item_type == Enums.ItemType.PASSIVE_GEAR and item.armor_slot in HeroGear._ARMOR_PIECES:
+			var material: String = HeroGear.get_armor_material(item)
+			assert_ne(material, "", item.id)
+			looks[[material, item.armor_slot]] = item.id
+	assert_eq(looks.size(), 20, "five pieces in four materials")
+	for id in HEROES:
+		_model = autofree(CSGCharacterFactory.create_from_character(GameManager.party.roster[id]))
+		for look in looks:
+			HeroGear.show_items(_model, _pack([looks[look]]))
+			var parts: Array = _model.get_meta("hero_gear")
+			assert_gt(parts.size(), 0, "%s on %s" % [looks[look], id])
+			for part: Node3D in parts:
+				assert_true(String(part.name).begins_with(HeroGear._ARMOR_PIECES[look[1]]), part.name)
+
+
+func test_armour_goes_on_the_limbs_it_covers() -> void:
+	HeroGear.show_items(_model, _pack(["plate_helmet_uncommon", "cloth_legs_common"]))
+	assert_eq(_worn_on("Head", "helmet").size(), 1)
+	assert_eq(_worn_on("LeftThigh", "legs").size(), 1)
+	assert_eq(_worn_on("Chest", "chest").size(), 0)
+	HeroGear.show_items(_model, _pack(["cloth_legs_common"]))
+	assert_eq(_worn_on("Head", "helmet").size(), 0, "taken off")
+	assert_eq(_worn_on("LeftThigh", "legs").size(), 1)
+
+
+func test_only_vex_commands_plants_for_now() -> void:
+	for id in HEROES:
+		assert_eq(GameManager.party.grid_inventories[id].commands_plants, id == "rogue", id)

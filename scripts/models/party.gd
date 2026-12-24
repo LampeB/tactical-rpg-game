@@ -65,6 +65,8 @@ func add_to_roster(character: CharacterData) -> bool:
 			grid_inventories[copy.id] = GridInventory.new(tpl)
 		elif copy.grid_template:
 			grid_inventories[copy.id] = GridInventory.new(copy.grid_template)
+	if grid_inventories.has(copy.id):
+		grid_inventories[copy.id].commands_plants = copy.commands_plants
 	roster_changed.emit()
 	# Auto-add to squad if there's room
 	if squad.size() < Constants.MAX_SQUAD_SIZE:

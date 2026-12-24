@@ -212,8 +212,8 @@ The pictures drawn by `tools/draw_item_icons.py` have 24 px per cell.
 | Ripple Gem        | 1x1                | Common, Rare–Unique (5)|
 | Vampiric Gem      | 1x1                | Uncommon–Unique (5)    |
 | MeGummy           | 1x1                | All 6                  |
-| Skeletal Arm (C)  | custom (skeleton)  | Common                 |
-| Skeletal Arm      | 1x3                | Uncommon–Unique (5)    |
+| Plant Arm (C)  | custom (skeleton)  | Common                 |
+| Plant Arm      | 1x3                | Uncommon–Unique (5)    |
 
 ---
 

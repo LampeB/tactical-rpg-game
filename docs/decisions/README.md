@@ -36,3 +36,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-24 | [Smaller closed rooms, doors to open, a way out offered at the end](2026-12-24-closed-rooms.md) |
 | 2026-12-24 | [A hero looks the same everywhere, with their items](2026-12-24-heroes-look-the-same.md) |
 | 2026-12-24 | [Weapon pictures in pixel art, shapes that follow them](2026-12-24-weapon-pictures-and-shapes.md) |
+| 2026-12-24 | [Armour shows on the heroes, and the Skeletal Arm becomes a Plant Arm](2026-12-24-armour-and-plant-arm.md) |

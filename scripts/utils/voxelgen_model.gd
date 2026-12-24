@@ -35,7 +35,8 @@ const RIG_CREATURE := "creature"
 
 
 ## Instantiates the VoxelGen scene at `path` as a battle-ready rig, or returns
-## null when the file is missing or is not a scene.
+## null when the file is missing or is not a scene. The "asset" meta keeps its name,
+## to find what is made for this body (HeroGear).
 static func instantiate(path: String) -> Node3D:
 	if not ResourceLoader.exists(path):
 		return null
@@ -46,6 +47,7 @@ static func instantiate(path: String) -> Node3D:
 	if model == null:
 		return null
 	prepare(model)
+	model.set_meta("asset", path.get_file().get_basename())
 	return model
 
 

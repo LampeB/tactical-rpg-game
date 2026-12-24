@@ -8,6 +8,7 @@ const MAX_RINGS := 10
 var grid_template: GridTemplate
 var placed_items: Array[PlacedItem] = []
 var _cell_map: Dictionary = {}  ## Vector2i -> PlacedItem
+var commands_plants: bool = false  ## The hero's CharacterData.commands_plants
 var skip_equipment_checks: bool = false  ## True: no slot restrictions
 
 
@@ -28,9 +29,7 @@ func can_place(item_data: ItemData, grid_pos: Vector2i, rotation: int) -> bool:
 	# Check equipment slot restrictions
 	if item_data.item_type == Enums.ItemType.ACTIVE_TOOL and item_data.hand_slots_required > 0:
 		# Check if we have enough hand slots available
-		var available_slots: int = get_available_hand_slots()
-		var used_slots: int = get_used_hand_slots()
-		if used_slots + item_data.hand_slots_required > available_slots:
+		if get_used_hand_slots() + _get_hands_to_hold(item_data) > get_available_hand_slots():
 			return false
 
 	if item_data.item_type == Enums.ItemType.PASSIVE_GEAR:
@@ -63,11 +62,10 @@ func get_placement_failure_reason(item_data: ItemData, grid_pos: Vector2i, rotat
 			return "%s is in the way" % blocking.item_data.display_name
 	if not skip_equipment_checks:
 		if item_data.item_type == Enums.ItemType.ACTIVE_TOOL and item_data.hand_slots_required > 0:
-			var available_slots: int = get_available_hand_slots()
-			var used_slots: int = get_used_hand_slots()
-			if used_slots + item_data.hand_slots_required > available_slots:
-				return "Needs %d free hand%s, %d left" % [item_data.hand_slots_required,
-					"" if item_data.hand_slots_required == 1 else "s", available_slots - used_slots]
+			var free: int = get_available_hand_slots() - get_used_hand_slots()
+			var needed: int = _get_hands_to_hold(item_data)
+			if needed > free:
+				return "Needs %d free hand%s, %d left" % [needed, "" if needed == 1 else "s", free]
 		if item_data.item_type == Enums.ItemType.PASSIVE_GEAR:
 			if item_data.armor_slot == Enums.EquipmentCategory.RING:
 				if _count_equipped_by_slot(Enums.EquipmentCategory.RING) >= MAX_RINGS:
@@ -137,28 +135,53 @@ func clear() -> void:
 
 # === Equipment Slot Tracking ===
 
-## Returns the total number of hand slots available (base 2 + bonuses from equipped items).
+## Returns the total number of hand slots available: the hero's two hands, and one
+## more per Plant Arm for a hero who commands plants.
 func get_available_hand_slots() -> int:
-	var base_slots: int = 2
-	var bonus_slots: int = 0
-
-	for i in range(placed_items.size()):
-		var placed: PlacedItem = placed_items[i]
-		bonus_slots += placed.item_data.bonus_hand_slots
-
-	return base_slots + bonus_slots
+	return 2 + (_count_plant_arms() if commands_plants else 0)
 
 
 ## Returns the number of hand slots currently used by equipped weapons.
 func get_used_hand_slots() -> int:
 	var used: int = 0
-
-	for i in range(placed_items.size()):
-		var placed: PlacedItem = placed_items[i]
-		if placed.item_data.item_type == Enums.ItemType.ACTIVE_TOOL:
-			used += placed.item_data.hand_slots_required
-
+	for hands: int in get_held_items().values():
+		used += hands
 	return used
+
+
+## The weapons and the hands each one takes: PlacedItem -> int, in backpack order.
+## For a hero who does not command plants, each Plant Arm lets one two-handed
+## weapon be held in one hand.
+func get_held_items() -> Dictionary:
+	var held: Dictionary = {}
+	var helped: int = 0 if commands_plants else _count_plant_arms()
+	for placed in placed_items:
+		if placed.item_data.item_type != Enums.ItemType.ACTIVE_TOOL:
+			continue
+		var hands: int = placed.item_data.hand_slots_required
+		if hands > 1 and helped > 0:
+			hands = 1
+			helped -= 1
+		held[placed] = hands
+	return held
+
+
+## The hands one more weapon would take, next to those already held.
+func _get_hands_to_hold(item_data: ItemData) -> int:
+	if item_data.hand_slots_required < 2 or commands_plants:
+		return item_data.hand_slots_required
+	var heavy: int = 0
+	for placed: PlacedItem in get_held_items():
+		if placed.item_data.hand_slots_required > 1:
+			heavy += 1
+	return 1 if heavy < _count_plant_arms() else item_data.hand_slots_required
+
+
+func _count_plant_arms() -> int:
+	var arms: int = 0
+	for placed in placed_items:
+		arms += placed.item_data.bonus_hand_slots
+	return arms
 
 
 ## Returns Dictionary mapping EquipmentCategory -> PlacedItem for all equipped armor pieces.

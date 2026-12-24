@@ -1,7 +1,8 @@
 # A hero looks the same everywhere, with their items
 
 - **Decided by**: Thomas (after playing), 2026-12-24; details by Claude
-- **Status**: applies
+- **Status**: applies; the Skeletal Arm and the armour are changed by
+  [the armour and the Plant Arm](2026-12-24-armour-and-plant-arm.md)
 
 ## Context
 
@@ -26,4 +27,4 @@ placeholder sword in fights. The Skeletal Arm gave a hand that could not be seen
 
 - Vex's model is now a woman with dark red hair, like her portrait.
 - Many items share a model: 23 for every weapon, whatever its rarity.
-- Armour is not shown; whether it enters the alpha is an open question for Thomas.
+- Armour was left out here; it shows since [the next decision](2026-12-24-armour-and-plant-arm.md).

@@ -79,7 +79,11 @@ class PlacedItem:
 2. All item cells are **active** in the template
 3. No collision with existing items
 4. **Equipment slot limits**:
-   - Hand slots: 2 base + bonus (from items). Weapons require 1 or 2 hands.
+   - Hand slots: 2. Weapons require 1 or 2 hands. Each Plant Arm (`bonus_hand_slots`)
+     lets one two-handed weapon be held in one hand; for a hero who commands plants
+     (`GridInventory.commands_plants`) it is one more hand slot instead
+     ([decision](decisions/2026-12-24-armour-and-plant-arm.md)). `get_held_items()`
+     gives the hands each weapon takes.
    - Armor: max 1 per slot (helmet, chestplate, gloves, legs, boots)
    - Rings: max 10
    - Necklace: max 1
