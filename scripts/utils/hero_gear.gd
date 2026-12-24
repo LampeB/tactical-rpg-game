@@ -20,6 +20,7 @@ const _FAMILY_MODELS := {
 	"claymore": "claymore", "flamberge": "claymore", "vorpal_blade": "claymore",
 	"kukri": "kukri", "kris": "kukri", "dagger_snake_fang": "kukri", "frozen_fang": "kukri",
 	"war_hammer": "hammer", "maul": "hammer", "frostmallet": "hammer", "worldsplitter": "hammer",
+	"skullcracker": "hammer",
 	"flail": "flail", "morning_star": "flail",
 	"great_axe": "great_axe", "infernal_cleaver": "great_axe",
 	"halberd": "halberd", "vampiric_halberd": "halberd", "harvesters_scythe": "scythe",
@@ -67,12 +68,14 @@ const _GEAR := &"hero_gear"  ## meta: the nodes added by the last show_items()
 const _UPRIGHT := &"upright"  ## meta of a plant fist's grip: the basis that undoes the arm's pose
 const _MAX_PLANT_ARMS := 2
 const _BACK_FALLBACK := Vector3(-0.11, 0.25, -0.09)
-## Directions of the plant arm in the hero's chest, right side: upper arm, forearm,
-## and the weapon in its fist. The arm is modelled hanging, 15 degrees out.
+## The plant arm is modelled hanging, 15 degrees out.
 const _PLANT_HANGING := Vector3(-0.2588, -0.9659, 0)
-const _PLANT_UPPER := Vector3(-0.72, 0.52, -0.46)
-const _PLANT_FOREARM := Vector3(-0.12, 0.25, 0.96)
-const _PLANT_WEAPON := Vector3(-0.15, 0.95, 0.2)
+## Directions of its three segments in the hero's chest, right side: out of the back, up, then
+## over to the front, well away from the hero's own hand; and the weapon in its fist.
+const _PLANT_POSE: Array[Vector3] = [
+	Vector3(-0.62, 0.35, -0.7), Vector3(-0.4, 0.9, -0.1), Vector3(-0.32, -0.15, 0.93)]
+const _PLANT_PASSES := 12  ## Tries to bring the fist of the second plant arm on the handle.
+const _PLANT_WEAPON := Vector3(-0.3, 0.9, 0.3)
 
 
 ## Dresses the model with the items of the backpack, instead of those shown before.
@@ -105,12 +108,15 @@ static func show_items(model: Node3D, inventory: GridInventory) -> void:
 		if weapon == null:
 			continue
 		free_hands.erase(hand)
+		var other: Node3D = null
 		if held[placed] > 1 and not free_hands.is_empty():
-			free_hands.erase(free_hands[0])
+			other = free_hands.pop_front()
 		if item.category == Enums.EquipmentCategory.SHIELD:
 			_turn_shield(weapon, hand, hand == left)
 		hand.add_child(weapon)
 		gear.append(weapon)
+		if other != null:
+			_add_other_hand(model, weapon, hand, other, gear)
 		if hand == right:
 			model.set_meta(HOLD_RIGHT, _BENDS.get(model_name, _BEND))
 		elif hand == left:
@@ -154,14 +160,14 @@ static func make_weapon(model_name: String) -> Node3D:
 
 
 ## Instances of a .glb share their materials: without a copy, the glow of a fighter
-## would light the same weapon in another hand.
+## would light the same weapon in another hand. The copies carry the surfaces (metal, cloth...).
 static func _own_materials(gear: Node3D) -> void:
 	var copies: Dictionary[Material, Material] = {}
 	for mesh: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 		for i in range(mesh.mesh.get_surface_count()):
 			var shared: Material = mesh.mesh.surface_get_material(i)
 			if not copies.has(shared):
-				copies[shared] = shared.duplicate()
+				copies[shared] = VoxelSurfaces.get_material(shared).duplicate()
 			mesh.set_surface_override_material(i, copies[shared])
 
 
@@ -254,7 +260,26 @@ static func _sort_weapons(held: Dictionary[GridInventory.PlacedItem, int]) -> Ar
 	return big
 
 
-## An arm of vines behind the shoulder, raised over it, with a "Grip" in its fist.
+## Closes the hand `other` on a two-handed weapon that `hand` holds: the hero's own arm
+## follows it in every move, a plant arm is posed once.
+static func _add_other_hand(model: Node3D, weapon: Node3D, hand: Node3D, other: Node3D,
+		gear: Array[Node3D]) -> void:
+	var off_grip: Vector3 = _find_socket(weapon, "off_grip", Vector3.INF)
+	if not off_grip.is_finite():
+		push_warning("[HeroGear] No place for a second hand on %s" % weapon.get_child(0).name)
+		return
+	off_grip = (weapon.get_child(0) as Node3D).transform * off_grip
+	if hand.name == "Grip" and other.name == "Grip":
+		var held: Transform3D = _get_transform_in_chest(weapon)
+		_reach_with_plant_arm(other, held * off_grip, held.basis.y)
+	elif hand.name != "Grip" and other.name != "Grip":
+		var side: String = String(hand.name).trim_suffix("HandAttach")
+		var grip: TwoHandGrip = TwoHandGrip.create(model, side, weapon, off_grip)
+		if grip != null:
+			gear.append(grip)
+
+
+## An arm of vines out of the back, arched over the hero's side, with a "Grip" in its fist.
 static func _add_plant_arm(model: Node3D, on_left: bool) -> Node3D:
 	var chest: Node3D = model.find_child("Chest", true, false) as Node3D
 	var scene: PackedScene = load(_PLANT_ARM) as PackedScene
@@ -264,23 +289,70 @@ static func _add_plant_arm(model: Node3D, on_left: bool) -> Node3D:
 	arm.name = "PlantArm"
 	_own_materials(arm)
 	var mirror := Vector3(-1, 1, 1) if on_left else Vector3.ONE
-	var shoulder: Node3D = arm.find_child("plant_shoulder", true, false)
-	var forearm: Node3D = arm.find_child("plant_forearm", true, false)
-	var hand: Node3D = arm.find_child("plant_hand", true, false)
 	arm.position = _find_socket(chest, "back_shoulder", _BACK_FALLBACK) * mirror
-	shoulder.position = Vector3.ZERO
-	var upper: Basis = _aim(_PLANT_UPPER * mirror, Vector3.UP)
-	shoulder.basis = upper
-	var lower: Basis = _aim(_PLANT_FOREARM * mirror, _PLANT_WEAPON * mirror)
-	forearm.basis = upper.inverse() * lower
+	var segments: Array[Node3D] = _get_plant_segments(arm.find_child("plant_hand", true, false))
+	segments[0].position = Vector3.ZERO
 	var grip := Marker3D.new()
 	grip.name = "Grip"
-	grip.position = _find_socket(hand, "grip", Vector3.ZERO)
+	grip.position = _find_socket(segments[3], "grip", Vector3.ZERO)
 	grip.rotation_degrees = PoseAnimPlayer.HAND_GRIP_ROTATION
-	grip.set_meta(_UPRIGHT, (lower * grip.basis).inverse())
-	hand.add_child(grip)
+	segments[3].add_child(grip)
 	chest.add_child(arm)
+	var ways: Array[Vector3] = []
+	for way in _PLANT_POSE:
+		ways.append(way * mirror)
+	_pose_plant_arm(segments, ways, _PLANT_WEAPON * mirror)
 	return arm
+
+
+## The segments of a plant arm, from the back to the fist `hand`.
+static func _get_plant_segments(hand: Node3D) -> Array[Node3D]:
+	var segments: Array[Node3D] = [hand]
+	while segments[0].name != "plant_shoulder":
+		segments.push_front(segments[0].get_parent())
+	return segments
+
+
+## Points the three segments along `ways` and the fist's grip towards `weapon`.
+static func _pose_plant_arm(segments: Array[Node3D], ways: Array[Vector3], weapon: Vector3) -> void:
+	var parent := Basis.IDENTITY
+	for i in range(3):
+		var turned: Basis = _aim(ways[i], weapon if i == 2 else Vector3.UP)
+		segments[i].basis = parent.inverse() * turned
+		parent = turned
+	var grip: Node3D = segments[3].get_node("Grip")
+	grip.set_meta(_UPRIGHT, (parent * grip.basis).inverse())
+
+
+## Bends the plant arm of this grip so that its fist holds `point` of a handle along
+## `handle`, both in the hero's chest.
+static func _reach_with_plant_arm(grip: Node3D, point: Vector3, handle: Vector3) -> void:
+	var segments: Array[Node3D] = _get_plant_segments(grip.get_parent())
+	var root: Vector3 = _get_transform_in_chest(segments[0]).origin
+	var joints: Array[Vector3] = []
+	for segment in segments:
+		joints.append(_get_transform_in_chest(segment).origin)
+	var lengths: Array[float] = []
+	for i in range(3):
+		lengths.append(joints[i].distance_to(joints[i + 1]))
+	for _pass in range(_PLANT_PASSES):
+		# from the fist back to the shoulder, then from the shoulder out again
+		joints[3] = point - (_get_transform_in_chest(grip).origin - _get_transform_in_chest(segments[3]).origin)
+		for i in range(2, -1, -1):
+			joints[i] = joints[i + 1] + (joints[i] - joints[i + 1]).normalized() * lengths[i]
+		joints[0] = root
+		for i in range(3):
+			joints[i + 1] = joints[i] + (joints[i + 1] - joints[i]).normalized() * lengths[i]
+		_pose_plant_arm(segments, [joints[1] - joints[0], joints[2] - joints[1], joints[3] - joints[2]], handle)
+
+
+## Place of a node below the chest, in the space of the chest (the model may be out of the tree).
+static func _get_transform_in_chest(node: Node3D) -> Transform3D:
+	var at := Transform3D.IDENTITY
+	while node != null and node.name != "Chest":
+		at = node.transform * at
+		node = node.get_parent() as Node3D
+	return at
 
 
 ## The rotation that takes a hanging bone to `along`, and its fist's grip towards `grip`.

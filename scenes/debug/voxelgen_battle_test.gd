@@ -29,9 +29,6 @@ class VoxelGenBattleDriver:
 
 	var _assets_dir: String = ""
 	var _scenes: Dictionary = {}
-	var _shader: Shader = null
-	var _surface_table: Dictionary = {}
-	var _materials: Dictionary = {}
 	var _shots_dir: String = ""
 	var _phase: int = 0
 	var _frames: int = 0
@@ -60,7 +57,6 @@ class VoxelGenBattleDriver:
 				_shots_dir = arg.trim_prefix("--shots=")
 				DirAccess.make_dir_recursive_absolute(_shots_dir)
 		print("[VoxelGenTest] assets: ", _assets_dir)
-		_load_surfaces()
 		GameManager.new_game()
 		var mission: MissionData = load("res://data/missions/mission_easy_01.tres")
 		var encounter: EncounterData = MissionLauncher.resolve_encounter(mission)
@@ -98,64 +94,13 @@ class VoxelGenBattleDriver:
 		if scene == null:
 			return Node3D.new()
 		var node: Node3D = scene.instantiate()
-		_apply_surfaces(node)
+		VoxelSurfaces.apply(node)
 		return node
 
 	func _set_owner_recursive(node: Node, owner_node: Node) -> void:
 		node.owner = owner_node
 		for c in node.get_children():
 			_set_owner_recursive(c, owner_node)
-
-	func _load_surfaces() -> void:
-		var code_path: String = _assets_dir.path_join("../shaders/voxel_surface.gdshader").simplify_path()
-		var f := FileAccess.open(code_path, FileAccess.READ)
-		if f:
-			_shader = Shader.new()
-			_shader.code = f.get_as_text()
-		var rough := PackedFloat32Array()
-		var metal := PackedFloat32Array()
-		var porous := PackedFloat32Array()
-		rough.resize(32)
-		rough.fill(0.9)
-		metal.resize(32)
-		porous.resize(32)
-		porous.fill(1.0)
-		var t := FileAccess.open(_assets_dir.path_join("surfaces.json"), FileAccess.READ)
-		if t:
-			var parsed: Variant = JSON.parse_string(t.get_as_text())
-			var surfaces: Array = (parsed as Dictionary)["surfaces"]
-			for i in mini(surfaces.size(), 32):
-				var s: Dictionary = surfaces[i]
-				rough[i] = s["roughness"]
-				metal[i] = s["metallic"]
-				porous[i] = 1.0 if s["porous"] else 0.0
-		_surface_table = {"rough": rough, "metal": metal, "porous": porous}
-
-	func _material_for(texture: Texture2D) -> ShaderMaterial:
-		if not _materials.has(texture):
-			var m := ShaderMaterial.new()
-			m.shader = _shader
-			m.set_shader_parameter("surf_roughness", _surface_table["rough"])
-			m.set_shader_parameter("surf_metallic", _surface_table["metal"])
-			m.set_shader_parameter("surf_porous", _surface_table["porous"])
-			if texture != null:
-				m.set_shader_parameter("albedo_tex", texture)
-			_materials[texture] = m
-		return _materials[texture]
-
-	func _apply_surfaces(node: Node) -> void:
-		if _shader != null and node is MeshInstance3D:
-			var mi: MeshInstance3D = node
-			for i in mi.mesh.get_surface_count():
-				var mat: Material = mi.mesh.surface_get_material(i)
-				if mat is StandardMaterial3D and (mat as StandardMaterial3D).emission_enabled:
-					(mat as StandardMaterial3D).vertex_color_use_as_albedo = true
-					(mat as StandardMaterial3D).emission_energy_multiplier = 4.0
-				elif mat is StandardMaterial3D or mat == null:
-					var tex: Texture2D = (mat as StandardMaterial3D).albedo_texture if mat != null else null
-					mi.set_surface_override_material(i, _material_for(tex))
-		for c in node.get_children():
-			_apply_surfaces(c)
 
 	# --- the hall ---------------------------------------------------------------
 

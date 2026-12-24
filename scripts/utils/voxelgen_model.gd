@@ -51,6 +51,7 @@ static func instantiate(path: String) -> Node3D:
 	if model == null:
 		return null
 	prepare(model)
+	VoxelSurfaces.apply(model)
 	model.set_meta(META_ASSET, path.get_file().get_basename())
 	return model
 

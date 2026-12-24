@@ -103,8 +103,9 @@ started on 2026-12-21 with the mission loop.
   and can be played with the keyboard; an item tile has the colour of its rarity;
   a dungeon is left for the village; only the squad screen, which nothing opens, keeps the old one.
 - The three heroes have one dressed model each, the same on every screen, wearing the
-  armour and holding the weapons of their backpack; a Plant Arm lets them hold a
-  two-handed weapon in one hand, or is a third hand (Vex, to test)
+  armour and holding the weapons of their backpack, the big ones with both hands; a Plant
+  Arm lets them hold a two-handed weapon in one hand, or is a long arm out of the back
+  with a weapon of its own (Vex, to test). Metal shines, leather is worn, cloth is woven
   ([characters-and-party.md](docs/characters-and-party.md#items-on-the-model)).
 - Spells ([spell-recipes.md](docs/spell-recipes.md)): 28 recipes, an item and the
   gems linked to it in the backpack; each hero learns one by assembling it. The
@@ -118,7 +119,7 @@ started on 2026-12-21 with the mission loop.
 - Sounds: the files are kept, each with its own volume and without a late start; the
   levels are measured, to adjust by ear ([decision](docs/decisions/2026-12-24-sound-levels.md)).
   No music on the loot screen of a fight.
-- GUT: the runner reports 961 tests, all passing (2026-12-24).
+- GUT: the runner reports 977 tests, all passing (2026-12-24).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -172,8 +173,9 @@ Order agreed on 2026-12-21
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
   slime have no clips yet (no wing, eight-leg or blob rig): they go to their target
   with the plain walk cycle and throw their body forward; the humanoid enemies use
-  the hero clips. The
-  VoxelGen surface shader is not applied to in-game VoxelGen models yet.
+  the hero clips.
+- Metal, leather and cloth have their own shine and grain on heroes, enemies and gear
+  only; scenery (rooms, village and its keepers, camp) is still plain.
 - The "Developer tools" setting, which lists the editors in the main menu, outlines the fighters in a fight and gives gold and items with F1, is open to every player.
 
 ## Open questions

@@ -48,7 +48,7 @@ var _posed: bool = false  ## A clip holds the body: playing, or lying at the end
 var _action_waited: bool = false  ## animation_finished is due when the clip playing says so
 var _done_event: String = ""  ## Event of the clip that ends the action, "" for its last pose
 var _was_down: bool = false  ## Already down when the battle started
-var _own_copies: Array = []  ## Every material of the model, the glowing parts included
+var _own_copies: Array[Material] = []  ## Every material of the model, the glowing parts included
 
 const RUSH_SPEED: float = 6.5        ## m/s running to and from the target
 const RUSH_STOP_DISTANCE: float = 1.55  ## stop this far from the target (the slash lunges ~0.4 m)
@@ -91,7 +91,7 @@ func setup(entity: CombatEntity) -> void:
 	add_child(_model)
 	var copies: Dictionary = {}
 	_own_materials(_model, copies)
-	_own_copies = copies.values()
+	_own_copies.assign(copies.values())
 
 	# Remove floating name label (not needed in battle — turn order shows portraits)
 	var name_label: Node = _model.find_child("NameLabel", false, false)
@@ -315,19 +315,19 @@ static func _copy_material(shared: Material, copies: Dictionary) -> Material:
 	return copies[shared]
 
 
-func _get_all_materials() -> Array:
-	## Collects all StandardMaterial3D instances from the model tree.
+func _get_all_materials() -> Array[Material]:
+	## Collects the main material of every part of the model tree.
 	## Recursively handles nested structures (hands inside arms, feet inside legs).
-	var mats: Array = []
+	var mats: Array[Material] = []
 	if not _model:
 		return mats
 	_collect_materials_recursive(_model, mats)
 	return mats
 
 
-func _collect_materials_recursive(node: Node, mats: Array) -> void:
+func _collect_materials_recursive(node: Node, mats: Array[Material]) -> void:
 	for child in node.get_children():
-		var mat: StandardMaterial3D = _get_node_material(child)
+		var mat: Material = _get_node_material(child)
 		if mat:
 			mats.append(mat)
 		if child.get_child_count() > 0:
@@ -335,24 +335,22 @@ func _collect_materials_recursive(node: Node, mats: Array) -> void:
 
 
 func _set_emission(color: Color, energy: float) -> void:
-	for mat in _get_all_materials():
-		if energy > 0:
-			mat.emission_enabled = true
-			mat.emission = color
-			mat.emission_energy_multiplier = energy
-		else:
-			mat.emission_enabled = false
+	for mat: Material in _get_all_materials():
+		VoxelSurfaces.set_glow(mat, color, energy)
 
 
-static func _get_node_material(node: Node) -> StandardMaterial3D:
-	if node is CSGShape3D and node.material is StandardMaterial3D:
-		return node.material as StandardMaterial3D
+func _set_fade(gone: float) -> void:
+	for mat: Material in _own_copies:
+		VoxelSurfaces.set_fade(mat, gone)
+
+
+static func _get_node_material(node: Node) -> Material:
+	if node is CSGShape3D:
+		return node.material
 	if node is MeshInstance3D:
 		var mi: MeshInstance3D = node as MeshInstance3D
 		if mi.mesh and mi.mesh.get_surface_count() > 0:
-			var mat: Material = mi.get_active_material(0)
-			if mat is StandardMaterial3D:
-				return mat as StandardMaterial3D
+			return mi.get_active_material(0)
 	return null
 
 
@@ -669,12 +667,7 @@ func play_death_animation() -> void:
 	# run at the same time as the first parallel tweens.
 	tween.set_parallel(true)
 	tween.tween_property(self, "position:y", position.y - 0.5, 0.5).set_delay(fall_time)
-	for i in range(_own_copies.size()):
-		var mat: BaseMaterial3D = _own_copies[i] as BaseMaterial3D
-		if mat == null:
-			continue
-		tween.tween_property(mat, "transparency", BaseMaterial3D.TRANSPARENCY_ALPHA, 0.0).set_delay(fall_time)
-		tween.tween_property(mat, "albedo_color:a", 0.0, 0.5).set_delay(fall_time)
+	tween.tween_method(_set_fade, 0.0, 1.0, 0.5).set_delay(fall_time)
 	tween.chain().tween_callback(func() -> void: animation_finished.emit())
 
 

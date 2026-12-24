@@ -1,0 +1,116 @@
+{
+ "encoding": "round(COLOR_0.a * 255)",
+ "surfaces": [
+  {
+   "name": "stone",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "porous": true,
+   "grain": "pitted"
+  },
+  {
+   "name": "wood",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "porous": true,
+   "grain": "fibre"
+  },
+  {
+   "name": "metal",
+   "roughness": 0.4,
+   "metallic": 0.6,
+   "porous": false,
+   "grain": "brushed"
+  },
+  {
+   "name": "rust",
+   "roughness": 0.85,
+   "metallic": 0.3,
+   "porous": true,
+   "grain": "pitted"
+  },
+  {
+   "name": "plant",
+   "roughness": 0.75,
+   "metallic": 0.0,
+   "porous": true,
+   "grain": "fibre"
+  },
+  {
+   "name": "skin",
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "porous": false
+  },
+  {
+   "name": "hair",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "porous": true,
+   "grain": "fibre"
+  },
+  {
+   "name": "eye",
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "porous": false
+  },
+  {
+   "name": "lip",
+   "roughness": 0.45,
+   "metallic": 0.0,
+   "porous": false
+  },
+  {
+   "name": "cloth",
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "porous": true,
+   "grain": "woven"
+  },
+  {
+   "name": "leather",
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "porous": true,
+   "grain": "hide"
+  },
+  {
+   "name": "bone",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "porous": true,
+   "grain": "pitted"
+  },
+  {
+   "name": "flame",
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "porous": false
+  },
+  {
+   "name": "wax",
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "porous": false
+  },
+  {
+   "name": "gel",
+   "roughness": 0.15,
+   "metallic": 0.0,
+   "porous": false
+  },
+  {
+   "name": "spirit",
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "porous": false
+  },
+  {
+   "name": "water",
+   "roughness": 0.05,
+   "metallic": 0.0,
+   "porous": false
+  }
+ ]
+}

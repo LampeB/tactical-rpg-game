@@ -43,6 +43,10 @@ Where this page and those two disagree, they win.
   `model_scale`.
   Weapons, armour and the Plant Arm are VoxelGen models too, put on the heroes
   by `HeroGear` ([characters-and-party.md](characters-and-party.md#items-on-the-model)).
+  `VoxelSurfaces` (`scripts/utils/voxel_surfaces.gd`) puts `assets/shaders/voxel_surface.gdshader`
+  on all of them: the surface id in the vertex colour alpha and the table
+  `assets/voxelgen/surfaces.json` give roughness, metal and grain. These are not
+  `StandardMaterial3D`: use `VoxelSurfaces.set_glow()` and `set_fade()` on them.
 - **Renderer**: Forward+ (`config/features=PackedStringArray("4.6", "Forward Plus")`),
   so `LightmapGI`, `VoxelGI`, `SDFGI`, volumetric fog, SSIL and SSR are available.
 - **Lighting language**: Octopath / Bravely Default 2 (warm high contrast,

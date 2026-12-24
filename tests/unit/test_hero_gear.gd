@@ -308,3 +308,165 @@ func test_armour_goes_on_the_limbs_it_covers() -> void:
 func test_only_vex_commands_plants_for_now() -> void:
 	for id in HEROES:
 		assert_eq(GameManager.party.grid_inventories[id].commands_plants, id == "rogue", id)
+
+
+## Vex has four weapons with two Plant Arms, three with one; a big one counts for two.
+func test_what_who_commands_plants_can_hold() -> void:
+	var sword := "sword_common"
+	var big := "claymore_common"
+	var arm := "plant_arm_common"
+	for load_out: Array in [[[arm, sword, sword, sword], 3], [[arm, big, sword], 2],
+			[[arm, arm, sword, sword, sword, sword], 4], [[arm, arm, big, sword, sword], 3],
+			[[arm, arm, big, big], 2]]:
+		var pack: GridInventory = _pack(load_out[0], true)
+		assert_true(pack.get_used_hand_slots() <= pack.get_available_hand_slots(), str(load_out[0]))
+		HeroGear.show_items(_model, pack)
+		assert_eq(_model.find_children("HeldWeapon", "", true, false).size(), load_out[1], str(load_out[0]))
+		for marker: Node in _model.find_children("*Attach", "Marker3D", true, false) \
+				+ _model.find_children("Grip", "Marker3D", true, false):
+			assert_lt(marker.find_children("HeldWeapon*", "", false, false).size(), 2, "one weapon per fist")
+
+
+## Kael holds two big weapons with two Plant Arms, one and a small one with one.
+func test_what_the_others_can_hold() -> void:
+	for load_out: Array in [[["plant_arm_common", "sword_common", "mace_common"], 0],
+			[["plant_arm_common", "claymore_common", "sword_common"], 1],
+			[["plant_arm_common", "plant_arm_common", "claymore_common", "war_hammer_common"], 2]]:
+		var pack: GridInventory = _pack(load_out[0])
+		assert_eq(pack.get_used_hand_slots(), 2, str(load_out[0]))
+		HeroGear.show_items(_model, pack)
+		assert_not_null(_held_by("RightHandAttach"))
+		assert_not_null(_held_by("LeftHandAttach"))
+		assert_null(_model.find_child("TwoHandGrip", true, false), "each hand has its own weapon")
+
+
+func test_the_plant_hand_stays_away_from_the_hero_s_own() -> void:
+	HeroGear.show_items(_model, _pack(
+		["plant_arm_common", "plant_arm_common", "sword_common", "sword_common", "sword_common", "sword_common"], true))
+	for grip: Node3D in _model.find_children("Grip", "Marker3D", true, false):
+		for hand in ["RightHandAttach", "LeftHandAttach"]:
+			var own: Node3D = _model.find_child(hand, true, false)
+			assert_gt(grip.global_position.distance_to(own.global_position), 0.6, hand)
+
+
+## From the fist to the handle, between the two places to hold it; the fist may slide.
+func _get_gap_to_handle(weapon: Node3D, fist: Node3D) -> float:
+	var root: Node3D = weapon.get_child(0)
+	var ends: Array = ["grip", "off_grip"].map(func(socket: String) -> Vector3:
+		return root.global_transform * HeroGear._find_socket(weapon, socket, Vector3.INF))
+	return Geometry3D.get_closest_point_to_segment(fist.global_position, ends[0], ends[1]) \
+		.distance_to(fist.global_position)
+
+
+func _get_gap(weapon: Node3D, fist: Node3D) -> float:
+	var off_grip: Vector3 = HeroGear._find_socket(weapon, "off_grip", Vector3.INF)
+	return fist.global_position.distance_to((weapon.get_child(0) as Node3D).global_transform * off_grip)
+
+
+func test_every_two_handed_weapon_has_a_place_for_the_second_hand() -> void:
+	var count: int = 0
+	for item: ItemData in ItemDatabase.get_all_items():
+		if item.item_type != Enums.ItemType.ACTIVE_TOOL or item.hand_slots_required < 2:
+			continue
+		var weapon: Node3D = autofree(HeroGear.make_weapon(HeroGear.get_model_name(item)))
+		assert_true(HeroGear._find_socket(weapon, "off_grip", Vector3.INF).is_finite(), item.id)
+		count += 1
+	assert_gt(count, 50)
+
+
+func test_both_hands_hold_a_two_handed_weapon() -> void:
+	for id in HEROES:
+		for item in ["claymore", "war_hammer", "axe", "great_axe", "halberd", "staff", "shortbow", "longbow", "crossbow"]:
+			var hero: Node3D = CSGCharacterFactory.create_from_character(GameManager.party.roster[id])
+			add_child_autofree(hero)
+			HeroGear.show_items(hero, _pack([item + "_common"]))
+			HeroGear.bend_elbows(hero)
+			var grip: TwoHandGrip = hero.find_child("TwoHandGrip", true, false)
+			assert_not_null(grip, item)
+			grip.hold()
+			var weapon: Node3D = hero.find_child("HeldWeapon", true, false)
+			var on_right: bool = weapon.get_parent().name == "RightHandAttach"
+			var other: Node3D = hero.find_child("LeftHandAttach" if on_right else "RightHandAttach", true, false)
+			assert_lt(_get_gap_to_handle(weapon, other), 0.03, "%s, %s" % [id, item])
+			var chest: MeshInstance3D = hero.find_child("Chest", true, false)
+			var body: AABB = chest.get_aabb()
+			for hand in ["LeftHandAttach", "RightHandAttach"]:
+				var at: Vector3 = chest.to_local((hero.find_child(hand, true, false) as Node3D).global_position)
+				assert_true(at.z > body.end.z or absf(at.x) > body.end.x or at.y > body.end.y,
+					"%s, %s: %s in the body, %s" % [id, item, hand, at])
+
+
+func test_both_hands_stay_on_the_weapon_in_a_blow_and_the_clip_gets_its_pose_back() -> void:
+	HeroGear.show_items(_model, _pack(["claymore_common"]))
+	var clips := PoseAnimPlayer.new()
+	add_child_autofree(clips)
+	clips.bind(_model)
+	var grip: TwoHandGrip = _model.find_child("TwoHandGrip", true, false)
+	var weapon: Node3D = _held_by("RightHandAttach")
+	var arm: Node3D = _model.find_child("LeftArm", true, false)
+	for clip in ["attack_slash", "run", "stance_melee", "stance_guard"]:
+		clips.set_clip_data(PoseAnimPlayer.load_clip(clip))
+		for step in range(8):
+			grip.release()
+			clips.apply_at(clips.get_length() * step / 8.0)
+			var animated: Basis = arm.basis
+			grip.hold()
+			assert_lt(_get_gap_to_handle(weapon, _model.find_child("LeftHandAttach", true, false)), 0.03,
+				"%s, step %d" % [clip, step])
+			grip.release()
+			assert_true(arm.basis.is_equal_approx(animated), "%s keeps its pose" % clip)
+
+
+func test_arms_are_free_again_without_the_weapon() -> void:
+	var arm: Node3D = _model.find_child("LeftArm", true, false)
+	var rest: Basis = arm.basis
+	HeroGear.show_items(_model, _pack(["claymore_common"]))
+	(_model.find_child("TwoHandGrip", true, false) as TwoHandGrip).hold()
+	assert_false(arm.basis.is_equal_approx(rest))
+	HeroGear.show_items(_model, _pack([]))
+	assert_true(arm.basis.is_equal_approx(rest))
+	assert_null(_model.find_child("TwoHandGrip", true, false))
+
+
+func test_both_plant_hands_hold_the_second_big_weapon() -> void:
+	HeroGear.show_items(_model, _pack(
+		["plant_arm_common", "plant_arm_common", "claymore_common", "war_hammer_common"], true))
+	var grips: Array[Node] = _model.find_children("Grip", "Marker3D", true, false)
+	var weapon: Node3D = grips[0].get_node("HeldWeapon")
+	assert_lt(_get_gap(weapon, grips[1]), 0.03)
+
+
+## What the player does falls between two pictures: it must not find the arms bent.
+func test_after_a_picture_the_arms_have_their_animated_pose() -> void:
+	HeroGear.show_items(_model, _pack(["claymore_common"]))
+	var grip: TwoHandGrip = _model.find_child("TwoHandGrip", true, false)
+	var arm: Node3D = _model.find_child("RightArm", true, false)
+	arm.rotation_degrees = Vector3(-150, 0, -24)
+	grip._before_picture()
+	assert_almost_eq(arm.rotation_degrees, Vector3(-150, 0, -24), Vector3.ONE * 0.01, "the same angles, for the tweens")
+
+
+func test_stances_between_pictures_leave_the_rest_pose_alone() -> void:
+	var sprite: Node3D = _make_fighter(["claymore_common"])
+	var grip: TwoHandGrip = sprite.find_child("TwoHandGrip", true, false)
+	var arms: Array = ["LeftArm", "LeftHand", "RightArm", "RightHand"].map(
+		func(part: String) -> Node3D: return sprite.find_child(part, true, false))
+	var rests: Array = arms.map(func(part: Node3D) -> Basis: return part.basis)
+	for i in range(3):
+		grip._before_picture()
+		sprite.set_stance(sprite.Stance.MELEE)
+		sprite._pose_player._process(0.3)
+		grip._before_picture()
+		sprite.set_stance(sprite.Stance.NEUTRAL)
+	for i in range(arms.size()):
+		assert_true((arms[i] as Node3D).basis.is_equal_approx(rests[i]), arms[i].name)
+
+
+func test_the_weapon_keeps_its_size_after_minutes_of_pictures() -> void:
+	HeroGear.show_items(_model, _pack(["claymore_common"]))
+	HeroGear.bend_elbows(_model)
+	var grip: TwoHandGrip = _model.find_child("TwoHandGrip", true, false)
+	for i in range(2000):
+		grip._before_picture()
+	for part: Node3D in grip._lead + grip._off:
+		assert_almost_eq(part.scale, Vector3.ONE, Vector3.ONE * 0.001, part.name)

@@ -33,13 +33,14 @@ func test_a_flash_shows_on_one_fighter_only() -> void:
 	var hit_materials: Array = hit._get_all_materials()
 	var other_materials: Array = other._get_all_materials()
 	assert_gt(hit_materials.size(), 0)
-	assert_true(hit_materials[0].emission_enabled)
+	assert_gt(hit_materials[0].get_shader_parameter("glow_energy"), 0.0)
 	for i in range(other_materials.size()):
-		assert_false(other_materials[i].emission_enabled)
+		assert_true(other_materials[i].get_shader_parameter("glow_energy") in [null, 0.0])
 	await wait_seconds(1.0)
-	assert_eq(hit_materials[0].transparency, BaseMaterial3D.TRANSPARENCY_ALPHA)
+	assert_eq(hit_materials[0].shader, VoxelSurfaces._FADE_SHADER)
+	assert_gt(hit_materials[0].get_shader_parameter("fade"), 0.0)
 	for i in range(other_materials.size()):
-		assert_eq(other_materials[i].transparency, BaseMaterial3D.TRANSPARENCY_DISABLED)
+		assert_eq(other_materials[i].shader, VoxelSurfaces._SHADER)
 
 
 func test_the_rush_looks_where_it_runs_from_every_door() -> void:
@@ -171,9 +172,9 @@ func test_a_dead_enemy_is_seen_falling_then_fades() -> void:
 	enemy.play_death_animation()
 	await wait_seconds(1.3)
 	assert_lt(_hip_height(enemy), 0.5, "on the ground")
-	assert_eq(enemy._own_copies[0].albedo_color.a, 1.0, "still there")
+	assert_eq(enemy._own_copies[0].shader, VoxelSurfaces._SHADER, "still there")
 	await wait_for_signal(enemy.animation_finished, _TIMEOUT)
-	assert_almost_eq(enemy._own_copies[0].albedo_color.a, 0.0, 0.01)
+	assert_almost_eq(enemy._own_copies[0].get_shader_parameter("fade"), 1.0, 0.01)
 
 
 func test_a_dead_creature_fades_at_once() -> void:
@@ -182,7 +183,7 @@ func test_a_dead_creature_fades_at_once() -> void:
 	wolf.play_death_animation()
 	assert_false(wolf._animator.is_processing(), "it does not breathe any more")
 	await wait_seconds(0.7)
-	assert_almost_eq(wolf._own_copies[0].albedo_color.a, 0.0, 0.01)
+	assert_almost_eq(wolf._own_copies[0].get_shader_parameter("fade"), 1.0, 0.01)
 
 
 func test_every_size_of_body_lies_on_the_ground() -> void:
