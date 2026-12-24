@@ -65,7 +65,8 @@ Wraps either a `CharacterData` (player) or `EnemyData` (enemy) with runtime comb
   `grid_inventory.get_computed_stats()`. Also merges `granted_effects` from all
   equipped items into `passive_special_effects`.
 - `from_enemy(enemy_data)` — loads from EnemyData including
-  `granted_armor`/`granted_spirit_shield` for innate block.
+  `granted_armor`/`granted_spirit_shield` for innate block, and `max_mp`: the mana of
+  the whole fight, two or three spells for the enemies that have some.
 
 ### Legendary item helpers
 
@@ -562,6 +563,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-24** — Enemies have mana (`EnemyData.max_mp`) and cast their spells.
 - **2026-12-24** — Fights fixed after a filmed review: enemies, creatures and physical skills go to their target, fighters stand on the floor, effects appear on their target, the aim holds, heals show the party, rounds count real rounds, "Victory!" waits for the last blow.
 - **2026-12-23** — `CombatHud` for every fight, targets with the keyboard ([decision](decisions/2026-12-23-combat-hud.md)).
 - **2026-12-23** — Heroes cast the spells assembled in their backpack ([spell-recipes.md](spell-recipes.md)); element points are gone.

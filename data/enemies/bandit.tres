@@ -10,6 +10,7 @@ id = "bandit"
 display_name = "Bandit"
 description = "A highway robber armed with a sharp blade and sharper instincts. Prefers ambushes and dirty tricks."
 max_hp = 50
+max_mp = 8
 speed = 11
 physical_attack = 12
 physical_defense = 5
