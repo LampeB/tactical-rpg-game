@@ -305,7 +305,7 @@ static func _copy_material(shared: Material, copies: Dictionary) -> Material:
 
 
 func _get_all_materials() -> Array:
-	## Collects all StandardMaterial3D instances from the model tree.
+	## Collects the main material of every part of the model tree.
 	## Recursively handles nested structures (hands inside arms, feet inside legs).
 	var mats: Array = []
 	if not _model:
@@ -316,7 +316,7 @@ func _get_all_materials() -> Array:
 
 func _collect_materials_recursive(node: Node, mats: Array) -> void:
 	for child in node.get_children():
-		var mat: StandardMaterial3D = _get_node_material(child)
+		var mat: Material = _get_node_material(child)
 		if mat:
 			mats.append(mat)
 		if child.get_child_count() > 0:
@@ -324,24 +324,17 @@ func _collect_materials_recursive(node: Node, mats: Array) -> void:
 
 
 func _set_emission(color: Color, energy: float) -> void:
-	for mat in _get_all_materials():
-		if energy > 0:
-			mat.emission_enabled = true
-			mat.emission = color
-			mat.emission_energy_multiplier = energy
-		else:
-			mat.emission_enabled = false
+	for mat: Material in _get_all_materials():
+		VoxelSurfaces.set_glow(mat, color, energy)
 
 
-static func _get_node_material(node: Node) -> StandardMaterial3D:
-	if node is CSGShape3D and node.material is StandardMaterial3D:
-		return node.material as StandardMaterial3D
+static func _get_node_material(node: Node) -> Material:
+	if node is CSGShape3D:
+		return node.material
 	if node is MeshInstance3D:
 		var mi: MeshInstance3D = node as MeshInstance3D
 		if mi.mesh and mi.mesh.get_surface_count() > 0:
-			var mat: Material = mi.get_active_material(0)
-			if mat is StandardMaterial3D:
-				return mat as StandardMaterial3D
+			return mi.get_active_material(0)
 	return null
 
 
@@ -598,12 +591,10 @@ func play_death_animation() -> void:
 	tween.tween_interval(0.8)
 	tween.set_parallel(true)
 	tween.tween_property(self, "position:y", position.y - 0.5, 0.5)
-	for i in range(_own_copies.size()):
-		var mat: BaseMaterial3D = _own_copies[i] as BaseMaterial3D
-		if mat == null:
-			continue
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		tween.tween_property(mat, "albedo_color:a", 0.0, 0.5)
+	for mat: Material in _own_copies:
+		var fade: Dictionary = VoxelSurfaces.start_fade(mat)
+		if not fade.is_empty():
+			tween.tween_property(mat, String(fade["property"]), fade["gone"], 0.5)
 	tween.chain().tween_callback(func() -> void: animation_finished.emit())
 
 

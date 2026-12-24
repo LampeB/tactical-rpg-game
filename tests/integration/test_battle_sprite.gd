@@ -32,11 +32,11 @@ func test_a_flash_shows_on_one_fighter_only() -> void:
 	var hit_materials: Array = hit._get_all_materials()
 	var other_materials: Array = other._get_all_materials()
 	assert_gt(hit_materials.size(), 0)
-	assert_true(hit_materials[0].emission_enabled)
-	assert_eq(hit_materials[0].transparency, BaseMaterial3D.TRANSPARENCY_ALPHA)
+	assert_gt(hit_materials[0].get_shader_parameter("glow_energy"), 0.0)
+	assert_eq(hit_materials[0].shader, VoxelSurfaces._FADE_SHADER)
 	for i in range(other_materials.size()):
-		assert_false(other_materials[i].emission_enabled)
-		assert_eq(other_materials[i].transparency, BaseMaterial3D.TRANSPARENCY_DISABLED)
+		assert_true(other_materials[i].get_shader_parameter("glow_energy") in [null, 0.0])
+		assert_eq(other_materials[i].shader, VoxelSurfaces._SHADER)
 
 
 func test_the_rush_looks_where_it_runs_from_every_door() -> void:

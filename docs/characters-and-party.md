@@ -146,12 +146,20 @@ inventory, the departure map, the hub, the dungeon and the fights
 - **Plant Arm** (any item with `bonus_hand_slots`;
   [rules](inventory-and-grid-system.md#placement-validation)): vines around the arm that
   holds the two-handed weapon, `vines_<hero>.glb`. For a hero who commands plants
-  (`CharacterData.commands_plants`; Vex for now, to test), an arm behind the shoulder
-  with a hand that holds a weapon. Two are drawn at most; the others still count.
+  (`CharacterData.commands_plants`; Vex for now, to test), a long arm of vines out of the
+  back, arched over the hero's side, with a fist that holds a weapon. Two are drawn at
+  most, one per side; the others still count.
+- **Two hands** ([decision](decisions/2026-12-24-two-hands-and-surfaces.md)): a weapon that
+  takes two hands is held by both. The model says where, with the sockets `grip` and
+  `off_grip`; on a bow the second one is the string. `TwoHandGrip` bends the arms just
+  before each picture, over whatever the animation does, and gives the animation its pose
+  back after. A second big weapon goes to the two plant arms, posed once.
 - **Models**: 23 in `assets/voxelgen/weapons/`. The item id without its rarity
   picks one, else the weapon's category does. A new weapon family needs a line in
   `_FAMILY_MODELS` only when the category's model does not fit.
 - Rings and amulets are not shown.
+- **Surfaces**: `VoxelSurfaces` gives heroes, enemies and gear the shine and the grain of
+  what each voxel is made of ([architecture.md](architecture.md#current-direction-2026-12-19)).
 
 To hold a weapon up, the elbows bend at rest (`hold_right` / `hold_left` metas,
 read by `ModelAnimator`).
@@ -165,3 +173,7 @@ read by `ModelAnimator`).
 - [Combat System](combat-system.md) — CombatEntity built from CharacterData + inventory + passives
 - [Save System](save-system.md) — all party state serialized to JSON
 - [Items & Equipment](items-and-equipment.md) — the `is_quest_item` flag routes items here instead of the stash
+
+## Changelog
+
+- **2026-12-24** — Two-handed weapons are held with both hands; the Plant Arm on the back is longer and stands apart; metal, leather and cloth look like what they are.
