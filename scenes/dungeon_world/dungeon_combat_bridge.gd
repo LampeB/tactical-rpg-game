@@ -8,9 +8,9 @@ extends Node
 const _CombatOrchestrator = preload("res://scripts/systems/combat/combat_orchestrator.gd")
 const _DEFAULT_CAMERA_CONFIG: String = "res://data/battle/default_camera_config.tres"
 ## Shots retuned for the dungeon slots, which stand further back and wider
-## (x -5 to -7.5) than the classic arena's (x -3 to -5).
+## (x -4.2 to -6.2) than the classic arena's (x -3 to -5).
 ## Home: higher and looking down on the party so every hero is in frame.
-const DUNGEON_HOME_OFFSET: Vector3 = Vector3(-11.2, 6.5, 2.5)
+const DUNGEON_HOME_OFFSET: Vector3 = Vector3(-10.0, 6.2, 2.5)
 const DUNGEON_HOME_LOOK:   Vector3 = Vector3(0.5, 0.3, 0.0)
 const DUNGEON_HOME_FOV:    float   = 68.0
 ## Player turn: above the heads, so the heroes behind the active one don't block it.
@@ -44,18 +44,18 @@ var minimap_layer:   CanvasLayer  = null
 ## combat cells in multi-cell rooms (Vector3.ZERO for whole-room fights).
 var arena_offset:    Vector3      = Vector3.ZERO
 
-# --- Player positions relative to room center (scaled for ROOM_SIZE=24) ---
+# --- Player positions relative to room center (the walls of a 16 m room stand 7.3 m from it) ---
 const _PLAYER_POSITIONS: Array = [
-	Vector3(-5.0, 0,  1.5),
-	Vector3(-6.5, 0,  3.5),
-	Vector3(-5.5, 0, -1.0),
-	Vector3(-7.5, 0,  0.5),
+	Vector3(-4.2, 0,  1.5),
+	Vector3(-5.5, 0,  3.4),
+	Vector3(-4.6, 0, -1.0),
+	Vector3(-6.2, 0,  0.5),
 	]
 const _ENEMY_POSITIONS: Array = [
-	Vector3( 5.0, 0, -1.5),
-	Vector3( 6.5, 0, -3.5),
-	Vector3( 5.5, 0,  1.0),
-	Vector3( 7.5, 0, -0.5),
+	Vector3( 4.2, 0, -1.5),
+	Vector3( 5.5, 0, -3.4),
+	Vector3( 4.6, 0,  1.0),
+	Vector3( 6.2, 0, -0.5),
 	]
 
 ## Entry direction from the previous room — set by dungeon_world before start().

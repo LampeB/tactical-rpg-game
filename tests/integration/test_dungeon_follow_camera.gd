@@ -81,7 +81,7 @@ func test_wall_pulls_the_camera_in_and_hides_the_leader() -> void:
 	_dw._player.look_pitch = -0.2
 	# Back near the room's +Z wall, off the door column (x = 0): the camera
 	# behind would be outside.
-	_dw._player.global_position = centre + Vector3(-8.0, 0.1, 10.5)
+	_dw._player.global_position = centre + Vector3(-5.0, 0.1, _wall_face() - 0.8)
 	await get_tree().physics_frame
 	_dw._sync_follow_camera()
 	var dist: float = _dw._camera.global_position.distance_to(_pivot())
@@ -96,7 +96,7 @@ func test_camera_stays_out_of_the_wall_with_the_party_flat_against_it() -> void:
 	for pitch in [0.2, -0.35, -1.2]:
 		_dw._player.rotation.y = 0.0
 		_dw._player.look_pitch = pitch
-		_dw._player.global_position = centre + Vector3(-8.0, 0.1, _wall_face() - cap_r)
+		_dw._player.global_position = centre + Vector3(-5.0, 0.1, _wall_face() - cap_r)
 		await get_tree().physics_frame
 		_dw._sync_follow_camera()
 		var cam: Vector3 = _dw._camera.global_position
@@ -109,7 +109,7 @@ func test_followers_do_not_step_into_a_side_wall() -> void:
 	var p: CharacterBody3D = _dw._player
 	p.rotation.y = 0.0  # basis.x = +X: follower 1 steps toward the +X wall
 	# Away from the door gap in the middle of the wall (DOOR_WIDTH 4 m).
-	var pos: Vector3 = centre + Vector3(_wall_face() - p.CAP_R, 0.1, -8.0)
+	var pos: Vector3 = centre + Vector3(_wall_face() - p.CAP_R, 0.1, -5.0)
 	p.global_position = pos
 	await get_tree().physics_frame
 	p.teleport_party(pos, Vector3(0, 0, -1))

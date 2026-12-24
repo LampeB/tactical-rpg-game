@@ -84,7 +84,8 @@ started on 2026-12-21 with the mission loop.
   dungeon → its boss → exit → gold paid once
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
-  rooms, in-room combat, minimap, quest tracker. Explored in third person
+  rooms, in-room combat, minimap, quest tracker. Closed rooms of 16 m with doors to open
+  (2026-12-24). Explored in third person
   (camera behind the party, 2026-12-22); reached from the departure table.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for VoxelGen rigs;
@@ -105,7 +106,7 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 809 tests, all passing (2026-12-24).
+- GUT: the runner reports 822 tests, all passing (2026-12-24).
 
 ## Next (Phase 3)
 

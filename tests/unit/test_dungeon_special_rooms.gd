@@ -255,7 +255,7 @@ func test_pick_event_tolerates_null_entries() -> void:
 # room_cell_at (multi-cell room traversal)
 # =============================================================
 
-const RS := 24.0  # mirrors DungeonWorld.ROOM_SIZE
+const RS := DungeonWorld.ROOM_SIZE
 
 
 func test_cell_at_centre_of_single_cell_room() -> void:

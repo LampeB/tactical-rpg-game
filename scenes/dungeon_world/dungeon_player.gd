@@ -20,7 +20,7 @@ const MOUSE_SENS:  float = 0.0022
 ## party), up to PITCH_MAX (camera low behind it, still above the floor).
 const PITCH_MIN:   float = -1.2
 const PITCH_MAX:   float = 0.2
-## Starting pitch: looking a little down, so the camera clears the 3 m walls.
+## Starting pitch: looking a little down on the party.
 const PITCH_DEFAULT: float = -0.35
 
 ## Sideways step of the followers off the leader's track (slot 1 right, slot 2

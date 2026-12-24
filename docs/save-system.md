@@ -141,6 +141,8 @@ dungeon, in the same room
 | current_room_id, player_position, player_yaw | Where the party stands |
 | cleared | Cleared fights: room ids and `room#x_y` combat cells |
 | revealed, used | Minimap: rooms seen, rooms whose content is spent |
+| open_doors | Doors the party opened: `room_a\|room_b` → side the leaves swing to. Missing in older saves: doors between two rooms already entered are then open |
+| exit_offered | Whether leaving was already offered, everything being explored |
 | room_loot | Item ids left in vault / cache rooms (`[]` once taken) |
 | modifiers | Shrine modifiers of the run |
 | cleared_fired | `dungeon_completed` already sent for this run |

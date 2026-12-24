@@ -3,6 +3,7 @@ extends GutTest
 ## piece type) and keeps box collision for floors and walls.
 
 const RoomInstanceScene = preload("res://scenes/dungeon_world/room_instance.tscn")
+const RoomInstance = preload("res://scenes/dungeon_world/room_instance.gd")
 const DungeonPlayer = preload("res://scenes/dungeon_world/dungeon_player.gd")
 ## Deepest kit piece from the room edge: the torch tip (row inset 0.5 m +
 ## torch offset 0.11 m + half its depth, measured from torch.glb).
@@ -23,23 +24,31 @@ func _room(room_type: int, footprint: Vector2i, doors: Array) -> Node3D:
 
 
 func _count(inst: Node3D, piece: String) -> int:
-	var mmi: MultiMeshInstance3D = inst.get_node_or_null("Kit_" + piece) as MultiMeshInstance3D
-	assert_not_null(mmi, "Kit_%s should exist" % piece)
-	return mmi.multimesh.instance_count if mmi else 0
+	var drawn: int = 0
+	for holder in inst.get_children():
+		var mmi: Node = holder.get_node_or_null(piece)
+		if mmi is MultiMeshInstance3D:
+			drawn += (mmi as MultiMeshInstance3D).multimesh.instance_count
+	assert_gt(drawn, 0, "%s should be drawn" % piece)
+	return drawn
 
 
 func test_closed_room_has_full_floor_and_walls() -> void:
 	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [])
 	var per_edge: int = int(inst.ROOM_SIZE / inst.KIT_STEP)
 	assert_eq(_count(inst, "floor_tile"), per_edge * per_edge)
+	assert_eq(_count(inst, "ceiling_tile"), per_edge * per_edge, "the room is closed above")
+	assert_eq(_count(inst, "chandelier"), 1)
 	assert_eq(_count(inst, "wall_segment"), 4 * per_edge)
+	assert_eq(_count(inst, "wall_upper"), 4 * per_edge, "a second storey on every wall")
 	assert_eq(_count(inst, "pillar"), 4, "one pillar per outer corner")
+	assert_eq(_count(inst, "pillar_top"), 4)
 	assert_eq(_count(inst, "torch"), 8, "two torches per edge")
 	var lights: int = 0
 	for child in inst.get_children():
 		if child is OmniLight3D:
 			lights += 1
-	assert_eq(lights, 4 + 1, "one torch light per edge plus the ceiling light")
+	assert_eq(lights, 4 + 1, "one torch light per edge plus the chandelier")
 
 
 func test_door_leaves_a_gap_framed_by_pillars() -> void:
@@ -47,6 +56,7 @@ func test_door_leaves_a_gap_framed_by_pillars() -> void:
 	var per_edge: int = int(inst.ROOM_SIZE / inst.KIT_STEP)
 	var door_slots: int = int(inst.DOOR_WIDTH / inst.KIT_STEP)
 	assert_eq(_count(inst, "wall_segment"), 4 * per_edge - door_slots)
+	assert_eq(_count(inst, "wall_upper"), 4 * per_edge, "the wall is closed over the door")
 	assert_eq(_count(inst, "pillar"), 4 + 2)
 
 
@@ -70,8 +80,8 @@ func test_vault_uses_voxelgen_chest() -> void:
 func test_floor_and_walls_keep_collision() -> void:
 	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "E", "offset": 0}])
 	var body: StaticBody3D = inst._body
-	# floor + 3 closed walls + 2 halves of the door wall
-	assert_eq(body.get_child_count(), 1 + 3 + 2)
+	# floor + ceiling + 3 closed walls + 2 halves of the door wall and the part above
+	assert_eq(body.get_child_count(), 2 + 3 + 3)
 
 
 func test_neighbour_rooms_do_not_overlap_their_walls() -> void:
@@ -81,7 +91,7 @@ func test_neighbour_rooms_do_not_overlap_their_walls() -> void:
 	b.position = Vector3(a.ROOM_SIZE, 0, 0)
 	var seen: Dictionary = {}
 	for room in [a, b]:
-		var xforms: Array = room._kit_batches["wall_segment"]
+		var xforms: Array = room.kit_transforms("wall_segment")
 		for i in range(xforms.size()):
 			var origin: Vector3 = (room as Node3D).position + (xforms[i] as Transform3D).origin
 			var key: String = "%.2f,%.2f" % [origin.x, origin.z]
@@ -108,7 +118,7 @@ func test_wall_collision_keeps_the_camera_out_of_the_kit() -> void:
 		walls += 1
 		assert_true(inner + DungeonPlayer.CAP_R >= VISUAL_DEPTH + CAMERA_NEAR,
 			"wall collision face %.2f m from the edge lets the camera into the wall" % inner)
-	assert_eq(walls, 5)
+	assert_eq(walls, 6)
 
 
 func test_shared_doorway_pillars_do_not_share_faces() -> void:
@@ -120,12 +130,12 @@ func test_shared_doorway_pillars_do_not_share_faces() -> void:
 	# only the pillars along the shared edge (A's east side, B's west side)
 	var half: float = a.ROOM_SIZE / 2.0
 	var along_a: Array = []
-	for x in a._kit_batches["pillar"]:
+	for x in a.kit_transforms("pillar"):
 		var o: Vector3 = (x as Transform3D).origin
 		if o.x > half - 1.0:
 			along_a.append(snappedf(o.z, 0.001))
 	var checked: int = 0
-	for x in b._kit_batches["pillar"]:
+	for x in b.kit_transforms("pillar"):
 		var o: Vector3 = (x as Transform3D).origin
 		if o.x < -half + 1.0:
 			checked += 1
@@ -174,3 +184,25 @@ func test_special_rooms_use_voxelgen_props() -> void:
 
 func _kit_path(piece: String) -> String:
 	return "res://assets/voxelgen/kit/%s.glb" % piece
+
+
+func test_a_camera_past_a_wall_hides_it_with_its_corners() -> void:
+	var inst: Node3D = _room(Enums.RoomType.COMBAT, Vector2i.ONE, [{"side": "W", "offset": 0}])
+	inst.update_cutaway(Vector3(-10.0, 4.0, 0.0))
+	for group in inst._kit_groups:
+		assert_eq((inst._kit_groups[group] as Node3D).visible, not str(group).contains("W"),
+			"group '%s'" % group)
+	assert_false(inst.is_side_shown("W"))
+	assert_true(inst.is_side_shown("E"))
+	inst.end_cutaway()
+	assert_true(inst.is_side_shown("W"))
+
+
+func test_hidden_sides_follow_the_camera_and_the_footprint() -> void:
+	var one := Vector2i.ONE
+	assert_eq(RoomInstance.hidden_sides(Vector3(0.0, 3.0, 0.0), one), "", "a camera inside hides nothing")
+	assert_eq(RoomInstance.hidden_sides(Vector3(0.0, 8.0, 0.0), one), "C", "above: the ceiling")
+	assert_eq(RoomInstance.hidden_sides(Vector3(10.0, 8.0, 10.0), one), "SEC")
+	assert_eq(RoomInstance.hidden_sides(Vector3(0.0, 3.0, -10.0), one), "N")
+	assert_eq(RoomInstance.hidden_sides(Vector3(10.0, 3.0, 0.0), Vector2i(2, 1)), "",
+		"still inside a room two cells wide")

@@ -410,11 +410,13 @@ hosts use it:
 - the dungeon combat (`scenes/dungeon_world/dungeon_combat_bridge.gd`) on the
   dungeon camera: it orbits the short way from the follow camera behind the party (rising
   above the heads first, 2.2 s) to the home shot during the walk-in. The bridge retunes a
-  copy of the config for the wider dungeon slots: higher home and player-turn
+  copy of the config for the deeper dungeon slots: higher home and player-turn
   shots (`DUNGEON_HOME_OFFSET`, `DUNGEON_TURN_OFFSET`) and menu shots raised by
   `DUNGEON_MENU_LIFT`, so the heroes behind the active one do not block the view.
   The director then follows the same shots during the fight and gives the camera
-  back (fov, offsets) when the fight ends. Exploration is unchanged.
+  back (fov, offsets) when the fight ends. Exploration is unchanged. The walls and the
+  ceiling in front of the camera are hidden
+  ([cutaway](dungeon-world-system.md#cutaway)).
 
 Presets are offsets in arena space, rotated by the arena rotation, so they
 follow the room's entry side in the dungeon.
