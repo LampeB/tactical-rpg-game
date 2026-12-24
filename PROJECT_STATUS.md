@@ -108,7 +108,9 @@ started on 2026-12-21 with the mission loop.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 828 tests, all passing (2026-12-24).
+- Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
+  ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
+- GUT: the runner reports 845 tests, all passing (2026-12-24).
 
 ## Next (Phase 3)
 
@@ -159,7 +161,7 @@ Order agreed on 2026-12-21
   slime have no clips yet (no wing, eight-leg or blob rig): they attack with the
   old lunge tweens; the humanoid enemies use the hero clips. The
   VoxelGen surface shader is not applied to in-game VoxelGen models yet.
-- The "Developer tools" setting, which lists the editors in the main menu and outlines the fighters in a fight, is open to every player.
+- The "Developer tools" setting, which lists the editors in the main menu, outlines the fighters in a fight and gives gold and items with F1, is open to every player.
 
 ## Open questions
 

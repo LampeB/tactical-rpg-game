@@ -86,7 +86,7 @@ Story quests and contracts leave from the same table. See [hub-and-missions.md](
 
 ## Autoloads (singletons)
 
-Registered in `project.godot`, always available globally. 23 in total (order matters: `MCPRuntimeProbe` must stay last):
+Registered in `project.godot`, always available globally. 24 in total (order matters: `MCPRuntimeProbe` must stay last):
 
 | Autoload | File | Purpose |
 | --- | --- | --- |
@@ -112,6 +112,7 @@ Registered in `project.godot`, always available globally. 23 in total (order mat
 | AudioManager | `scripts/autoload/audio_manager.gd` | Music + SFX playback with named buses |
 | LocaleManager | `scripts/autoload/locale_manager.gd` | CSV-based translations, language selector |
 | LiveTweaks | `scripts/autoload/live_tweaks.gd` | Runtime-tweakable game variables (dev/balance) |
+| DebugMenu | `scenes/debug/debug_menu.gd` | F1: the debug window, which gives gold and items ([scene-management-and-ui.md](scene-management-and-ui.md#debug-window)) |
 | MCPRuntimeProbe | `addons/godot_mcp/mcp_runtime_probe.gd` | godot-mcp bridge probe (editor visual verification, see CLAUDE.md) |
 
 ## Project file structure
