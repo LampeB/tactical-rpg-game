@@ -167,6 +167,7 @@ Order agreed on 2026-12-21
 
 - Which item unlocks a backpack tier: the generic Spatial Rune, or one item
   per tier (for example dropped by a mission boss).
+- Does armour show on the heroes in the alpha, or later?
 - Does the gold-bought passive tree stay in the alpha, next to the backpack?
 
 - Character density (1/128 or 1/64 m per voxel): to measure in combat
