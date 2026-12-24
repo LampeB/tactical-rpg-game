@@ -142,7 +142,7 @@ Carried over from the former `tools/workflow.yaml` (2026-12-19):
 
 ## Godot
 
-- Engine: Godot 4.6, GDScript, Forward+ renderer. 23 autoloads; the
+- Engine: Godot 4.6, GDScript, Forward+ renderer. 24 autoloads; the
   `MCPRuntimeProbe` autoload must stay last.
 - Tests: GUT, `godot --headless --path . -s addons/gut/gut_cmdln.gd
   -gconfig=res://tests/.gutconfig.json`. After adding a `class_name`, run

@@ -268,6 +268,22 @@ until the next scene replaces it: nothing moves behind the fade.
 once more when there is one. Tools (the editors, and `scenes/debug/sound_editor.tscn`
 for the volume of each sound) show when Developer tools is on in the settings.
 
+## Debug window
+
+F1 opens it over the village, a dungeon or a menu, when Developer tools is on in
+the settings ([decision](decisions/2026-12-24-debug-window.md)). It gives gold,
+and any item of `ItemDatabase` (search by name or id, filters by type and
+rarity), 1 to 20 at a time, to the stash or to the backpack of a hero.
+
+- `scenes/debug/debug_menu.gd` (autoload `DebugMenu`) says when it can open: a game
+  is running, no fight, no scene transition, no tutorial, no mouse button held
+  (an item may be in hand). It pauses the game while the window is open.
+- `scenes/debug/debug_window.gd` is a `Window` of its own: the menu under it gets
+  neither its keys nor its clicks.
+- `scripts/systems/debug/debug_gifts.gd` does the giving, with the rules of the
+  game: a stash of 100 places, a backpack that refuses what does not fit or what
+  the hero has no slot for. A quest item always goes with the quest items.
+
 ## Battle background pre-load
 
 The VoxelGen combat test scene and the battle capture tool call
@@ -312,6 +328,7 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-24** — Debug window (F1).
 - **2026-12-23** — `WorldHud` (prompt and messages of the village and the dungeons), `BrushList` (answers); dialogues at the camp.
 - **2026-12-23** — One `CombatHud` for the battle scene and the dungeon; `action_menu`, `entity_status_bar`, `turn_order_bar`, `battle_log` and `dungeon_combat_hud` deleted.
 - **2026-12-23** — All stats is a page of the camp; `stats_panel` and `equipment_slots_panel` deleted; the critical chance shown counts luck.

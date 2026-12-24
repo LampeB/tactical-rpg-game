@@ -40,6 +40,7 @@ DayNightCycle="*res://scripts/autoload/day_night_cycle.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 LocaleManager="*res://scripts/autoload/locale_manager.gd"
 LiveTweaks="*res://scripts/autoload/live_tweaks.gd"
+DebugMenu="*res://scenes/debug/debug_menu.gd"
 MCPRuntimeProbe="*uid://ccjof6txapfes"
 
 [display]
