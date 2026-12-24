@@ -92,8 +92,9 @@ started on 2026-12-21 with the mission loop.
   (attacker runs to the target, the camera follows) for heroes, enemies and
   creatures; enemies have mana and cast their spells.
 - Dynamic combat camera in both the classic battle scene and the dungeon
-  combat: the shot changes while browsing the menu, choosing a target and
-  during attacks; heroes take a ready stance for the hovered action
+  combat: on a hero's turn the menu stands beside them and the camera turns around
+  them with the menu, then goes behind the party to choose a target; it follows the
+  attacks; heroes take a ready stance for the hovered action
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera.
 - Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
   camp, with a new inventory page, a spells page, the passives, the quests and every stat with what it is made of; the inventory shows the
@@ -112,7 +113,7 @@ started on 2026-12-21 with the mission loop.
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
 - Sounds: the files are kept, each with its own volume and without a late start; the
   levels are measured, to adjust by ear ([decision](docs/decisions/2026-12-24-sound-levels.md)).
-- GUT: the runner reports 923 tests, all passing (2026-12-24).
+- GUT: the runner reports 936 tests, all passing (2026-12-24).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

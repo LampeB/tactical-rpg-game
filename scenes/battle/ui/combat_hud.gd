@@ -1,8 +1,8 @@
 class_name CombatHud
 extends CanvasLayer
 ## Everything drawn over a fight, the same in the dungeon and in the battle scene:
-## turn order (top left), enemies (top right), party (bottom right), menu (bottom
-## left), and the big words of the start and the end.
+## turn order (top left), enemies (top right), party (bottom right), menu (beside the
+## hero who plays), and the big words of the start and the end.
 
 const _FightLog := preload("res://scenes/battle/ui/fight_log.gd")
 const _MARGIN := 40.0
@@ -88,7 +88,7 @@ func announce(text: String, color: Color, stay: float = 0.0) -> void:
 		_word_tween.tween_callback(_word.hide)
 
 
-## What an enemy does, where the menu of the heroes stands.
+## What an enemy does, bottom left.
 func show_deed(entity: CombatEntity, deed: String) -> void:
 	hide_deed()
 	var words: String = entity.entity_name if deed.is_empty() \

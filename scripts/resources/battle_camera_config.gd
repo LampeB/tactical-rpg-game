@@ -1,15 +1,18 @@
 class_name BattleCameraConfig
 extends Resource
 ## Collection of camera angle presets for each battle state/action.
-## Edit in inspector or via the BattleCameraPreview scene.
+## Edit in the inspector.
 
 @export_group("States")
 @export var home: BattleCameraPreset            ## Default idle / enemy turn
-@export var player_turn: BattleCameraPreset     ## When a player's turn starts
+@export var player_turn: BattleCameraPreset     ## When a player's turn starts (a menu shot, see below)
 @export var victory: BattleCameraPreset         ## Victory state
 @export var defeat: BattleCameraPreset          ## Defeat state
 
 @export_group("Actions")
+## Menu shots, anchored on the hero who plays (+X is in front of them). The camera looks at
+## look_offset (only its height counts) and shows that point at menu_hero_at. The angle
+## changes by itself when a fighter hides the hero.
 @export var attack: BattleCameraPreset          ## After choosing Attack
 @export var skill: BattleCameraPreset           ## After choosing Skill
 @export var item: BattleCameraPreset            ## After choosing Item
@@ -18,9 +21,9 @@ extends Resource
 
 @export_group("Menu & targeting")
 @export var preview_on_hover: bool = true       ## Hovering a menu action previews its camera angle
-@export var target_select: BattleCameraPreset   ## Over the attacker's shoulder while picking a target (anchored on the attacker)
-@export var target_focus: BattleCameraPreset    ## Hovering a single enemy target (anchored on that enemy)
-@export var ally_focus: BattleCameraPreset      ## Hovering a single ally target (anchored on that ally)
+@export var menu_hero_at: Vector2 = Vector2(0.64, 0.5)  ## Where the menu shots show the hero (share of the screen); the menu stands on their left
+@export var menu_list_closeness: float = 0.8    ## The camera comes this much closer when a list is open
+@export var target_swing_time: float = 1.0      ## Seconds from the hero to the home shot, which shows the battlefield while a target is chosen
 
 @export_group("Action sequence")
 ## Shots played while an attack, skill or item resolves: attacker, projectile flight, impact.

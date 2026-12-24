@@ -1,7 +1,8 @@
 class_name CommandMenu
 extends Control
-## What the hero can do, bottom left of a fight: big words on brush strokes, then
-## the list of weapons, spells or potions. The host tells when to show it.
+## What the hero can do, on the left of their model: big words on brush strokes, then the
+## list of weapons, spells or potions. What is aimed at is told in the bottom left corner,
+## out of the way of the battlefield. The host tells when to show it.
 
 signal action_chosen(action_type: int, skill: SkillData, target_type: int, item: ItemData)
 signal category_selected(action_type: int)  ## an action is opened
@@ -27,12 +28,14 @@ const _WORD_LEAN := 13.0  ## each word starts a little further right than the on
 const _LINE_ROOM := Vector2(510, 50)
 const _LINE_SIZE := 34
 const _LINES_SHOWN := 7
-const _SHEET := Vector2(1920, 1080)  ## laid out for this, in the bottom left corner
-const _LEFT := 74.0
-const _BOTTOM := 66.0
+const _WORDS_GAP := 210.0  ## from the middle of the hero to the end of the words
+const _LIST_GAP := 200.0  ## and to the end of a list
+const _MIDDLE_RISE := 40.0  ## the menu stands a little over the middle of the hero
+const _CORNER := Vector2(74, 66)  ## bottom left margins of what is aimed
+const _EDGE := 40.0
 const _NAME_HEIGHT := 78.0
 const _NOTE_HEIGHT := 46.0  ## under the name of what is aimed
-const _PARTY_HEIGHT := 330.0  ## the text beside a short list stays over the party
+const _DETAIL_GAP := 14.0  ## under a list
 const _DETAIL_WIDTH := 440.0
 const _FLEE_ASK := "Once more to flee"
 const _READING_MSEC := 400  ## a double click has not read the question
@@ -49,6 +52,9 @@ class Choice:
 	var item: ItemData
 
 
+## Where the camera shows the hero (share of the screen).
+var hero_at := Vector2(0.64, 0.5)
+
 var _entity: CombatEntity
 var _page: Page = Page.CLOSED
 var _can_flee: bool = true
@@ -58,7 +64,7 @@ var _selected: int = -1
 var _hovered_action: int = -1
 var _flee_asked_at: int = -1
 
-var _sheet := Control.new()
+var _sheet := Control.new()  ## its origin is the top left corner of the name
 var _shade: TextureRect
 var _name_brush := CubeBrush.new()
 var _name: Label = CampKit.title("", 60)
@@ -74,12 +80,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade = CampKit.side_shade(true)
 	_shade.anchor_right = 0.55
-	_shade.modulate.a = 0.75
+	_shade.modulate.a = 0.6
 	add_child(_shade)
 	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sheet.size = _SHEET
 	add_child(_sheet)
-	_sheet.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE)
 	_name_brush.step = 12.0
 	_sheet.add_child(_name_brush)
 	_sheet.add_child(_name)
@@ -101,6 +105,7 @@ func _ready() -> void:
 	_sheet.add_child(_detail)
 	_hints = CampKit.hints_line()
 	add_child(_hints)
+	resized.connect(_place_sheet)
 	visible = false
 
 
@@ -135,9 +140,11 @@ func show_selection_info(selected_name: String) -> void:
 	_page = Page.AIM
 	_clear()
 	_name.text = selected_name
-	_place_name(_NOTE_HEIGHT)
+	_shade.visible = false
+	_place_name()
 	_detail.text = "Choose a target"
-	_detail.position = Vector2(_LEFT, _SHEET.y - _BOTTOM - _NOTE_HEIGHT)
+	_detail.position = Vector2(0, _NAME_HEIGHT)
+	_place_sheet()
 	_hints.text = "Click or arrows  aim     Enter  strike     Esc  back"
 
 
@@ -166,11 +173,11 @@ func _open_root() -> void:
 		var row: BrushRow = _make_row(_WORD_ROOM, _WORD_SIZE, i)
 		row.name_room = _WORD_ROOM.x - 40.0
 		row.fill(_WORDS[i][1], "", i, not _is_open(_WORDS[i][0]))
-		row.position = Vector2(_LEFT - 24.0 + i * _WORD_LEAN,
-			_SHEET.y - _BOTTOM - (_WORDS.size() - i) * _WORD_STEP)
+		row.position = Vector2(-24.0 + i * _WORD_LEAN, _NAME_HEIGHT + i * _WORD_STEP)
 		row.mouse_exited.connect(_on_word_left.bind(i))
 		_words.add_child(row)
-	_place_name(_WORDS.size() * _WORD_STEP)
+	_place_name()
+	_place_sheet()
 	_hints.text = "Arrows  choose     Enter  confirm     L  what happened"
 	_paint(0)
 
@@ -201,11 +208,11 @@ func _open_list(choices: Array[Choice]) -> void:
 	var height: float = mini(choices.size(), _LINES_SHOWN) * _LINE_ROOM.y
 	_scroll.visible = true
 	_scroll.size = Vector2(_LINE_ROOM.x + 80.0, height)
-	_scroll.position = Vector2(_LEFT - 58.0, _SHEET.y - _BOTTOM - height)
+	_scroll.position = Vector2(-58.0, _NAME_HEIGHT)
 	_scroll.scroll_vertical = 0
-	_place_name(height)
-	_detail.position = Vector2(_LEFT + _LINE_ROOM.x + 60.0,
-		minf(_SHEET.y - _BOTTOM - height, _SHEET.y - _PARTY_HEIGHT))
+	_place_name()
+	_detail.position = Vector2(0, _NAME_HEIGHT + height + _DETAIL_GAP)
+	_place_sheet()
 	_hints.text = "Arrows  choose     Enter  confirm     Esc  back"
 	_select(0)
 
@@ -228,15 +235,29 @@ func _clear() -> void:
 	_selected = -1
 	_flee_asked_at = -1
 	_scroll.visible = false
+	_shade.visible = true
 	_detail.text = ""
 
 
-## The name stands over a list this high.
-func _place_name(list_height: float) -> void:
+func _place_name() -> void:
 	_name.reset_size()
-	_name.position = Vector2(_LEFT, _SHEET.y - _BOTTOM - list_height - _NAME_HEIGHT - 8.0)
+	_name.position.y = -8.0
 	_name_brush.position = _name.position + Vector2(-60, 8)
 	_name_brush.size = Vector2(_name.size.x + 100.0, 60)
+
+
+## Beside the hero, the name at the same height for the words and the lists; in the corner
+## while a target is chosen.
+func _place_sheet() -> void:
+	if _page == Page.AIM:
+		_sheet.position = Vector2(_CORNER.x, size.y - _CORNER.y - _NOTE_HEIGHT - _NAME_HEIGHT)
+		return
+	var width: float = _LINE_ROOM.x + _LIST_GAP
+	if _page != Page.LIST:
+		width = _WORD_ROOM.x + _WORDS.size() * _WORD_LEAN + _WORDS_GAP
+	var height: float = _NAME_HEIGHT + _WORDS.size() * _WORD_STEP
+	_sheet.position = Vector2(maxf(size.x * hero_at.x - width, _EDGE),
+		size.y * hero_at.y - height / 2.0 - _MIDDLE_RISE)
 
 
 # ---------------------------------------------------------------------------
@@ -338,7 +359,7 @@ func _is_flee_confirmed() -> bool:
 		return Time.get_ticks_msec() - _flee_asked_at >= _READING_MSEC
 	_flee_asked_at = Time.get_ticks_msec()
 	_detail.text = _FLEE_ASK
-	_detail.position = _rows[_selected].position + Vector2(_WORD_ROOM.x + 30.0, 12.0)
+	_detail.position = Vector2(_rows[_selected].position.x + 24.0, _NAME_HEIGHT + _WORDS.size() * _WORD_STEP + _DETAIL_GAP)
 	return false
 
 

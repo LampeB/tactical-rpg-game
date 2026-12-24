@@ -1,9 +1,15 @@
 class_name BattleCameraDirector
 extends Node
 ## Moves a combat camera between the presets of a BattleCameraConfig in answer
-## to CombatOrchestrator signals: menu browsing, target choice, action shots,
-## shake. Shared by the classic battle scene and the dungeon combat bridge.
+## to CombatOrchestrator signals: menu shots around the hero who plays, wide shot
+## for the target choice, action shots, shake. Shared by the classic battle scene and the dungeon combat bridge.
 ## Positions are world space: arena_center and the models' global positions.
+
+const _CLEAR_SIGHT := 0.8  ## metres kept between a fighter and the line from the lens to the hero
+const _CLOSEST := 0.2  ## metres
+const _IN_VIEW := PI / 4.0  ## beyond this from the middle of the lens, the hero is out of the picture
+## Share of a menu shot's angle tried in turn until nobody hides the hero.
+const _ANGLES: Array[float] = [1.0, 0.5, 0.0, -0.5, -1.0]
 
 ## The camera this director moves.
 var camera: Camera3D = null
@@ -12,8 +18,6 @@ var config: Resource = null
 ## World-space arena centre and arena rotation (same values as the orchestrator).
 var arena_center: Vector3 = Vector3.ZERO
 var arena_rotation_y: float = 0.0
-## Fallback slot of the first hero when the config has no player_turn preset.
-var fallback_player_slot: Vector3 = Vector3(-3.0, 0, 0)
 
 var _orchestrator: Node = null
 var _tween: Tween = null
@@ -21,13 +25,10 @@ var _shake_tween: Tween = null
 var _home_pos: Vector3 = Vector3.ZERO
 var _home_look: Vector3 = Vector3.ZERO
 var _menu_preset: Resource = null  ## Preset the menu camera rests on (player_turn or the chosen category)
-var _last_preset: Resource = null  ## Last preset applied (skip re-applying the same shot)
-var _last_entity: CombatEntity = null  ## Anchor entity of the last preset
-var _last_mirror: bool = false  ## Whether the last preset was mirrored
+var _last_shot: Array = []  ## What the camera shows or moves to (skip re-applying the same shot)
+var _is_list_open: bool = false  ## The weapons, spells or items are listed
 var _hover_action: int = -1  ## Top-level action currently hovered (-1 = none)
-var _hover_target: CombatEntity = null  ## Single target currently hovered
 var _target_select: bool = false  ## Target selection is on screen
-var _target_type: int = -1  ## Target type of the action being targeted
 
 
 # =============================================================
@@ -48,7 +49,6 @@ func bind(orchestrator: Node) -> void:
 	orchestrator.action_category_unhovered.connect(_on_action_category_unhovered)
 	orchestrator.action_menu_returned.connect(_on_action_menu_returned)
 	orchestrator.target_selection_started.connect(_on_target_selection_started)
-	orchestrator.target_hovered.connect(_on_target_hovered)
 	orchestrator.action_shot_requested.connect(_on_action_shot_requested)
 
 
@@ -56,8 +56,7 @@ func compute_home() -> void:
 	## Home shot from the config (or a default behind the party). Sets the fov.
 	var home_preset: Resource = config.home if config and config.home else null
 	if home_preset:
-		_home_pos  = arena_center + home_preset.position_offset.rotated(Vector3.UP, arena_rotation_y)
-		_home_look = arena_center + home_preset.look_offset.rotated(Vector3.UP, arena_rotation_y)
+		_place_home(home_preset)
 		if camera and home_preset.fov > 0:
 			camera.fov = home_preset.fov
 	else:
@@ -65,6 +64,11 @@ func compute_home() -> void:
 		_home_look = arena_center + Vector3(2.0, 0.6, -0.3).rotated(Vector3.UP, arena_rotation_y)
 		if camera:
 			camera.fov = 40.0
+
+
+func _place_home(preset: Resource) -> void:
+	_home_pos  = arena_center + preset.position_offset.rotated(Vector3.UP, arena_rotation_y)
+	_home_look = arena_center + preset.look_offset.rotated(Vector3.UP, arena_rotation_y)
 
 
 func intro_orbit(duration: float, shortest: bool = false) -> void:
@@ -80,7 +84,7 @@ func stop() -> void:
 		_tween.kill()
 	if _shake_tween and _shake_tween.is_valid():
 		_shake_tween.kill()
-	_last_preset = null
+	_last_shot = []
 
 
 # =============================================================
@@ -105,7 +109,7 @@ func shake(intensity: float = 0.15, duration: float = 0.3) -> void:
 func move_to(target_pos: Vector3, look_at_pos: Vector3, duration: float = 0.5) -> void:
 	if not camera:
 		return
-	_last_preset = null
+	_last_shot = []
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	if duration <= 0.0:
@@ -132,7 +136,7 @@ func orbit_to(target_pos: Vector3, duration: float = 1.5, shortest: bool = false
 	## turns at least a quarter circle (battle intro); shortest takes the short arc.
 	if not camera:
 		return
-	_last_preset = null
+	_last_shot = []
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	var start_offset: Vector3 = camera.global_position - arena_center
@@ -192,7 +196,8 @@ func apply_preset(preset: Resource, entity: CombatEntity = null, mirror: bool = 
 	## shot written for the player side to the enemy side. duration_override 0 = cut.
 	if not preset or not camera:
 		return
-	if preset == _last_preset and entity == _last_entity and mirror == _last_mirror:
+	var shot: Array = [preset, entity, mirror]
+	if shot == _last_shot:
 		return
 	var anchor: Vector3 = get_entity_anchor(entity)
 	var pos_offset: Vector3 = preset.position_offset
@@ -209,9 +214,7 @@ func apply_preset(preset: Resource, entity: CombatEntity = null, mirror: bool = 
 		orbit_to(cam_pos, duration)
 	else:
 		move_to(cam_pos, look_pos, duration)
-	_last_preset = preset
-	_last_entity = entity
-	_last_mirror = mirror
+	_last_shot = shot
 
 
 func get_entity_anchor(entity: CombatEntity = null) -> Vector3:
@@ -229,14 +232,131 @@ func _set_pose(pos: Vector3, look: Vector3) -> void:
 		camera.look_at(look)
 
 
-func _move_behind_entity(entity: CombatEntity) -> void:
-	var preset: Resource = config.player_turn if config and config.player_turn else null
-	if preset:
-		apply_preset(preset, entity)
-	else:
-		var cam_pos:  Vector3 = arena_center + (fallback_player_slot + Vector3(-3.5, 2.5, 1.5)).rotated(Vector3.UP, arena_rotation_y)
-		var look_pos: Vector3 = arena_center + Vector3(3.0, 0.5, 0.0).rotated(Vector3.UP, arena_rotation_y)
-		move_to(cam_pos, look_pos, 0.6)
+## Turns around `pivot` to a pose (yaw and pitch in radians): the radius, the height and
+## the aim change together, so the camera never cuts through the pivot, and between two
+## shots that show it at the same place of the screen it does not leave that place.
+func swing_to(pivot: Vector3, position: Vector3, yaw: float, pitch: float, fov: float,
+		duration: float) -> void:
+	if not camera:
+		return
+	_last_shot = []
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	var from: Dictionary = _get_swing_pose(pivot, camera.global_position,
+		camera.global_rotation.y, camera.global_rotation.x, camera.fov)
+	var to: Dictionary = _get_swing_pose(pivot, position, yaw, pitch, fov)
+	if absf(from.yaw) > _IN_VIEW:
+		# Nothing to keep in the picture (after a blow at the other end of the arena): the
+		# view takes its own shortest way, or it would add the two turns.
+		var turn: float = wrapf(yaw - camera.global_rotation.y, -PI, PI)
+		from.yaw = to.yaw - turn + wrapf(to.angle - from.angle, -PI, PI)
+	if duration <= 0.0:
+		_set_swing_pose(1.0, pivot, from, to)
+		return
+	_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_tween.tween_method(_set_swing_pose.bind(pivot, from, to), 0.0, 1.0, duration)
+
+
+## A pose told from the pivot: where the camera stands around it, and how far from it
+## the lens points ("yaw" and "pitch" are 0 when it looks straight at the pivot).
+static func _get_swing_pose(pivot: Vector3, position: Vector3, yaw: float, pitch: float,
+		fov: float) -> Dictionary:
+	var offset: Vector3 = position - pivot
+	var radius: float = maxf(Vector2(offset.x, offset.z).length(), _CLOSEST)
+	var angle: float = atan2(offset.x, offset.z)
+	return {"angle": angle, "radius": radius, "height": offset.y, "fov": fov,
+		"yaw": wrapf(yaw - angle, -PI, PI), "pitch": pitch + atan2(offset.y, radius)}
+
+
+func _set_swing_pose(t: float, pivot: Vector3, from: Dictionary, to: Dictionary) -> void:
+	if not is_instance_valid(camera):
+		return
+	var angle: float = lerp_angle(from.angle, to.angle, t)
+	# Steps back once behind the hero (a wide turn would go through the walls), but rises
+	# at once, over the heads of the others. The way in is the same, backwards.
+	var early: float = 1.0 - pow(1.0 - t, 2.0)
+	var late: float = t * t
+	var radius: float = lerpf(from.radius, to.radius, late if to.radius > from.radius else early)
+	var height: float = lerpf(from.height, to.height, early if to.height > from.height else late)
+	camera.global_position = pivot + Vector3(sin(angle) * radius, height, cos(angle) * radius)
+	camera.global_rotation = Vector3(lerpf(from.pitch, to.pitch, t) - atan2(height, radius),
+		angle + lerpf(from.yaw, to.yaw, t), 0.0)
+	camera.fov = lerpf(from.fov, to.fov, t)
+
+
+## A shot of the hero who plays, seen at config.menu_hero_at with the menu beside. `is_open`:
+## a list is open, the camera comes closer.
+func _show_menu_shot(preset: Resource, entity: CombatEntity, is_open: bool = false) -> void:
+	if not preset or not camera or not entity:
+		return
+	var shot: Array = [preset, entity, is_open]
+	if shot == _last_shot:
+		return
+	var pivot: Vector3 = get_entity_anchor(entity) + Vector3.UP * preset.look_offset.y
+	var offset: Vector3 = preset.position_offset - Vector3.UP * preset.look_offset.y
+	if is_open:
+		offset *= config.menu_list_closeness
+	var pose: Transform3D = _find_clear_pose(pivot, offset, preset.fov, entity)
+	var angles: Vector3 = pose.basis.get_euler()
+	swing_to(pivot, pose.origin, angles.y, angles.x, preset.fov, preset.transition_duration)
+	_last_shot = shot
+
+
+## The pose at `offset` from the pivot, turned towards the front of the hero, then to the
+## other side, if a fighter stands before the lens.
+func _find_clear_pose(pivot: Vector3, offset: Vector3, fov: float, entity: CombatEntity) -> Transform3D:
+	var others: Array[Vector3] = []
+	if _orchestrator:
+		others = _orchestrator.get_other_positions(entity)
+	var full_angle: float = atan2(offset.z, offset.x)  # 0 = in front of the heroes, who look at +X
+	var reach: float = Vector2(offset.x, offset.z).length()
+	var best := Transform3D.IDENTITY
+	var best_room: float = -1.0
+	for share in _ANGLES:
+		var angle: float = full_angle * share
+		var turned := Vector3(cos(angle) * reach, offset.y, sin(angle) * reach)
+		var pose: Transform3D = _frame_pivot(pivot, turned.rotated(Vector3.UP, arena_rotation_y), fov)
+		var room: float = _measure_room(pose.origin, pivot, others)
+		if room >= _CLEAR_SIGHT:
+			return pose
+		if room > best_room:
+			best_room = room
+			best = pose
+	return best
+
+
+## Looks along -offset, moved sideways so that the pivot shows at config.menu_hero_at.
+func _frame_pivot(pivot: Vector3, offset: Vector3, fov: float) -> Transform3D:
+	var facing: Basis = Basis.looking_at(-offset)
+	var screen: Vector2 = camera.get_viewport().get_visible_rect().size
+	var half_height: float = tan(deg_to_rad(fov) / 2.0) * offset.length()
+	var at: Vector2 = (config.menu_hero_at * 2.0 - Vector2.ONE) * half_height
+	var pivot_in_view := Vector3(at.x * screen.x / screen.y, -at.y, -offset.length())
+	return Transform3D(facing, pivot - facing * pivot_in_view)
+
+
+## Smallest distance, on the ground, between the others and the line from `lens` to `pivot`.
+static func _measure_room(lens: Vector3, pivot: Vector3, others: Array[Vector3]) -> float:
+	var room: float = INF
+	var from := Vector2(lens.x, lens.z)
+	var to := Vector2(pivot.x, pivot.z)
+	for other in others:
+		var at := Vector2(other.x, other.z)
+		room = minf(room, at.distance_to(Geometry2D.get_closest_point_to_segment(at, from, to)))
+	return room
+
+
+## Behind the party, high enough to see every fighter: the home shot, reached by turning
+## around the hero who plays.
+func _show_battlefield(entity: CombatEntity) -> void:
+	var preset: Resource = config.home
+	var shot: Array = [preset, null, false]
+	if not preset or not camera or shot == _last_shot:
+		return
+	_place_home(preset)
+	var angles: Vector3 = Basis.looking_at(_home_look - _home_pos).get_euler()
+	swing_to(get_entity_anchor(entity), _home_pos, angles.y, angles.x, preset.fov, config.target_swing_time)
+	_last_shot = shot
 
 
 func _get_category_preset(action_type: int) -> Resource:
@@ -262,10 +382,10 @@ func _get_category_preset(action_type: int) -> Resource:
 
 func _on_player_turn_ready(entity: CombatEntity) -> void:
 	_hover_action = -1
-	_hover_target = null
 	_target_select = false
+	_is_list_open = false
 	_menu_preset = config.player_turn if config else null
-	_move_behind_entity(entity)
+	_show_menu_shot(_menu_preset, entity)
 
 
 func _on_enemy_turn_ready(_entity: CombatEntity) -> void:
@@ -282,7 +402,8 @@ func _on_action_category_selected(action_type: int, entity: CombatEntity) -> voi
 		return
 	_hover_action = -1
 	_menu_preset = preset
-	apply_preset(preset, entity)
+	_is_list_open = action_type not in [Enums.CombatAction.DEFEND, Enums.CombatAction.FLEE]
+	_show_menu_shot(preset, entity, _is_list_open)
 
 
 func _on_action_category_hovered(action_type: int, entity: CombatEntity) -> void:
@@ -293,7 +414,7 @@ func _on_action_category_hovered(action_type: int, entity: CombatEntity) -> void
 	if not preset:
 		return
 	_hover_action = action_type
-	apply_preset(preset, entity)
+	_show_menu_shot(preset, entity)
 
 
 func _on_action_category_unhovered(action_type: int) -> void:
@@ -307,62 +428,33 @@ func _on_action_category_unhovered(action_type: int) -> void:
 func _return_to_menu_camera() -> void:
 	if _hover_action != -1 or _target_select or not _orchestrator:
 		return
-	if _menu_preset:
-		apply_preset(_menu_preset, _orchestrator.get_active_entity())
+	_show_menu_shot(_menu_preset, _orchestrator.get_active_entity(), _is_list_open)
 
 
 func _on_action_menu_returned(_entity: CombatEntity) -> void:
 	_target_select = false
+	_is_list_open = false
 	_menu_preset = config.player_turn if config else null
 	_return_to_menu_camera()
 
 
 func _on_target_selection_started(entity: CombatEntity, target_type: int) -> void:
+	## The whole battlefield from behind the party, or the party seen from the front when
+	## the action is meant for allies. The camera then keeps still, so that nobody slides
+	## from under the mouse.
 	_hover_action = -1
-	_hover_target = null
 	_target_select = true
-	_target_type = target_type
-	_apply_target_base_camera(entity)
-
-
-func _apply_target_base_camera(entity: CombatEntity) -> void:
-	## Framing while choosing a target: over the shoulder towards the enemies, or the
-	## party seen from the front when the action is meant for allies.
-	if not config:
+	if not config or target_type == Enums.TargetType.SELF:
 		return
-	if _target_type == Enums.TargetType.SELF:
-		return
-	if _target_type in [Enums.TargetType.SINGLE_ALLY, Enums.TargetType.ALL_ALLIES]:
+	if target_type in [Enums.TargetType.SINGLE_ALLY, Enums.TargetType.ALL_ALLIES]:
 		apply_preset(config.action_impact_area, null, true)
 		return
-	apply_preset(config.target_select, entity)
-
-
-func _on_target_hovered(target: CombatEntity) -> void:
-	## Frame a single hovered target; leaving it returns to the wide shot.
-	if not config or not _target_select:
-		return
-	if target == null:
-		_hover_target = null
-		_return_to_target_base_camera.call_deferred()
-		return
-	var preset: Resource = config.ally_focus if target.is_player else config.target_focus
-	if not preset:
-		return
-	_hover_target = target
-	apply_preset(preset, target)
-
-
-func _return_to_target_base_camera() -> void:
-	if not _target_select or _hover_target != null or not _orchestrator:
-		return
-	_apply_target_base_camera(_orchestrator.get_active_entity())
+	_show_battlefield(entity)
 
 
 func _on_action_shot_requested(kind: String, anchor: CombatEntity, mirror: bool, cut: bool) -> void:
 	## Shots of the action sequence (attacker, projectile flight, impact).
 	_target_select = false
-	_hover_target = null
 	if not config:
 		return
 	var preset: Resource = null
@@ -381,6 +473,6 @@ func _on_action_shot_requested(kind: String, anchor: CombatEntity, mirror: bool,
 
 func _on_cinematic_camera_started() -> void:
 	_target_select = false
-	_last_preset = null
+	_last_shot = []
 	if _tween and _tween.is_valid():
 		_tween.kill()

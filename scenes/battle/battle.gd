@@ -136,7 +136,6 @@ func _sync_viewport_size() -> void:
 	_cam_director.config = _cam_config
 	_cam_director.arena_center = _arena_center
 	_cam_director.arena_rotation_y = _arena_rotation_y
-	_cam_director.fallback_player_slot = PLAYER_POSITIONS[0]
 	add_child(_cam_director)
 	_cam_director.compute_home()
 
