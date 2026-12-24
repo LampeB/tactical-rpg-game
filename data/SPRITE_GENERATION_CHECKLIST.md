@@ -1,5 +1,7 @@
 # Item Sprite Generation Checklist
 
+Edited by hand since 2026-12-24: `tools/gen_sprite_checklist.py` would untick the pictures already drawn.
+
 For each item: generate a sprite at the specified pixel size, matching the grid shape.
 Style: **fantasy pixel art, top-down view, transparent background, warm palette, clean edges.**
 

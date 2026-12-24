@@ -15,8 +15,8 @@ Usage:
 Needs Pillow and numpy.
 """
 
+import argparse
 import re
-import sys
 from contextlib import contextmanager
 from math import cos, hypot, radians, sin
 from pathlib import Path
@@ -411,10 +411,15 @@ def draw(family):
 
 
 def main():
-    names = [a for a in sys.argv[1:] if not a.startswith("--")] or list(PICTURES)
-    for name in names:
+    parser = argparse.ArgumentParser(description="Draw the inventory pictures of the weapons.")
+    parser.add_argument("names", nargs="*", metavar="weapon", help=", ".join(PICTURES))
+    parser.add_argument("--check", action="store_true", help="only check the drawings against the shapes")
+    options = parser.parse_args()
+    if unknown := set(options.names) - set(PICTURES):
+        parser.error(f"unknown weapon: {', '.join(sorted(unknown))}")
+    for name in options.names or PICTURES:
         picture = draw(name)
-        if "--check" not in sys.argv:
+        if not options.check:
             picture.save(ICONS / f"{name}.png")
         print(f"{name}: {picture.width}x{picture.height}")
 

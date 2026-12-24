@@ -37,5 +37,7 @@ shape.
 ## Consequences
 
 - These weapons, the bow above all, are easier to pack. To watch when balancing.
-- In an older save, a weapon whose new shape no longer fits where it was goes to the
-  stash; nothing is lost.
+- In an older save, a weapon (or an item next to it) that no longer fits where it was
+  goes to the stash. A weapon that stays in place may no longer touch its gem, so its
+  spell is gone until the gem is moved: the starting mage loses Heal this way. Accepted
+  for the saves of the alpha; a new game is not concerned.

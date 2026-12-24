@@ -189,7 +189,7 @@ the item tile and the text color (`Constants.RARITY_COLORS`) and the tooltip lab
 ### Custom inventory shapes
 
 Weapons use distinct inventory shapes defined in `data/shapes/shape_*.tres`:
-1x1, 1x2, 1x3, 1x4, 2x2, 2x3, L, reverse-L, axe, single axe, bow, great axe, longbow,
+1x1, 1x2, 1x3, 1x4, 2x2, 2x3, L, reverse-L, axe, bow, great axe, longbow,
 shortbow, cross, bold-U, double-L, double-scythe, great crossbow, U, X.
 
 A **basic weapon** is drawn upright and has the plain shape of its silhouette. A

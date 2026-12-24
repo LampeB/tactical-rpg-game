@@ -3,6 +3,7 @@
 All items in the game, grouped by type. Each item uses a single sprite across all rarities — rarity is shown via grid cell tint color.
 
 Sprite sizes: 1 cell = 64x64 px. A 2x1 item = 128x64 px, etc.
+The pictures drawn by `tools/draw_item_icons.py` have 24 px per cell.
 
 ---
 
@@ -105,7 +106,7 @@ Sprite sizes: 1 cell = 64x64 px. A 2x1 item = 128x64 px, etc.
 
 | Item              | Shape              | Rarities |
 |-------------------|--------------------|----------|
-| Axe               | single-axe-shape   | All 6    |
+| Axe               | reverse L-shape    | All 6    |
 | Cleaver           | 1x2                | All 6    |
 | Great Axe         | axe-shape          | All 6    |
 | Hatchet           | 1x1                | All 6    |
@@ -253,7 +254,7 @@ Sprite sizes: 1 cell = 64x64 px. A 2x1 item = 128x64 px, etc.
 | shape_2x3             | 2x3     | 6     | 2         | `XX XX XX`            |
 | shape_l               | 3x2     | 4     | 4         | `X. XX X.` (L)        |
 | shape_axe             | 3x3     | 5     | 4         | `XXX .X. .X.` (T)     |
-| shape_single_axe      | 2x3     | 4     | 4         | `XX X. X.`            |
+| shape_reverse_l       | 2x3     | 4     | 4         | `XX X. X.`            |
 | shape_bow             | 2x4     | 6     | 4         | bow pattern            |
 | shape_shortbow        | 2x4     | 4     | 4         | smaller bow            |
 | shape_longbow         | 2x5     | 5     | 4         | tall bow               |

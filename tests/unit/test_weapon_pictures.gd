@@ -3,15 +3,16 @@ extends GutTest
 ## (docs/decisions/2026-12-24-weapon-pictures-and-shapes.md).
 
 const PIXELS_PER_CELL := 24
+const RARITIES := 6  ## item files per weapon
 const SEEN := 0.5  ## alpha: the frame of a picture has two nearly invisible corners
-const FAMILIES := ["sword", "sword_lshaped", "dagger", "dagger_lshaped", "dagger_snake_fang",
+const FAMILIES: Array[String] = ["sword", "sword_lshaped", "dagger", "dagger_lshaped", "dagger_snake_fang",
 	"mace", "axe", "bow", "bow_frostbow", "staff", "staff_long", "shield"]
 
 
 func test_every_rarity_of_a_weapon_has_the_same_picture_and_cells() -> void:
 	for family: String in FAMILIES:
-		var items: Array = _items_of(family)
-		assert_gt(items.size(), 1, family)
+		var items: Array[ItemData] = _items_of(family)
+		assert_eq(items.size(), RARITIES, family)
 		for item: ItemData in items:
 			assert_eq(item.icon.resource_path, "res://assets/sprites/items/%s.png" % family, item.id)
 			assert_eq(item.shape.resource_path, items[0].shape.resource_path, item.id)
@@ -47,9 +48,9 @@ func test_a_weapon_that_no_longer_fits_in_an_older_save_goes_to_the_stash() -> v
 	assert_eq(GameManager.party.stash.size(), stash_before + 1)
 
 
-func _items_of(family: String) -> Array:
-	var items: Array = []
-	for rarity in ["", "_common", "_uncommon", "_rare", "_elite", "_superior", "_epic",
+func _items_of(family: String) -> Array[ItemData]:
+	var items: Array[ItemData] = []
+	for rarity: String in ["", "_common", "_uncommon", "_rare", "_elite", "_superior", "_epic",
 			"_legendary", "_ascended", "_unique"]:
 		if ResourceLoader.exists("res://data/items/weapons/%s%s.tres" % [family, rarity]):
 			items.append(load("res://data/items/weapons/%s%s.tres" % [family, rarity]))

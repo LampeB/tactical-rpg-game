@@ -42,7 +42,7 @@ Cross-shape    Double L       crossbow       Long Bow       X-shape       U-shap
 | Name | Hands | Shape | Description |
 |------|-------|-------|-------------|
 | Sword | 1H | 1x2 | Base sword. Grants Slash, Power Strike. |
-| Broadsword | 1H | L-shape | Wide hooked blade. Grants Slash, Power Strike. |
+| Broadsword | 1H | 1x3 | Long, wide blade. Grants Slash, Power Strike. |
 | Katana | 1H | 1x2 | Curved single-edged blade. Grants Slash, Power Strike. |
 | Scimitar | 1H | 1x2 | Wide curved blade, speed bonus. Grants Slash. |
 | Rapier | 1H | 1x2 | Thin thrusting sword, crit bonus. Grants Backstab. |
@@ -73,8 +73,8 @@ Cross-shape    Double L       crossbow       Long Bow       X-shape       U-shap
 
 | Name | Hands | Shape | Description |
 |------|-------|-------|-------------|
-| Bow | 2H | Bow | Base bow. No skills. |
-| Frostbow | 2H | Bow | Innate Chilled proc. No skills. |
+| Bow | 2H | 1x3 | Base bow. No skills. |
+| Frostbow | 2H | L-shape | Innate Chilled proc. No skills. |
 | Longbow | 2H | Long Bow | Tall bow, high power. No skills. |
 | Crossbow | 2H | crossbow shape | Mechanical bow, high penetration. No skills. |
 | Shortbow | 2H | Short bow | Compact bow, speed bonus. No skills. |
@@ -89,8 +89,8 @@ Cross-shape    Double L       crossbow       Long Bow       X-shape       U-shap
 
 | Name | Hands | Shape | Description |
 |------|-------|-------|-------------|
-| Staff | 2H | 1x5 | Base staff. Grants Fire Bolt, Ice Shard. |
-| Elder's Staff | 2H | Oak Staff | Ancient staff variant. Grants Fire Bolt, Ice Shard. |
+| Staff | 2H | 1x4 | Base staff. Grants Fire Bolt, Ice Shard. |
+| Elder's Staff | 2H | 1x4 | Ancient staff variant. Grants Fire Bolt, Ice Shard. |
 | Wand | 1H | 1x2 | Light magic focus. Grants Fire Bolt. |
 | Rod | 1H | 1x3 | Arcane rod. Grants Fire Bolt. |
 | Scepter | 1H | 1x4 | Elemental scepter, crit bonus. Grants Ice Shard. |
@@ -137,7 +137,7 @@ Cross-shape    Double L       crossbow       Long Bow       X-shape       U-shap
 
 | Name | Hands | Shape | Description |
 |------|-------|-------|-------------|
-| Axe | 2H | Axe (T) | Base battle axe. No skills. |
+| Axe | 2H | Reverse L | Base battle axe. No skills. |
 | Hatchet | 1H | 1x1 | Light throwing axe, speed bonus. No skills. |
 | Halberd | 2H | 1x4 | Polearm with axe head. Grants Power Strike. |
 | Tomahawk | 1H | 1x1 | Balanced hand axe. No skills. |
