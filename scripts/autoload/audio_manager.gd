@@ -145,7 +145,7 @@ const AMBIENT_LEVEL_DB: Dictionary[String, float] = {
 
 const _DETAIL := "res://assets/audio/ambient/details/%s.ogg"
 ## Distant sounds heard now and then over an ambience.
-const AMBIENT_DETAILS := {
+const AMBIENT_DETAILS: Dictionary[String, Array] = {
 	"town": ["town_hammer_1", "town_hammer_2", "town_hammer_3", "town_wood_1", "town_wood_2",
 		"town_wood_3"],
 	"dungeon": ["dungeon_creak_1", "dungeon_creak_2", "dungeon_creak_3", "dungeon_stone_1",
@@ -189,6 +189,7 @@ var _sfx_next: int = 0  ## Round-robin index
 # --- State ---
 var _current_music_key: String = ""
 var _current_ambient_key: String = ""
+var _place_music_at: float = 0.0  ## Where the music of the places goes on, in seconds
 var _music_before_battle: String = ""  ## Track to resume after battle
 var _ambient_before_battle: String = ""
 var _is_fight_won: bool = false  ## From the victory until the music from before the fight is back
@@ -322,13 +323,15 @@ func play_music(key: String, force_restart: bool = false) -> void:
 		DebugLogger.log_warn("Failed to load music: %s" % MUSIC[key], "Audio")
 		return
 
+	_keep_place_music()
 	_current_music_key = key
-	_crossfade_music(stream)
+	_crossfade_music(stream, _place_music_at if _is_place_music(key) else 0.0)
 	DebugLogger.log_info("Playing music: %s" % key, "Audio")
 
 
 func stop_music(fade_out: float = 0.5) -> void:
 	## Fade out current music.
+	_keep_place_music()
 	_current_music_key = ""
 	if not _music_a.playing:
 		return
@@ -436,8 +439,9 @@ func play_ambient(key: String) -> void:
 		return
 	_current_ambient_key = key
 	var details: Array[AudioStream] = []
-	for detail: String in AMBIENT_DETAILS.get(key, []):
-		details.append(load(_DETAIL % detail))
+	var names: Array = AMBIENT_DETAILS.get(key, [])
+	for i in range(names.size()):
+		details.append(load(_DETAIL % names[i]))
 	_ambience.play(stream, AMBIENT_LEVEL_DB[key], details)
 
 
@@ -471,7 +475,7 @@ func play_music_for_scene(scene_name: String) -> void:
 
 # ========== Internal ==========
 
-func _crossfade_music(new_stream: AudioStream) -> void:
+func _crossfade_music(new_stream: AudioStream, from: float) -> void:
 	# Swap A and B so B becomes the new track
 	var old: AudioStreamPlayer = _music_a
 	var fresh: AudioStreamPlayer = _music_b
@@ -480,7 +484,7 @@ func _crossfade_music(new_stream: AudioStream) -> void:
 
 	fresh.stream = new_stream
 	fresh.volume_db = -80.0
-	fresh.play()
+	fresh.play(from)
 
 	var tween: Tween = _new_music_fade()
 	tween.set_parallel(true)
@@ -490,6 +494,16 @@ func _crossfade_music(new_stream: AudioStream) -> void:
 	tween.tween_callback(old.stop)
 
 
+## After a fight or a shop, the music of a place goes on instead of starting again.
+func _keep_place_music() -> void:
+	if _is_place_music(_current_music_key) and _music_a.playing:
+		_place_music_at = _music_a.get_playback_position()
+
+
+func _is_place_music(key: String) -> bool:
+	return not key.is_empty() and key in PLACE_MUSIC.values()
+
+
 func _get_music_level_db() -> float:
 	return MUSIC_LEVEL_DB.get(_current_music_key, 0.0)
 
@@ -497,8 +511,9 @@ func _get_music_level_db() -> float:
 ## A place is left without music for a while before it plays again.
 func _on_music_finished(player: AudioStreamPlayer) -> void:
 	var key: String = _current_music_key
-	if player != _music_a or key not in PLACE_MUSIC.values():
+	if player != _music_a or not _is_place_music(key):
 		return
+	_place_music_at = 0.0
 	await get_tree().create_timer(randf_range(MUSIC_PAUSE_MIN, MUSIC_PAUSE_MAX), false).timeout
 	if _current_music_key == key and not _music_a.playing:
 		play_music(key, true)

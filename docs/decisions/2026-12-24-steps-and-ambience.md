@@ -21,7 +21,8 @@ lengths (0.1 to 0.5 s), so that a repeated sound is never the same.
 ## Decision
 
 - **Music**: very low in the village and in the dungeons (15 dB under its file), with one to two
-  minutes without music between two plays. The shop's is 6 dB lower, so that coming in is not
+  minutes without music after each time it ends. After a fight or the shop it goes on from
+  where it was. The shop's is 6 dB lower, so that coming in is not
   a shock. Fights and the main menu keep theirs.
 - **Steps**: each hero is heard when a foot lands, the leader more than the others. The
   floor chooses the sounds: stone (square, dungeon), dirt (streets), wood (houses). Each step

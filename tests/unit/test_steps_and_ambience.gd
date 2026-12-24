@@ -44,7 +44,16 @@ func test_a_step_is_heard_then_dies_out() -> void:
 
 
 func test_the_steps_behind_are_softer() -> void:
-	assert_lt(Footsteps.FOLLOWER_DB + Footsteps.VOLUME_SPREAD_DB, -Footsteps.VOLUME_SPREAD_DB)
+	_steps.play(Footsteps.WOOD, true)
+	_steps.play(Footsteps.WOOD, false)
+	var loudest: Array[float] = [0.0, 0.0]
+	for frame in range(20):
+		await wait_process_frames(1)
+		for i in range(2):
+			if _steps._players[i].playing:
+				loudest[i] = maxf(loudest[i], _steps._players[i].volume_linear)
+	assert_gt(loudest[1], 0.0)
+	assert_gt(loudest[0], loudest[1])
 
 
 func test_walking_puts_a_foot_down_at_each_half_cycle() -> void:
@@ -106,6 +115,47 @@ func test_a_place_replaces_the_music_of_the_menu() -> void:
 	assert_false(AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index("Steps"), 0))
 
 
+func test_the_music_of_a_place_goes_on_after_a_fight() -> void:
+	AudioManager.enter_place("dungeon")
+	AudioManager._music_a.seek(30.0)
+	await wait_seconds(0.1)
+	AudioManager.play_music("battle")
+	assert_lt(AudioManager._music_a.get_playback_position(), 5.0)
+	AudioManager.enter_place("dungeon")
+	await wait_seconds(0.1)
+	assert_gt(AudioManager._music_a.get_playback_position(), 29.0)
+
+
+func test_the_music_of_a_place_starts_again_after_its_end() -> void:
+	AudioManager.enter_place("town")
+	AudioManager._place_music_at = 30.0
+	AudioManager._on_music_finished(AudioManager._music_a)
+	assert_eq(AudioManager._place_music_at, 0.0)
+
+
+func test_the_main_menu_is_silent_around() -> void:
+	AudioManager.enter_place("town")
+	add_child_autofree(load("res://scenes/main_menu/main_menu.tscn").instantiate())
+	assert_eq(AudioManager._current_ambient_key, "")
+	assert_eq(AudioManager._current_music_key, "main_menu")
+
+
+func test_the_village_is_heard() -> void:
+	add_child_autofree(load("res://scenes/hub/hub.tscn").instantiate())
+	assert_eq(AudioManager._current_ambient_key, "town")
+
+
+func test_fleeing_brings_the_place_back() -> void:
+	var dungeon: Node3D = load("res://scenes/dungeon_world/dungeon_world.tscn").instantiate()
+	dungeon.debug_dungeon_id = ""
+	add_child_autofree(dungeon)
+	EventBus.combat_ended.emit(false, [])
+	assert_eq(AudioManager._current_music_key, "defeat")
+	dungeon._on_combat_ended({"victory": false, "player_fled": true}, "")
+	assert_eq(AudioManager._current_music_key, "overworld")
+	assert_eq(AudioManager._current_ambient_key, "dungeon")
+
+
 func test_a_dialogue_lowers_the_quiet_music() -> void:
 	AudioManager.enter_place("town")
 	await wait_seconds(AudioManager.CROSSFADE_DURATION + 0.2)
@@ -120,12 +170,12 @@ func test_a_dialogue_lowers_the_quiet_music() -> void:
 func test_the_ambience_stops_for_a_fight_and_comes_back() -> void:
 	AudioManager.enter_place("dungeon")
 	AudioManager._on_combat_started(null)  # the signal would open the tutorial, which pauses the game
-	assert_false(AudioManager._ambience.is_playing())
+	assert_false(AudioManager._ambience.is_processing())
 	await wait_seconds(0.4)
 	EventBus.combat_ended.emit(true, [])
 	EventBus.loot_screen_shown.emit()
 	EventBus.loot_screen_closed.emit()
-	assert_true(AudioManager._ambience.is_playing())
+	assert_true(AudioManager._ambience.is_processing())
 	assert_eq(AudioManager._current_music_key, "overworld")
 
 

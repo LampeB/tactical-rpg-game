@@ -5,6 +5,8 @@ extends Node
 ## (docs/decisions/2026-12-24-steps-and-ambience.md).
 
 const _SILENT_DB := -80.0
+## The recording starts within its first seconds: far into a long one, starting stalls the game.
+const START_MAX := 40.0
 ## Seconds the recording takes to come in, and to cross its next start.
 const FADE_MIN := 2.0
 const FADE_MAX := 5.0
@@ -36,25 +38,22 @@ func setup(bus: StringName) -> void:
 	set_process(false)
 
 
-## Replaces what is heard by `stream`, from anywhere in it.
+## Replaces what is heard by `stream`, never from the same moment.
 func play(stream: AudioStream, volume_db: float, details: Array[AudioStream]) -> void:
 	_volume_db = volume_db
 	_details = details
 	_last_detail = -1
 	_detail_in = randf_range(DETAIL_PAUSE_MIN, DETAIL_PAUSE_MAX)
-	_cross_to(stream, randf_range(0.0, stream.get_length() * 0.5))
+	_cross_to(stream, randf_range(0.0, minf(START_MAX, stream.get_length() * 0.5)))
 	set_process(true)
 
 
 func stop(fade: float) -> void:
 	set_process(false)
-	for player: AudioStreamPlayer in [_current, _other, _detail]:
+	var players: Array[AudioStreamPlayer] = [_current, _other, _detail]
+	for player in players:
 		if player.playing:
 			_fade_out(player, fade)
-
-
-func is_playing() -> bool:
-	return is_processing()
 
 
 func _process(delta: float) -> void:

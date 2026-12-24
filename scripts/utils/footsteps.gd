@@ -26,6 +26,7 @@ const ATTACK_FROM := 0.4  ## Part of the volume a step starts at
 const RELEASE_MIN := 0.06
 const RELEASE_MAX := 0.18
 
+var _streams: Dictionary[StringName, Array] = {}  ## floor -> its sounds, loaded once
 var _players: Array[AudioStreamPlayer] = []
 var _envelopes: Array[Tween] = []
 var _next: int = 0
@@ -33,6 +34,11 @@ var _last: Dictionary[StringName, int] = {}  ## floor -> sound played last
 
 
 func setup(bus: StringName) -> void:
+	for floor_kind in COUNTS:
+		var streams: Array[AudioStream] = []
+		for i in range(COUNTS[floor_kind]):
+			streams.append(load(_DIR % [floor_kind, i]))
+		_streams[floor_kind] = streams
 	for i in range(POOL_SIZE):
 		var player := AudioStreamPlayer.new()
 		player.bus = bus
@@ -53,7 +59,7 @@ func play(floor_kind: StringName, is_leader: bool) -> void:
 	if _envelopes[slot]:
 		_envelopes[slot].kill()
 	player.stop()
-	player.stream = load(_DIR % [floor_kind, sound])
+	player.stream = _streams[floor_kind][sound]
 	player.pitch_scale = randf_range(PITCH_MIN, PITCH_MAX)
 	var volume_db: float = randf_range(-VOLUME_SPREAD_DB, VOLUME_SPREAD_DB)
 	if not is_leader:
