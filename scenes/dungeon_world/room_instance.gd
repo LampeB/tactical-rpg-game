@@ -4,7 +4,7 @@ extends Node3D
 ## room-type prop for interactable rooms. Starts invisible (fog of war).
 ## The doors themselves are dungeon_door.gd, owned by dungeon_world.
 ## Visuals are VoxelGen kit pieces (assets/voxelgen/kit/, 2 m modules), drawn
-## with one MultiMesh per piece type; collision stays as plain boxes under a
+## with one MultiMesh per group and piece; collision stays as plain boxes under a
 ## single StaticBody3D (decision 2026-12-20: only VoxelGen art in the game).
 ## When the room library is implemented, setup() will instance an authored .tscn instead.
 
@@ -83,6 +83,7 @@ func setup(data: RoomData, door_specs: Array = [],
 	_prop_origin = Vector3(
 		(_footprint.x - 1) * ROOM_SIZE * 0.5, 0.0, (_footprint.y - 1) * ROOM_SIZE * 0.5)
 	_body = StaticBody3D.new()
+	_body.input_ray_pickable = false  # a fight hides walls between the camera and its targets
 	add_child(_body)
 	_build_floor()
 	var specs: Array = door_specs
@@ -106,15 +107,15 @@ func get_door_specs() -> Array:
 	return _door_specs
 
 
-## Seals a doorway built by setup()'s door_specs: an invisible physical
-## barrier plus a translucent red "ward" so the player sees it's blocked
-## rather than walking into thin air. Idempotent.
+## Seals a doorway built by setup()'s door_specs: a physical barrier plus a
+## translucent red "ward" over the shut door. Idempotent.
 func lock_door(side: String, offset: int) -> void:
 	var key: String = "%s_%d" % [side, offset]
 	if _door_barriers.has(key):
 		return
 	var geo: Dictionary = door_gap_geometry(side, offset)
 	var barrier := StaticBody3D.new()
+	barrier.input_ray_pickable = false
 	add_child(barrier)
 	barrier.position = geo["pos"]
 
@@ -140,8 +141,7 @@ func lock_door(side: String, offset: int) -> void:
 	_door_barriers[key] = barrier
 
 
-## Removes a barrier added by lock_door(). Fog-of-war reveal is untouched —
-## the room only becomes visible once the player actually walks in.
+## Removes a barrier added by lock_door(). The room shows once its door is open.
 func unlock_door(side: String, offset: int) -> void:
 	var key: String = "%s_%d" % [side, offset]
 	if not _door_barriers.has(key):

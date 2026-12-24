@@ -180,6 +180,55 @@ func test_a_fight_draws_only_its_room() -> void:
 	assert_ne(door._hinges[0].rotation.y, 0.0)
 
 
+## Goes into the first fight of the dungeon as the game does.
+func _start_fight() -> void:
+	for rd in _dw._dungeon_data.rooms:
+		if rd.room_type == Enums.RoomType.COMBAT:
+			_dw._current_room_id = rd.id
+			_dw._reveal_room(rd.id)
+			_dw._start_dungeon_combat(rd)
+			return
+
+
+func test_a_lost_fight_gives_the_walls_and_the_doors_back() -> void:
+	_start_fight()
+	var room: Node3D = _dw._room_nodes[_dw._current_room_id]
+	var door: Node3D = _dw._room_doors[_dw._current_room_id][0]["door"]
+	assert_false(_dw._shown_before_combat.is_empty(), "the fight draws its room only")
+	_dw._camera.global_position = door.global_position + Vector3(0.0, 4.0, 0.0)
+	_dw._process(0.0)
+	assert_false(door.visible, "cut away on each frame")
+	_dw._on_combat_ended({"victory": false}, room.name)
+	assert_true(door.visible)
+	assert_true(_dw._shown_before_combat.is_empty())
+
+
+func test_the_walls_come_back_behind_the_loot_screen() -> void:
+	var door: Node3D = _stand_at_first_door()
+	_dw._try_interact()
+	var next: Node3D = _dw._room_nodes[door.get_other_room(_dw._current_room_id)]
+	_dw._begin_combat_view(_dw._current_room_id)
+	_dw._wait_for_loot_screen({})
+	assert_false(next.visible)
+	EventBus.loot_screen_shown.emit()
+	assert_true(next.visible)
+
+
+func test_the_way_out_opens_on_its_own() -> void:
+	_finish_dungeon()
+	_dw._process(0.0)
+	assert_not_null(_dw._room_panel)
+
+
+func test_the_panel_of_the_exit_counts_as_the_offer() -> void:
+	_dw._open_exit_panel()
+	assert_false(_dw._exit_offered, "there is still something to do")
+	_dw._room_panel.closed.emit("leave", null)
+	_finish_dungeon()
+	_dw._open_exit_panel()
+	assert_true(_dw._exit_offered)
+
+
 func test_the_way_out_is_offered_once() -> void:
 	_dw._check_exit_offer()
 	assert_null(_dw._room_panel, "a dungeon just entered is not explored")

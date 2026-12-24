@@ -33,6 +33,7 @@ func setup(room_a: String, room_b: String) -> void:
 		leaf.rotation.y = 0.0 if side < 0.0 else PI  # its hinge is its -X edge
 		hinge.add_child(leaf)
 	var body := StaticBody3D.new()
+	body.input_ray_pickable = false
 	var box := BoxShape3D.new()
 	box.size = Vector3(_RoomInstance.DOOR_WIDTH, _RoomInstance.DOOR_HEIGHT, _RoomInstance.WALL_THICK)
 	_collider = CollisionShape3D.new()

@@ -81,6 +81,7 @@ var _room_nodes:        Dictionary  = {}
 var _room_grid:         Node3D      = null
 ## Rooms and doors drawn before the fight, hidden during it (_begin_combat_view).
 var _shown_before_combat: Array[Node3D] = []
+var _fight_room_id: String = ""
 ## key (dungeon_door.gd key_of) -> door node, one per pair of connected rooms.
 var _doors:             Dictionary  = {}
 ## room_id -> Array of {door, side}: the doors around each room.
@@ -200,7 +201,7 @@ func _process(delta: float) -> void:
 	if not _combat_bridge and not _in_loot_transition and not _room_panel:
 		# Snapped to the pivot: the leader stays at the same place on screen.
 		_sync_follow_camera()
-	elif _combat_bridge and _room_nodes.has(_current_room_id):
+	elif _combat_bridge and _room_nodes.has(_fight_room_id):
 		_update_combat_cutaway()
 	_check_room_entry()
 	_check_exit_offer()
@@ -528,8 +529,8 @@ static func is_room_locked(is_secret: bool, has_unlock_condition: bool, conditio
 
 ## Locks/unlocks every doorway on each registered secret room based on its
 ## unlock_condition. Called once after rooms are built and again whenever a
-## story flag changes. Newly-unlocked rooms get a toast — fog-of-war reveal
-## still only happens when the player physically walks in.
+## story flag changes. Newly-unlocked rooms get a toast; they are revealed when
+## the party opens their door.
 func _refresh_secret_room_locks() -> void:
 	var ids: Array = _secret_rooms.keys()
 	for i in range(ids.size()):
@@ -651,6 +652,7 @@ func _start_dungeon_combat(rd: RoomData, encounter_override: String = "",
 ## The fight's camera orbits outside the room: only the room it is in stays drawn, its
 ## doors shut, and _update_combat_cutaway opens the side the camera looks from.
 func _begin_combat_view(room_id: String) -> void:
+	_fight_room_id = room_id
 	_shown_before_combat.clear()
 	var nodes: Array = _room_nodes.values() + _doors.values()
 	for i in range(nodes.size()):
@@ -665,9 +667,9 @@ func _begin_combat_view(room_id: String) -> void:
 
 
 func _update_combat_cutaway() -> void:
-	var room_node: Node3D = _room_nodes[_current_room_id]
+	var room_node: Node3D = _room_nodes[_fight_room_id]
 	room_node.update_cutaway(_camera.global_position)
-	var doors: Array = _room_doors.get(_current_room_id, [])
+	var doors: Array = _room_doors.get(_fight_room_id, [])
 	for i in range(doors.size()):
 		(doors[i]["door"] as Node3D).visible = room_node.is_side_shown(doors[i]["side"])
 
@@ -676,9 +678,9 @@ func _end_combat_view() -> void:
 	for i in range(_shown_before_combat.size()):
 		_shown_before_combat[i].visible = true
 	_shown_before_combat.clear()
-	if _room_nodes.has(_current_room_id):
-		_room_nodes[_current_room_id].end_cutaway()
-	var doors: Array = _room_doors.get(_current_room_id, [])
+	if _room_nodes.has(_fight_room_id):
+		_room_nodes[_fight_room_id].end_cutaway()
+	var doors: Array = _room_doors.get(_fight_room_id, [])
 	for i in range(doors.size()):
 		var door: _DungeonDoor = doors[i]["door"]
 		door.show_shut(false)
@@ -750,18 +752,7 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 		_sync_follow_camera()
 		return
 
-	# Restore the camera and the hidden walls once the loot screen signals it is fully
-	# visible. This hides the snap behind the loot overlay so the player never sees it.
-	var nav_size: float   = float(result.get("_nav_cam_size",     24.0))
-	var nav_rot:  Vector3 = result.get("_nav_cam_rotation", _camera.rotation_degrees)
-	EventBus.loot_screen_shown.connect(
-		func() -> void:
-			_camera.size             = nav_size
-			_camera.rotation_degrees = nav_rot
-			_end_combat_view(),
-		CONNECT_ONE_SHOT
-	)
-
+	_wait_for_loot_screen(result)
 	_in_loot_transition = true
 	var enc_data: EncounterData = result.get("encounter_data") as EncounterData
 	var loot: Array = _LootGen.generate_loot(enc_data, result.get("enemy_entities", []))
@@ -772,6 +763,20 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 		"title":              "Victory!",
 	}
 	SceneManager.push_scene("res://scenes/loot/loot.tscn", loot_data)
+
+
+## Restores the camera and the hidden walls once the loot screen signals it is fully
+## visible, so the player never sees the snap.
+func _wait_for_loot_screen(result: Dictionary) -> void:
+	var nav_size: float   = float(result.get("_nav_cam_size",     24.0))
+	var nav_rot:  Vector3 = result.get("_nav_cam_rotation", _camera.rotation_degrees)
+	EventBus.loot_screen_shown.connect(
+		func() -> void:
+			_camera.size             = nav_size
+			_camera.rotation_degrees = nav_rot
+			_end_combat_view(),
+		CONNECT_ONE_SHOT
+	)
 
 
 # =============================================================
@@ -1141,14 +1146,19 @@ static func is_fully_explored(rooms: Array, entered_ids: Array) -> bool:
 	return true
 
 
+## Every fight won and every room that is not secret entered.
+func _is_dungeon_finished() -> bool:
+	return _dungeon_data != null and is_dungeon_fully_cleared(_dungeon_data.rooms, _cleared_rooms) \
+		and is_fully_explored(_dungeon_data.rooms, _minimap.get_revealed_ids())
+
+
 ## Offers the way out, once, when nothing is left to explore nor to fight. It
 ## waits until the party walks freely and is done with the last room: its prop is used, or
 ## they have left it.
 func _check_exit_offer() -> void:
 	if _exit_offered or not _dungeon_data or not _is_walking():
 		return
-	if not is_dungeon_fully_cleared(_dungeon_data.rooms, _cleared_rooms) \
-			or not is_fully_explored(_dungeon_data.rooms, _minimap.get_revealed_ids()):
+	if not _is_dungeon_finished():
 		return
 	var room_node: Node3D = _room_nodes.get(_current_room_id)
 	if room_node and room_node.has_interactable() and not _minimap.is_room_used(_current_room_id):
@@ -1163,7 +1173,7 @@ func _check_exit_offer() -> void:
 func _open_exit_panel() -> void:
 	var rooms: Array = _dungeon_data.rooms if _dungeon_data else []
 	var can_leave: bool = is_boss_defeated(rooms, _cleared_rooms)
-	if is_dungeon_fully_cleared(rooms, _cleared_rooms) and is_fully_explored(rooms, _minimap.get_revealed_ids()):
+	if _is_dungeon_finished():
 		_exit_offered = true  # this panel already asks
 	DebugLogger.log_info("Exit check — cleared rooms: %s, can leave: %s"
 		% [str(_cleared_rooms.keys()), can_leave], "DungeonWorld")

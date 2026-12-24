@@ -127,9 +127,9 @@ L_SHAPED, T_SHAPED, CROSS. `RoomInstance` builds geometry procedurally from it.
 
 | State | Description |
 | --- | --- |
-| `UNVISITED` | Never entered. Invisible in 3D. Not on the minimap |
+| `UNVISITED` | Never entered. Invisible in 3D until its door is open. Not on the minimap |
 | `ACTIVE` | Entered, combat room with enemies alive. Visible |
-| `FLED` | Player fled combat. Visible. Enemies patrol |
+| `FLED` | Player fled combat. Visible |
 | `CLEARED` | Combat won, event resolved or chest opened. Visible |
 
 ### Fog of war
@@ -141,9 +141,8 @@ puts it on the map.
 
 ### Lighting
 
-Each room has one or two `OmniLight3D` (ceiling or wall), set per room in
-`DungeonRoomData` (`light_type`: CEILING / WALL, `light_color`, default warm
-white). Low global ambient (`WorldEnvironment.ambient_light_energy`) so room
+Each cell of a room has the light of its chandelier, and each wall edge the light of its
+torches (warm `OmniLight3D`s). Low global ambient (`WorldEnvironment.ambient_light_energy`) so room
 lights dominate.
 
 ## Player & movement
@@ -228,14 +227,13 @@ visible and combat/event triggers; `FLED` → combat re-triggers; `CLEARED` → 
 
 ### Re-entry after fleeing
 
-The fled room is visible, so the player sees enemies patrolling through the
-doorway before crossing. Same transition; enemies tween to their spawn
-positions (~0.3 s); room stays `FLED` until cleared.
+The fight starts again, with the same transition, when the party comes back into
+the room. The room stays `FLED` until cleared.
 
 ### Flee
 
 Existing flee action → camera back to navigation, overlay fades out,
-controller re-enabled, room → `FLED`, player placed back in the previous room.
+controller re-enabled, room → `FLED`. The party stays where the fight ended.
 
 ### Room clear
 
@@ -326,6 +324,8 @@ When every room that is not `is_secret` has been entered and every fight is won
 (`is_dungeon_fully_cleared()`), `_check_exit_offer()` opens `show_explored()`: leave now,
 or stay. It waits until the party walks freely and is done with the prop of the room it
 is in (used, or left behind), and is asked once per run. Leaving does the same as at the exit.
+Rooms behind a secret one count: the offer waits until they are entered too. A declined
+challenge fight does not hold it back.
 
 ### Vault / cache loot caching
 

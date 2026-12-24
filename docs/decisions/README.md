@@ -33,3 +33,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-24 | [A debug window on F1, to get gold and items](2026-12-24-debug-window.md) |
 | 2026-12-24 | [Home after a dungeon, rarity on the tile, smaller interface](2026-12-24-home-rarity-and-size.md) |
 | 2026-12-24 | [Smaller closed rooms, doors to open, a way out offered at the end](2026-12-24-closed-rooms.md) |
+| 2026-12-24 | [Weapon pictures in pixel art, shapes that follow them](2026-12-24-weapon-pictures-and-shapes.md) |

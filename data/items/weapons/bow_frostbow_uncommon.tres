@@ -5,7 +5,7 @@
 [ext_resource type="Resource" path="res://data/status_effects/chilled.tres" id="2_6lmne"]
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_18oyl"]
 [ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="3_l7g0y"]
-[ext_resource type="Resource" path="res://data/shapes/shape_bow.tres" id="4_18oyl"]
+[ext_resource type="Resource" path="res://data/shapes/shape_l.tres" id="4_18oyl"]
 [ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="5_p8eas"]
 
 [sub_resource type="Resource" id="Resource_p8eas"]
