@@ -55,7 +55,8 @@ static func set_glow(material: Material, color: Color, energy: float) -> void:
 ## as a transparent one.
 static func set_fade(material: Material, gone: float) -> void:
 	if material is ShaderMaterial:
-		material.shader = _FADE_SHADER
+		if material.shader != _FADE_SHADER:
+			material.shader = _FADE_SHADER
 		material.set_shader_parameter("fade", gone)
 	elif material is BaseMaterial3D:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

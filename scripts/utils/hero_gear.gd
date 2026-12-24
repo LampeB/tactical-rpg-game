@@ -338,7 +338,7 @@ static func _reach_with_plant_arm(grip: Node3D, point: Vector3, handle: Vector3)
 	for _pass in range(_PLANT_PASSES):
 		# from the fist back to the shoulder, then from the shoulder out again
 		joints[3] = point - (_get_transform_in_chest(grip).origin - _get_transform_in_chest(segments[3]).origin)
-		for i in [2, 1, 0]:
+		for i in range(2, -1, -1):
 			joints[i] = joints[i + 1] + (joints[i] - joints[i + 1]).normalized() * lengths[i]
 		joints[0] = root
 		for i in range(3):

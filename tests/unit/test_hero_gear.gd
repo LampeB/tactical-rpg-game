@@ -387,7 +387,13 @@ func test_both_hands_hold_a_two_handed_weapon() -> void:
 			var weapon: Node3D = hero.find_child("HeldWeapon", true, false)
 			var on_right: bool = weapon.get_parent().name == "RightHandAttach"
 			var other: Node3D = hero.find_child("LeftHandAttach" if on_right else "RightHandAttach", true, false)
-			assert_lt(_get_gap(weapon, other), 0.03, "%s, %s" % [id, item])
+			assert_lt(_get_gap_to_handle(weapon, other), 0.03, "%s, %s" % [id, item])
+			var chest: MeshInstance3D = hero.find_child("Chest", true, false)
+			var body: AABB = chest.get_aabb()
+			for hand in ["LeftHandAttach", "RightHandAttach"]:
+				var at: Vector3 = chest.to_local((hero.find_child(hand, true, false) as Node3D).global_position)
+				assert_true(at.z > body.end.z or absf(at.x) > body.end.x or at.y > body.end.y,
+					"%s, %s: %s in the body, %s" % [id, item, hand, at])
 
 
 func test_both_hands_stay_on_the_weapon_in_a_blow_and_the_clip_gets_its_pose_back() -> void:
@@ -454,3 +460,13 @@ func test_stances_between_pictures_leave_the_rest_pose_alone() -> void:
 		sprite.set_stance(sprite.Stance.NEUTRAL)
 	for i in range(arms.size()):
 		assert_true((arms[i] as Node3D).basis.is_equal_approx(rests[i]), arms[i].name)
+
+
+func test_the_weapon_keeps_its_size_after_minutes_of_pictures() -> void:
+	HeroGear.show_items(_model, _pack(["claymore_common"]))
+	HeroGear.bend_elbows(_model)
+	var grip: TwoHandGrip = _model.find_child("TwoHandGrip", true, false)
+	for i in range(2000):
+		grip._before_picture()
+	for part: Node3D in grip._lead + grip._off:
+		assert_almost_eq(part.scale, Vector3.ONE, Vector3.ONE * 0.001, part.name)

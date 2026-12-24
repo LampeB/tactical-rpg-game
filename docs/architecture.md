@@ -46,7 +46,7 @@ Where this page and those two disagree, they win.
   `VoxelSurfaces` (`scripts/utils/voxel_surfaces.gd`) puts `assets/shaders/voxel_surface.gdshader`
   on all of them: the surface id in the vertex colour alpha and the table
   `assets/voxelgen/surfaces.json` give roughness, metal and grain. These are not
-  `StandardMaterial3D`: use `VoxelSurfaces.set_glow()` and `start_fade()` on them.
+  `StandardMaterial3D`: use `VoxelSurfaces.set_glow()` and `set_fade()` on them.
 - **Renderer**: Forward+ (`config/features=PackedStringArray("4.6", "Forward Plus")`),
   so `LightmapGI`, `VoxelGI`, `SDFGI`, volumetric fog, SSIL and SSR are available.
 - **Lighting language**: Octopath / Bravely Default 2 (warm high contrast,

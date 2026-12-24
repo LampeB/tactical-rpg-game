@@ -119,7 +119,7 @@ started on 2026-12-21 with the mission loop.
 - Sounds: the files are kept, each with its own volume and without a late start; the
   levels are measured, to adjust by ear ([decision](docs/decisions/2026-12-24-sound-levels.md)).
   No music on the loot screen of a fight.
-- GUT: the runner reports 976 tests, all passing (2026-12-24).
+- GUT: the runner reports 977 tests, all passing (2026-12-24).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
