@@ -22,6 +22,7 @@ const BLEND_SPEED: float = 6.0             ## How fast to blend between walk/idl
 const FOOT_TILT_ANGLE: float = 0.25        ## Foot tilt during walk cycle (stepping)
 const KNEE_BEND_RATIO: float = 0.8         ## Calf swing as fraction of thigh swing
 const ELBOW_BEND_RATIO: float = 0.7        ## Forearm swing as fraction of arm swing
+const HOLD_SPEED: float = 4.0              ## How fast the elbows bend to hold a weapon up
 const TORSO_TWIST_ANGLE: float = 0.05      ## Chest/belly twist during walk
 const QUAD_LEG_SWING_ANGLE: float = 0.45   ## ~26 degrees leg swing for a four-legged trot
 const QUAD_TAIL_SWAY_ANGLE: float = 0.18   ## Tail wag, side to side
@@ -35,6 +36,8 @@ var speed_scale: float = 1.0  ## Multiplied into walk cycle speed (e.g. 1.8 for 
 var _walk_phase: float = 0.0
 var _idle_phase: float = 0.0
 var _blend: float = 0.0  ## 0.0 = idle, 1.0 = walking
+## Per HeroGear.HOLD_* meta: 0.0 = arm down, 1.0 = elbow bent to hold the weapon.
+var _holds: Dictionary = {HeroGear.HOLD_LEFT: 0.0, HeroGear.HOLD_RIGHT: 0.0}
 
 # Core limb references (10-part legacy or mapped from 16-part)
 var _left_leg: Node3D = null   ## LeftLeg (10-part) or LeftThigh (16-part primary swing)
@@ -174,6 +177,8 @@ func _process(delta: float) -> void:
 	if _blend > 0.01:
 		_walk_phase += WALK_CYCLE_SPEED * speed_scale * delta
 	_idle_phase += IDLE_BOB_SPEED * delta
+	for hold in _holds:
+		_holds[hold] = move_toward(_holds[hold], 1.0, HOLD_SPEED * delta)
 
 	match _model_type:
 		ModelType.CSG_HUMANOID:
@@ -214,9 +219,11 @@ func _animate_csg() -> void:
 	# Positive rotation.x = forearm curls forward toward chest
 	var elbow_sin: float = sin(_walk_phase + 0.3)
 	if _left_forearm:
-		_left_forearm.rotation.x = (0.2 + maxf(0.0, -elbow_sin) * ELBOW_BEND_RATIO) * ARM_SWING_ANGLE * _blend
+		var left_swing: float = (0.2 + maxf(0.0, -elbow_sin) * ELBOW_BEND_RATIO) * ARM_SWING_ANGLE
+		_left_forearm.rotation.x = _get_bend(HeroGear.HOLD_LEFT) + left_swing * _blend
 	if _right_forearm:
-		_right_forearm.rotation.x = (0.2 + maxf(0.0, elbow_sin) * ELBOW_BEND_RATIO) * ARM_SWING_ANGLE * _blend
+		var right_swing: float = (0.2 + maxf(0.0, elbow_sin) * ELBOW_BEND_RATIO) * ARM_SWING_ANGLE
+		_right_forearm.rotation.x = _get_bend(HeroGear.HOLD_RIGHT) + right_swing * _blend
 
 	# Foot tilt: natural stepping motion (phase-offset from legs)
 	var foot_sin: float = sin(_walk_phase + 0.3)
@@ -238,6 +245,22 @@ func _animate_csg() -> void:
 
 	# Body sway (idle only)
 	_model.rotation.z = _original_model_rotation_z + idle_sin * IDLE_SWAY_ANGLE * (1.0 - _blend)
+
+
+func _get_bend(hold: StringName) -> float:
+	## Rest angle of an elbow, 0 with an empty hand.
+	return float(_model.get_meta(hold, 0.0)) * float(_holds[hold])
+
+
+func resume_hold() -> void:
+	## Carries on from the elbows as another animation left them.
+	_holds[HeroGear.HOLD_LEFT] = _read_hold(_left_forearm, HeroGear.HOLD_LEFT)
+	_holds[HeroGear.HOLD_RIGHT] = _read_hold(_right_forearm, HeroGear.HOLD_RIGHT)
+
+
+func _read_hold(forearm: Node3D, hold: StringName) -> float:
+	var bend: float = float(_model.get_meta(hold, 0.0))
+	return forearm.rotation.x / bend if forearm and bend != 0.0 else 0.0
 
 
 func _animate_voxel() -> void:
@@ -385,5 +408,6 @@ func reset_pose() -> void:
 			(part as Node3D).transform.basis = _quad_rest[part]
 
 	_blend = 0.0
+	_holds = {HeroGear.HOLD_LEFT: 0.0, HeroGear.HOLD_RIGHT: 0.0}
 	_walk_phase = 0.0
 	_idle_phase = 0.0

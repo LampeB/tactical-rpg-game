@@ -35,6 +35,8 @@ const HISTORY_MAX_TIME:   float = 1.2
 
 var _visual_model:        Node3D       = null
 var _lead_animator:       ModelAnimator = null
+## Model of each hero shown, by character id.
+var _models:              Dictionary   = {}
 
 ## Node3D containers for party followers (indices 0 = slot 1, 1 = slot 2).
 var _follower_nodes:      Array        = []
@@ -67,6 +69,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _ready() -> void:
 	_build_collision()
 	_build_visuals()
+	EventBus.inventory_changed.connect(_on_inventory_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -215,6 +218,7 @@ func _build_collision() -> void:
 
 
 func _build_visuals() -> void:
+	_models.clear()
 	# Free lead visual.
 	if _visual_model and is_instance_valid(_visual_model):
 		_visual_model.queue_free()
@@ -243,6 +247,7 @@ func _build_visuals() -> void:
 	var char_data_0: CharacterData = roster.get(squad[0])
 	if char_data_0:
 		_visual_model = CSGCharacterFactory.create_from_character(char_data_0)
+		_show_items(_visual_model, squad[0])
 		_prepare_exploration_model(_visual_model)
 		add_child(_visual_model)
 		_lead_animator = ModelAnimator.new()
@@ -263,6 +268,7 @@ func _build_visuals() -> void:
 		var model: Node3D
 		if char_data:
 			model = CSGCharacterFactory.create_from_character(char_data)
+			_show_items(model, char_id)
 		else:
 			model = _make_fallback_model()
 		_prepare_exploration_model(model)
@@ -272,6 +278,19 @@ func _build_visuals() -> void:
 		follower.add_child(anim)
 		anim.setup(model)
 		_follower_animators.append(anim)
+
+
+## Puts what the hero carries in their hands, and remembers whose model it is.
+func _show_items(model: Node3D, char_id: String) -> void:
+	_models[char_id] = model
+	HeroGear.show_items(model, GameManager.party.grid_inventories.get(char_id))
+
+
+## `char_id` is empty when any backpack may have changed.
+func _on_inventory_changed(char_id: String) -> void:
+	for id in _models:
+		if (char_id.is_empty() or char_id == id) and is_instance_valid(_models[id]):
+			_show_items(_models[id], id)
 
 
 func _build_fallback_capsule() -> void:

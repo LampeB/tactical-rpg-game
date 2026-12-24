@@ -75,7 +75,7 @@ func show_exit(can_leave: bool) -> void:
 ## Every room that is not hidden has been entered, and every fight won.
 func show_explored() -> void:
 	_tell("Nothing left to explore",
-		"Every room the party found is behind it.\nLeave the dungeon now, or walk to its exit later.")
+		"The party has explored every room it found.\nLeave the dungeon now, or walk to its exit later.")
 	_offer([_answer("Leave", "exit_leave"), _answer("Stay", _LEAVE)])
 
 

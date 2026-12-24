@@ -156,7 +156,7 @@ func test_combat_defeat_does_not_clear_room() -> void:
 
 
 func test_teleport_party_places_leader_and_followers_behind() -> void:
-	var target := Vector3(48.0, 1.0, 24.0)
+	var target: Vector3 = _dw._room_world_pos("garden") + Vector3.UP
 	var facing := Vector3(1, 0, 0)
 	_dw._player.teleport_party(target, facing)
 	assert_almost_eq(_dw._player.global_position.x, target.x, 0.01)
@@ -263,12 +263,15 @@ func test_cleared_combat_cell_does_not_retrigger() -> void:
 func test_all_combat_cells_cleared_gates_minimap_greying() -> void:
 	var rd: RoomData = _dw._find_room("garden")
 	assert_false(_dw._all_combat_cells_cleared(rd))
+	_dw._begin_combat_view("garden")
 	_dw._on_combat_ended({"victory": true,
 		"encounter_data": load("res://data/encounters/encounter_bats.tres")}, _dw.combat_cell_key("garden", Vector2i(1, 1)))
 	assert_true(_dw._all_combat_cells_cleared(rd))
 	assert_true(_dw._minimap.is_room_used("garden"),
 		"room greys once its last combat cell is cleared")
+	assert_false(_dw._shown_before_combat.is_empty(), "the walls stay cut until the loot screen shows")
 	await _close_loot_screen()
+	assert_true(_dw._shown_before_combat.is_empty())
 
 
 ## A victory opens the loot screen: left open, it would take the keys of the next tests.

@@ -21,7 +21,7 @@ the party that a dungeon was finished.
 - A wooden double door closes every way between two rooms. The party opens it with the
   Interact key; it stays open for the rest of the run.
 - In a fight, the walls and the ceiling in front of the camera are hidden, and the
-  fighters stand a little closer to each other. The shots do not change otherwise.
+  fighters stand a little closer to each other. The home shot moves in with them.
 - Once every room that is not hidden is explored and every fight won, the game offers
   once to leave or to stay.
 

@@ -108,7 +108,7 @@ func get_door_specs() -> Array:
 
 
 ## Seals a doorway built by setup()'s door_specs: a physical barrier plus a
-## translucent red "ward" over the shut door. Idempotent.
+## translucent red "ward", seen from inside the room. Idempotent.
 func lock_door(side: String, offset: int) -> void:
 	var key: String = "%s_%d" % [side, offset]
 	if _door_barriers.has(key):

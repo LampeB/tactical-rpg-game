@@ -206,3 +206,9 @@ func test_hidden_sides_follow_the_camera_and_the_footprint() -> void:
 	assert_eq(RoomInstance.hidden_sides(Vector3(0.0, 3.0, -10.0), one), "N")
 	assert_eq(RoomInstance.hidden_sides(Vector3(10.0, 3.0, 0.0), Vector2i(2, 1)), "",
 		"still inside a room two cells wide")
+
+
+func test_a_door_leaf_fills_half_the_doorway() -> void:
+	var leaf: Mesh = RoomInstance.kit_mesh("door_leaf")
+	assert_not_null(leaf)
+	assert_almost_eq(leaf.get_aabb().size.x, RoomInstance.DOOR_WIDTH / 2.0, 0.05)

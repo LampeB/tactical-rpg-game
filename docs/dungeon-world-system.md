@@ -63,7 +63,7 @@ DungeonWorld (Node3D)
 
 | State | Description |
 | --- | --- |
-| `NAVIGATING` | Player moves freely, enemies idle/patrol in revealed rooms |
+| `NAVIGATING` | Player moves freely |
 | `COMBAT` | Player controller disabled, battle UI visible |
 | `EVENT` | Player controller disabled, dialogue/interaction UI visible |
 | `TRANSITION` | Brief camera tween between states (not interruptible) |
@@ -237,7 +237,7 @@ controller re-enabled, room → `FLED`. The party stays where the fight ended.
 
 ### Room clear
 
-Particle burst, doors open, overlay fades out, camera back to navigation,
+Particle burst, doors drawn as the party left them, overlay fades out, camera back to navigation,
 controller re-enabled, room → `CLEARED`, minimap border turns white.
 
 ### Combat camera
@@ -263,7 +263,7 @@ within `CUTAWAY_MARGIN` of. All is shown again when the fight ends.
 
 - Unvisited rooms: enemies don't exist until combat triggers
 - First entry: enemies spawn at combat positions (walk-in animation)
-- Fled rooms: enemies persist and patrol slowly (purely visual)
+- Fled rooms: the enemies come back with the fight
 
 ## Interaction system (event and special rooms)
 

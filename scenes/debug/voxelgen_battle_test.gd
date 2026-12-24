@@ -24,7 +24,7 @@ class VoxelGenBattleDriver:
 	const HALL_HALF_X := 12.0
 	const HALL_HALF_Z := 8.0
 	const WALL_H := 3.0
-	const HEROES := {"warrior": "body_warrior", "mage": "body_female", "rogue": "body_male"}
+	const HEROES := {"warrior": "hero_warrior", "mage": "hero_mage", "rogue": "hero_rogue"}
 	const ENEMIES := {"wolf": "wolf"}
 
 	var _assets_dir: String = ""
@@ -307,10 +307,11 @@ class VoxelGenBattleDriver:
 		sprite.set("_belly", null)
 		sprite.set("_has_limbs", sprite.get("_left_arm") != null and sprite.get("_right_arm") != null)
 		if facing > 0.0:
-			# heroes: weapon props are not in the repo, so a placeholder sword in the hand
+			# heroes: a sword in the hand, whatever they carry
 			var marker: Node3D = PoseAnimPlayer.add_hand_attach(model)
-			if marker:
-				marker.add_child(PlaceholderSword.build())
+			var sword: Node3D = HeroGear.make_weapon("sword")
+			if marker and sword:
+				marker.add_child(sword)
 		var animator := ModelAnimator.new()
 		sprite.add_child(animator)
 		animator.setup(model)

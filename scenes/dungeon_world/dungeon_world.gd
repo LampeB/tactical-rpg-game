@@ -664,6 +664,7 @@ func _begin_combat_view(room_id: String) -> void:
 	for i in range(doors.size()):
 		var door: _DungeonDoor = doors[i]["door"]
 		door.show_shut(true)
+	_update_combat_cutaway()
 
 
 func _update_combat_cutaway() -> void:
@@ -1757,6 +1758,7 @@ func _clear_rooms() -> void:
 	_room_doors.clear()
 	_door_in_reach = null
 	_shown_before_combat.clear()
+	_fight_room_id = ""
 	_exit_offered = false
 	_cleared_rooms.clear()
 	_room_loot.clear()
