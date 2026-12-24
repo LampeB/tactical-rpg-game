@@ -18,7 +18,8 @@ extends Resource
 @export_range(0, 2) var hand_slots_required: int = 0
 ## For armor: which armor slot this occupies (HELMET, CHESTPLATE, BOOTS, RING, or NONE)
 @export var armor_slot: Enums.EquipmentCategory = Enums.EquipmentCategory.HELMET
-## Number of additional hand slots this item grants when equipped (for mechanical arms, etc.)
+## Plant Arm: extra hands for a hero who commands plants; for the others, how many
+## two-handed weapons it lets them hold in one hand (GridInventory.get_held_items).
 @export var bonus_hand_slots: int = 0
 
 @export_group("Visual")

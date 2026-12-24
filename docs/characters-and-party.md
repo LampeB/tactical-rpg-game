@@ -38,6 +38,9 @@ playable characters to recruit, maybe 8. Three exist today.
 @export var magical_attack: int
 @export var magical_defense: int
 
+# Abilities
+@export var commands_plants: bool             # A Plant Arm is a third hand
+
 # Inventory
 @export var grid_template: GridTemplate     # Fallback when no backpack data
 @export var backpack_data: BackpackData     # See backpack-tier-system.md
@@ -132,16 +135,23 @@ inventory, the departure map, the hub, the dungeon and the fights
 ([decision](decisions/2026-12-24-heroes-look-the-same.md)).
 
 - **Weapons** (`ACTIVE_TOOL`) fill the right hand, the left hand, then the
-  skeletal hand, in backpack order. Two-handed weapons are placed first and take
-  both hands. Bows and shields prefer the left hand. A weapon with no hand left
+  hand of the Plant Arm, in backpack order. Two-handed weapons are placed first and
+  take both hands, unless a Plant Arm helps. Bows and shields prefer the left hand. A weapon with no hand left
   is not shown.
-- **Skeletal Arm** (any item with `bonus_hand_slots`): an arm of bones behind the
-  shoulder, two at most, each with a hand that holds a weapon. A third arm still
-  gives a hand slot but is not drawn.
+- **Armour** (`PASSIVE_GEAR` for the head, torso, hands, legs and feet): the piece of
+  the item's material, `assets/voxelgen/armor/armor_<hero>_<material>.glb`. The four
+  materials are `cloth`, `leather`, `chain` and `plate`; the item id starts with it, or
+  `_NAMED_ARMOR` gives it for a unique. A model holds the five pieces as parts named
+  `<piece>_<body part>`, hung on the hero's own parts so they move with them.
+- **Plant Arm** (any item with `bonus_hand_slots`;
+  [rules](inventory-and-grid-system.md#placement-validation)): vines around the arm that
+  holds the two-handed weapon, `vines_<hero>.glb`. For a hero who commands plants
+  (`CharacterData.commands_plants`; Vex for now, to test), an arm behind the shoulder
+  with a hand that holds a weapon. Two are drawn at most; the others still count.
 - **Models**: 23 in `assets/voxelgen/weapons/`. The item id without its rarity
   picks one, else the weapon's category does. A new weapon family needs a line in
   `_FAMILY_MODELS` only when the category's model does not fit.
-- Armour, rings and amulets are not shown yet.
+- Rings and amulets are not shown.
 
 To hold a weapon up, the elbows bend at rest (`hold_right` / `hold_left` metas,
 read by `ModelAnimator`).

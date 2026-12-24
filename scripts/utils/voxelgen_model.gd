@@ -34,8 +34,13 @@ const RIG_QUADRUPED := "quadruped"
 const RIG_CREATURE := "creature"
 
 
+## Meta: the file name of the model, without its extension ("hero_warrior").
+const META_ASSET := &"asset"
+
+
 ## Instantiates the VoxelGen scene at `path` as a battle-ready rig, or returns
-## null when the file is missing or is not a scene.
+## null when the file is missing or is not a scene. META_ASSET keeps its name,
+## to find what is made for this body (HeroGear).
 static func instantiate(path: String) -> Node3D:
 	if not ResourceLoader.exists(path):
 		return null
@@ -46,6 +51,7 @@ static func instantiate(path: String) -> Node3D:
 	if model == null:
 		return null
 	prepare(model)
+	model.set_meta(META_ASSET, path.get_file().get_basename())
 	return model
 
 

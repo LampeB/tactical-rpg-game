@@ -392,7 +392,7 @@ and conventions: [animation_format.md](animation_format.md).
   three-quarter view) or a video (Movie Maker).
 - Weapons attach on `RightHandAttach`, placed on the VoxelGen hand's `grip`
   socket (glTF node extras). `HeroGear` puts the weapons of the backpack there, on
-  `LeftHandAttach` and in the skeletal hand
+  `LeftHandAttach` and in the hand of the Plant Arm
   ([characters-and-party.md](characters-and-party.md#items-on-the-model)).
 
 ### Cinematic melee rush

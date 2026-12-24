@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b7tp8yjaoo4nt"
-path="res://.godot/imported/skeletal_arm.glb-8617d47f223dac33fca98b7ca893c5fd.scn"
+uid="uid://tq06rye81spd"
+path="res://.godot/imported/armor_rogue_chain.glb-5d53ca0288a96c5b857927d76dd6b0dd.scn"
 
 [deps]
 
-source_file="res://assets/voxelgen/characters/skeletal_arm.glb"
-dest_files=["res://.godot/imported/skeletal_arm.glb-8617d47f223dac33fca98b7ca893c5fd.scn"]
+source_file="res://assets/voxelgen/armor/armor_rogue_chain.glb"
+dest_files=["res://.godot/imported/armor_rogue_chain.glb-5d53ca0288a96c5b857927d76dd6b0dd.scn"]
 
 [params]
 

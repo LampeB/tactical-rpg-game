@@ -127,6 +127,55 @@ func test_cannot_place_third_one_handed_weapon() -> void:
 		"Third 1H weapon should not fit (only 2 hand slots)")
 
 
+# === Plant Arm ===
+
+## A 1x1 item: these tests are about hands, not room.
+func _small(id: String) -> ItemData:
+	var item: ItemData = ItemDatabase.get_item(id).duplicate()
+	var shape := ItemShape.new()
+	shape.cells = [Vector2i.ZERO] as Array[Vector2i]
+	item.shape = shape
+	return item
+
+
+func test_plant_arm_lets_one_big_weapon_be_held_in_one_hand() -> void:
+	_inv.place_item(_small("plant_arm_common"), Vector2i(0, 0), 0)
+	assert_eq(_inv.get_available_hand_slots(), 2, "no extra hand")
+	_inv.place_item(_small("staff_common"), Vector2i(1, 0), 0)
+	assert_eq(_inv.get_used_hand_slots(), 1)
+	assert_false(_inv.can_place(_small("claymore_common"), Vector2i(2, 0), 0), "one weapon per arm")
+	assert_eq(_inv.get_placement_failure_reason(_small("claymore_common"), Vector2i(2, 0), 0),
+		"Needs 2 free hands, 1 left")
+	assert_not_null(_inv.place_item(_small("sword_common"), Vector2i(2, 0), 0))
+	assert_eq(_inv.get_placement_failure_reason(_small("sword_common"), Vector2i(3, 0), 0),
+		"Needs 1 free hand, 0 left")
+
+
+func test_two_plant_arms_hold_two_big_weapons() -> void:
+	for x in range(2):
+		_inv.place_item(_small("plant_arm_common"), Vector2i(x, 0), 0)
+	assert_not_null(_inv.place_item(_small("staff_common"), Vector2i(2, 0), 0))
+	assert_not_null(_inv.place_item(_small("claymore_common"), Vector2i(3, 0), 0))
+	assert_eq(_inv.get_used_hand_slots(), 2)
+
+
+func test_plant_arm_helps_a_big_weapon_already_held() -> void:
+	_inv.place_item(_small("staff_common"), Vector2i(0, 0), 0)
+	assert_false(_inv.can_place(_small("sword_common"), Vector2i(1, 0), 0))
+	_inv.place_item(_small("plant_arm_common"), Vector2i(2, 0), 0)
+	assert_true(_inv.can_place(_small("sword_common"), Vector2i(1, 0), 0))
+
+
+func test_plant_arm_is_a_third_hand_for_who_commands_plants() -> void:
+	_inv.commands_plants = true
+	_inv.place_item(_small("plant_arm_common"), Vector2i(0, 0), 0)
+	assert_eq(_inv.get_available_hand_slots(), 3)
+	_inv.place_item(_small("staff_common"), Vector2i(1, 0), 0)
+	assert_eq(_inv.get_used_hand_slots(), 2, "a big weapon still takes two hands")
+	assert_not_null(_inv.place_item(_small("sword_common"), Vector2i(2, 0), 0))
+	assert_false(_inv.can_place(_small("dagger_common"), Vector2i(3, 0), 0))
+
+
 # === Armor slot uniqueness ===
 
 func test_cannot_place_two_helmets() -> void:

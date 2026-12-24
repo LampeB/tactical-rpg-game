@@ -21,7 +21,7 @@ L-shape        Axe (T)        great-axe (T)  Double scythe
 □ □ □ □ □      □ □ □ □ □      □ ■ □ □ □      □ ■ ■ □ □
 
 reverse
-L-shape        Short bow      Bow            Long Bow       Skeletal Arm  Bold U-shape
+L-shape        Short bow      Bow            Long Bow       Plant Arm     Bold U-shape
 □ □ □ □ □      □ □ □ □ □      □ □ □ □ □      □ ■ □ □ □      □ □ □ □ □     □ □ □ □ □
 □ ■ ■ □ □      □ ■ □ □ □      ■ ■ □ □ □      ■ □ □ □ □      □ ■ □ □ □     □ ■ □ ■ □
 □ ■ □ □ □      ■ □ □ □ □      ■ □ □ □ □      ■ □ □ □ □      □ ■ □ □ □     □ ■ ■ ■ □
@@ -175,4 +175,4 @@ Cross-shape    Double L       crossbow       Long Bow       X-shape       U-shap
 | Vampiric Gem | 1x1 | Adds physical attack. Life steal. |
 | Ripple Gem | 1x1 | Adds magical attack. Chain damage. |
 | MeGummy | 1x1 | Forces AoE attacks. Adds magical attack. Costs HP per attack. |
-| Skeletal Arm | Skeletal Arm | Grants an extra hand slot. |
+| Plant Arm | Plant Arm | Holds a two-handed weapon in one hand; an extra hand for who commands plants. |

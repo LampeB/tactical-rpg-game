@@ -106,7 +106,7 @@ func new_game() -> void:
 		"cloth_gloves_common",       # 1x1 shape (gloves slot)
 		"leather_legs_common",       # 1x2 shape (legs slot)
 		"cloth_boots_common",        # 1x1 shape (boots slot)
-		"skeleton_arm_common", # 1x3 shape (gloves slot, +1 hand slot!)
+		"plant_arm_common", # a two-handed weapon in one hand, or one more hand (Vex)
 
 		# Elemental gems - add elemental damage
 		"fire_gem_common",
@@ -370,7 +370,7 @@ func _on_item_database_reloaded() -> void:
 				DebugLogger.log_warn("Item %s has no shape — moved to stash" % item_to_place.id, "GameManager")
 				displaced_items.append(item_to_place)
 				continue
-			var placed: GridInventory.PlacedItem = grid.place_item(item_to_place, entry.pos, entry.rot)
+			var placed: GridInventory.PlacedItem = grid.place_saved_item(item_to_place, entry.pos, entry.rot)
 			if not placed:
 				DebugLogger.log_warn("Item %s no longer fits at (%d,%d) on %s — moved to stash" % [
 					item_to_place.id, entry.pos.x, entry.pos.y, char_id

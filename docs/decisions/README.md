@@ -39,3 +39,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-24 | [Weapon pictures in pixel art, shapes that follow them](2026-12-24-weapon-pictures-and-shapes.md) |
 | 2026-12-24 | [The sounds stay, at even volumes and on time](2026-12-24-sound-levels.md) |
 | 2026-12-24 | [Old saves do not matter before the game is out](2026-12-24-no-old-saves.md) |
+| 2026-12-24 | [Armour shows on the heroes, and the Skeletal Arm becomes a Plant Arm](2026-12-24-armour-and-plant-arm.md) |
