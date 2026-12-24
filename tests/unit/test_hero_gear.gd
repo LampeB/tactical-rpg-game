@@ -142,4 +142,77 @@ func test_party_in_the_dungeon_follows_the_backpack() -> void:
 	EventBus.inventory_changed.emit("")
 	assert_eq(player.find_children("HeldWeapon", "", true, false).size(), 1)
 	player.refresh_visuals()
-	assert_gt(player.find_children("HeldWeapon", "", true, false).size(), 0, "kept when the party is rebuilt")
+	await get_tree().process_frame
+	assert_eq(player.find_children("HeldWeapon", "", true, false).size(), 1, "kept when the party is rebuilt")
+
+
+func test_two_skeletal_arms_at_most_one_per_side() -> void:
+	HeroGear.show_items(_model, _pack(["skeleton_arm_common", "skeleton_arm_common", "skeleton_arm_common"]))
+	var grips: Array[Node] = _model.find_children("Grip", "", true, false)
+	assert_eq(grips.size(), 2)
+	var chest: Node3D = _model.find_child("Chest", true, false)
+	var first: Vector3 = chest.global_transform.affine_inverse() * (grips[0] as Node3D).global_position
+	var second: Vector3 = chest.global_transform.affine_inverse() * (grips[1] as Node3D).global_position
+	assert_lt(first.x * second.x, 0.0, "one arm on each side")
+
+
+func test_weapon_without_a_free_hand_is_not_shown() -> void:
+	HeroGear.show_items(_model, _pack(["sword_common", "mace_common", "dagger_common"]))
+	assert_eq(_model.find_children("HeldWeapon", "", true, false).size(), 2)
+
+
+func test_two_handed_bow_takes_both_hands() -> void:
+	assert_eq(ItemDatabase.get_item("shortbow_common").hand_slots_required, 2)
+	HeroGear.show_items(_model, _pack(["shortbow_common", "dagger_common"]))
+	assert_not_null(_held_by("LeftHandAttach"))
+	assert_null(_held_by("RightHandAttach"))
+
+
+func test_same_weapon_in_two_hands_glows_apart() -> void:
+	HeroGear.show_items(_model, _pack(["sword_common", "sword_common"]))
+	var blades: Array[Node] = []
+	for hand in ["RightHandAttach", "LeftHandAttach"]:
+		blades.append(_held_by(hand).find_children("*", "MeshInstance3D", true, false)[0])
+	assert_ne((blades[0] as MeshInstance3D).get_active_material(0),
+		(blades[1] as MeshInstance3D).get_active_material(0))
+
+
+func test_elbow_bends_only_to_hold_something() -> void:
+	var animator := ModelAnimator.new()
+	add_child_autofree(animator)
+	animator.setup(_model)
+	var forearm: Node3D = _model.find_child("RightForearm", true, false)
+	animator._process(1.0)
+	assert_almost_eq(forearm.rotation.x, 0.0, 0.01, "empty hand")
+	HeroGear.show_items(_model, _pack(["staff_common"]))
+	animator._process(1.0)
+	assert_almost_eq(forearm.rotation.x, -1.4, 0.05, "staff")
+
+
+func _make_fighter(ids: Array) -> Node3D:
+	var hero: CharacterData = GameManager.party.roster["mage"]
+	var sprite: Node3D = load("res://scenes/battle/ui/battle_sprite.tscn").instantiate()
+	add_child_autofree(sprite)
+	sprite.setup(CombatEntity.from_character(hero, _pack(ids), {}))
+	sprite._animator._process(1.0)
+	return sprite
+
+
+func test_stance_starts_from_the_bent_elbow() -> void:
+	var sprite: Node3D = _make_fighter(["staff_common"])
+	var forearm: Node3D = sprite.find_child("RightForearm", true, false)
+	var before: Quaternion = forearm.quaternion
+	assert_gt(before.get_angle(), 1.0, "the staff is held up")
+	sprite.set_stance(sprite.Stance.SPELL)
+	assert_lt(before.angle_to(forearm.quaternion), 0.05, "no jump when the pose starts")
+
+
+func test_defending_keeps_the_weapon_up() -> void:
+	var sprite: Node3D = _make_fighter(["staff_common"])
+	var forearm: Node3D = sprite.find_child("RightForearm", true, false)
+	sprite.play_defend_animation()
+	assert_lt(forearm.rotation.x, -1.0, "during the guard")
+	await sprite.animation_finished
+	await get_tree().process_frame
+	sprite._animator._process(0.01)
+	assert_lt(forearm.rotation.x, -1.0, "after it")

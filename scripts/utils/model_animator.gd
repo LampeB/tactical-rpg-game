@@ -217,9 +217,11 @@ func _animate_csg() -> void:
 	# Positive rotation.x = forearm curls forward toward chest
 	var elbow_sin: float = sin(_walk_phase + 0.3)
 	if _left_forearm:
-		_left_forearm.rotation.x = _get_bend(HeroGear.HOLD_LEFT) + (0.2 + maxf(0.0, -elbow_sin) * ELBOW_BEND_RATIO) * ARM_SWING_ANGLE * _blend
+		var left_swing: float = (0.2 + maxf(0.0, -elbow_sin) * ELBOW_BEND_RATIO) * ARM_SWING_ANGLE
+		_left_forearm.rotation.x = _get_bend(HeroGear.HOLD_LEFT) + left_swing * _blend
 	if _right_forearm:
-		_right_forearm.rotation.x = _get_bend(HeroGear.HOLD_RIGHT) + (0.2 + maxf(0.0, elbow_sin) * ELBOW_BEND_RATIO) * ARM_SWING_ANGLE * _blend
+		var right_swing: float = (0.2 + maxf(0.0, elbow_sin) * ELBOW_BEND_RATIO) * ARM_SWING_ANGLE
+		_right_forearm.rotation.x = _get_bend(HeroGear.HOLD_RIGHT) + right_swing * _blend
 
 	# Foot tilt: natural stepping motion (phase-offset from legs)
 	var foot_sin: float = sin(_walk_phase + 0.3)
@@ -246,6 +248,16 @@ func _animate_csg() -> void:
 func _get_bend(hold: StringName) -> float:
 	## Rest angle of an elbow, 0 with an empty hand.
 	return float(_model.get_meta(hold, 0.0)) * _hold
+
+
+func resume_hold() -> void:
+	## Carries on from the elbows as another animation left them.
+	_hold = 0.0
+	for side in [[_right_forearm, HeroGear.HOLD_RIGHT], [_left_forearm, HeroGear.HOLD_LEFT]]:
+		var bend: float = float(_model.get_meta(side[1], 0.0))
+		if side[0] and bend != 0.0:
+			_hold = clampf((side[0] as Node3D).rotation.x / bend, 0.0, 1.0)
+			return
 
 
 func _animate_voxel() -> void:

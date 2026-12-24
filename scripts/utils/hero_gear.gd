@@ -115,9 +115,18 @@ static func make_weapon(model_name: String) -> Node3D:
 	var held := Node3D.new()
 	held.name = "HeldWeapon"
 	var weapon: Node3D = scene.instantiate()
+	_own_materials(weapon)
 	held.add_child(weapon)
 	weapon.position = -_find_socket(weapon, "grip", Vector3.ZERO)
 	return held
+
+
+## Instances of a .glb share their materials: without a copy, the glow of a fighter
+## would light the same weapon in another hand.
+static func _own_materials(gear: Node3D) -> void:
+	for mesh: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
+		for i in range(mesh.mesh.get_surface_count()):
+			mesh.set_surface_override_material(i, mesh.mesh.surface_get_material(i).duplicate())
 
 
 static func _clear(model: Node3D) -> void:
@@ -161,6 +170,7 @@ static func _add_bone_arm(model: Node3D, on_left: bool) -> Node3D:
 		return null
 	var arm: Node3D = scene.instantiate()
 	arm.name = "SkeletalArm"
+	_own_materials(arm)
 	var mirror := Vector3(-1, 1, 1) if on_left else Vector3.ONE
 	var shoulder: Node3D = arm.find_child("bone_arm", true, false)
 	var forearm: Node3D = arm.find_child("bone_forearm", true, false)

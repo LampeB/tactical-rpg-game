@@ -96,9 +96,6 @@ func setup(entity: CombatEntity) -> void:
 		add_child(_animator)
 		_animator.setup(_model)
 
-	if entity.is_player:
-		HeroGear.show_items(_model, entity.grid_inventory)
-
 	# Cache all body part references for full-body attack animations
 	_hip = _find_part(_model, "Hip")
 	if _hip:
@@ -137,8 +134,11 @@ func setup(entity: CombatEntity) -> void:
 		_right_calf = _find_part(_right_thigh, "RightLeg")
 		_right_foot = _find_part(_right_thigh, "RightFoot")
 
-	# Build click detection area
+	# Build click detection area, on the body alone
 	_build_click_area()
+
+	if entity.is_player:
+		HeroGear.show_items(_model, entity.grid_inventory)
 
 
 func _find_part(parent: Node3D, part_name: String) -> Node3D:
@@ -312,7 +312,7 @@ static func _get_node_material(node: Node) -> StandardMaterial3D:
 	if node is MeshInstance3D:
 		var mi: MeshInstance3D = node as MeshInstance3D
 		if mi.mesh and mi.mesh.get_surface_count() > 0:
-			var mat: Material = mi.mesh.surface_get_material(0)
+			var mat: Material = mi.get_active_material(0)
 			if mat is StandardMaterial3D:
 				return mat as StandardMaterial3D
 	return null
@@ -383,16 +383,12 @@ func _play_pose_clip(clip_name: String) -> bool:
 	if not PoseAnimPlayer.has_clip(clip_name):
 		return false
 	_pause_animator()
-	if _pose_player == null:
-		_pose_player = PoseAnimPlayer.new()
-		_pose_player.name = "PoseAnimPlayer"
-		add_child(_pose_player)
-	_pose_player.bind(_model)
+	_bind_pose_player()
 	_pose_player.finished.connect(func() -> void:
 		_resume_animator()
 		animation_finished.emit()
 	, CONNECT_ONE_SHOT)
-	return _pose_player.play(clip_name)
+	return _pose_player.play(clip_name, 0.08)
 
 
 func can_rush_attack() -> bool:
@@ -412,11 +408,7 @@ func rush_attack(target: Node3D) -> void:
 	_clear_stance()
 	_rushing = true
 	_pause_animator()
-	if _pose_player == null:
-		_pose_player = PoseAnimPlayer.new()
-		_pose_player.name = "PoseAnimPlayer"
-		add_child(_pose_player)
-	_pose_player.bind(_model)
+	_bind_pose_player()
 	var home: Vector3 = global_position
 	var home_yaw: float = _model.rotation.y
 	var to_target: Vector3 = target.global_position - home
@@ -603,14 +595,42 @@ func _determine_attack_anim() -> AttackAnimType:
 
 
 func _pause_animator() -> void:
+	## Back to rest, but the elbows stay bent on the weapons: the next move starts from there.
 	if _animator:
+		var elbows: Vector2 = _get_elbows()
 		_animator.reset_pose()
+		_set_elbows(elbows)
 		_animator.set_process(false)
 
 
 func _resume_animator() -> void:
 	if _animator:
+		_animator.resume_hold()
 		_animator.set_process(true)
+
+
+func _bind_pose_player() -> void:
+	## Binds on the rest pose, arms straight, then bends the elbows back: a clip blends from them.
+	if _pose_player == null:
+		_pose_player = PoseAnimPlayer.new()
+		_pose_player.name = "PoseAnimPlayer"
+		add_child(_pose_player)
+	var elbows: Vector2 = _get_elbows()
+	_set_elbows(Vector2.ZERO)
+	_pose_player.bind(_model)
+	_set_elbows(elbows)
+
+
+func _get_elbows() -> Vector2:
+	return Vector2(_left_forearm.rotation.x if _left_forearm else 0.0,
+		_right_forearm.rotation.x if _right_forearm else 0.0)
+
+
+func _set_elbows(angles: Vector2) -> void:
+	if _left_forearm:
+		_left_forearm.rotation.x = angles.x
+	if _right_forearm:
+		_right_forearm.rotation.x = angles.y
 
 
 func _play_lunge_anim(lunge_dir: float) -> void:
@@ -931,13 +951,9 @@ func set_stance(stance: Stance) -> void:
 		return
 	if not PoseAnimPlayer.has_clip(clip):
 		return
-	if _pose_player == null:
-		_pose_player = PoseAnimPlayer.new()
-		_pose_player.name = "PoseAnimPlayer"
-		add_child(_pose_player)
-	if not _pose_player.is_playing():
+	if _pose_player == null or not _pose_player.is_playing():
 		_pause_animator()
-		_pose_player.bind(_model)  # Bind at rest, before the first stance
+		_bind_pose_player()
 	_pose_player.play(clip, STANCE_BLEND)
 
 

@@ -75,6 +75,14 @@ func _get_rest() -> Dictionary:
 	var rest: Dictionary = _RESTS.get(_hero_id, {}).duplicate()
 	if _model.has_meta(HeroGear.HOLD_RIGHT):
 		rest.merge(_ARMED_RESTS.get(_hero_id, {}), true)
+	# A bow or a staff needs a level forearm, whatever the arm does.
+	for side in [["Right", HeroGear.HOLD_RIGHT], ["Left", HeroGear.HOLD_LEFT]]:
+		var forearm: String = side[0] + "Forearm"
+		if _model.has_meta(side[1]) and rest.has(forearm):
+			var angles: Vector3 = rest[forearm]
+			var arm: Vector3 = rest[side[0] + "Arm"]
+			angles.x = minf(angles.x, rad_to_deg(_model.get_meta(side[1])) - arm.x)
+			rest[forearm] = angles
 	return rest
 
 
@@ -87,7 +95,7 @@ static func make_body(hero: CharacterData) -> Node3D:
 	return model
 
 
-## Nothing in hand without a game (main menu).
+## Nothing in hand before a game is started or loaded.
 static func show_items(model: Node3D, hero_id: String) -> void:
 	HeroGear.show_items(model, GameManager.party.grid_inventories.get(hero_id) \
 		if GameManager.party else null)

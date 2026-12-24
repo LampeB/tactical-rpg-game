@@ -127,7 +127,7 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 
 ## Puts the squad around the fire. Heroes already there keep their place.
-## Without a game (main menu), they are the ones it starts with.
+## Before a game is started or loaded (main menu), they are the ones it starts with.
 func set_squad(squad: Array) -> void:
 	for id in _heroes.keys():
 		if not id in squad:
