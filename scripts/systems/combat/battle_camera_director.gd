@@ -7,6 +7,7 @@ extends Node
 
 const _CLEAR_SIGHT := 0.8  ## metres kept between a fighter and the line from the lens to the hero
 const _CLOSEST := 0.2  ## metres
+const _IN_VIEW := PI / 4.0  ## beyond this from the middle of the lens, the hero is out of the picture
 ## Share of a menu shot's angle tried in turn until nobody hides the hero.
 const _ANGLES: Array[float] = [1.0, 0.5, 0.0, -0.5, -1.0]
 
@@ -244,6 +245,11 @@ func swing_to(pivot: Vector3, position: Vector3, yaw: float, pitch: float, fov: 
 	var from: Dictionary = _get_swing_pose(pivot, camera.global_position,
 		camera.global_rotation.y, camera.global_rotation.x, camera.fov)
 	var to: Dictionary = _get_swing_pose(pivot, position, yaw, pitch, fov)
+	if absf(from.yaw) > _IN_VIEW:
+		# Nothing to keep in the picture (after a blow at the other end of the arena): the
+		# view takes its own shortest way, or it would add the two turns.
+		var turn: float = wrapf(yaw - camera.global_rotation.y, -PI, PI)
+		from.yaw = to.yaw - turn + wrapf(to.angle - from.angle, -PI, PI)
 	if duration <= 0.0:
 		_set_swing_pose(1.0, pivot, from, to)
 		return
@@ -396,8 +402,8 @@ func _on_action_category_selected(action_type: int, entity: CombatEntity) -> voi
 		return
 	_hover_action = -1
 	_menu_preset = preset
-	_is_list_open = true
-	_show_menu_shot(preset, entity, true)
+	_is_list_open = action_type not in [Enums.CombatAction.DEFEND, Enums.CombatAction.FLEE]
+	_show_menu_shot(preset, entity, _is_list_open)
 
 
 func _on_action_category_hovered(action_type: int, entity: CombatEntity) -> void:

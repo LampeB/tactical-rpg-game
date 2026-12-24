@@ -458,7 +458,8 @@ follow the room's entry side in the dungeon.
   closer (`menu_list_closeness`).
 - **The hero does not move on the screen.** Every menu shot shows them at `menu_hero_at`,
   and `swing_to()` turns the camera around them between two shots, so the menu beside them
-  stays where it is under the mouse. When another fighter stands before the lens, the
+  stays where it is under the mouse. If the hero is out of the picture when the swing
+  starts (after a blow at the other end), the view turns the short way. When another fighter stands before the lens, the
   angle is reduced, then taken on the other side (`_find_clear_pose()`).
 - **Target choice.** `target_selection_started(entity, target_type)` swings from the hero
   to the `home` shot, which shows the whole battlefield, in `target_swing_time`: the

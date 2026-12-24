@@ -155,14 +155,16 @@ func test_menu_shots_leave_the_hero_at_the_same_place() -> void:
 
 func test_nobody_hides_the_hero_from_the_menu_camera() -> void:
 	for in_dungeon: bool in [false, true]:
-		var fight: _Fight = _start_fight(in_dungeon)
+		var fight: _Fight = _start_fight(in_dungeon, PI / 2.0 if in_dungeon else 0.0)
 		for hero: CombatEntity in fight.spots.keys().slice(0, 4):
 			for preset: BattleCameraPreset in _menu_presets():
-				_director._show_menu_shot(preset, hero)
-				_finish_move()
-				var room: float = BattleCameraDirector._measure_room(_camera.global_position,
-					_director.get_entity_anchor(hero), fight.get_other_positions(hero))
-				assert_gt(room, 0.6, "%s, hero at %s" % [preset.preset_name, _director.get_entity_anchor(hero)])
+				for is_open: bool in [false, true]:
+					_director._show_menu_shot(preset, hero, is_open)
+					_finish_move()
+					var anchor: Vector3 = _director.get_entity_anchor(hero)
+					var room: float = BattleCameraDirector._measure_room(_camera.global_position,
+						anchor, fight.get_other_positions(hero))
+					assert_gt(room, 0.6, "%s, hero at %s" % [preset.preset_name, anchor])
 
 
 func test_the_hero_does_not_leave_their_place_between_two_menu_shots() -> void:
@@ -179,6 +181,33 @@ func test_the_hero_does_not_leave_their_place_between_two_menu_shots() -> void:
 		_assert_hero_in_place(hero, config.item.look_offset.y, "step %d" % i)
 	_finish_move()
 	assert_gt(start.distance_to(_camera.global_position), 0.5, "the camera has moved")
+
+
+## From anywhere a blow can leave the camera: no jump at the start, no spin on the way.
+func test_a_swing_starts_from_the_camera_and_turns_half_a_turn_at_most() -> void:
+	var fight: _Fight = _start_fight(false)
+	var hero: CombatEntity = fight.spots.keys()[3]
+	for step in range(16):
+		_camera.global_position = _director.arena_center + Vector3(-5, 1.6, -4)
+		_camera.global_rotation = Vector3(-0.1, step * TAU / 16.0, 0)
+		_camera.fov = 50.0
+		var seen_at: float = _camera.global_rotation.y
+		var before: Transform3D = _camera.global_transform
+		var to_hero: Vector3 = _director.get_entity_anchor(hero) - _camera.global_position
+		var was_in_view: bool = (-_camera.global_basis.z).angle_to(to_hero) < PI / 4.0
+		_director._last_shot = []
+		_director._on_player_turn_ready(hero)
+		_director._tween.custom_step(0.0001)
+		assert_almost_eq(_camera.global_position, before.origin, Vector3.ONE * 0.01)
+		assert_almost_eq(_camera.global_basis.z, before.basis.z, Vector3.ONE * 0.01)
+		assert_almost_eq(_camera.fov, 50.0, 0.01)
+		var turned: float = 0.0
+		for i in range(40):
+			_director._tween.custom_step(_director.config.player_turn.transition_duration / 40.0)
+			turned += angle_difference(seen_at, _camera.global_rotation.y)
+			seen_at = _camera.global_rotation.y
+		if not was_in_view:
+			assert_lt(absf(turned), PI + 0.01, "looking %d degrees" % roundi(rad_to_deg(before.basis.get_euler().y)))
 
 
 func test_opening_a_list_comes_closer_and_going_back_returns() -> void:

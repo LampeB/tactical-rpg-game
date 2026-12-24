@@ -359,6 +359,19 @@ func test_leaving_the_aim_puts_the_light_out() -> void:
 # Where the menu stands
 # =============================================================
 
+func test_the_dead_do_not_stand_before_the_camera() -> void:
+	var world := Node3D.new()
+	add_child_autofree(world)
+	for i in range(2):
+		var model := Node3D.new()
+		world.add_child(model)
+		model.position = Vector3(i, 0, 0)
+		_orch._entity_sprites[_enemies[i]] = model
+	_enemies[0].is_dead = true
+	assert_eq(_orch.get_other_positions(_hero), [Vector3(1, 0, 0)] as Array[Vector3])
+	_orch._entity_sprites.clear()
+
+
 func test_the_menu_stands_on_the_left_of_the_hero() -> void:
 	var menu: CommandMenu = _hud.menu
 	menu.show_for_entity(_hero, true)
