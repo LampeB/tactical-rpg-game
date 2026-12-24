@@ -487,6 +487,7 @@ func _setup_ui() -> void:
 	add_child(_world_hud)
 	_gold_label = CampKit.gold_label()
 	_world_hud.add_child(_gold_label)
+	EventBus.gold_changed.connect(func(_amount: int) -> void: _refresh_gold())
 
 
 func _refresh_gold() -> void:
