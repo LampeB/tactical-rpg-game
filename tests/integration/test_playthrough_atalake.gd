@@ -129,3 +129,9 @@ func test_full_atalake_playthrough_hub_to_sealed_room() -> void:
 	assert_eq(room_node._door_barriers.size(), 0,
 		"the SAME sealed-room mechanism must open live once the story flag the player would " +
 		"earn by finishing Part I is set — proves the whole chain end to end")
+
+	# --- Leaving goes straight back to the village ---
+	dw._do_exit_leave()
+	await _wait_for_scene_manager()
+	assert_eq(get_tree().current_scene, _hub, "no stop at the departure table on the way home")
+	assert_false(SceneManager.can_go_back())

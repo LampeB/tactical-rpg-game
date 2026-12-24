@@ -333,3 +333,11 @@ func test_no_station_through_a_wall() -> void:
 	_hub._near_station = "stale"
 	_hub._process(0.0)
 	assert_eq(_hub._near_station, "", "no prompt from inside a house")
+
+
+func test_back_from_a_mission_the_village_tells_the_pay() -> void:
+	_hub.receive_data({})
+	assert_false(_hub._world_hud._toast.visible, "nothing to tell after another screen")
+	_hub.receive_data({"mission_done": "mission_easy_01"})
+	assert_true(_hub._world_hud._toast.visible)
+	assert_eq(_hub._world_hud._toast.text, "Wolves at the Edge: done, 20 gold earned")

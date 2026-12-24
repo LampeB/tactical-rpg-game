@@ -109,6 +109,8 @@ seeing where it is and leaving are one gesture.
 - The Quests page of the game menu (`scenes/menus/camp/quests_page.gd`) lists the
   quests with the same lines and text; a quest is accepted from there too.
 - **Set out**: the squad's pawn runs down the road, then the dungeon opens.
+  Every dungeon (mission, story, contract) is left for the village
+  ([decision](decisions/2026-12-24-home-rarity-and-size.md)).
 
 | Input | Does |
 | --- | --- |
@@ -208,7 +210,7 @@ EventBus signals: `quest_accepted(quest_id: String)`,
 A mission is a procedural dungeon run that ends with a boss:
 
 ```text
-departure table → Set out → mission dungeon → boss room → exit → rewards → departure table
+departure table → Set out → mission dungeon → boss room → exit → rewards → village
 ```
 
 1. The [departure table](#departure-table) lists every
@@ -227,18 +229,17 @@ departure table → Set out → mission dungeon → boss room → exit → rewar
      `boss_encounter`, so every mission dungeon ends in exactly one BOSS room
      fighting the mission's encounter;
    - `DungeonManager.register_generated_dungeon(dungeon)`;
-   - `SceneManager.push_scene(dungeon_world.tscn, {dungeon_id: run_id,
-     quest_id: "", mission_id})`. The table is stashed, so leaving the
-     dungeon returns to it. A run reopened from a save
-     ([save system](save-system.md#dungeon-run)) returns to the hub instead;
-     the mission still pays.
+   - `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id: run_id,
+     quest_id: "", mission_id})`. The dungeon takes the place of the table, so
+     leaving it returns to the village, like a run reopened from a save
+     ([save system](save-system.md#dungeon-run)).
 4. In the dungeon, the exit stays sealed until the boss room is cleared
    (`DungeonWorld.is_boss_defeated`).
 5. Leave at the exit → `_do_exit_leave()` calls
    `MissionLauncher.finish_mission(mission_id, boss_beaten)` (true only when
    the dungeon has a BOSS room and it is cleared) before popping
-   back to the table, which refreshes in `receive_data` and selects the
-   next mission to do.
+   back to the village with `{mission_done: id}`; the hub then tells the mission
+   and its pay. The table opens on the next mission to do.
 
 Leaving any other way (game menu, party wipe) pays nothing.
 
@@ -374,5 +375,6 @@ hall.
 - **2026-12-23** — Inside a house the roof stays; the camera comes closer (2.5 m) and stays under the ceiling instead (Thomas's editor test). The camera jumps once at the doorway (no smoothing).
 - **2026-12-23** — The briefing is part of the mission board; `mission_briefing.tscn` is deleted ([decision](decisions/2026-12-23-dark-oak-ui.md)).
 - **2026-12-23** — The "Party camp" station opens the game menu ([decision](decisions/2026-12-23-camp-ui.md)).
+- **2026-12-24** — A dungeon is left for the village, which tells what the mission paid.
 - **2026-12-23** — The departure table replaces the mission board, the guild board and the travel map; the journal screen is deleted ([decision](decisions/2026-12-23-departure-table.md)).
 - **2026-12-23** — Goals have a box; the Quests page of the game menu uses the lines and the brief of the departure table.

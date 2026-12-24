@@ -24,9 +24,9 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
 - **A screen with its own 3D scene** (the relief map of the departure table)
   follows the same rules: night, side shades, brush strokes, `CampKit.hints_line`
   at the bottom, `CampKit.gold_label` at the right.
-- **Items** are drawn by `ItemArt` everywhere: a cut-corner tile coloured by kind
-  (weapon orange, armour blue-grey, jewel gold, gem violet, consumable red), an
-  outline for the rarity, the picture. An item without a picture shows its name.
+- **Items** are drawn by `ItemArt` everywhere: a cut-corner tile in the colour of
+  its **rarity** (thick outline, and a glow from the bottom; a common item stays
+  plain grey), the picture. An item without a picture shows its name.
   New pictures are transparent PNGs; `python tools/cut_item_tiles.py` cuts the
   old brown tile out.
 - **A recipe** is a row of `RecipeTile`: lit when the item or gem is in place,
@@ -60,7 +60,7 @@ Dark oak windows, brass for what is selected, cream text.
   `DesignTokens.on_dark()` before using them as text or outline.
 - **Titles** are in Newsreader (`TitleLabel`), the rest in Inter Tight. Inter
   Tight has no `✕ ✦ █`; use `×`, a picture or a frame.
-- **Smallest text**: 14 px at the 1920 × 1080 base. Sizes go through
+- **Smallest text**: 14 px at the 2160 × 1215 base (`project.godot`; the screen is scaled to the window). Sizes go through
   `UIThemes.set_font_size` so that the font size setting applies.
 - **Key hints** at the bottom of a window name only keys that work there.
 
@@ -105,6 +105,7 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 
 ## Changelog
 
+- **2026-12-24** — Base size 2160 × 1215 (everything 11 % smaller); item tiles in the colour of their rarity.
 - **2026-12-23** — Dungeon panels, map and prompts, dialogues; `BrushList`.
 - **2026-12-23** — Combat HUD; `BrushRow.name_size`.
 - **2026-12-23** — All stats page; unused `UiKit` builders deleted.

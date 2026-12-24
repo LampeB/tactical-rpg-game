@@ -2,9 +2,9 @@ extends Control
 ## Departure table (docs/hub-and-missions.md): the one place to leave the
 ## village from. Missions, story quests and guild contracts are lines on the
 ## left, places on the relief map, and the selected one is told on the right.
-## Setting out accepts the quest if needed and enters its dungeon; this screen
-## is stashed meanwhile, so leaving the dungeon comes back here. Mission rewards
-## are paid by dungeon_world (MissionLauncher.finish_mission).
+## Setting out accepts the quest if needed and enters its dungeon, which takes the
+## place of this screen: leaving the dungeon goes straight back to the village.
+## Mission rewards are paid by dungeon_world (MissionLauncher.finish_mission).
 
 const _Stage := preload("res://scenes/hub/departure/map_stage.gd")
 const _Row := preload("res://scenes/hub/departure/departure_row.gd")
@@ -19,16 +19,19 @@ const _HINTS := "Up / Down  choose     %s / %s  missions, story, contracts     "
 	+ "Enter  set out     Esc  back to the village"
 const _LIST_AT := Vector2(CampKit.SCREEN_MARGIN, 236)
 const _ROW_STEP := 72.0
-const _BRIEF_AT := 1428.0
+const _BRIEF_AT := -492.0  ## from the right of the screen
+const _ACTION_TOP := -190.0  ## from the bottom
 const _BURN_TIME := 0.6
 ## The names of the places show only between the list and the brief.
 const _TAG_DROP := 96.0  ## under the pawns
-const _TAG_ROOM := Rect2(690, 40, 710, 950)
+const _TAG_LEFT := 690.0
+const _TAG_MARGIN := 40.0
+const _TAG_BOTTOM := 90.0
 
 var _group: Departures.Group = Departures.Group.MISSIONS
 var _rows: Array[Control] = []
 var _selected: int = -1
-var _leaving: bool = false  ## from "Set out" until the return from the dungeon
+var _leaving: bool = false  ## from "Set out" on
 var _tags: Dictionary = {}  # Button -> MapLocationData
 var _stage: SubViewportContainer = _Stage.new()
 var _group_buttons: Dictionary = {}  # Group -> BrushButton
@@ -50,14 +53,6 @@ func _ready() -> void:
 	open_group(_find_first_group())
 	_burn.reveal(_BURN_TIME)
 	AudioManager.play_sfx("menu_open")
-
-
-## Back from a dungeon: what was done there shows.
-func receive_data(_data: Dictionary) -> void:
-	_leaving = false
-	_stage.set_party(GameManager.party.roster.get(GameManager.party.squad[0]))
-	open_group(_group, _get_selected_id())
-	_burn.reveal(_BURN_TIME)
 
 
 # ---------------------------------------------------------------------------
@@ -83,10 +78,10 @@ func _build_ui() -> void:
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_list)
 	_brief.position = Vector2(_BRIEF_AT, 60)
-	add_child(_brief)
-	_action.position = Vector2(_BRIEF_AT, 890)
+	_add_corner(Control.PRESET_TOP_RIGHT).add_child(_brief)
+	_action.position = Vector2(_BRIEF_AT, _ACTION_TOP)
 	_action.pressed.connect(set_out)
-	add_child(_action)
+	_add_corner(Control.PRESET_BOTTOM_RIGHT).add_child(_action)
 	add_child(CampKit.hints_line(_HINTS % [CampKit.key_name(KEY_Q), CampKit.key_name(KEY_E)]))
 	add_child(_gold)
 	_add_layer(_sparks)
@@ -97,6 +92,15 @@ func _add_layer(layer: Control) -> void:
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(layer)
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## A point of the screen to place things from.
+func _add_corner(preset: Control.LayoutPreset) -> Control:
+	var corner := Control.new()
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(corner)
+	corner.set_anchors_and_offsets_preset(preset)
+	return corner
 
 
 func _add_group_buttons() -> void:
@@ -244,10 +248,12 @@ func _light_tags(place: MapLocationData) -> void:
 
 
 func _process(_delta: float) -> void:
+	var room := Rect2(_TAG_LEFT, _TAG_MARGIN, size.x + _BRIEF_AT - _TAG_MARGIN - _TAG_LEFT,
+		size.y - _TAG_MARGIN - _TAG_BOTTOM)
 	for tag in _tags:
 		var at: Vector2 = _stage.get_place_on_screen(_tags[tag]) + Vector2(-tag.size.x / 2.0, _TAG_DROP)
 		tag.position = at
-		tag.visible = _TAG_ROOM.encloses(Rect2(at, tag.size))
+		tag.visible = room.encloses(Rect2(at, tag.size))
 
 
 # ---------------------------------------------------------------------------
@@ -267,12 +273,12 @@ func set_out() -> void:
 	_leaving = true
 	_action.offer("Set out", false)
 	AudioManager.play_sfx("item_place")
-	_sparks.spray(_action.position + _action.size / 2.0, 60, Vector2(-600, -260))
+	_sparks.spray(_action.get_global_rect().get_center(), 60, Vector2(-600, -260))
 	_stage.march(departure.place)
 	while TutorialManager.is_showing():  # the first quest explains itself first
 		await get_tree().process_frame
 	await get_tree().create_timer(_Stage.MARCH_TIME).timeout
-	SceneManager.push_scene(MissionLauncher.DUNGEON_WORLD_SCENE, data)
+	SceneManager.replace_scene(MissionLauncher.DUNGEON_WORLD_SCENE, data)
 
 
 ## A quest settled without travelling.
@@ -281,7 +287,7 @@ func _accept(departure: Departures.Departure) -> void:
 		return
 	QuestManager.accept_quest(departure.id)
 	AudioManager.play_sfx("item_place")
-	_sparks.spray(_action.position + _action.size / 2.0, 40, Vector2(-300, -200))
+	_sparks.spray(_action.get_global_rect().get_center(), 40, Vector2(-300, -200))
 	open_group(_group, departure.id)
 
 

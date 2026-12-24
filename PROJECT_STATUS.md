@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-24.
 
 This file says what is actually delivered, what is being worked on and what is
 open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
@@ -97,14 +97,15 @@ started on 2026-12-21 with the mission loop.
   camp, with a new inventory page, a spells page, the passives, the quests and every stat with what it is made of; the inventory shows the
   hero's slots, taken and free; the departure table, the merchant,
   the forge, the loot, the fights, the dungeon rooms and the dialogues have the same style
-  and can be played with the keyboard; only the squad screen, which nothing opens, keeps the old one.
+  and can be played with the keyboard; an item tile has the colour of its rarity;
+  a dungeon is left for the village; only the squad screen, which nothing opens, keeps the old one.
 - Spells ([spell-recipes.md](docs/spell-recipes.md)): 28 recipes, an item and the
   gems linked to it in the backpack; each hero learns one by assembling it. The
   amounts are a first draft, to balance by playing; bows have no recipe yet.
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
-- GUT: the runner reports 805 tests, all passing (2026-12-23).
+- GUT: the runner reports 808 tests, all passing (2026-12-24).
 
 ## Next (Phase 3)
 

@@ -9,7 +9,7 @@ signal exited()
 signal use_requested(index: int)
 
 const _PADDING := 7.0
-const _EDGE := 2.0
+const _MARKED_EDGE := 4.0
 const _PRICE_SIZE := 18
 const _PRICE_HEIGHT := 21.0
 const _LEFT_ALPHA := 0.5
@@ -52,11 +52,14 @@ func _draw() -> void:
 	if item_data == null:
 		return
 	var tile := Rect2(Vector2.ZERO, size)
-	ItemArt.draw_tile(self, tile,
-		DesignTokens.GAIN if _upgradeable else DesignTokens.FLAME_PALE if _is_returnable
-		else ItemArt.edge(item_data))
-	ItemArt.draw_tile(self, tile.grow(-_EDGE * (2.0 if _upgradeable or _is_returnable else 1.0)),
-		DesignTokens.CELL_VALID if _upgradeable else ItemArt.fill(item_data))
+	if _upgradeable or _is_returnable:
+		ItemArt.draw_tile(self, tile, DesignTokens.GAIN if _upgradeable else DesignTokens.FLAME_PALE)
+		tile = tile.grow(-_MARKED_EDGE)
+	if _upgradeable:
+		ItemArt.draw_tile(self, tile, DesignTokens.CELL_VALID)
+	else:
+		ItemArt.draw_item_tile(self, tile, item_data)
+	tile = Rect2(Vector2.ZERO, size)
 	if _price < 0 and not _stays:
 		ItemArt.draw_picture(self, item_data, tile.grow(-_PADDING))
 		return
@@ -70,7 +73,8 @@ func _draw() -> void:
 
 
 func _draw_strip(text: String, color: Color) -> void:
-	var strip := Rect2(_EDGE, size.y - _PRICE_HEIGHT - _EDGE, size.x - 2 * _EDGE, _PRICE_HEIGHT)
+	var strip := Rect2(ItemArt.EDGE, size.y - _PRICE_HEIGHT - ItemArt.EDGE,
+		size.x - 2 * ItemArt.EDGE, _PRICE_HEIGHT)
 	draw_rect(strip, Color(DesignTokens.INK, 0.72))
 	draw_string(CampKit.READING, strip.position + Vector2(0, _PRICE_HEIGHT - 5), text,
 		HORIZONTAL_ALIGNMENT_CENTER, strip.size.x, _PRICE_SIZE, color)

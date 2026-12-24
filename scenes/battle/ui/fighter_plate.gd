@@ -156,8 +156,8 @@ func _refresh_marks() -> void:
 		for mark in row.get_children():
 			row.remove_child(mark)
 			mark.queue_free()
-	_add_block(_entity.physical_armor, "Armor", DesignTokens.ITEM_ARMOR)
-	_add_block(_entity.spirit_shield, "Spirit", DesignTokens.ITEM_GEM)
+	_add_block(_entity.physical_armor, "Armor", DesignTokens.BLOCK_ARMOR)
+	_add_block(_entity.spirit_shield, "Spirit", DesignTokens.BLOCK_SPIRIT)
 	_add_block(_entity.shield_hp, "Shield", DesignTokens.CELL_GOLD)
 	for effect in _entity.status_effects:
 		var data: StatusEffectData = effect.data

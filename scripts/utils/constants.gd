@@ -80,28 +80,28 @@ const CHARACTER_DEFAULT_COLOR := Color(0.5, 0.5, 0.5)
 
 # === COLORS (for rarity display — matches inventory color palette) ===
 const RARITY_COLORS := {
-	Enums.Rarity.COMMON:    Color(0.38, 0.65, 0.45),   # Green
-	Enums.Rarity.UNCOMMON:  Color(0.35, 0.60, 0.75),   # Steel blue
-	Enums.Rarity.RARE:      Color(0.45, 0.30, 0.60),   # Purple
-	Enums.Rarity.ELITE:     Color(0.90, 0.55, 0.25),   # Orange
-	Enums.Rarity.SUPERIOR:  Color(0.88, 0.42, 0.12),   # Deep amber
-	Enums.Rarity.EPIC:      Color(0.82, 0.18, 0.22),   # Crimson
-	Enums.Rarity.LEGENDARY: Color(0.70, 0.15, 0.15),   # Dark red
-	Enums.Rarity.ASCENDED:  Color(0.55, 0.10, 0.65),   # Deep purple
-	Enums.Rarity.UNIQUE:    Color(0.70, 0.70, 0.30),   # Gold/olive
+	Enums.Rarity.COMMON:    Color("8f8a86"),  # Stone grey
+	Enums.Rarity.UNCOMMON:  Color("3d92ea"),  # Blue
+	Enums.Rarity.RARE:      Color("a257ea"),  # Purple
+	Enums.Rarity.ELITE:     Color("f2801f"),  # Orange
+	Enums.Rarity.SUPERIOR:  Color("f0c62b"),  # Yellow
+	Enums.Rarity.EPIC:      Color("e8364a"),  # Red
+	Enums.Rarity.LEGENDARY: Color("f569b8"),  # Pink
+	Enums.Rarity.ASCENDED:  Color("25cdb6"),  # Turquoise
+	Enums.Rarity.UNIQUE:    Color("fff0ba"),  # Pale gold
 }
 
 ## Colorblind-safe palette (Okabe-Ito inspired, distinguishable for all CVD types).
 const RARITY_COLORS_COLORBLIND := {
-	Enums.Rarity.COMMON:    Color(0.38, 0.65, 0.45),   # Green
-	Enums.Rarity.UNCOMMON:  Color(0.0, 0.45, 0.70),    # Blue
-	Enums.Rarity.RARE:      Color(0.45, 0.30, 0.60),   # Purple
-	Enums.Rarity.ELITE:     Color(0.90, 0.55, 0.25),   # Orange
-	Enums.Rarity.SUPERIOR:  Color(0.85, 0.35, 0.05),   # Dark orange
-	Enums.Rarity.EPIC:      Color(0.80, 0.10, 0.10),   # Bright red
-	Enums.Rarity.LEGENDARY: Color(0.80, 0.15, 0.55),   # Reddish purple
-	Enums.Rarity.ASCENDED:  Color(0.60, 0.05, 0.70),   # Deep magenta
-	Enums.Rarity.UNIQUE:    Color(0.95, 0.90, 0.25),   # Yellow
+	Enums.Rarity.COMMON:    Color("8f8a86"),  # Stone grey
+	Enums.Rarity.UNCOMMON:  Color("0072b2"),  # Blue
+	Enums.Rarity.RARE:      Color("cc79a7"),  # Reddish purple
+	Enums.Rarity.ELITE:     Color("e69f00"),  # Orange
+	Enums.Rarity.SUPERIOR:  Color("f0e442"),  # Yellow
+	Enums.Rarity.EPIC:      Color("d55e00"),  # Vermilion
+	Enums.Rarity.LEGENDARY: Color("56b4e9"),  # Sky blue
+	Enums.Rarity.ASCENDED:  Color("009e73"),  # Bluish green
+	Enums.Rarity.UNIQUE:    Color("fff8dc"),  # Ivory
 }
 
 static var colorblind_palette: bool = false

@@ -82,8 +82,8 @@ func test_a_long_brief_stays_above_the_action() -> void:
 	_table._brief.show_departure(departure)
 	await wait_seconds(0.2)
 	var brief: Control = _table._brief
-	assert_lt(brief.position.y + brief.get_combined_minimum_size().y * brief.scale.y,
-		_table._action.position.y)
+	assert_lt(brief.global_position.y + brief.get_combined_minimum_size().y * brief.scale.y,
+		_table._action.global_position.y)
 
 
 func test_a_double_click_on_a_line_sets_out() -> void:
@@ -139,23 +139,12 @@ func test_setting_out_enters_the_dungeon_once() -> void:
 	_table._select(1)
 	_table.open_group(Departures.Group.STORY)
 	assert_eq(_table._get_selected_id(), "mission_easy_01", "nothing moves once the party left")
-	SceneManager._is_transitioning = true  # hold the push
+	SceneManager._is_transitioning = true  # hold the change of scene
 	await get_tree().create_timer(0.9).timeout
 	var request: Dictionary = SceneManager._pending_request
-	assert_eq(request.get("type"), "push")
+	assert_eq(request.get("type"), "replace", "the dungeon is left for the village, not for the map")
 	assert_eq(request.get("path"), MissionLauncher.DUNGEON_WORLD_SCENE)
 	assert_eq(request.get("data", {}).get("mission_id"), "mission_easy_01")
-
-
-func test_back_from_the_dungeon_shows_what_was_done() -> void:
-	_table.set_out()
-	GameManager.mark_mission_complete("mission_easy_01")
-	_table.receive_data({})
-	SceneManager._is_transitioning = true  # hold the push of the first departure
-	assert_eq(_table._get_selected_id(), "mission_medium_01")
-	assert_false(_table._action.disabled)
-	assert_eq(_table._rows[0].departure.state, Departures.State.DONE)
-	await get_tree().create_timer(0.9).timeout
 
 
 func test_errand_is_accepted_without_travelling() -> void:

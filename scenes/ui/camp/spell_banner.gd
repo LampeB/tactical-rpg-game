@@ -3,7 +3,7 @@ extends Control
 ## The brush stroke that tells a new spell was found in a backpack. Any screen
 ## where items are arranged adds one; it listens by itself and blocks nothing.
 
-const _AT := Vector2(560, 110)
+const _AT := Vector2(680, 110)
 const _TILT := -0.05
 const _BRUSH_SIZE := Vector2(1180, 270)
 const _NAME_SIZE := 120

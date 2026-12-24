@@ -30,7 +30,7 @@ func _init(item: ItemData, in_place: bool, side: float) -> void:
 func _draw() -> void:
 	var tile := Rect2(Vector2.ZERO, size)
 	if _in_place and _item:
-		ItemArt.draw_tile(self, tile, ItemArt.fill(_item))
+		ItemArt.draw_item_tile(self, tile, _item, minf(ItemArt.EDGE, size.x * _MARGIN_RATIO))
 		return
 	ItemArt.draw_tile(self, tile, Color(DesignTokens.BONE, 0.3))
 	ItemArt.draw_tile(self, tile.grow(-_OUTLINE), DesignTokens.INK)

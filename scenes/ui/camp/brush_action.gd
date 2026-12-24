@@ -12,6 +12,7 @@ func _init(room: Vector2 = Vector2(420, 92)) -> void:
 	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	custom_minimum_size = room
+	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # the word stays on its brush
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	add_theme_font_override("font", CampKit.TITLE)
