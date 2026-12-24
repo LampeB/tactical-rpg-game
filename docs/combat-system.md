@@ -350,7 +350,8 @@ Damage and heal numbers follow the fighter on screen while the camera moves.
 ## Battle animations
 
 `scenes/battle/ui/battle_sprite.gd` — procedural tween-based attack
-animations using articulated limb rotation on the VoxelGen rigid-part models.
+animations using articulated limb rotation. They are the fallback: models with the
+`pose_rig` meta play [clips](#keyframed-pose-clips-poseanimplayer), except for shooting.
 
 ### Attack animation types
 
@@ -386,8 +387,9 @@ and conventions: [animation_format.md](animation_format.md).
   `events` (e.g. `hit`), `loop`, blend between clips. Arm and leg angles are
   measured from the limb hanging straight down, whatever the rest pose
   (VoxelGen A-pose is corrected automatically).
-- Clips: `attack_slash` (overhead diagonal cut, hit at 0.56 s), `run` (loop),
-  `calibrate` (checks a new model).
+- Clips: the blows, `run`, `cast`, `defend`, `hurt`, `death`, `stand_up` and the stances,
+  most of them from a free library
+  ([list](animation_format.md#clips-of-the-library)); `calibrate` checks a new model.
 - `tools/anim_preview/` — renders a clip on any .glb as a pose sheet (side +
   three-quarter view) or a video (Movie Maker).
 - Weapons attach on `RightHandAttach`, placed on the VoxelGen hand's `grip`
@@ -403,7 +405,7 @@ their place and fire a dark projectile, like the skills with a projectile. Multi
 skills give all their blows in one rush.
 
 1. `BattleSprite.rush_attack(target, strikes)` — turns and runs to the target
-   (6.5 m/s, stops 1.55 m away), plays `attack_slash`, emits `attack_hit` on
+   (6.5 m/s, stops 1.55 m away), plays the clip of the first weapon of its backpack, emits `attack_hit` on
    the clip's `hit` event, then turns, runs back and emits `animation_finished`.
    Creatures without clips (bat, spider, slime) use their walk cycle and throw their
    body forward.
@@ -414,7 +416,7 @@ skills give all their blows in one rush.
    other combatant blocks it (the chase and the way back stay on that side), hitstop (0.09 s at time scale 0.05) and shake
    on the hit, then follows the attacker back.
 
-Other actions keep the tween animations.
+Spells and Defend play their clip too; only shooting, and the models without clips, keep the tweens.
 
 ### Models, floor and effects
 
@@ -496,8 +498,8 @@ back to the menu stance when the pointer leaves.
 - Pose-rig models play the looping clips `stance_melee`, `stance_spell`,
   `stance_bow`, `stance_guard` (`data/animations/`) through `PoseAnimPlayer`,
   blended in over 0.25 s.
-- Every attack, cast, defend or rush clears the stance first, so the action
-  starts from rest.
+- Every attack, cast, defend or rush clears the stance; its clip starts from the pose
+  the body is in.
 
 ### Video capture of a battle
 
@@ -573,6 +575,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-24** — Fight animations from a free library; dead enemies fall before they fade ([decision](decisions/2026-12-24-library-animations.md)).
 - **2026-12-24** — The menu stands beside the hero, the camera turns around them, targets are chosen on the whole battlefield with a still camera ([decision](decisions/2026-12-24-combat-menu-beside-the-hero.md)).
 - **2026-12-24** — Enemies have mana (`EnemyData.max_mp`) and cast their spells.
 - **2026-12-24** — Fights fixed after a filmed review: enemies, creatures and physical skills go to their target, fighters stand on the floor, effects appear on their target, the aim holds, heals show the party, rounds count real rounds, "Victory!" waits for the last blow.

@@ -8,7 +8,7 @@ checked with the preview tool (`tools/anim_preview/`).
 
 ```json
 {
-  "name": "attack_slash",
+  "name": "example",
   "length": 1.3,
   "events": {"hit": 0.56},
   "keys": [
@@ -26,7 +26,37 @@ checked with the preview tool (`tools/anim_preview/`).
 - `root`: moves the whole model, metres in model space (x side, y up, z forward).
 - `ease`: shape of the segment that ends at this key: `linear`, `in` (accelerates, for
   strikes), `out` (decelerates, for wind-ups), `inout` (default).
+- `loop`: the clip cycles. `hold`: it keeps its last pose at the end (`death`: the body
+  stays on the ground) instead of going back to rest.
+- `hip_height`: height of the hips of the body the clip was made for; `root` is scaled to
+  the hips of the model. Without it, `root` is used as written.
 - `events`: named times. The player emits `event_fired(name)`; the preview marks them.
+
+## Clips of the library
+
+Most humanoid clips come from the Universal Animation Library 1 and 2 (Standard) by
+Quaternius, CC0: [quaternius.com](https://quaternius.com). `tools/convert_animations.gd`
+converts them, 30 keys per second; its `CLIPS` table says which library clip gives
+which game clip, and at what time its events are. The library itself is not in the
+repository. To add or change a clip, edit the table and run:
+
+```
+godot --headless --path . -s res://tools/convert_animations.gd -- \
+    --library=<folder with UAL1_Standard.fbx and UAL2_Standard.fbx> [--only=cast,hurt]
+```
+
+| Clip | Used for |
+|---|---|
+| `run` | the run to the target and back |
+| `attack_slash`, `attack_slash_back` | a blow; they alternate when a skill strikes several times |
+| `attack_heavy` | a blow with a mace or a shield |
+| `cast` | a spell; it leaves on `release`, the arm comes back meanwhile |
+| `defend` | choosing Defend |
+| `hurt` | taking a blow |
+| `death`, `stand_up` | falling, and getting up when healed |
+| `stance_melee`, `stance_spell`, `stance_guard` | ready poses in the menu |
+
+`stance_bow` and the four-legged clips are hand-made: the library has no bow and no creature.
 
 ## Parts
 
@@ -47,7 +77,7 @@ gives the clip to play on that rig (`PoseAnimPlayer.QUADRUPED_CLIPS`):
 | Humanoid clip | Quadruped clip |
 |---|---|
 | `run` | `quadruped_run` (gallop, loops) |
-| `attack_slash` | `quadruped_bite` (crouch, leap, bite on `hit`) |
+| `attack_slash`, `attack_slash_back`, `attack_heavy` | `quadruped_bite` (crouch, leap, bite on `hit`) |
 | `stance_melee`, `stance_guard` | `quadruped_stance` (head low, loops) |
 
 A name with no quadruped version (spell and bow stances) plays nothing. A model with
@@ -92,14 +122,19 @@ sampled time plus one per event. Video: add `--write-movie out.avi --fixed-fps 3
 
 ## In battle
 
-For an action played from one's place, `battle_sprite.gd` plays a clip for an attack when the model has the `pose_rig` meta and
-the clip exists (`attack_slash` for sword, axe, dagger and bash for now). Otherwise the
-old tween animations run.
+`battle_sprite.gd` plays the clips above on models that have the `pose_rig` meta. A clip
+starts from the pose the body is in. The old tween animations stay for the models without
+clips and for shooting. Nothing waits for `hurt` or `stand_up`: the next action
+takes over.
+
+A fighter struck down while attacking ends the move first: a hero falls once back in
+place, an enemy falls where it is. A dead enemy fades once it
+is on the ground; a creature without a `death` clip fades at once.
 
 ## Melee rush (cinematic attack)
 
 For a blow that needs contact (basic attack, physical skill on one enemy), the fighter
-runs to its target (`BattleSprite.rush_attack`, `run` clip), slashes (`attack_slash`),
+runs to its target (`BattleSprite.rush_attack`, `run` clip), strikes (one of the attack clips),
 and runs back. Models without these clips use their walk cycle and a body lunge. The damage, popups and hurt reaction are applied on the `hit` event of the slash
 (`attack_hit` signal), not after the animation. `AttackCinematic`
 (`scenes/battle/attack_cinematic.gd`) drives the camera meanwhile: over-the-shoulder
@@ -108,5 +143,6 @@ and shake on the hit, then it follows the attacker back.
 
 ## Changelog
 
+- **2026-12-24** — clips of the Universal Animation Library, `hold`, `hip_height`, `tools/convert_animations.gd`.
 - **2026-12-24** — enemies and models without clips also run to their target.
 - **2026-12-20** — four-legged rigs: quadruped part names, `rig` meta, `rig_clip` and the wolf clips (`quadruped_run`, `quadruped_bite`, `quadruped_stance`).
