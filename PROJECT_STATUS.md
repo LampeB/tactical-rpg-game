@@ -110,7 +110,7 @@ started on 2026-12-21 with the mission loop.
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
-- GUT: the runner reports 845 tests, all passing (2026-12-24).
+- GUT: the runner reports 847 tests, all passing (2026-12-24).
 
 ## Next (Phase 3)
 

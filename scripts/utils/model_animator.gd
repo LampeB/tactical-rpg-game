@@ -36,7 +36,8 @@ var speed_scale: float = 1.0  ## Multiplied into walk cycle speed (e.g. 1.8 for 
 var _walk_phase: float = 0.0
 var _idle_phase: float = 0.0
 var _blend: float = 0.0  ## 0.0 = idle, 1.0 = walking
-var _hold: float = 0.0   ## 0.0 = arms down, 1.0 = elbows bent to hold the weapons (HeroGear)
+## Per HeroGear.HOLD_* meta: 0.0 = arm down, 1.0 = elbow bent to hold the weapon.
+var _holds: Dictionary = {HeroGear.HOLD_LEFT: 0.0, HeroGear.HOLD_RIGHT: 0.0}
 
 # Core limb references (10-part legacy or mapped from 16-part)
 var _left_leg: Node3D = null   ## LeftLeg (10-part) or LeftThigh (16-part primary swing)
@@ -176,7 +177,8 @@ func _process(delta: float) -> void:
 	if _blend > 0.01:
 		_walk_phase += WALK_CYCLE_SPEED * speed_scale * delta
 	_idle_phase += IDLE_BOB_SPEED * delta
-	_hold = move_toward(_hold, 1.0, HOLD_SPEED * delta)
+	for hold in _holds:
+		_holds[hold] = move_toward(_holds[hold], 1.0, HOLD_SPEED * delta)
 
 	match _model_type:
 		ModelType.CSG_HUMANOID:
@@ -247,17 +249,18 @@ func _animate_csg() -> void:
 
 func _get_bend(hold: StringName) -> float:
 	## Rest angle of an elbow, 0 with an empty hand.
-	return float(_model.get_meta(hold, 0.0)) * _hold
+	return float(_model.get_meta(hold, 0.0)) * float(_holds[hold])
 
 
 func resume_hold() -> void:
 	## Carries on from the elbows as another animation left them.
-	_hold = 0.0
-	for side in [[_right_forearm, HeroGear.HOLD_RIGHT], [_left_forearm, HeroGear.HOLD_LEFT]]:
-		var bend: float = float(_model.get_meta(side[1], 0.0))
-		if side[0] and bend != 0.0:
-			_hold = clampf((side[0] as Node3D).rotation.x / bend, 0.0, 1.0)
-			return
+	_holds[HeroGear.HOLD_LEFT] = _read_hold(_left_forearm, HeroGear.HOLD_LEFT)
+	_holds[HeroGear.HOLD_RIGHT] = _read_hold(_right_forearm, HeroGear.HOLD_RIGHT)
+
+
+func _read_hold(forearm: Node3D, hold: StringName) -> float:
+	var bend: float = float(_model.get_meta(hold, 0.0))
+	return forearm.rotation.x / bend if forearm and bend != 0.0 else 0.0
 
 
 func _animate_voxel() -> void:
@@ -405,6 +408,6 @@ func reset_pose() -> void:
 			(part as Node3D).transform.basis = _quad_rest[part]
 
 	_blend = 0.0
-	_hold = 0.0
+	_holds = {HeroGear.HOLD_LEFT: 0.0, HeroGear.HOLD_RIGHT: 0.0}
 	_walk_phase = 0.0
 	_idle_phase = 0.0

@@ -121,8 +121,9 @@ func _load_model(path: String) -> Node3D:
 func _attach_sword() -> void:
 	## A VoxelGen sword in the right hand, attached like a battle weapon.
 	var marker: Node3D = PoseAnimPlayer.add_hand_attach(_model)
-	if marker:
-		marker.add_child(HeroGear.make_weapon("sword"))
+	var sword: Node3D = HeroGear.make_weapon("sword")
+	if marker and sword:
+		marker.add_child(sword)
 
 
 func _attach_weapon(path: String) -> void:

@@ -622,8 +622,10 @@ func _bind_pose_player() -> void:
 
 
 func _get_elbows() -> Vector2:
-	return Vector2(_left_forearm.rotation.x if _left_forearm else 0.0,
-		_right_forearm.rotation.x if _right_forearm else 0.0)
+	## Bend of the elbows that hold something, 0 for an empty hand (x left, y right).
+	return Vector2(
+		_left_forearm.rotation.x if _left_forearm and _model.has_meta(HeroGear.HOLD_LEFT) else 0.0,
+		_right_forearm.rotation.x if _right_forearm and _model.has_meta(HeroGear.HOLD_RIGHT) else 0.0)
 
 
 func _set_elbows(angles: Vector2) -> void:
@@ -963,7 +965,9 @@ func get_stance() -> Stance:
 
 func _stop_stance_clip() -> void:
 	if _pose_player and _pose_player.is_playing():
+		var elbows: Vector2 = _get_elbows()
 		_pose_player.stop(true)
+		_set_elbows(elbows)
 		_resume_animator()
 
 

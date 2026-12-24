@@ -207,6 +207,32 @@ func test_stance_starts_from_the_bent_elbow() -> void:
 	assert_lt(before.angle_to(forearm.quaternion), 0.05, "no jump when the pose starts")
 
 
+func test_defending_from_the_menu_keeps_the_weapon_up() -> void:
+	var sprite: Node3D = _make_fighter(["staff_common"])
+	var forearm: Node3D = sprite.find_child("RightForearm", true, false)
+	sprite.set_stance(sprite.Stance.GUARD)
+	sprite._pose_player._process(0.5)
+	var guard: float = forearm.rotation.x
+	assert_lt(guard, -0.5, "bent in the guard stance")
+	sprite.play_defend_animation()
+	assert_almost_eq(forearm.rotation.x, guard, 0.05, "the weapon does not drop")
+	await sprite.animation_finished
+	await get_tree().process_frame
+
+
+func test_leaving_a_stance_keeps_the_weapon_up() -> void:
+	var sprite: Node3D = _make_fighter(["staff_common"])
+	var forearm: Node3D = sprite.find_child("RightForearm", true, false)
+	sprite.set_stance(sprite.Stance.SPELL)
+	sprite._pose_player._process(0.5)
+	var bent: float = forearm.rotation.x
+	sprite.set_stance(sprite.Stance.NEUTRAL)
+	sprite._animator._process(0.01)
+	assert_almost_eq(forearm.rotation.x, bent, 0.1)
+	sprite._animator._process(1.0)
+	assert_almost_eq(forearm.rotation.x, -1.4, 0.05, "back to the held pose")
+
+
 func test_defending_keeps_the_weapon_up() -> void:
 	var sprite: Node3D = _make_fighter(["staff_common"])
 	var forearm: Node3D = sprite.find_child("RightForearm", true, false)

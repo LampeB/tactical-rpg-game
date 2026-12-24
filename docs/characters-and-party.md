@@ -135,7 +135,8 @@ inventory, the departure map, the hub, the dungeon and the fights
   both hands. Bows and shields prefer the left hand. A weapon with no hand left
   is not shown.
 - **Skeletal Arm** (any item with `bonus_hand_slots`): an arm of bones behind the
-  shoulder, two at most, each with a hand that holds a weapon.
+  shoulder, two at most, each with a hand that holds a weapon. A third arm still
+  gives a hand slot but is not drawn.
 - **Models**: 23 in `assets/voxelgen/weapons/`. The item id without its rarity
   picks one, else the weapon's category does. A new weapon family needs a line in
   `_FAMILY_MODELS` only when the category's model does not fit.

@@ -309,8 +309,9 @@ class VoxelGenBattleDriver:
 		if facing > 0.0:
 			# heroes: a sword in the hand, whatever they carry
 			var marker: Node3D = PoseAnimPlayer.add_hand_attach(model)
-			if marker:
-				marker.add_child(HeroGear.make_weapon("sword"))
+			var sword: Node3D = HeroGear.make_weapon("sword")
+			if marker and sword:
+				marker.add_child(sword)
 		var animator := ModelAnimator.new()
 		sprite.add_child(animator)
 		animator.setup(model)

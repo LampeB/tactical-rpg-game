@@ -117,6 +117,7 @@ func set_party(leader: CharacterData) -> void:
 	var body: Node3D = CSGCharacterFactory.create_from_character(leader)
 	_party.add_child(_make_pawn(body, _HERO_HEIGHT))
 	_Hero.show_items(body, leader.id)
+	HeroGear.bend_elbows(body)
 	_party.position = _get_ground(_MapModel.to_map(_MapModel.VILLAGE) + Vector2(0.1, 0.35))
 	_party.rotation.y = 0.0
 

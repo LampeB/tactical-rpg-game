@@ -98,6 +98,14 @@ static func show_items(model: Node3D, inventory: GridInventory) -> void:
 	model.set_meta(_GEAR, gear)
 
 
+## Holds the weapons up on a model without a ModelAnimator (the departure map's pawn).
+static func bend_elbows(model: Node3D) -> void:
+	for side in [["LeftForearm", HOLD_LEFT], ["RightForearm", HOLD_RIGHT]]:
+		var forearm: Node3D = model.find_child(side[0], true, false) as Node3D
+		if forearm:
+			forearm.rotation.x = float(model.get_meta(side[1], 0.0))
+
+
 ## The model of a weapon item, by file name.
 static func get_model_name(item: ItemData) -> String:
 	var family: String = item.id
