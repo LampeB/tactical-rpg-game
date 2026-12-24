@@ -35,4 +35,3 @@ tree is not decided.
 - The rarity of an armour does not change its look; its tile shows it.
 - Armour is made for the body of each hero: a new hero needs their own models, rebuilt
   by the VoxelGen recipe (`library/hero_armor.py`), about 14 MB per hero.
-- The saves that hold a `skeleton_arm_*` item lose it; there is no released game yet.

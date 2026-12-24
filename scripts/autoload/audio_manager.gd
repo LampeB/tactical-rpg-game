@@ -16,7 +16,7 @@ const MUSIC := {
 }
 
 # --- SFX paths ---
-const SFX := {
+const SFX: Dictionary[String, String] = {
 	# Combat
 	"slash": "res://assets/audio/sfx/combat/slash.ogg",
 	"heavy_slash": "res://assets/audio/sfx/combat/heavy_slash.wav",
@@ -55,6 +55,60 @@ const SFX := {
 	"enemy_encounter": "res://assets/audio/sfx/overworld/enemy_encounter.wav",
 	"zone_transition": "res://assets/audio/sfx/overworld/zone_transition.wav",
 	"quest_complete": "res://assets/audio/sfx/overworld/quest_complete.wav",
+}
+
+## Volume of each sound in dB. The files are recorded at very different levels: these
+## bring each kind to its own loudness (docs/decisions/2026-12-24-sound-levels.md).
+## Every sound has a line here (tests/unit/test_audio_levels.gd).
+const SFX_LEVEL_DB: Dictionary[String, float] = {
+	"slash": -4.5,
+	"heavy_slash": -6.5,
+	"stab": 1.0,
+	"bash_hit": -3.5,
+	"fire_spell": -1.5,
+	"ice_spell": -4.0,
+	"lightning_spell": -9.0,
+	"dark_spell": -7.0,
+	"poison_spell": -3.0,
+	"heal_spell": -2.5,
+	"buff_applied": 1.5,
+	"explosion": -1.0,
+	"critical_hit": 1.5,
+	"miss_dodge": 1.0,
+	"death_ko": 3.5,
+	"defend_stance": -9.0,
+	"projectile_launch": 0.5,
+	"projectile_impact": -1.0,
+	"flee_success": -10.0,
+	"flee_fail": 0.5,
+	"button_click": 5.5,
+	"menu_open": -6.5,
+	"menu_close": -11.5,
+	"item_pickup": -2.5,
+	"item_place": -15.0,
+	"item_rotate": -7.0,
+	"error_invalid": -1.0,
+	"purchase_gold": -6.0,
+	"gold_earned": -6.0,
+	"level_up": -5.5,
+	"chest_open": 5.5,
+	"npc_interaction": 8.0,
+	"enemy_encounter": -8.0,
+	"zone_transition": -5.5,
+	"quest_complete": -4.5,
+}
+
+## Where the late sounds start, in seconds: their files begin with near silence.
+const SFX_START: Dictionary[String, float] = {
+	"fire_spell": 0.82,
+	"ice_spell": 0.11,
+	"lightning_spell": 0.12,
+	"dark_spell": 0.95,
+	"explosion": 0.69,
+	"flee_success": 0.09,
+	"enemy_encounter": 1.81,
+	"zone_transition": 0.22,
+	"quest_complete": 0.13,
 }
 
 # --- Ambient paths ---
@@ -102,7 +156,7 @@ var _current_ambient_key: String = ""
 var _music_before_battle: String = ""  ## Track to resume after battle
 var _ambient_before_battle: String = ""
 var _sfx_cache: Dictionary = {}  ## path -> AudioStream (loaded)
-var _sfx_volume_db: Dictionary = {}  ## sfx_key -> float (per-SFX volume offset in dB)
+var _sfx_volume_db: Dictionary = {}  ## sfx_key -> float (volume in dB set in the sound editor)
 
 # --- Volume (linear, 0.0–1.0) ---
 const AUDIO_SETTINGS_PATH := "user://audio_settings.json"
@@ -238,17 +292,17 @@ func play_sfx(key: String) -> void:
 	var player: AudioStreamPlayer = _sfx_pool[_sfx_next]
 	_sfx_next = (_sfx_next + 1) % SFX_POOL_SIZE
 	player.stream = stream
-	player.volume_db = _sfx_volume_db.get(key, 0.0)
-	player.play()
+	player.volume_db = get_sfx_volume_db(key)
+	player.play(SFX_START.get(key, 0.0))
 
 
 func get_sfx_volume_db(key: String) -> float:
-	## Get per-SFX volume offset in dB.
-	return _sfx_volume_db.get(key, 0.0)
+	## Volume of a sound in dB: the one set in the sound editor, else its level in SFX_LEVEL_DB.
+	return _sfx_volume_db.get(key, SFX_LEVEL_DB.get(key, 0.0))
 
 
 func set_sfx_volume_db(key: String, db: float) -> void:
-	## Set per-SFX volume offset in dB.
+	## Set the volume of a sound in dB, instead of its level in SFX_LEVEL_DB.
 	_sfx_volume_db[key] = db
 
 
