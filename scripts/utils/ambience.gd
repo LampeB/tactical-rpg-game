@@ -44,16 +44,17 @@ func play(stream: AudioStream, volume_db: float, details: Array[AudioStream]) ->
 	_details = details
 	_last_detail = -1
 	_detail_in = randf_range(DETAIL_PAUSE_MIN, DETAIL_PAUSE_MAX)
+	_fade_out(_detail, DETAIL_FADE_MAX)
 	_cross_to(stream, randf_range(0.0, minf(START_MAX, stream.get_length() * 0.5)))
 	set_process(true)
 
 
 func stop(fade: float) -> void:
 	set_process(false)
-	var players: Array[AudioStreamPlayer] = [_current, _other, _detail]
-	for player in players:
-		if player.playing:
-			_fade_out(player, fade)
+	# All of them: in a paused game (tutorial) a player that is heard says it is not playing
+	_fade_out(_current, fade)
+	_fade_out(_other, fade)
+	_fade_out(_detail, fade)
 
 
 func _process(delta: float) -> void:
@@ -70,8 +71,7 @@ func _process(delta: float) -> void:
 func _cross_to(stream: AudioStream, from: float) -> void:
 	var fade: float = randf_range(FADE_MIN, FADE_MAX)
 	_next_fade = randf_range(FADE_MIN, FADE_MAX)
-	if _current.playing:
-		_fade_out(_current, fade)
+	_fade_out(_current, fade)
 	var old: AudioStreamPlayer = _current
 	_current = _other
 	_other = old

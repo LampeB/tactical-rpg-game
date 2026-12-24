@@ -343,12 +343,13 @@ func stop_music(fade_out: float = 0.5) -> void:
 	## Fade out current music.
 	_keep_place_music()
 	_current_music_key = ""
-	if not _music_a.playing:
-		return
-	_music_b.stop()
 	var tween: Tween = _new_music_fade()
+	tween.set_parallel(true)
 	tween.tween_property(_music_a, "volume_db", -80.0, fade_out)
+	tween.tween_property(_music_b, "volume_db", -80.0, fade_out)
+	tween.set_parallel(false)
 	tween.tween_callback(_music_a.stop)
+	tween.tween_callback(_music_b.stop)
 
 
 func play_sfx(key: String) -> void:
@@ -432,6 +433,13 @@ func enter_place(place: String) -> void:
 		play_music(PLACE_MUSIC[place])
 
 
+## Back to the main menu: the next game starts with the music of its place.
+func leave_places() -> void:
+	stop_ambient()
+	_music_pause.stop()
+	_place_music_at = 0.0
+
+
 ## A hero puts a foot down on `floor_kind` (Footsteps.STONE...).
 func play_step(floor_kind: StringName, is_leader: bool) -> void:
 	_footsteps.play(floor_kind, is_leader)
@@ -509,7 +517,8 @@ func _crossfade_music(new_stream: AudioStream, from: float) -> void:
 
 ## After a fight or a shop, the music of a place goes on instead of starting again.
 func _keep_place_music() -> void:
-	if _is_place_music(_current_music_key) and _music_a.playing:
+	# In a pause, the place's music is not the one in _music_a
+	if _is_place_music(_current_music_key) and _music_pause.is_stopped():
 		_place_music_at = _music_a.get_playback_position()
 
 
@@ -523,7 +532,8 @@ func _get_music_level_db() -> float:
 
 ## A place is left without music for a while before it plays again.
 func _on_music_finished(player: AudioStreamPlayer) -> void:
-	if player != _music_a or not _is_place_music(_current_music_key):
+	if player != _music_a or not _is_place_music(_current_music_key) \
+			or not _music_pause.is_stopped():
 		return
 	_place_music_at = 0.0
 	_music_pause.start(randf_range(MUSIC_PAUSE_MIN, MUSIC_PAUSE_MAX))

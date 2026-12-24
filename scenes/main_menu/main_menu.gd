@@ -66,7 +66,7 @@ func _ready() -> void:
 	_show_home(Entry.CONTINUE)
 	_burn.reveal(_BURN_TIME)
 	AudioManager.play_music("main_menu")
-	AudioManager.stop_ambient()
+	AudioManager.leave_places()
 
 
 ## {"page": "load"}: opens on the saves (defeat in a fight).

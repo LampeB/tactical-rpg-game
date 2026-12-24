@@ -110,7 +110,8 @@ func _physics_process(delta: float) -> void:
 		_history_positions.remove_at(0)
 
 	# Lead walking animation.
-	var is_moving: bool = velocity.length_squared() > 0.1
+	# Not the fall: the party arrives in the village from above the ground.
+	var is_moving: bool = Vector2(velocity.x, velocity.z).length_squared() > 0.1
 	if _lead_animator:
 		_lead_animator.set_walking(is_moving)
 
