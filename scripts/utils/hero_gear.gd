@@ -1,12 +1,16 @@
 class_name HeroGear
 extends RefCounted
-## Shows on a hero's model what their backpack holds: a VoxelGen weapon in each
-## hand, and the Skeletal Arm on the back with its own weapon. Used by the camp, the
-## departure map, the hub, the dungeon and the fights, so a hero looks the same
-## everywhere (docs/characters-and-party.md, "Items on the model").
+## Shows on a hero's model what their backpack holds: the armour, a VoxelGen weapon in
+## each hand, and the Plant Arm (on the back with its own weapon for a hero who commands
+## plants, wound around the arm for the others). Used by the camp, the departure map,
+## the hub, the dungeon and the fights, so a hero looks the same everywhere
+## (docs/characters-and-party.md, "Items on the model").
 
 const _WEAPONS := "res://assets/voxelgen/weapons/%s.glb"
-const _BONE_ARM := "res://assets/voxelgen/characters/skeletal_arm.glb"
+const _PLANT_ARM := "res://assets/voxelgen/characters/plant_arm.glb"
+## Made for one body: the hero's model name and, for armour, the material.
+const _VINES := "res://assets/voxelgen/armor/vines_%s.glb"
+const _ARMOR := "res://assets/voxelgen/armor/armor_%s_%s.glb"
 
 ## Model per weapon family: the item id without its rarity. Families not listed
 ## use the model of their category.
@@ -33,6 +37,18 @@ const _CATEGORY_MODELS := {
 	Enums.EquipmentCategory.SHIELD: "shield",
 	Enums.EquipmentCategory.AXE: "axe",
 }
+const _ARMOR_MATERIALS: Array[String] = ["cloth", "leather", "chain", "plate"]
+## Material of the armours that have a name of their own.
+const _NAMED_ARMOR := {"shadow_mantle": "cloth", "boneweaver_gauntlets": "leather",
+	"ironhide_greaves": "leather", "crown_of_the_undying": "plate"}
+## Armour slot -> prefix of its parts in the models ("chest_upper_arm_l"...).
+const _ARMOR_PIECES := {
+	Enums.EquipmentCategory.HELMET: "helmet",
+	Enums.EquipmentCategory.CHESTPLATE: "chest",
+	Enums.EquipmentCategory.GLOVES: "gloves",
+	Enums.EquipmentCategory.LEGS: "legs",
+	Enums.EquipmentCategory.BOOTS: "boots",
+}
 ## Held in the left hand when it is free: the bow clips draw with the right one.
 const _LEFT_FIRST: Array[Enums.EquipmentCategory] = [
 	Enums.EquipmentCategory.BOW, Enums.EquipmentCategory.SHIELD]
@@ -48,15 +64,15 @@ const HOLD_RIGHT := &"hold_right"
 const HOLD_LEFT := &"hold_left"
 
 const _GEAR := &"hero_gear"  ## meta: the nodes added by the last show_items()
-const _UPRIGHT := &"upright"  ## meta of a bone fist's grip: the basis that undoes the arm's pose
-const _MAX_BONE_ARMS := 2
+const _UPRIGHT := &"upright"  ## meta of a plant fist's grip: the basis that undoes the arm's pose
+const _MAX_PLANT_ARMS := 2
 const _BACK_FALLBACK := Vector3(-0.11, 0.25, -0.09)
-## Directions of the bone arm in the hero's chest, right side: upper arm, forearm,
+## Directions of the plant arm in the hero's chest, right side: upper arm, forearm,
 ## and the weapon in its fist. The arm is modelled hanging, 15 degrees out.
-const _BONE_HANGING := Vector3(-0.2588, -0.9659, 0)
-const _BONE_UPPER := Vector3(-0.72, 0.52, -0.46)
-const _BONE_FOREARM := Vector3(-0.12, 0.25, 0.96)
-const _BONE_WEAPON := Vector3(-0.15, 0.95, 0.2)
+const _PLANT_HANGING := Vector3(-0.2588, -0.9659, 0)
+const _PLANT_UPPER := Vector3(-0.72, 0.52, -0.46)
+const _PLANT_FOREARM := Vector3(-0.12, 0.25, 0.96)
+const _PLANT_WEAPON := Vector3(-0.15, 0.95, 0.2)
 
 
 ## Dresses the model with the items of the backpack, instead of those shown before.
@@ -67,17 +83,21 @@ static func show_items(model: Node3D, inventory: GridInventory) -> void:
 	var left: Node3D = PoseAnimPlayer.add_hand_attach(model, "Left")
 	if inventory == null or right == null or left == null:
 		return
-	var gear: Array[Node3D] = []
+	var gear: Array[Node3D] = _add_armor(model, inventory)
 	var free_hands: Array[Node3D] = [right, left]
-	for i in range(mini(_count_bone_arms(inventory), _MAX_BONE_ARMS)):
-		var arm: Node3D = _add_bone_arm(model, i == 1)
-		if arm:
-			gear.append(arm)
-			free_hands.append(arm.find_child("Grip", true, false) as Node3D)
-	var weapons: Array[ItemData] = _get_weapons(inventory)
-	for item in weapons:
+	var plant_arms: int = mini(inventory.count_plant_arms(), _MAX_PLANT_ARMS)
+	if inventory.commands_plants:
+		for i in range(plant_arms):
+			var arm: Node3D = _add_plant_arm(model, i == 1)
+			if arm:
+				gear.append(arm)
+				free_hands.append(arm.find_child("Grip", true, false) as Node3D)
+	var vine_sides: Array[String] = []
+	var held: Dictionary[GridInventory.PlacedItem, int] = inventory.get_held_items()
+	for placed in _sort_weapons(held):
 		if free_hands.is_empty():
 			break
+		var item: ItemData = placed.item_data
 		var hand: Node3D = left if item.category in _LEFT_FIRST and left in free_hands \
 			else free_hands[0]
 		var model_name: String = get_model_name(item)
@@ -85,7 +105,7 @@ static func show_items(model: Node3D, inventory: GridInventory) -> void:
 		if weapon == null:
 			continue
 		free_hands.erase(hand)
-		if item.hand_slots_required > 1 and not free_hands.is_empty():
+		if held[placed] > 1 and not free_hands.is_empty():
 			free_hands.erase(free_hands[0])
 		if item.category == Enums.EquipmentCategory.SHIELD:
 			_turn_shield(weapon, hand, hand == left)
@@ -95,6 +115,10 @@ static func show_items(model: Node3D, inventory: GridInventory) -> void:
 			model.set_meta(HOLD_RIGHT, _BENDS.get(model_name, _BEND))
 		elif hand == left:
 			model.set_meta(HOLD_LEFT, _BENDS.get(model_name, _BEND))
+		if held[placed] < item.hand_slots_required:
+			vine_sides.append("l" if hand == left else "r")
+	if not inventory.commands_plants:
+		gear.append_array(_add_vines(model, vine_sides, plant_arms))
 	model.set_meta(_GEAR, gear)
 
 
@@ -132,9 +156,79 @@ static func make_weapon(model_name: String) -> Node3D:
 ## Instances of a .glb share their materials: without a copy, the glow of a fighter
 ## would light the same weapon in another hand.
 static func _own_materials(gear: Node3D) -> void:
+	var copies: Dictionary[Material, Material] = {}
 	for mesh: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
 		for i in range(mesh.mesh.get_surface_count()):
-			mesh.set_surface_override_material(i, mesh.mesh.surface_get_material(i).duplicate())
+			var shared: Material = mesh.mesh.surface_get_material(i)
+			if not copies.has(shared):
+				copies[shared] = shared.duplicate()
+			mesh.set_surface_override_material(i, copies[shared])
+
+
+## The armour pieces of the backpack, over the hero's clothes.
+static func _add_armor(model: Node3D, inventory: GridInventory) -> Array[Node3D]:
+	var gear: Array[Node3D] = []
+	for placed in inventory.get_all_placed_items():
+		var item: ItemData = placed.item_data
+		if item.item_type != Enums.ItemType.PASSIVE_GEAR or not _ARMOR_PIECES.has(item.armor_slot):
+			continue
+		var material: String = get_armor_material(item)
+		if not material.is_empty():
+			gear.append_array(_wear(model, _ARMOR % [_get_body(model), material],
+				_ARMOR_PIECES[item.armor_slot]))
+	return gear
+
+
+## Vines around the arms that hold a big weapon in one hand, then around the free ones
+## for the Plant Arms that help with nothing yet.
+static func _add_vines(model: Node3D, sides: Array[String], plant_arms: int) -> Array[Node3D]:
+	for side: String in ["r", "l"]:
+		if sides.size() < plant_arms and not side in sides:
+			sides.append(side)
+	var gear: Array[Node3D] = []
+	for side in sides:
+		gear.append_array(_wear(model, _VINES % _get_body(model), "vines", "_" + side))
+	return gear
+
+
+## "cloth", "leather", "chain" or "plate"; "" for an armour of no known material.
+static func get_armor_material(item: ItemData) -> String:
+	for material in _ARMOR_MATERIALS:
+		if item.id.begins_with(material + "_"):
+			return material
+	return _NAMED_ARMOR.get(item.id, "")
+
+
+## "warrior" for the model hero_warrior.glb; "" for a model that is not a hero's.
+static func _get_body(model: Node3D) -> String:
+	var asset: String = model.get_meta(VoxelGenModel.META_ASSET, "")
+	return asset.trim_prefix("hero_") if asset.begins_with("hero_") else ""
+
+
+## Hangs the parts `<piece>_<body part>` of a worn model on the hero's own parts, whose
+## pivots they share; `side` keeps those of one arm. Nothing on a body it is not made for.
+static func _wear(model: Node3D, path: String, piece: String, side: String = "") -> Array[Node3D]:
+	var worn: Array[Node3D] = []
+	if not ResourceLoader.exists(path):
+		if not _get_body(model).is_empty():
+			push_warning("[HeroGear] Missing worn model: %s" % path)
+		return worn
+	var source: Node3D = (load(path) as PackedScene).instantiate()
+	_own_materials(source)
+	for part: Node3D in source.find_children(piece + "_*", "Node3D", true, false):
+		if not String(part.name).ends_with(side):
+			continue
+		var covered: String = String(part.name).trim_prefix(piece + "_")
+		var limb: Node3D = model.find_child(VoxelGenModel.PART_NAMES.get(covered, covered), true, false)
+		if limb == null:
+			continue
+		part.owner = null
+		part.get_parent().remove_child(part)
+		part.transform = Transform3D.IDENTITY
+		limb.add_child(part)
+		worn.append(part)
+	source.free()
+	return worn
 
 
 static func _clear(model: Node3D) -> void:
@@ -148,46 +242,36 @@ static func _clear(model: Node3D) -> void:
 
 
 ## Two-handed weapons first: they need the hero's own hands.
-static func _get_weapons(inventory: GridInventory) -> Array[ItemData]:
-	var big: Array[ItemData] = []
-	var small: Array[ItemData] = []
-	for placed in inventory.get_all_placed_items():
-		if placed.item_data.item_type != Enums.ItemType.ACTIVE_TOOL:
-			continue
+static func _sort_weapons(held: Dictionary[GridInventory.PlacedItem, int]) -> Array[GridInventory.PlacedItem]:
+	var big: Array[GridInventory.PlacedItem] = []
+	var small: Array[GridInventory.PlacedItem] = []
+	for placed in held:
 		if placed.item_data.hand_slots_required > 1:
-			big.append(placed.item_data)
+			big.append(placed)
 		else:
-			small.append(placed.item_data)
+			small.append(placed)
 	big.append_array(small)
 	return big
 
 
-## Every item that gives a hand is a Skeletal Arm, whatever its rarity.
-static func _count_bone_arms(inventory: GridInventory) -> int:
-	var count: int = 0
-	for placed in inventory.get_all_placed_items():
-		count += placed.item_data.bonus_hand_slots
-	return count
-
-
-## An arm of bones behind the shoulder, raised over it, with a "Grip" in its fist.
-static func _add_bone_arm(model: Node3D, on_left: bool) -> Node3D:
+## An arm of vines behind the shoulder, raised over it, with a "Grip" in its fist.
+static func _add_plant_arm(model: Node3D, on_left: bool) -> Node3D:
 	var chest: Node3D = model.find_child("Chest", true, false) as Node3D
-	var scene: PackedScene = load(_BONE_ARM) as PackedScene
+	var scene: PackedScene = load(_PLANT_ARM) as PackedScene
 	if chest == null or scene == null:
 		return null
 	var arm: Node3D = scene.instantiate()
-	arm.name = "SkeletalArm"
+	arm.name = "PlantArm"
 	_own_materials(arm)
 	var mirror := Vector3(-1, 1, 1) if on_left else Vector3.ONE
-	var shoulder: Node3D = arm.find_child("bone_arm", true, false)
-	var forearm: Node3D = arm.find_child("bone_forearm", true, false)
-	var hand: Node3D = arm.find_child("bone_hand", true, false)
+	var shoulder: Node3D = arm.find_child("plant_shoulder", true, false)
+	var forearm: Node3D = arm.find_child("plant_forearm", true, false)
+	var hand: Node3D = arm.find_child("plant_hand", true, false)
 	arm.position = _find_socket(chest, "back_shoulder", _BACK_FALLBACK) * mirror
 	shoulder.position = Vector3.ZERO
-	var upper: Basis = _aim(_BONE_UPPER * mirror, Vector3.UP)
+	var upper: Basis = _aim(_PLANT_UPPER * mirror, Vector3.UP)
 	shoulder.basis = upper
-	var lower: Basis = _aim(_BONE_FOREARM * mirror, _BONE_WEAPON * mirror)
+	var lower: Basis = _aim(_PLANT_FOREARM * mirror, _PLANT_WEAPON * mirror)
 	forearm.basis = upper.inverse() * lower
 	var grip := Marker3D.new()
 	grip.name = "Grip"
@@ -201,13 +285,13 @@ static func _add_bone_arm(model: Node3D, on_left: bool) -> Node3D:
 
 ## The rotation that takes a hanging bone to `along`, and its fist's grip towards `grip`.
 static func _aim(along: Vector3, grip: Vector3) -> Basis:
-	var from := Basis(_BONE_HANGING, Vector3.BACK, _BONE_HANGING.cross(Vector3.BACK))
+	var from := Basis(_PLANT_HANGING, Vector3.BACK, _PLANT_HANGING.cross(Vector3.BACK))
 	var x: Vector3 = along.normalized()
 	var y: Vector3 = (grip - x * grip.dot(x)).normalized()
 	return Basis(x, y, x.cross(y)) * from.transposed()
 
 
-## A shield stands along the forearm (upright in a bone fist), facing away from the body.
+## A shield stands along the forearm (upright in a plant fist), facing away from the body.
 static func _turn_shield(weapon: Node3D, hand: Node3D, on_left: bool) -> void:
 	var outward := Basis(Vector3.UP, PI / 2.0 if on_left else -PI / 2.0)
 	weapon.basis = hand.get_meta(_UPRIGHT, hand.basis.inverse()) * outward

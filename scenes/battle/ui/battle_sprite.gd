@@ -360,7 +360,7 @@ static func _get_node_material(node: Node) -> StandardMaterial3D:
 
 func play_attack_animation() -> void:
 	## Weapon-type-specific attack animation.
-	_clear_stance()
+	_stance = Stance.NEUTRAL
 	## Animated 3D models use skeletal animations; CSG/voxel use tween-based limb animations.
 	if _model.has_method("play"):
 		var anim_type: AttackAnimType = _determine_attack_anim()
@@ -419,7 +419,8 @@ func _pose_clip_for(anim_type: AttackAnimType) -> String:
 
 
 func _strike_clip(strike: int) -> String:
-	## Clip of a blow at the target, the first one is 0. A bow or a staff strikes like a sword.
+	## Clip of a blow at the target, the first one is 0. The first weapon of the
+	## backpack decides; a bow or a staff strikes like a sword.
 	if _determine_attack_anim() == AttackAnimType.BASH:
 		return HEAVY_CLIP
 	return SLASH_CLIPS[strike % SLASH_CLIPS.size()]
@@ -484,7 +485,7 @@ func stop_striking() -> void:
 func rush_attack(target: Node3D, strikes: int = 1) -> void:
 	## Runs to the target, strikes (emits attack_hit on each blow), runs back, then emits
 	## animation_finished. Not awaitable: connect to the signals.
-	_clear_stance()
+	_stance = Stance.NEUTRAL
 	_rushing = true
 	_strikes_left = strikes
 	_take_pose()
@@ -540,7 +541,7 @@ func _run_to(destination: Vector3, yaw: float, ease_type: Tween.EaseType) -> voi
 func _stop_running() -> void:
 	set_walking(false)
 	if _pose_player.is_playing():
-		_stop_stance_clip()
+		_leave_clip()
 	else:
 		_resume_animator()
 
@@ -626,7 +627,7 @@ func show_ko_pose() -> void:
 		await animation_finished  # struck down by a counter: falls once back in place
 	if not _ko_posed:
 		return
-	_clear_stance()
+	_stance = Stance.NEUTRAL
 	var fallen: bool = _play_clip("death", 0.0, PoseAnimPlayer.clip_length("death")) if _was_down \
 			else _play_clip("death")
 	if not fallen:
@@ -652,13 +653,16 @@ func play_death_animation() -> void:
 	## Play death animation, then sink and fade out.
 	while _rushing:
 		await animation_finished  # struck down by a counter: the blow ends first
-	var fall_time: float = 0.8
+	var fall_time: float = 0.0  # a creature without a clip does not fall
 	if _model.has_method("play"):
 		_model.play("death", 0.1)
+		fall_time = 0.8
 	else:
-		_clear_stance()
+		_stance = Stance.NEUTRAL
 		if _play_clip("death"):
 			fall_time = FALL_TIME
+		else:
+			_pause_animator()
 
 	var tween := create_tween()
 	# The body falls first, then sinks and fades. A delay and not an interval, which would
@@ -676,7 +680,7 @@ func play_death_animation() -> void:
 
 func play_cast_animation() -> void:
 	## Dedicated cast animation for skills that use magic.
-	_clear_stance()
+	_stance = Stance.NEUTRAL
 	if _model.has_method("play"):
 		_model.play("spell_cast", 0.1)
 		var tween := create_tween()
@@ -778,9 +782,8 @@ func _bind_pose_player() -> void:
 	var elbows: Vector2 = _get_elbows()
 	_set_elbows(Vector2.ZERO)
 	_pose_player.bind(_model)
-	for part: Array in [["LeftForearm", HeroGear.HOLD_LEFT], ["RightForearm", HeroGear.HOLD_RIGHT]]:
-		if _model.has_meta(part[1]):
-			_pose_player.rest_forearm(part[0], _model.get_meta(part[1]))
+	_pose_player.rest_forearm("LeftForearm", _model.get_meta(HeroGear.HOLD_LEFT, 0.0))
+	_pose_player.rest_forearm("RightForearm", _model.get_meta(HeroGear.HOLD_RIGHT, 0.0))
 	_set_elbows(elbows)
 
 
@@ -1058,7 +1061,7 @@ func _play_cast_no_limbs() -> void:
 
 func play_defend_animation() -> void:
 	## Guard pose animation.
-	_clear_stance()
+	_stance = Stance.NEUTRAL
 	if _model.has_method("play"):
 		_model.play("sword_block", 0.1)
 		_set_emission(Color(0.4, 0.6, 1.0), 0.4)
@@ -1111,11 +1114,11 @@ func set_stance(stance: Stance) -> void:
 	if not _model.has_meta("pose_rig"):
 		return
 	if stance == Stance.NEUTRAL:
-		_stop_stance_clip()
+		_leave_clip()
 		return
 	var clip: String = PoseAnimPlayer.rig_clip(_model, STANCE_CLIPS.get(stance, ""))
 	if clip.is_empty():
-		_stop_stance_clip()  # no ready pose for this rig: back to rest
+		_leave_clip()  # no ready pose for this rig: back to rest
 		return
 	if not PoseAnimPlayer.has_clip(clip):
 		return
@@ -1128,7 +1131,7 @@ func get_stance() -> Stance:
 	return _stance
 
 
-func _stop_stance_clip() -> void:
+func _leave_clip() -> void:
 	if _posed:
 		_stop_clip()
 		_resume_animator()
@@ -1142,11 +1145,6 @@ func _stop_clip() -> void:
 	var elbows: Vector2 = _get_elbows()
 	_pose_player.stop(true)
 	_set_elbows(elbows)
-
-
-func _clear_stance() -> void:
-	## Action animations take over from the ready pose: a clip blends from it.
-	_stance = Stance.NEUTRAL
 
 
 func show_defend_indicator(active: bool) -> void:

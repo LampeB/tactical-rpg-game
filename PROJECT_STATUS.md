@@ -92,8 +92,9 @@ started on 2026-12-21 with the mission loop.
   (attacker runs to the target, the camera follows) for heroes, enemies and
   creatures; enemies have mana and cast their spells.
 - Dynamic combat camera in both the classic battle scene and the dungeon
-  combat: the shot changes while browsing the menu, choosing a target and
-  during attacks; heroes take a ready stance for the hovered action
+  combat: on a hero's turn the menu stands beside them and the camera turns around
+  them with the menu, then goes behind the party to choose a target; it follows the
+  attacks; heroes take a ready stance for the hovered action
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera.
 - Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
   camp, with a new inventory page, a spells page, the passives, the quests and every stat with what it is made of; the inventory shows the
@@ -101,8 +102,9 @@ started on 2026-12-21 with the mission loop.
   the forge, the loot, the fights, the dungeon rooms and the dialogues have the same style
   and can be played with the keyboard; an item tile has the colour of its rarity;
   a dungeon is left for the village; only the squad screen, which nothing opens, keeps the old one.
-- The three heroes have one dressed model each, the same on every screen, holding the
-  weapons of their backpack; the Skeletal Arm shows and holds the third weapon
+- The three heroes have one dressed model each, the same on every screen, wearing the
+  armour and holding the weapons of their backpack; a Plant Arm lets them hold a
+  two-handed weapon in one hand, or is a third hand (Vex, to test)
   ([characters-and-party.md](docs/characters-and-party.md#items-on-the-model)).
 - Spells ([spell-recipes.md](docs/spell-recipes.md)): 28 recipes, an item and the
   gems linked to it in the backpack; each hero learns one by assembling it. The
@@ -115,7 +117,7 @@ started on 2026-12-21 with the mission loop.
   and the creatures keep hand-made ones.
 - Sounds: the files are kept, each with its own volume and without a late start; the
   levels are measured, to adjust by ear ([decision](docs/decisions/2026-12-24-sound-levels.md)).
-- GUT: the runner reports 931 tests, all passing (2026-12-24).
+- GUT: the runner reports 958 tests, all passing (2026-12-24).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -156,11 +158,11 @@ Order agreed on 2026-12-21
 
 ## Known gaps
 
-- 77 of the 142 item pictures are still to be drawn (cloth and plate armour,
+- 76 of the 142 item pictures are still to be drawn (cloth and plate armour,
   rings, recipes...): the item shows its name instead. The 12 weapons the alpha gives
   are done ([decision](docs/decisions/2026-12-24-weapon-pictures-and-shapes.md));
   its armour, gems and potions still have the old pictures.
-- Armour, rings and amulets do not show on the heroes; weapons and the Skeletal Arm do.
+- Rings and amulets do not show on the heroes; armour, weapons and the Plant Arm do.
 - The glossary is empty.
 - A fight reads the status chances and the health cost of gems on the first weapon
   of the backpack only; gems of this kind on the second weapon do nothing.
@@ -177,7 +179,8 @@ Order agreed on 2026-12-21
 
 - Which item unlocks a backpack tier: the generic Spatial Rune, or one item
   per tier (for example dropped by a mission boss).
-- Does armour show on the heroes in the alpha, or later?
+- Who commands plants: Vex does for now, to test the Plant Arm. It depends on whether
+  heroes have passives of their own or share one tree.
 - Does the gold-bought passive tree stay in the alpha, next to the backpack?
 
 - Character density (1/128 or 1/64 m per voxel): to measure in combat

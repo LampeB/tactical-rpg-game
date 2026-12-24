@@ -1069,7 +1069,7 @@ X
 
 ### Gloves
 
-- [ ] **Skeletal Arm** (`skeleton_arm.png` | 128x320)
+- [x] **Plant Arm** (`plant_arm.png` | 128x320)
   - Shape: `shape_custom_176317` (6 cells)
   ```
 X .
@@ -1078,8 +1078,8 @@ X X
 . X
 . X
 ```
-  - *A mummified skeletal arm of mysterious origin. Grants an additional hand slot. Does not occupy a hand slot itself.*
-  - **Prompt:** Pixel art icon of a "Skeletal Arm" (A mummified skeletal arm of mysterious origin. Grants an additional hand slot. Does not occupy a hand slot itself.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x320 pixels. The sprite must fill a custom 176317 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+  - *A living arm of twisted vines. It lends its bearer the strength to hold a two-handed weapon in one hand. For whoever commands plants, it is one more hand. Does not take a hand itself.*
+  - **Prompt:** Pixel art icon of a "Plant Arm" (A living arm of twisted vines. It lends its bearer the strength to hold a two-handed weapon in one hand. For whoever commands plants, it is one more hand. Does not take a hand itself.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x320 pixels. The sprite must fill a custom 176317 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
 ---
 

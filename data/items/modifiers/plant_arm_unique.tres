@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/items/skeleton_arm.png" id="1_8w8hd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/plant_arm.png" id="1_8w8hd"]
 [ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="1_ycjnn"]
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_pxqx3"]
 [ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2_v7uyy"]
@@ -9,9 +9,9 @@
 
 [resource]
 script = ExtResource("2_v7uyy")
-id = "skeleton_arm_unique"
-display_name = "Mythic Skeletal Arm"
-description = "A mummified skeletal arm of mysterious origin. Grants an additional hand slot. Does not occupy a hand slot itself."
+id = "plant_arm_unique"
+display_name = "Mythic Plant Arm"
+description = "A living arm of twisted vines. It lends its bearer the strength to hold a two-handed weapon in one hand. For whoever commands plants, it is one more hand. Does not take a hand itself."
 icon = ExtResource("1_8w8hd")
 item_type = 2
 category = 9

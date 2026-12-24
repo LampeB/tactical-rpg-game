@@ -57,6 +57,11 @@ func _convert() -> void:
 			library = argument.trim_prefix("--library=")
 		elif argument.begins_with("--only="):
 			only = argument.trim_prefix("--only=").split(",")
+	for clip_name in only:
+		if not CLIPS.has(clip_name):
+			push_error("Unknown clip %s" % clip_name)
+			quit(1)
+			return
 	for clip_name in CLIPS:
 		if not only.is_empty() and not clip_name in only:
 			continue
@@ -65,7 +70,9 @@ func _convert() -> void:
 		if not _skeletons.has(file) and not _open(library.path_join(file + ".fbx"), file):
 			quit(1)
 			return
-		_write(clip_name, options)
+		if not _write(clip_name, options):
+			quit(1)
+			return
 	quit()
 
 
@@ -82,12 +89,16 @@ func _open(path: String, file: String) -> bool:
 	return true
 
 
-func _write(clip_name: String, options: Dictionary) -> void:
+func _write(clip_name: String, options: Dictionary) -> bool:
 	var skeleton: Skeleton3D = _skeletons[options["file"]]
 	var keys: Array[Dictionary] = []
 	var start := 0.0
-	for source: String in options["from"]:
-		var animation: Animation = _players[options["file"]].get_animation("Armature|" + source)
+	var sources: Array = options["from"]
+	for i in range(sources.size()):
+		var animation: Animation = _players[options["file"]].get_animation("Armature|%s" % sources[i])
+		if animation == null:
+			push_error("%s: no clip %s in the library" % [clip_name, sources[i]])
+			return false
 		var steps: int = roundi(animation.length * RATE)
 		for step in range(0 if keys.is_empty() else 1, steps + 1):
 			var time: float = animation.length * step / steps
@@ -105,7 +116,7 @@ func _write(clip_name: String, options: Dictionary) -> void:
 		"length": snappedf(start, 0.001),
 		"hip_height": snappedf(_hip_rest(skeleton).y, 0.001),
 	}
-	for option: String in ["loop", "hold", "events"]:
+	for option in PackedStringArray(["loop", "hold", "events"]):
 		if options.has(option):
 			clip[option] = options[option]
 	var lines := PackedStringArray()
@@ -113,8 +124,12 @@ func _write(clip_name: String, options: Dictionary) -> void:
 		lines.append(JSON.stringify(key))
 	var head: String = JSON.stringify(clip, " ", false).trim_suffix("\n}")
 	var file := FileAccess.open(OUT_DIR + clip_name + ".json", FileAccess.WRITE)
+	if file == null:
+		push_error("Cannot write %s" % clip_name)
+		return false
 	file.store_string("%s,\n \"keys\": [\n  %s\n ]\n}\n" % [head, ",\n  ".join(lines)])
 	print("%s: %d keys, %.2f s" % [clip_name, keys.size(), start])
+	return true
 
 
 func _pose(skeleton: Skeleton3D, animation: Animation, time: float) -> void:

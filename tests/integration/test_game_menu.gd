@@ -335,7 +335,8 @@ func test_weapon_without_its_hand_is_never_lost() -> void:
 	var panel: Control = _inventory_page()
 	for placed in _backpack().get_all_placed_items().duplicate():
 		_backpack().remove_item(placed)
-	var arm: GridInventory.PlacedItem = _wear(ItemDatabase.get_item("skeleton_arm_common"))
+	_backpack().commands_plants = true
+	var arm: GridInventory.PlacedItem = _wear(ItemDatabase.get_item("plant_arm_common"))
 	var dagger: ItemData = ItemDatabase.get_item("dagger_lshaped_common")
 	var first: GridInventory.PlacedItem = _wear(dagger)
 	_wear(dagger)
@@ -357,7 +358,8 @@ func test_moving_an_arm_announces_no_loss() -> void:
 	var panel: Control = _inventory_page()
 	for placed in _backpack().get_all_placed_items().duplicate():
 		_backpack().remove_item(placed)
-	var arm: GridInventory.PlacedItem = _wear(ItemDatabase.get_item("skeleton_arm_common"))
+	_backpack().commands_plants = true
+	var arm: GridInventory.PlacedItem = _wear(ItemDatabase.get_item("plant_arm_common"))
 	for i in range(3):
 		_wear(ItemDatabase.get_item("dagger_lshaped_common"))
 	EventBus.inventory_changed.emit(_menu._current_character_id)
@@ -365,6 +367,22 @@ func test_moving_an_arm_announces_no_loss() -> void:
 	panel._start_drag_from_grid(arm)
 	var trial: CombatEntity = panel._entity_with(_backpack(), arm.grid_position)
 	assert_eq(int(trial.get_effective_stat(Enums.Stat.PHYSICAL_ATTACK)), worn)
+	panel._cancel_drag()
+
+
+func test_preview_of_a_weapon_in_the_third_hand() -> void:
+	var panel: Control = _inventory_page()
+	for placed in _backpack().get_all_placed_items().duplicate():
+		_backpack().remove_item(placed)
+	_backpack().commands_plants = true
+	_wear(ItemDatabase.get_item("plant_arm_common"))
+	var dagger: ItemData = ItemDatabase.get_item("dagger_lshaped_common")
+	_wear(dagger)
+	_wear(dagger)
+	panel._start_drag_from_stash(dagger, 0)
+	var at: Dictionary = ItemPlacer.find_best(_backpack(), dagger)
+	panel._drag.rotation = at["rotation"]
+	assert_not_null(panel._entity_with(_backpack(), at["pos"]))
 	panel._cancel_drag()
 
 
@@ -390,10 +408,14 @@ func test_an_extra_arm_and_a_two_handed_weapon_show_in_the_hands() -> void:
 	var panel: Control = _inventory_page()
 	for placed in _backpack().get_all_placed_items().duplicate():
 		_backpack().remove_item(placed)
-	_wear(ItemDatabase.get_item("skeleton_arm_common"))
+	_wear(ItemDatabase.get_item("plant_arm_common"))
 	var heavy: ItemData = ItemDatabase.get_item("sword_common").duplicate()
 	heavy.hand_slots_required = 2
 	_wear(heavy)
+	EventBus.inventory_changed.emit(_menu._current_character_id)
+	assert_has(_texts_in(panel._hero_slots), "Hands 1 / 2")
+	assert_eq(_taken_slots(panel).size(), 1, "the vines hold it with one hand")
+	_backpack().commands_plants = true
 	EventBus.inventory_changed.emit(_menu._current_character_id)
 	assert_has(_texts_in(panel._hero_slots), "Hands 2 / 3")
 	assert_eq(_taken_slots(panel).size(), 2, "it fills both hands")

@@ -100,6 +100,10 @@ func _hip_height(sprite: Node3D) -> float:
 	return (sprite.find_child("Hip", true, false) as Node3D).global_position.y
 
 
+func _hip_standing(sprite: Node3D) -> float:
+	return (sprite.find_child("Hip", true, false) as Node3D).position.y
+
+
 func test_a_spell_leaves_before_the_cast_ends() -> void:
 	var hero: Node3D = _spawn_hero()
 	watch_signals(hero)
@@ -170,6 +174,36 @@ func test_a_dead_enemy_is_seen_falling_then_fades() -> void:
 	assert_eq(enemy._own_copies[0].albedo_color.a, 1.0, "still there")
 	await wait_for_signal(enemy.animation_finished, _TIMEOUT)
 	assert_almost_eq(enemy._own_copies[0].albedo_color.a, 0.0, 0.01)
+
+
+func test_a_dead_creature_fades_at_once() -> void:
+	var wolf: Node3D = _spawn("wolf", Vector3(5, 0, 0))
+	wolf._entity.is_dead = true
+	wolf.play_death_animation()
+	assert_false(wolf._animator.is_processing(), "it does not breathe any more")
+	await wait_seconds(0.7)
+	assert_almost_eq(wolf._own_copies[0].albedo_color.a, 0.0, 0.01)
+
+
+func test_every_size_of_body_lies_on_the_ground() -> void:
+	var species: Array[String] = ["goblin", "bandit", "troll"]
+	for i in range(species.size()):
+		var enemy: Node3D = _spawn(species[i], Vector3(5, 0, 0))
+		enemy._entity.is_dead = true
+		enemy.play_death_animation()
+		enemy._pose_player._process(5.0)
+		assert_between(_hip_height(enemy), 0.0, _hip_standing(enemy) * 0.15, species[i])
+
+
+func test_a_blow_shakes_only_a_fighter_who_stands() -> void:
+	var hero: Node3D = _spawn_hero()
+	hero.play_hurt_animation()
+	assert_true(hero._pose_player.is_playing())
+	hero.show_ko_pose()
+	hero._pose_player._process(5.0)
+	hero._entity.is_dead = true
+	hero.play_hurt_animation()
+	assert_false(hero._pose_player.is_playing(), "the body stays down")
 
 
 func test_each_weapon_has_its_blow() -> void:

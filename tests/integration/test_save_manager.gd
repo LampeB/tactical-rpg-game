@@ -90,6 +90,35 @@ func test_a_save_without_recipes_teaches_what_the_backpacks_make() -> void:
 	assert_true("backstab" in party.known_recipes["rogue"])
 
 
+func test_a_loaded_backpack_keeps_the_weapons_a_plant_arm_helps_to_hold() -> void:
+	GameManager.new_game()
+	for case in [["warrior", ["claymore_common", "dagger_common"]],
+			["rogue", ["sword_common", "dagger_common", "dagger_common"]]]:
+		var bag: GridInventory = GameManager.party.grid_inventories[case[0]]
+		for placed in bag.get_all_placed_items().duplicate():
+			bag.remove_item(placed)
+		var arm: GridInventory.PlacedItem = _place(bag, "plant_arm_common")
+		for id in case[1]:
+			_place(bag, id)
+		bag.remove_item(arm)
+		assert_not_null(bag.place_item(arm.item_data, arm.grid_position, arm.rotation), "put down again, last")
+		var count: int = bag.get_all_placed_items().size()
+		var stash: int = GameManager.party.stash.size()
+		var party: Party = SaveManager._build_party(SaveManager._serialize())
+		assert_eq(party.grid_inventories[case[0]].get_all_placed_items().size(), count, case[0])
+		assert_eq(party.stash.size(), stash, "nothing goes to the stash")
+		assert_eq(party.grid_inventories[case[0]].get_available_hand_slots(), bag.get_available_hand_slots())
+		EventBus.item_database_reloaded.emit()
+		assert_eq(bag.get_all_placed_items().size(), count, "kept when the items are reloaded")
+
+
+func _place(bag: GridInventory, id: String) -> GridInventory.PlacedItem:
+	var item: ItemData = ItemDatabase.get_item(id)
+	var at: Dictionary = ItemPlacer.find_best(bag, item)
+	assert_false(at.is_empty(), "room for %s" % id)
+	return null if at.is_empty() else bag.place_item(item, at["pos"], at["rotation"])
+
+
 func test_round_trip_preserves_mutated_character_stats() -> void:
 	# Permanent stat changes (Deviled Bargain costs) must survive save/load
 	# without polluting the shared CharacterDatabase resource.

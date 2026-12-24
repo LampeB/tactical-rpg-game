@@ -110,13 +110,14 @@ func _add_body(inventory: GridInventory) -> void:
 		_add_text(_BODY[i][0], at + Vector2(_TILE + 10, 18))
 
 
-## One tile per hand; a two-handed weapon takes two, dimmed in the second.
+## One tile per hand; a two-handed weapon takes two, dimmed in the second
+## (only one with the help of a Plant Arm).
 func _add_hands(inventory: GridInventory) -> void:
 	var held_in: Array[GridInventory.PlacedItem] = []
-	for placed in inventory.get_all_placed_items():
-		if placed.item_data.item_type == Enums.ItemType.ACTIVE_TOOL:
-			for _hand in range(placed.item_data.hand_slots_required):
-				held_in.append(placed)
+	var held: Dictionary[GridInventory.PlacedItem, int] = inventory.get_held_items()
+	for placed in held:
+		for _hand in range(held[placed]):
+			held_in.append(placed)
 	var hands: int = inventory.get_available_hand_slots()
 	_add_text("Hands %d / %d" % [held_in.size(), hands],
 		Vector2(_HANDS_RIGHT, _TOP - 32), HORIZONTAL_ALIGNMENT_RIGHT)

@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crsu5r6dg32jl"
-path="res://.godot/imported/skeleton_arm.png-b3c76715ee3e57d01ace6f194498a6f3.ctex"
+uid="uid://bqiuynp7gne6e"
+path="res://.godot/imported/vines_mage_0.png-3de55bad8e4413af70c24797ef73395e.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "9ed6e2a5e6a3da6ad47fec91c142cefc"
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/skeleton_arm.png"
-dest_files=["res://.godot/imported/skeleton_arm.png-b3c76715ee3e57d01ace6f194498a6f3.ctex"]
+source_file="res://assets/voxelgen/armor/vines_mage_0.png"
+dest_files=["res://.godot/imported/vines_mage_0.png-3de55bad8e4413af70c24797ef73395e.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

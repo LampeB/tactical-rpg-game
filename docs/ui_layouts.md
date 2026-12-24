@@ -23,7 +23,7 @@ stash. No wireframe: see [shop-system.md](shop-system.md#the-screen) and
 
 ## 5. Battle
 
-Over the whole arena: next turns top left, enemies top right, menu bottom left, party
+Over the whole arena: next turns top left, enemies top right, menu beside the hero who plays, party
 bottom right. See [combat-system.md](combat-system.md#the-hud).
 
 ---

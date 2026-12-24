@@ -8,7 +8,7 @@ checked with the preview tool (`tools/anim_preview/`).
 
 ```json
 {
-  "name": "attack_slash",
+  "name": "example",
   "length": 1.3,
   "events": {"hit": 0.56},
   "keys": [
@@ -128,7 +128,8 @@ clips and for shooting. Nothing waits for `hurt` or `stand_up`: the next action
 takes over.
 
 A fighter struck down while attacking ends the move first: a hero falls once back in
-place, an enemy falls where it is. A dead enemy fades once it is on the ground.
+place, an enemy falls where it is. A dead enemy fades once it
+is on the ground; a creature without a `death` clip fades at once.
 
 ## Melee rush (cinematic attack)
 

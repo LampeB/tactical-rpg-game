@@ -228,7 +228,7 @@ func _compute_corrections() -> void:
 func rest_forearm(part_name: String, bend: float) -> void:
 	## A forearm that carries something rests bent, by `bend` radians: clips go back to that.
 	## Call after bind.
-	if not _nodes.has(part_name):
+	if bend == 0.0 or not _nodes.has(part_name):
 		return
 	var parent: String = part_name.replace("Forearm", "Arm")
 	var rest: Basis = _rest[part_name]
@@ -238,7 +238,7 @@ func rest_forearm(part_name: String, bend: float) -> void:
 
 
 func play(clip_name: String, blend: float = 0.0, from: float = 0.0) -> bool:
-	## Starts a clip at `from` seconds, blending from the current pose over `blend` seconds.
+	## Starts a clip at `from` seconds, blending from the current pose until `blend` seconds.
 	## Returns false if the clip does not exist.
 	var clip: Dictionary = load_clip(clip_name)
 	if clip.is_empty() or _model == null:

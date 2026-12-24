@@ -20,6 +20,10 @@ extends Resource
 @export var magical_attack: int = 10
 @export var magical_defense: int = 10
 
+@export_group("Abilities")
+## A Plant Arm is one more hand for this hero, instead of help to hold a two-handed weapon.
+@export var commands_plants: bool = false
+
 @export_group("Inventory")
 ## The grid template this character uses for inventory (fallback when backpack_data is null).
 @export var grid_template: GridTemplate

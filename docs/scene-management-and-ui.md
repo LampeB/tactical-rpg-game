@@ -172,7 +172,8 @@ menu, the shop, the forge and the loot screen.
 
 On both sides of the hero, `scenes/inventory/ui/hero_slots.gd` shows what they
 can wear: head, neck, torso, gloves, legs and boots on the left; hands (two, plus
-one per extra arm; a two-handed weapon takes two) and rings on the right. A
+one per Plant Arm for who commands plants; a two-handed weapon takes two, or one with the
+help of a Plant Arm) and rings on the right. A
 taken slot shows its item, a free one is hollow.
 
 - The cursor on a taken slot lights its item in the backpack.
