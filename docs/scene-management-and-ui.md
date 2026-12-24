@@ -217,6 +217,9 @@ page with a second list in place of the stash: `shop_panel.gd`
 ([loot](loot-and-economy.md)). Tab changes list, Q and E change hero,
 Esc undoes one step then leaves.
 
+In a dungeon the stash is closed: on these pages and on the inventory, its list shows what lies
+[on the ground](loot-and-economy.md#in-a-dungeon) of the room, and the loot has only this list.
+
 ### Lifecycle
 
 - Instantiated **once** by `hub.gd` and by `dungeon_world.gd`, kept until they are freed; the 3D camp is built at the first opening
@@ -273,7 +276,7 @@ for the volume of each sound) show when Developer tools is on in the settings.
 F1 opens it over the village, a dungeon or a menu, when Developer tools is on in
 the settings ([decision](decisions/2026-12-24-debug-window.md)). It gives gold,
 and any item of `ItemDatabase` (search by name or id, filters by type and
-rarity), 1 to 20 at a time, to the stash or to the backpack of a hero.
+rarity), 1 to 20 at a time, to the stash (on the ground in a dungeon) or to the backpack of a hero.
 
 - `scenes/debug/debug_menu.gd` (autoload `DebugMenu`) says when it can open: a game
   is running, no fight, no scene transition, no tutorial, no mouse button held
@@ -328,6 +331,7 @@ the trigger point.
 
 ## Changelog
 
+- **2026-12-24** — The list of the stash shows the ground of the room in a dungeon.
 - **2026-12-24** — Debug window (F1).
 - **2026-12-23** — `WorldHud` (prompt and messages of the village and the dungeons), `BrushList` (answers); dialogues at the camp.
 - **2026-12-23** — One `CombatHud` for the battle scene and the dungeon; `action_menu`, `entity_status_bar`, `turn_order_bar`, `battle_log` and `dungeon_combat_hud` deleted.

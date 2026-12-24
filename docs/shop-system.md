@@ -61,6 +61,9 @@ afford it), to receive in the stash.
 | Drag to the stall | sells |
 | Drag between backpack and stash | moves, for free, as in the inventory |
 
+At a merchant met in a dungeon, the [ground of the room](loot-and-economy.md#in-a-dungeon)
+takes the place of the stash.
+
 Nothing is paid before the drop, nor for a drop that is refused; Delete puts a
 good back on the stall. A good dropped
 on its twin in the backpack is bought and merged when the party has the

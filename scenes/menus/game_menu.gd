@@ -494,9 +494,9 @@ func _on_item_requested(item: GridInventory.PlacedItem) -> void:
 # ---------------------------------------------------------------------------
 
 func _refresh_subtitles() -> void:
-	var stash: int = GameManager.party.stash.size()
-	_home.set_subtitle(Tab.INVENTORY, "Backpacks, and %d item%s in the stash" % [
-		stash, "" if stash == 1 else "s"])
+	var stored: int = GameManager.party.get_store().size()
+	_home.set_subtitle(Tab.INVENTORY, "Backpacks, and %d item%s %s" % [
+		stored, "" if stored == 1 else "s", GameManager.party.tell_store()])
 	_home.set_subtitle(Tab.SPELLS, _summarise_spells())
 	_home.set_subtitle(Tab.PASSIVES, "%d gold to spend" % GameManager.gold)
 	var quests: Array = QuestManager.get_active_quests()

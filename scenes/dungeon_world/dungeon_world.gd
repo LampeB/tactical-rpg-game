@@ -8,6 +8,7 @@ extends Node3D
 
 const _RoomInstance        = preload("res://scenes/dungeon_world/room_instance.tscn")
 const _DungeonDoor         = preload("res://scenes/dungeon_world/dungeon_door.gd")
+const _DungeonGround       = preload("res://scenes/dungeon_world/dungeon_ground.gd")
 const _DungeonCombatBridge = preload("res://scenes/dungeon_world/dungeon_combat_bridge.gd")
 const _QuestTracker        = preload("res://scenes/dungeon_world/dungeon_quest_tracker.gd")
 const _GameMenuScene       = preload("res://scenes/menus/game_menu.tscn")
@@ -74,7 +75,13 @@ static var _wall_shader_param_registered: bool = false
 
 var _dungeon_data:       DungeonData = null
 var _dungeon_id:         String      = ""
-var _current_room_id:   String      = ""
+var _ground:            _DungeonGround = _DungeonGround.new()
+## The ground of this room takes the place of the stash (dungeon_ground.gd).
+var _current_room_id:   String      = "":
+	set(value):
+		_current_room_id = value
+		if not value.is_empty():
+			_ground.enter(value, GameManager.party)
 var _current_cell:      Vector2i    = Vector2i(-1, -1)  # local cell within the current room
 var _prev_room_id:      String      = ""
 var _room_nodes:        Dictionary  = {}
@@ -88,10 +95,11 @@ var _doors:             Dictionary  = {}
 var _room_doors:        Dictionary  = {}
 ## Shut door the prompt speaks of, null when it speaks of the room's prop.
 var _door_in_reach:     _DungeonDoor = null
+var _sack_in_reach:     bool        = false
 ## The party was told that every room is explored (once per run).
 var _exit_offered:      bool        = false
 var _cleared_rooms:     Dictionary  = {}  # room_id → true (combat cleared or one-time room used)
-var _room_loot:         Dictionary  = {}  # room_id → Array[ItemData] (generated once, emptied on take)
+var _room_loot:         Dictionary  = {}  # room_id → Array[ItemData] in its shut chests (generated once, emptied on opening)
 var _combat_bridge:      Node        = null
 var _room_panel:         Node        = null  # active dungeon_room_panel instance
 var _in_loot_transition: bool        = false
@@ -126,6 +134,8 @@ var _dungeon_cleared_fired: bool = false
 func _ready() -> void:
 	_setup_camera()
 	_setup_environment()
+	add_child(_ground)
+	EventBus.stash_changed.connect(_refresh_sack)
 	_world_hud = WorldHud.new()
 	add_child(_world_hud)
 	_setup_quest_tracker()
@@ -154,6 +164,12 @@ func _setup_game_menu() -> void:
 	add_child(_game_menu)
 	_game_menu.can_open = _is_walking
 	_game_menu.closed.connect(_refresh_prompt)
+
+
+## Items were put down or taken in the party's room, on whatever screen.
+func _refresh_sack() -> void:
+	if not _current_room_id.is_empty():
+		_ground.refresh(_player.position, _room_world_pos(_current_room_id))
 
 
 ## False during a fight, in a room's panel and while another screen opens: the
@@ -241,6 +257,9 @@ func _check_interact_prompt() -> void:
 	if door:
 		_set_prompt_visible(true, door)
 		return
+	if _ground.is_in_reach(_player.position):
+		_set_prompt_visible(true, null, true)
+		return
 	var room_node = _room_nodes.get(_current_room_id)
 	if not room_node or not room_node.has_interactable():
 		_set_prompt_visible(false)
@@ -250,12 +269,14 @@ func _check_interact_prompt() -> void:
 	_set_prompt_visible(dist <= INTERACT_RADIUS)
 
 
-## `door`: the shut door the prompt speaks of, null for the room's prop.
-func _set_prompt_visible(show: bool, door: _DungeonDoor = null) -> void:
-	if _prompt_visible == show and _door_in_reach == door:
+## `door`: the shut door the prompt speaks of; `sack`: it is about what lies in the room.
+## Neither: the room's prop.
+func _set_prompt_visible(show: bool, door: _DungeonDoor = null, sack: bool = false) -> void:
+	if _prompt_visible == show and _door_in_reach == door and _sack_in_reach == sack:
 		return
 	_prompt_visible = show
 	_door_in_reach = door
+	_sack_in_reach = sack
 	_refresh_prompt()
 
 
@@ -263,6 +284,8 @@ func _set_prompt_visible(show: bool, door: _DungeonDoor = null) -> void:
 func _refresh_prompt() -> void:
 	if _prompt_visible and _door_in_reach:
 		_world_hud.show_prompt("Sealed door" if _is_door_sealed(_door_in_reach) else "Open the door")
+	elif _prompt_visible and _sack_in_reach:
+		_world_hud.show_prompt("Open the sack")
 	elif _prompt_visible:
 		var room: RoomData = _find_room(_current_room_id)
 		_world_hud.show_prompt(room.display_name if room and not room.display_name.is_empty() else "Interact")
@@ -273,6 +296,9 @@ func _refresh_prompt() -> void:
 func _try_interact() -> void:
 	if _door_in_reach:
 		_try_open_door(_door_in_reach)
+		return
+	if _sack_in_reach:
+		_open_sack()
 		return
 	var rd: RoomData = _find_room(_current_room_id)
 	if not rd:
@@ -303,6 +329,12 @@ func _try_interact() -> void:
 			_open_npc_panel(rd)
 		Enums.RoomType.EVENT:
 			pass  # events fire via the event system, not panels
+
+
+## What the party left in this room.
+func _open_sack() -> void:
+	_in_loot_transition = true
+	SceneManager.push_scene("res://scenes/loot/loot.tscn", {"source": "dungeon", "title": "Left here"})
 
 
 func _setup_camera() -> void:
@@ -653,6 +685,7 @@ func _start_dungeon_combat(rd: RoomData, encounter_override: String = "",
 ## doors shut, and _update_combat_cutaway opens the side the camera looks from.
 func _begin_combat_view(room_id: String) -> void:
 	_fight_room_id = room_id
+	_ground.visible = false
 	_shown_before_combat.clear()
 	var nodes: Array = _room_nodes.values() + _doors.values()
 	for i in range(nodes.size()):
@@ -679,6 +712,7 @@ func _end_combat_view() -> void:
 	for i in range(_shown_before_combat.size()):
 		_shown_before_combat[i].visible = true
 	_shown_before_combat.clear()
+	_ground.visible = true
 	if _room_nodes.has(_fight_room_id):
 		_room_nodes[_fight_room_id].end_cutaway()
 	var doors: Array = _room_doors.get(_fight_room_id, [])
@@ -963,7 +997,6 @@ func _open_item_deal_panel(rd: RoomData) -> void:
 	if not rd.deal_entries.is_empty():
 		_active_deals.assign(rd.deal_entries)
 	var gold: int   = GameManager.gold
-	var stash: Array = GameManager.party.stash if GameManager.party else []
 	var display_deals: Array = []
 	for i in range(_active_deals.size()):
 		var deal: DungeonDealData = _active_deals[i]
@@ -971,7 +1004,7 @@ func _open_item_deal_panel(rd: RoomData) -> void:
 			"item_name":       _deal_item_display_name(deal.offered_item_id),
 			"cost_label":      _deal_cost_label(deal),
 			"index":           i,
-			"affordable":      is_deal_payable(deal, gold, stash),
+			"affordable":      is_deal_payable(deal, gold, _list_carried()),
 			"needs_char_pick": deal.cost_type == Enums.DealCostType.STAT,
 		})
 	var panel: Node = _RoomPanel.new()
@@ -985,21 +1018,25 @@ func _deal_cost_label(deal: DungeonDealData) -> String:
 		Enums.DealCostType.GOLD:
 			return "%d G" % deal.gold_cost
 		Enums.DealCostType.ITEM_TYPE:
-			return "1 %s" % Enums.get_item_type_short_name(deal.required_item_type)
+			var payment: Dictionary = _find_payment(deal.required_item_type)
+			if payment.is_empty():
+				return "1 %s" % Enums.get_item_type_short_name(deal.required_item_type)
+			return "%s, from %s" % [payment["placed"].item_data.display_name,
+				GameManager.party.roster[payment["hero_id"]].display_name]
 		Enums.DealCostType.STAT:
 			return "-%d %s" % [deal.stat_reduction, Enums.get_stat_name(deal.stat_to_reduce)]
 	return "?"
 
 
-## True if the given gold/stash can pay the deal's cost. Static for unit testing.
+## True if the given gold and carried items can pay the deal's cost. Static for unit testing.
 ## STAT costs are always payable — the price is a permanent stat reduction.
-static func is_deal_payable(deal: DungeonDealData, gold: int, stash: Array) -> bool:
+static func is_deal_payable(deal: DungeonDealData, gold: int, carried: Array) -> bool:
 	match deal.cost_type:
 		Enums.DealCostType.GOLD:
 			return gold >= deal.gold_cost
 		Enums.DealCostType.ITEM_TYPE:
-			for i in range(stash.size()):
-				var item = stash[i]
+			for i in range(carried.size()):
+				var item = carried[i]
 				if item and item.item_type == deal.required_item_type:
 					return true
 			return false
@@ -1021,19 +1058,19 @@ func _do_deal_buy(payload: Variant) -> void:
 	if idx < 0 or idx >= _active_deals.size() or not GameManager.party:
 		return
 	var deal: DungeonDealData = _active_deals[idx]
-	if not is_deal_payable(deal, GameManager.gold, GameManager.party.stash):
+	if not is_deal_payable(deal, GameManager.gold, _list_carried()):
 		_show_info_panel("The figure shakes its head", "\"You cannot pay this price.\"")
 		return
 	match deal.cost_type:
 		Enums.DealCostType.GOLD:
 			GameManager.add_gold(-deal.gold_cost)
 		Enums.DealCostType.ITEM_TYPE:
-			_consume_stash_item_of_type(deal.required_item_type)
+			_take_payment(deal.required_item_type)
 		Enums.DealCostType.STAT:
 			_apply_stat_reduction(deal.stat_to_reduce, deal.stat_reduction, char_idx)
-	_give_deal_item(deal.offered_item_id)
+	var place: String = _give_deal_item(deal.offered_item_id)
 	_show_info_panel("The bargain is struck",
-		"%s slips into your stash.\nThe contract burns away." % _deal_item_display_name(deal.offered_item_id))
+		"%s is yours: it is %s.\nThe contract burns away." % [_deal_item_display_name(deal.offered_item_id), place])
 
 
 ## Resolves an item id to its display name for the deal panel; falls back to the id.
@@ -1057,28 +1094,32 @@ func _squad_display_names() -> Array:
 	return names
 
 
-func _give_deal_item(item_id: String) -> void:
+## Returns where the item went.
+func _give_deal_item(item_id: String) -> String:
 	if item_id.is_empty() or not GameManager.party:
-		return
+		return ""
 	var item: ItemData = ItemDatabase.get_item(item_id)
 	if not item:
 		push_error("[DungeonWorld] Deal item not found in ItemDatabase: %s" % item_id)
-		return
-	# Duplicate so stash mutations (rotation, merging) never touch the database instance.
-	var copy: ItemData = item.duplicate() as ItemData
-	if not GameManager.party.add_to_stash(copy):
-		GameManager.party.force_add_to_stash(copy)
+		return ""
+	# Duplicate so mutations (rotation, merging) never touch the database instance.
+	return GameManager.receive_item(item.duplicate() as ItemData)
 
 
-func _consume_stash_item_of_type(item_type: Enums.ItemType) -> bool:
-	if not GameManager.party:
-		return false
-	for i in range(GameManager.party.stash.size()):
-		var item = GameManager.party.stash[i]
-		if item and item.item_type == item_type:
-			GameManager.party.stash.remove_at(i)
-			return true
-	return false
+## A deal is paid with what the squad carries, the cheapest item first.
+func _find_payment(item_type: Enums.ItemType) -> Dictionary:
+	return GameManager.party.find_carried(
+		func(item: ItemData) -> bool: return item.item_type == item_type)
+
+
+func _list_carried() -> Array:
+	return GameManager.party.list_carried() if GameManager.party else []
+
+
+func _take_payment(item_type: Enums.ItemType) -> void:
+	var payment: Dictionary = _find_payment(item_type)
+	GameManager.party.grid_inventories[payment["hero_id"]].remove_item(payment["placed"])
+	EventBus.inventory_changed.emit(payment["hero_id"])
 
 
 func _apply_stat_reduction(stat: Enums.Stat, amount: int, char_idx: int) -> void:
@@ -1167,7 +1208,7 @@ func _check_exit_offer() -> void:
 	_exit_offered = true
 	var panel: Node = _RoomPanel.new()
 	add_child(panel)
-	panel.show_explored()
+	panel.show_explored(_ground.count_left())
 	_open_panel(panel)
 
 
@@ -1180,7 +1221,7 @@ func _open_exit_panel() -> void:
 		% [str(_cleared_rooms.keys()), can_leave], "DungeonWorld")
 	var panel: Node = _RoomPanel.new()
 	add_child(panel)
-	panel.show_exit(can_leave)
+	panel.show_exit(can_leave, _ground.count_left())
 	_open_panel(panel)
 
 
@@ -1195,6 +1236,7 @@ func _do_exit_leave() -> void:
 		if outcome.complete:
 			news = {"mission_done": _mission_id, "gold": outcome.gold_awarded}
 		_mission_id = ""
+	_ground.close()
 	SceneManager.pop_scene(news)
 
 
@@ -1446,11 +1488,8 @@ func _handle_event_loot(ev: DungeonEventData, room_name: String) -> void:
 	var names: PackedStringArray = PackedStringArray()
 	for i in range(items.size()):
 		var item: ItemData = items[i]
-		if not GameManager.party.add_to_stash(item):
-			GameManager.party.force_add_to_stash(item)
-		names.append(item.display_name)
+		names.append("%s (%s)" % [item.display_name, GameManager.receive_item(item)])
 	if items.size() > 0:
-		EventBus.inventory_changed.emit("")
 		_show_info_panel(room_name, "You open the chest and find:\n" + "\n".join(names))
 	else:
 		_show_info_panel(room_name, "You open the chest — it's empty.")
@@ -1464,16 +1503,16 @@ func _handle_event_add_item(ev: DungeonEventData, room_name: String) -> void:
 		DebugLogger.log_warn("ADD_ITEM: item not found: %s" % ev.add_item_id, "DungeonWorld")
 		return
 	var qty: int = maxi(1, ev.add_item_quantity)
+	var places: String = ""
 	if item.is_quest_item:
 		GameManager.add_quest_item(ev.add_item_id, qty)
 	else:
 		for i in range(qty):
-			var copy: ItemData = item.duplicate() as ItemData
-			if not GameManager.party.add_to_stash(copy):
-				GameManager.party.force_add_to_stash(copy)
-		EventBus.inventory_changed.emit("")
+			var place: String = GameManager.receive_item(item.duplicate() as ItemData)
+			if not place in places:
+				places += "\nIt is %s." % place
 	var qty_text: String = "x%d " % qty if qty > 1 else ""
-	_show_info_panel(room_name, "You found %s%s." % [qty_text, item.display_name])
+	_show_info_panel(room_name, "You found %s%s.%s" % [qty_text, item.display_name, places])
 
 
 func _handle_event_unlock_recipe(ev: DungeonEventData, room_name: String) -> void:
@@ -1543,10 +1582,8 @@ func _execute_actions(actions: Array) -> void:
 						if item.is_quest_item:
 							GameManager.add_quest_item(action.item_id)
 						else:
-							var copy: ItemData = item.duplicate() as ItemData
-							if not GameManager.party.add_to_stash(copy):
-								GameManager.party.force_add_to_stash(copy)
-							EventBus.inventory_changed.emit("")
+							_world_hud.say("%s: %s" % [item.display_name,
+								GameManager.receive_item(item.duplicate() as ItemData)])
 			Enums.DungeonActionType.GIVE_GOLD:
 				if action.gold_amount > 0:
 					GameManager.add_gold(action.gold_amount)
@@ -1615,13 +1652,7 @@ func snapshot_run() -> Dictionary:
 	var loot: Dictionary = {}
 	var loot_rooms: Array = _room_loot.keys()
 	for i in range(loot_rooms.size()):
-		var items: Array = _room_loot[loot_rooms[i]]
-		var ids: Array = []
-		for j in range(items.size()):
-			var item: ItemData = items[j]
-			if item:
-				ids.append(item.id)
-		loot[str(loot_rooms[i])] = ids
+		loot[str(loot_rooms[i])] = SaveManager.pack_items(_room_loot[loot_rooms[i]])
 	var open_doors: Dictionary = {}
 	var door_keys: Array = _doors.keys()
 	for i in range(door_keys.size()):
@@ -1640,6 +1671,7 @@ func snapshot_run() -> Dictionary:
 		"revealed": _minimap.get_revealed_ids(),
 		"used": _minimap.get_used_ids(),
 		"room_loot": loot,
+		"left_items": _ground.snapshot(),
 		"modifiers": _dungeon_modifiers.duplicate(),
 		"cleared_fired": _dungeon_cleared_fired,
 		"open_doors": open_doors,
@@ -1688,13 +1720,8 @@ func apply_run_state(run: Dictionary) -> void:
 	var loot: Dictionary = run.get("room_loot", {})
 	var loot_rooms: Array = loot.keys()
 	for i in range(loot_rooms.size()):
-		var items: Array = []
-		var ids: Array = loot[loot_rooms[i]]
-		for j in range(ids.size()):
-			var item: ItemData = ItemDatabase.get_item(str(ids[j]))
-			if item:
-				items.append(item)
-		_room_loot[str(loot_rooms[i])] = items
+		_room_loot[str(loot_rooms[i])] = SaveManager.unpack_items(loot[loot_rooms[i]])
+	_ground.restore(run.get("left_items", {}))
 	var mods: Dictionary = run.get("modifiers", {})
 	var mod_keys: Array = mods.keys()
 	for i in range(mod_keys.size()):
@@ -1732,8 +1759,10 @@ func apply_run_state(run: Dictionary) -> void:
 ## The walls of rooms just built stop no ray before the physics has run: the followers
 ## may have been lined up beyond one.
 func _line_up_again() -> void:
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	for i in range(2):
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
 	_place_party(_player.position)
 
 
@@ -1766,11 +1795,13 @@ func _clear_rooms() -> void:
 	_doors.clear()
 	_room_doors.clear()
 	_door_in_reach = null
+	_sack_in_reach = false
 	_shown_before_combat.clear()
 	_fight_room_id = ""
 	_exit_offered = false
 	_cleared_rooms.clear()
 	_room_loot.clear()
+	_ground.clear()
 	_dungeon_modifiers = {
 		"atk_mult": 1.0, "def_mult": 1.0, "gold_mult": 1.0,
 		"hp_regen_pct": 0.0, "mp_regen_pct": 0.0,

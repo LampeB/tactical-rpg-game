@@ -20,7 +20,8 @@ static func is_recipe_unlocked(recipe: CraftingRecipeData, story_flags: Dictiona
 	return recipe.unlock_flag.is_empty() or story_flags.get(recipe.unlock_flag, false) == true
 
 
-## An item to melt, and where it is: in a backpack (`placed`), else in the stash.
+## An item to melt, and where it is: in a backpack (`placed`), else in the store (the
+## stash, or the ground of the room in a dungeon).
 class Pick:
 	var item: ItemData
 	var placed: GridInventory.PlacedItem = null
@@ -39,13 +40,13 @@ static func list_slots(recipe: CraftingRecipeData) -> Array[CraftingIngredient]:
 	return slots
 
 
-## Everything the party can put in this slot, best first: the stash before what
+## Everything the party can put in this slot, best first: the store before what
 ## the heroes wear, `character_id` before the others, then the lowest rarity.
 static func list_picks(ingredient: CraftingIngredient, party: Party,
 		character_id: String = "") -> Array[Pick]:
 	var picks: Array[Pick] = []
 	var spare: Array[Pick] = []
-	for item in party.stash:
+	for item in party.get_store():
 		if item_matches(item, ingredient):
 			spare.append(_make_pick(item))
 	picks.append_array(_sorted_by_rarity(spare))
@@ -93,7 +94,7 @@ static func list_free(ingredient: CraftingIngredient, party: Party, character_id
 	return free
 
 
-## Returns true if the party owns enough matching items (across all grids + stash)
+## Returns true if the party owns enough matching items (across all grids + store)
 ## to satisfy every ingredient in the recipe.
 static func can_craft(recipe: CraftingRecipeData, party: Party) -> bool:
 	return not null in pick_ingredients(recipe, party)
@@ -105,7 +106,7 @@ static func consume(picks: Array[Pick], party: Party) -> Array[String]:
 	var changed: Array[String] = []
 	for pick in picks:
 		if pick.placed == null:
-			party.remove_from_stash(pick.item)
+			party.remove_from_store(pick.item)
 			continue
 		var inventory: GridInventory = party.grid_inventories[pick.character_id]
 		inventory.remove_item(pick.placed)

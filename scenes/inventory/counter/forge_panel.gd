@@ -1,7 +1,7 @@
 extends "res://scenes/inventory/counter/counter_panel.gd"
 ## The inventory page at the smith's: the workbench in place of the stash. An
 ## item dropped on an ingredient is the one to melt; it stays where it is until
-## the recipe is forged. What is forged goes to the stash.
+## the recipe is forged. What is forged goes to the stash or, in a dungeon, to a backpack.
 
 ## Something was forged, at this point of the screen.
 signal forged(at: Vector2)
@@ -151,8 +151,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Melts the ingredients of the selected recipe. The result goes to the stash,
-## even full: it would be lost otherwise.
+## Melts the ingredients of the selected recipe. The result goes to the stash, even full
+## (it would be lost otherwise); in a dungeon, to a backpack or on the ground.
 func forge() -> void:
 	if _drag.is_dragging() or not _counter.can_forge():
 		return
@@ -161,10 +161,15 @@ func forge() -> void:
 		DebugLogger.log_warn("Unknown result: %s" % _counter.recipe.result_item_id, "Crafting")
 		return
 	var changed: Array[String] = CraftingSystem.consume(_counter.picks, GameManager.party)
-	GameManager.party.force_add_to_stash(result)
+	var place: String = GameManager.party.receive(result, _current_character_id)
+	if place.is_empty():
+		GameManager.party.force_add_to_stash(result)
+		place = GameManager.party.tell_store()
 	EventBus.stash_changed.emit()
 	for character_id in changed:
 		EventBus.inventory_changed.emit(character_id)
-	EventBus.show_message.emit("%s forged: it is in the stash" % result.display_name)
+	if GameManager.party.is_stash_closed:  # it may be in anyone's backpack
+		EventBus.inventory_changed.emit("")
+	EventBus.show_message.emit("%s forged: it is %s" % [result.display_name, place])
 	AudioManager.play_sfx("level_up")
 	forged.emit(_counter.global_position + Vector2(_counter.size.x / 2.0, _counter.size.y * 0.6))

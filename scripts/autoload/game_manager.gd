@@ -178,6 +178,15 @@ func _auto_equip_starter_loadouts() -> void:
 				party.remove_from_stash(item)
 
 
+## Gives an item to the party and tells the screens. Returns where it went, "" when the
+## stash is full (Party.receive).
+func receive_item(item: ItemData) -> String:
+	var place: String = party.receive(item)
+	EventBus.stash_changed.emit()
+	EventBus.inventory_changed.emit("")
+	return place
+
+
 ## Gems go where they link: the starting staff and its gem already make a spell.
 func _try_place_in_grid(inv, item) -> bool:
 	if item.item_type == Enums.ItemType.MODIFIER:
@@ -324,15 +333,10 @@ func _on_item_database_reloaded() -> void:
 	if not is_game_started or not party:
 		return
 
-	# Refresh stash items
-	for i in range(party.stash.size()):
-		var old_item: ItemData = party.stash[i]
-		var fresh: ItemData = ItemDatabase.get_item(old_item.id)
-		if fresh:
-			if old_item.rarity == fresh.rarity:
-				party.stash[i] = fresh
-			else:
-				old_item.shape = fresh.shape
+	# Refresh the items of the stash and, in a dungeon, of the ground
+	_refresh_items(party.stash)
+	if party.is_stash_closed:
+		_refresh_items(party.get_store())
 
 	# Refresh grid inventory items — rebuild cell maps with updated references
 	var displaced_items: Array = []
@@ -378,6 +382,17 @@ func _on_item_database_reloaded() -> void:
 	if not displaced_items.is_empty():
 		DebugLogger.log_info("Moved %d displaced items to stash after reload" % displaced_items.size(), "GameManager")
 		EventBus.stash_changed.emit()
+
+
+func _refresh_items(items: Array) -> void:
+	for i in range(items.size()):
+		var old_item: ItemData = items[i]
+		var fresh: ItemData = ItemDatabase.get_item(old_item.id)
+		if fresh:
+			if old_item.rarity == fresh.rarity:
+				items[i] = fresh
+			else:
+				old_item.shape = fresh.shape
 
 
 ## Unlock the next backpack tier for a single character.

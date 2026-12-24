@@ -1,7 +1,8 @@
 class_name LootHaul
 extends RefCounted
 ## What the party found (docs/loot-and-economy.md). Everything goes to the stash
-## when they leave, except the items marked to be left there.
+## when they leave, except the items marked to be left there. In a dungeon it is laid
+## down in the room instead.
 
 var items: Array[ItemData] = []
 ## Same places as `items`: true for what stays behind.
@@ -49,6 +50,15 @@ func list_left() -> Dictionary:
 ## How many of the kept items the stash cannot take.
 func count_over(party: Party) -> int:
 	return maxi(0, count_kept() - maxi(0, Constants.MAX_STASH_SLOTS - party.stash.size()))
+
+
+## Puts everything on the ground of the room, before what lies there already.
+func lay_down(party: Party) -> void:
+	var ground: Array = party.get_store()
+	for i in range(items.size() - 1, -1, -1):
+		ground.push_front(items[i])
+	items.clear()
+	left.clear()
 
 
 ## Moves what is kept to the stash. False, with nothing moved, when it is too much.

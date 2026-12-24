@@ -11,15 +11,15 @@ const TUTORIALS: Dictionary = {
 	},
 	"first_inventory": {
 		"title": "Grid Inventory",
-		"body": "Each character has a grid backpack. Drag items from the stash on the right into the grid, or double click one to put it in its best place.\n\nPress [b]{action:rotate_item}[/b] to rotate items while dragging.",
+		"body": "Each character has a grid backpack. Drag items from the list on the right into the grid, or double click one to put it in its best place.\n\nPress [b]{action:rotate_item}[/b] to rotate items while dragging.",
 	},
 	"first_loot": {
 		"title": "Spoils",
-		"body": "Everything you found goes to the stash when you leave. Right click an item to leave it there.\n\nYou can also equip at once: double click an item, or drag it into a backpack.",
+		"body": "What you found lies on the right. Double click an item to put it in a backpack, or drag it there.\n\nThe stash stays in the village: what you leave waits in this room, in a sack, until you go out of the dungeon. You can also put down something of yours to make room.",
 	},
 	"first_shop": {
 		"title": "Shop",
-		"body": "Double click an item of the stall to buy it, or one of yours to sell it. You can also drag them: the backpack, the stall and the stash all take a drop.\n\nWhat you sell stays on the stall at the same price until you leave.",
+		"body": "Double click an item of the stall to buy it, or one of yours to sell it. You can also drag them: the backpack, the stall and the list behind it all take a drop.\n\nWhat you sell stays on the stall at the same price until you leave.",
 	},
 	"first_skill_tree": {
 		"title": "Passives",

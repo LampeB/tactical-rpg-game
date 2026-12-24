@@ -20,7 +20,7 @@ func receive_data(data: Dictionary) -> void:
 		return
 	_page.open_visit(ShopVisit.new(shop))
 	_open(shop.display_name, "Drag  move, buy or sell (R  turn)     Double click  buy or sell     "
-		+ "F  find     Tab  stall, stash", CampStage.MERCHANT)
+		+ "F  find     Tab  stall, " + _page.get_store_word(), CampStage.MERCHANT)
 	AudioManager.play_music("town_shop")
 
 

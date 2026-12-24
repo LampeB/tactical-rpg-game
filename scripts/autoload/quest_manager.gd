@@ -191,10 +191,6 @@ func complete_quest(quest_id: String) -> void:
 
 	if gold > 0:
 		GameManager.add_gold(gold)
-	for i in range(items.size()):
-		var item: ItemData = items[i]
-		if not GameManager.party.add_to_stash(item):
-			DebugLogger.log_warn("Stash full, quest reward lost: %s" % item.display_name, "QuestManager")
 
 	# Consume quest items for COLLECT objectives
 	if GameManager.party:
@@ -211,10 +207,12 @@ func complete_quest(quest_id: String) -> void:
 		var phase_idx: int = _get_current_phase_idx(quest_id)
 		if phase_idx < quest.phases.size() - 1:
 			_advance_phase(quest_id)
+			_give_items(items)
 			return
 
 	# Final completion
 	GameManager.set_flag("quest_%s_completed" % quest_id, true)
+	_give_items(items)
 	DebugLogger.log_info("Quest completed: %s (gold: %d, items: %d)" % [
 		quest.display_name, gold, items.size()
 	], "QuestManager")
@@ -229,6 +227,14 @@ func complete_quest(quest_id: String) -> void:
 		DebugLogger.log_info("Repeatable quest reset: %s" % quest_id, "QuestManager")
 
 	_check_newly_available_quests()
+
+
+## Once the quest has moved on: an item received makes the open quests count again.
+func _give_items(items: Array) -> void:
+	for i in range(items.size()):
+		var item: ItemData = items[i]
+		if GameManager.receive_item(item).is_empty():
+			DebugLogger.log_warn("Stash full, quest reward lost: %s" % item.display_name, "QuestManager")
 
 
 func update_objective_progress(quest_id: String, obj_index: int, value: int) -> void:

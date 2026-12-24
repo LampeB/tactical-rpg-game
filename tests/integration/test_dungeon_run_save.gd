@@ -79,7 +79,7 @@ func test_resume_puts_the_party_back_with_its_progress() -> void:
 	dw._minimap.reveal_room(junction.id)
 	dw._minimap.set_room_used(boss.id)
 	dw._dungeon_modifiers["atk_mult"] = 1.25
-	dw._room_loot[junction.id] = [ItemDatabase.get_item("potion_common")]
+	dw._room_loot[junction.id] = [ItemUpgradeSystem.create_upgraded_item(ItemDatabase.get_item("sword_common"))]
 	dw._player.position = dw._room_world_pos(junction.id) + Vector3(0.5, 1.0, 0.0)
 	dw._current_room_id = junction.id
 
@@ -105,6 +105,7 @@ func test_resume_puts_the_party_back_with_its_progress() -> void:
 	assert_true(junction.id in dw2._minimap.get_revealed_ids())
 	assert_almost_eq(float(dw2._dungeon_modifiers["atk_mult"]), 1.25, 0.001)
 	assert_eq(dw2._room_loot[junction.id].size(), 1)
+	assert_eq(dw2._room_loot[junction.id][0].rarity, Enums.Rarity.UNCOMMON)
 	assert_eq(dw2._mission_id, _mission.id, "leaving still pays the mission")
 	# Leaving after the resumed boss pays the mission.
 	var gold_before: int = GameManager.gold
@@ -112,6 +113,14 @@ func test_resume_puts_the_party_back_with_its_progress() -> void:
 	dw2._do_exit_leave()
 	assert_true(GameManager.is_mission_complete(_mission.id))
 	assert_eq(GameManager.gold, gold_before + _mission.gold_reward)
+
+
+func test_an_older_save_holds_bare_ids_in_its_chests() -> void:
+	var dw: Node3D = await _open_world("run_ids", 8)
+	var run: Dictionary = dw.snapshot_run()
+	run["room_loot"] = {"some_room": ["potion_common"]}
+	dw.apply_run_state(run)
+	assert_eq(dw._room_loot["some_room"][0].id, "potion_common")
 
 
 func test_resume_outside_the_saved_room_falls_back_to_its_centre() -> void:

@@ -333,8 +333,9 @@ func _give_item(item_id: String) -> void:
 	var item: ItemData = ItemDatabase.get_item(item_id)
 	if item == null or GameManager.party == null:
 		return
-	if GameManager.party.add_to_stash(item):
-		_toast.say("%s: in your stash" % item.display_name)
+	var place: String = GameManager.receive_item(item)
+	if not place.is_empty():
+		_toast.say("%s: %s" % [item.display_name, place])
 		DebugLogger.log_info("Dialogue gave item: %s" % item_id, "Dialogue")
 	else:
 		_toast.say("The stash is full")

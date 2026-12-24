@@ -355,7 +355,7 @@ func _serialize() -> Dictionary:
 		"completed_missions": Array(GameManager.completed_missions),
 		"roster": _serialize_roster(party.roster),
 		"squad": Array(party.squad),
-		"stash": _serialize_stash(party.stash),
+		"stash": pack_items(party.stash),
 		"grid_inventories": _serialize_grid_inventories(party.grid_inventories),
 		"backpack_states": _serialize_backpack_states(party.backpack_states),
 		"unlocked_passives": _serialize_passives(party.unlocked_passives),
@@ -416,14 +416,46 @@ func _serialize_roster(roster: Dictionary) -> Array:
 	return result
 
 
-func _serialize_stash(stash: Array) -> Array:
+## Items of a list as the save writes them; unpack_items() reads them back.
+func pack_items(items: Array) -> Array:
 	var result: Array = []
-	for item in stash:
+	for item in items:
 		result.append({
 			"item_id": item.id,
 			"rarity": item.rarity,
 		})
 	return result
+
+
+## An entry is {item_id, rarity}, or a bare id in older saves.
+func unpack_items(data: Array) -> Array:
+	var items: Array = []
+	for entry in data:
+		var item_id: String
+		var saved_rarity: int
+		if entry is String:
+			item_id = str(entry)
+			saved_rarity = -1
+		else:
+			item_id = str(entry.get("item_id", ""))
+			saved_rarity = int(entry.get("rarity", -1))
+
+		var item: ItemData = ItemDatabase.get_item(item_id)
+		if not item:
+			DebugLogger.log_warn("Saved item not found: %s" % item_id, "SaveManager")
+			continue
+
+		if saved_rarity >= 0:
+			while item.rarity < saved_rarity:
+				item = ItemUpgradeSystem.create_upgraded_item(item)
+				if item.rarity == saved_rarity:
+					break
+				if item.rarity == Enums.Rarity.UNIQUE:
+					break
+
+		items.append(item)
+	return items
+
 
 func _serialize_grid_inventories(grids: Dictionary) -> Dictionary:
 	var result: Dictionary = {}
@@ -551,31 +583,7 @@ func _build_party(data: Dictionary) -> Party:
 		typed_squad.append(str(sid))
 	party.squad = typed_squad
 
-	var stash_data: Array = data.get("stash", [])
-	for entry in stash_data:
-		var item_id: String
-		var saved_rarity: int
-		if entry is String:
-			item_id = str(entry)
-			saved_rarity = -1
-		else:
-			item_id = str(entry.get("item_id", ""))
-			saved_rarity = int(entry.get("rarity", -1))
-
-		var item: ItemData = ItemDatabase.get_item(item_id)
-		if not item:
-			DebugLogger.log_warn("Stash item not found: %s" % item_id, "SaveManager")
-			continue
-
-		if saved_rarity >= 0:
-			while item.rarity < saved_rarity:
-				item = ItemUpgradeSystem.create_upgraded_item(item)
-				if item.rarity == saved_rarity:
-					break
-				if item.rarity == Enums.Rarity.UNIQUE:
-					break
-
-		party.stash.append(item)
+	party.stash = unpack_items(data.get("stash", []))
 
 	var grid_data: Dictionary = data.get("grid_inventories", {})
 	for char_id: String in grid_data:

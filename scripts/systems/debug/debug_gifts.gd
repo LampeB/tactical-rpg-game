@@ -1,6 +1,7 @@
 class_name DebugGifts
 extends RefCounted
-## What the debug window (F1) gives: any item, in the stash or in a hero's backpack.
+## What the debug window (F1) gives: any item, in the stash (on the
+## ground in a dungeon) or in a hero's backpack.
 
 
 ## Gives up to `count` copies of `item` and returns how many found room. The stash
@@ -11,7 +12,7 @@ static func give_item(party: Party, item: ItemData, count: int, hero_id: String 
 		return count
 	var given: int = 0
 	while given < count:
-		var fits: bool = party.add_to_stash(item) if hero_id.is_empty() \
+		var fits: bool = party.add_to_store(item) if hero_id.is_empty() \
 			else _put_in_backpack(party.grid_inventories.get(hero_id), item)
 		if not fits:
 			break

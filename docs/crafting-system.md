@@ -90,12 +90,13 @@ about the item the recipe gives.
 | Click on an ingredient | tries the next item the party has for it |
 | Double click in the stash or the backpack | to its best place in the backpack, or back to the stash |
 | Drag an item on an ingredient | chooses that item |
-| Enter, or "Forge it" | melts the ingredients; the result goes to the stash, even full |
+| Enter, or "Forge it" | melts the ingredients; the result goes to the stash, even full; in a dungeon, to a backpack (the hero shown first) or on the ground |
 
 **Which items are melted** (`CraftingSystem.pick_ingredients()`): the stash before
 what is worn, then the hero shown, then the others; in each, the lowest rarity
 first. Nothing moves before "Forge it": leaving, or changing recipe, has nothing
-to give back.
+to give back. In a dungeon, what lies [on the ground](loot-and-economy.md#in-a-dungeon)
+takes the place of the stash.
 
 ## Entry flows
 
@@ -122,4 +123,5 @@ to give back.
 
 ### Changelog
 
+- **2026-12-24** — In a dungeon the ground of the room replaces the stash.
 - **2026-12-23** — The workbench: ingredients are chosen on their own and stay in place until forged; the stash goes first, before the backpacks; the result goes to the stash.

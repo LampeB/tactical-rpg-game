@@ -17,6 +17,10 @@ var squad: Array[String] = []
 ## Shared item stash (items not equipped on any character).
 var stash: Array = [] ## of ItemData
 
+## In a dungeon the stash is closed: what lies in the room takes its place (get_store()).
+var is_stash_closed: bool = false
+var _ground: Array = [] ## of ItemData, owned by dungeon_ground.gd
+
 ## Persistent grid inventories (character_id -> GridInventory).
 var grid_inventories: Dictionary = {}
 
@@ -133,6 +137,107 @@ func remove_from_stash(item: ItemData) -> void:
 
 func get_stash_size() -> int:
 	return stash.size()
+
+
+# ---------------------------------------------------------------------------
+# The store: the stash, or the ground of the room in a dungeon
+# ---------------------------------------------------------------------------
+
+func close_stash(ground: Array) -> void:
+	is_stash_closed = true
+	_ground = ground
+
+
+func open_stash() -> void:
+	is_stash_closed = false
+	_ground = []
+
+
+## Where the party's screens take items from and put them back.
+func get_store() -> Array:
+	return _ground if is_stash_closed else stash
+
+
+## "in the stash" or "on the ground".
+func tell_store() -> String:
+	return "on the ground" if is_stash_closed else "in the stash"
+
+
+## The ground takes everything.
+func is_store_full() -> bool:
+	return not is_stash_closed and stash.size() >= Constants.MAX_STASH_SLOTS
+
+
+func add_to_store(item: ItemData) -> bool:
+	if is_store_full():
+		return false
+	force_add_to_store(item)
+	return true
+
+
+## Even when it is full: the item would be lost otherwise.
+func force_add_to_store(item: ItemData) -> void:
+	get_store().append(item)
+	stash_changed.emit()
+
+
+func remove_from_store(item: ItemData) -> void:
+	var index: int = get_store().find(item)
+	if index >= 0:
+		get_store().remove_at(index)
+		stash_changed.emit()
+
+
+## An item given to the party: to the stash or, in a dungeon, to the first backpack with
+## room for it (`first_id` before the others), else on the ground. Returns where it is,
+## "" when the stash is full and refuses it.
+func receive(item: ItemData, first_id: String = "") -> String:
+	if not is_stash_closed:
+		return tell_store() if add_to_stash(item) else ""
+	var heroes: Array = squad.duplicate()
+	if first_id in heroes:
+		heroes.erase(first_id)
+		heroes.push_front(first_id)
+	for i in range(heroes.size()):
+		var inventory: GridInventory = grid_inventories.get(heroes[i])
+		if inventory == null or item.shape == null:
+			continue
+		var place: Dictionary = ItemPlacer.find_best(inventory, item)
+		if not place.is_empty() and inventory.place_item(item, place["pos"], place["rotation"]):
+			return "in %s's backpack" % roster[heroes[i]].display_name
+	force_add_to_store(item)
+	return tell_store()
+
+
+## The cheapest item of the squad's backpacks that `matches` accepts, as
+## {"hero_id", "placed"}, or {}.
+func find_carried(matches: Callable) -> Dictionary:
+	var found: Dictionary = {}
+	for i in range(squad.size()):
+		var inventory: GridInventory = grid_inventories.get(squad[i])
+		if inventory == null:
+			continue
+		for placed in inventory.get_all_placed_items():
+			if matches.call(placed.item_data) \
+					and (found.is_empty() or placed.item_data.base_price < found["placed"].item_data.base_price):
+				found = {"hero_id": squad[i], "placed": placed}
+	return found
+
+
+## What the party can use up from here: the store and, in a dungeon, the backpacks too.
+func list_reachable() -> Array:
+	return get_store() + list_carried() if is_stash_closed else stash
+
+
+## The items in the squad's backpacks.
+func list_carried() -> Array:
+	var items: Array = []
+	for i in range(squad.size()):
+		var inventory: GridInventory = grid_inventories.get(squad[i])
+		if inventory:
+			for placed in inventory.get_all_placed_items():
+				items.append(placed.item_data)
+	return items
 
 
 # === Quest Items ===
@@ -325,7 +430,7 @@ func get_squad_display_names() -> Array[String]:
 	return names
 
 
-## Count all Spatial Runes available in the entire party (all inventories + stash).
+## Count all Spatial Runes available in the entire party (all inventories + store).
 func count_runes() -> int:
 	var count := 0
 	for char_id: String in grid_inventories:
@@ -333,13 +438,13 @@ func count_runes() -> int:
 		for placed in inv.placed_items:
 			if placed.item_data.id == Constants.SPATIAL_RUNE_ITEM_ID:
 				count += 1
-	for item in stash:
+	for item in get_store():
 		if item.id == Constants.SPATIAL_RUNE_ITEM_ID:
 			count += 1
 	return count
 
 
-## Consume `count` Spatial Runes from the party pool (inventories first, then stash).
+## Consume `count` Spatial Runes from the party pool (inventories first, then the store).
 ## Returns false (and consumes nothing) if fewer than `count` runes are available.
 func consume_runes(count: int) -> bool:
 	if count_runes() < count:
@@ -361,10 +466,11 @@ func consume_runes(count: int) -> bool:
 		for placed in to_remove:
 			inv.remove_item(placed)
 
-	var i := stash.size() - 1
+	var store: Array = get_store()
+	var i: int = store.size() - 1
 	while i >= 0 and remaining > 0:
-		if stash[i].id == Constants.SPATIAL_RUNE_ITEM_ID:
-			stash.remove_at(i)
+		if store[i].id == Constants.SPATIAL_RUNE_ITEM_ID:
+			store.remove_at(i)
 			remaining -= 1
 		i -= 1
 

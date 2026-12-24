@@ -2,6 +2,8 @@ extends "res://scenes/inventory/counter/counter_panel.gd"
 ## The inventory page over what was just found (docs/loot-and-economy.md): the
 ## spoils in place of the stash. They go to the stash on leaving; a right click
 ## marks the ones to leave there.
+## In a dungeon the spoils lie on the ground of the room, which is already what stands
+## in place of the stash: one list, and what the party does not take stays there.
 
 ## The party goes, with what it keeps already in the stash.
 signal departed()
@@ -24,7 +26,20 @@ func _ready() -> void:
 
 func open_haul(haul: LootHaul) -> void:
 	_haul = haul
+	if _is_on_ground():
+		haul.lay_down(GameManager.party)
+		_counter_word.visible = false
+		show_counter(false)
+		EventBus.stash_changed.emit()
 	_refresh_all()
+
+
+func _is_on_ground() -> bool:
+	return GameManager.party.is_stash_closed
+
+
+func show_counter(shown: bool) -> void:
+	super(shown and not _is_on_ground())
 
 
 func _get_counter_name() -> String:
@@ -56,6 +71,10 @@ func _on_stash_changed() -> void:
 
 func _refresh_spoils() -> void:
 	if _haul == null or _gone:
+		return
+	if _is_on_ground():
+		var lying: int = GameManager.party.get_store().size()
+		_action.offer("Leave %d here" % lying if lying > 0 else "Go on", true)
 		return
 	_counter.refresh(_haul.items, _haul.list_left())
 	var over: int = _haul.count_over(GameManager.party)

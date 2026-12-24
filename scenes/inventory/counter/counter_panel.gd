@@ -65,6 +65,17 @@ func show_counter(shown: bool) -> void:
 	_on_filter_changed()
 
 
+func _name_store() -> void:
+	super()
+	if GameManager.party:
+		_stash_word.text = _get_store_name()
+
+
+## For the key hints.
+func get_store_word() -> String:
+	return _get_store_name().to_lower()
+
+
 func is_counter_shown() -> bool:
 	return _counter.visible
 

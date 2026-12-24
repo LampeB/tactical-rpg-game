@@ -179,5 +179,5 @@ func _set_gauge(gauge: Dictionary, unit: String, value: int, maximum: int) -> vo
 
 
 func _on_backpack_changed(character_id: String) -> void:
-	if character_id == _character_id and is_visible_in_tree():
+	if character_id in [_character_id, ""] and is_visible_in_tree():
 		refresh()

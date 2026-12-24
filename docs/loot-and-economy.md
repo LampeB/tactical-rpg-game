@@ -18,6 +18,7 @@ after each battle and listed on the loot screen.
 - `scenes/loot/loot.gd` — loot screen (a `CounterScreen`, [the camp](scene-management-and-ui.md))
 - `scenes/inventory/counter/loot_panel.gd` — its page: the inventory with the spoils in place of the stash
 - `scripts/utils/loot_haul.gd` — what was found, and what stays behind (`LootHaul`)
+- `scenes/dungeon_world/dungeon_ground.gd` — what lies in the rooms of a dungeon
 
 ## Loot tables
 
@@ -57,7 +58,8 @@ and the inventory page comes with the **spoils** in place of the stash
 ([decision](decisions/2026-12-23-loot-screen.md)). All that was found is listed,
 the rarest first.
 
-**Everything goes to the stash when the party leaves**, except what the player
+In a dungeon the spoils lie [on the ground](#in-a-dungeon) instead. Elsewhere,
+**everything goes to the stash when the party leaves**, except what the player
 marked to be left there.
 
 | Gesture on the spoils | Effect |
@@ -76,6 +78,32 @@ marked to be left there.
 - `EncounterData.loot_grid_template`, `ChestData.loot_grid_template` and
   `data/loot_grids/` belonged to the old loot grid and are not read any more. They
   go with the rework of the combat screens, which still pass the first one.
+
+### In a dungeon
+
+The stash stays in the village
+([decision](decisions/2026-12-24-stash-stays-in-the-village.md)): from the entrance to
+the way out, the list **On the ground** of the party's room takes its place on every
+page (loot, inventory, merchant, forge). It has no limit.
+
+- What a fight, a vault or a cache gives is laid on the ground, the rarest first, before
+  what was already there. The party takes what it wants; the rest stays when it goes.
+- An item of a backpack can be put down the same way, from the loot screen or from the
+  Esc menu.
+- While something lies in a room, a **sack** stands there (VoxelGen piece `loot_sack`),
+  placed 1.5 m from the leader. The Interact key within 1.8 m opens it again. It is
+  hidden during fights.
+- A gift, a deal, an event, a quest reward or a forged item goes to the first backpack of
+  the squad with room for it, else on the ground (`Party.receive()`). Deals, chests, events,
+  gifts in a dialogue and the forge tell where.
+- A quest that asks for items counts those in the stash and the backpacks, not on the ground.
+- What lies on the ground is [saved with the run](save-system.md#dungeon-run) and lost when
+  the party leaves the dungeon; the panel of the way out tells how many items that is.
+
+In code, `Party.get_store()` is the stash, or the ground while `is_stash_closed`. Screens
+go through it and its helpers (`add_to_store()`, `is_store_full()`, `tell_store()`);
+`Party.stash` stays the real stash. `dungeon_ground.gd` closes the stash when a room is
+entered and opens it when the party leaves or the scene is freed.
 
 ## Chest loot
 
@@ -132,4 +160,5 @@ room remains re-interactable and shows an "emptied" state panel.
 
 ## Changelog
 
+- **2026-12-24** — In a dungeon the stash is closed: what is not taken stays in the room, in a sack.
 - **2026-12-23** — The loot screen is the inventory page with the spoils; what is not refused goes to the stash instead of being lost.

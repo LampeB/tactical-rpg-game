@@ -102,7 +102,7 @@ The dialogue screen shows every line under the name of the NPC.
 | --- | --- |
 | `open_shop:shop_id` | `replace_scene` to ShopUI with `{shop_id}` |
 | `open_crafting:station_id` | `replace_scene` to CraftingUI with `{station_id}` |
-| `give_item:item_id` | Puts the item in the stash; tells when it is full |
+| `give_item:item_id` | Puts the item in the stash, and tells when it is full; in a dungeon, in a backpack or on the ground |
 | `unlock_backpack_tier` | List of heroes and what their next pack costs |
 | `accept_quest:quest_id` | `QuestManager.accept_quest(quest_id)` |
 | `complete_quest:quest_id` | `QuestManager.complete_quest(quest_id)` — awards rewards |
