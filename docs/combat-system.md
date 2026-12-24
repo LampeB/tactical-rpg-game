@@ -66,7 +66,7 @@ Wraps either a `CharacterData` (player) or `EnemyData` (enemy) with runtime comb
   equipped items into `passive_special_effects`.
 - `from_enemy(enemy_data)` — loads from EnemyData including
   `granted_armor`/`granted_spirit_shield` for innate block, and `max_mp`: the mana of
-  the whole fight, two or three spells for the enemies that have some.
+  the whole fight, enough for two to five spells for the enemies that have some.
 
 ### Legendary item helpers
 
@@ -354,7 +354,8 @@ animations using articulated limb rotation on the VoxelGen rigid-part models.
 
 Determined by `_determine_attack_anim()` based on the equipped weapon category
 (players) or `damage_type` (enemies). Non-humanoid models (no limbs) always
-fall back to LUNGE.
+fall back to LUNGE. The table is for actions played from one's place; blows that need
+contact use the [melee rush](#cinematic-melee-rush).
 
 | Weapon category | Animation | Description |
 | --- | --- | --- |

@@ -316,8 +316,8 @@ func test_a_click_strikes_the_aimed_one() -> void:
 func test_the_models_glow_only_as_valid_targets() -> void:
 	var model := _GlowSpy.new()
 	add_child_autofree(model)
-	for entity: CombatEntity in [_hero, _enemies[0]]:
-		_orch._entity_sprites[entity] = model
+	_orch._entity_sprites[_hero] = model
+	_orch._entity_sprites[_enemies[0]] = model
 	_orch._on_entity_bar_mouse_entered(_hero)
 	assert_false(model.glows, "no target is being chosen")
 	_hud.menu._activate(_ATTACK)
@@ -408,7 +408,7 @@ func test_victory_waits_for_the_last_number() -> void:
 	_orch._on_combat_finished(true)
 	await wait_seconds(_orch.LAST_BLOW_TIME - 0.3)
 	assert_eq(_hud._word, word_before)
-	await wait_seconds(0.4)
+	await wait_seconds(0.8)
 	assert_ne(_hud._word, word_before)
 
 

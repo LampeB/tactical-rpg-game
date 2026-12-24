@@ -52,8 +52,9 @@ func test_apply_preset_without_camera_does_nothing() -> void:
 
 func test_choosing_an_ally_frames_the_party() -> void:
 	_director.config = load("res://data/battle/default_camera_config.tres")
-	for target_type: int in [Enums.TargetType.SINGLE_ALLY, Enums.TargetType.ALL_ALLIES]:
-		_director._on_target_selection_started(null, target_type)
+	var ally_types: Array[int] = [Enums.TargetType.SINGLE_ALLY, Enums.TargetType.ALL_ALLIES]
+	for i in range(ally_types.size()):
+		_director._on_target_selection_started(null, ally_types[i])
 		await wait_seconds(0.4)
 		var looks: Vector3 = -_camera.global_basis.z
 		assert_lt(looks.x, 0.0, "the camera looks at the heroes' side")

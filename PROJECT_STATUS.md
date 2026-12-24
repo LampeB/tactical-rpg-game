@@ -87,8 +87,8 @@ started on 2026-12-21 with the mission loop.
   rooms, in-room combat, minimap, quest tracker. Explored in third person
   (camera behind the party, 2026-12-22); reached from the departure table.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
-  (attacker runs to the target, the camera follows) for VoxelGen rigs;
-  in real battles this now includes Kael.
+  (attacker runs to the target, the camera follows) for heroes, enemies and
+  creatures; enemies have mana and cast their spells.
 - Dynamic combat camera in both the classic battle scene and the dungeon
   combat: the shot changes while browsing the menu, choosing a target and
   during attacks; heroes take a ready stance for the hovered action

@@ -1069,7 +1069,8 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 			if not targets.is_empty():
 				result = _combat_manager.execute_attack(entity, targets[0])
 				_spawn_damage_popup(targets[0], result)
-				var hit_vfx: int = Enums.SkillVFX.SLASH if cinematic else Enums.SkillVFX.DARK
+				var hit_vfx: int = Enums.SkillVFX.SLASH if _is_melee(entity, action_type, skill) \
+						else Enums.SkillVFX.DARK
 				_spawn_vfx_on_targets(targets, hit_vfx, Color.WHITE, result.get("is_crit", false))
 				await _play_target_reactions(targets, result)
 

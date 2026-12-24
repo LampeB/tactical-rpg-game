@@ -294,16 +294,21 @@ func _own_materials(node: Node, copies: Dictionary) -> void:
 	## Gives this fighter its own copy of the materials of its model: a glb shares them
 	## between all its instances, so a flash or a fade would show on the whole species.
 	var mesh_node: MeshInstance3D = node as MeshInstance3D
-	if mesh_node and mesh_node.mesh:
+	if mesh_node and mesh_node.material_override:
+		mesh_node.material_override = _copy_material(mesh_node.material_override, copies)
+	elif mesh_node and mesh_node.mesh:
 		for i in range(mesh_node.mesh.get_surface_count()):
 			var shared: Material = mesh_node.get_active_material(i)
-			if shared == null:
-				continue
-			if not copies.has(shared):
-				copies[shared] = shared.duplicate()
-			mesh_node.set_surface_override_material(i, copies[shared])
+			if shared:
+				mesh_node.set_surface_override_material(i, _copy_material(shared, copies))
 	for i in range(node.get_child_count()):
 		_own_materials(node.get_child(i), copies)
+
+
+static func _copy_material(shared: Material, copies: Dictionary) -> Material:
+	if not copies.has(shared):
+		copies[shared] = shared.duplicate()
+	return copies[shared]
 
 
 func _get_all_materials() -> Array:
@@ -448,6 +453,7 @@ func rush_attack(target: Node3D, strikes: int = 1) -> void:
 	_clear_stance()
 	_rushing = true
 	_strikes_left = strikes
+	_pause_animator()  # bind() records the model at rest
 	_ensure_pose_player()
 	_pose_player.bind(_model)
 	var home: Vector3 = global_position

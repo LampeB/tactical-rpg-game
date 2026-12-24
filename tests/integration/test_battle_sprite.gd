@@ -33,6 +33,7 @@ func test_a_flash_shows_on_one_fighter_only() -> void:
 	var other_materials: Array = other._get_all_materials()
 	assert_gt(hit_materials.size(), 0)
 	assert_true(hit_materials[0].emission_enabled)
+	assert_eq(hit_materials[0].transparency, BaseMaterial3D.TRANSPARENCY_ALPHA)
 	for i in range(other_materials.size()):
 		assert_false(other_materials[i].emission_enabled)
 		assert_eq(other_materials[i].transparency, BaseMaterial3D.TRANSPARENCY_DISABLED)
@@ -51,7 +52,9 @@ func test_the_rush_looks_where_it_runs_from_every_door() -> void:
 
 
 func test_a_creature_without_clips_goes_to_its_target() -> void:
-	for species: String in ["bat", "slime", "spider"]:
+	var all_species: Array[String] = ["bat", "slime", "spider"]
+	for i in range(all_species.size()):
+		var species: String = all_species[i]
 		var attacker: Node3D = _spawn(species, Vector3(4, 0, 0))
 		var target: Node3D = _spawn("orc", Vector3(-1, 0, 0))
 		assert_true(attacker.can_rush_attack())
@@ -65,7 +68,8 @@ func test_a_creature_without_clips_goes_to_its_target() -> void:
 
 
 func test_two_strikes_in_one_rush() -> void:
-	for stops: bool in [false, true]:
+	for i in range(2):
+		var stops: bool = i == 1
 		var attacker: Node3D = _spawn("goblin", Vector3(2, 0, 0))
 		var target: Node3D = _spawn("orc", Vector3(-1, 0, 0))
 		watch_signals(attacker)
