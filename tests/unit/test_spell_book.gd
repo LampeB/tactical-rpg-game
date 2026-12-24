@@ -51,13 +51,13 @@ func test_a_stronger_step_needs_all_that_the_one_before_needs() -> void:
 # --- What a backpack makes --------------------------------------------------
 
 func test_a_gem_linked_to_the_right_item_makes_the_spell() -> void:
-	_place("staff_common", Vector2i(4, 2))
+	_place("staff_common", Vector2i(5, 3))
 	_place("fire_gem_common", Vector2i(5, 7))  # its reach goes up
 	assert_eq(_ids(), ["fire_bolt"])
 
 
 func test_the_same_gem_out_of_reach_makes_nothing() -> void:
-	_place("staff_common", Vector2i(4, 2))
+	_place("staff_common", Vector2i(5, 3))
 	_place("fire_gem_common", Vector2i(4, 7))
 	assert_eq(_ids(), [])
 
@@ -75,7 +75,7 @@ func test_armor_is_not_taken_for_a_sword() -> void:
 
 
 func test_the_rarity_of_the_gem_does_not_matter() -> void:
-	_place("staff_common", Vector2i(4, 2))
+	_place("staff_common", Vector2i(5, 3))
 	_place("fire_gem_rare", Vector2i(5, 7))
 	assert_eq(_ids(), ["fire_bolt"])
 
@@ -96,7 +96,7 @@ func test_gems_on_two_items_do_not_add_up() -> void:
 
 
 func test_progress_counts_only_the_gems_the_recipe_needs() -> void:
-	_place("staff_common", Vector2i(4, 2))
+	_place("staff_common", Vector2i(5, 3))
 	_link("thunder_gem_common", 1)
 	_link("ice_gem_common", 1)
 	var progress: Dictionary = SpellBook.get_progress(_bag, _recipe("chain_lightning"))
@@ -105,7 +105,7 @@ func test_progress_counts_only_the_gems_the_recipe_needs() -> void:
 
 
 func test_a_hero_casts_what_the_backpack_makes() -> void:
-	_place("staff_common", Vector2i(4, 2))
+	_place("staff_common", Vector2i(5, 3))
 	_place("fire_gem_common", Vector2i(5, 7))
 	var skills: Array = HeroStats.entity_of(HERO).get_available_skills()
 	assert_true(_recipe("fire_bolt").skill in skills)
@@ -115,7 +115,7 @@ func test_a_hero_casts_what_the_backpack_makes() -> void:
 
 func test_assembling_teaches_the_recipe_once_and_says_so() -> void:
 	watch_signals(EventBus)
-	_place("staff_common", Vector2i(4, 2))
+	_place("staff_common", Vector2i(5, 3))
 	_place("fire_gem_common", Vector2i(5, 7))
 	EventBus.inventory_changed.emit(HERO)
 	EventBus.inventory_changed.emit(HERO)
@@ -126,14 +126,14 @@ func test_assembling_teaches_the_recipe_once_and_says_so() -> void:
 
 
 func test_a_change_of_nobody_in_particular_reaches_every_hero() -> void:
-	_place("staff_common", Vector2i(4, 2))
+	_place("staff_common", Vector2i(5, 3))
 	_place("fire_gem_common", Vector2i(5, 7))
 	EventBus.inventory_changed.emit("")
 	assert_true(_party.knows_recipe(HERO, _recipe("fire_bolt")))
 
 
 func test_a_recipe_taken_apart_stays_known_but_cannot_be_cast() -> void:
-	_place("staff_common", Vector2i(4, 2))
+	_place("staff_common", Vector2i(5, 3))
 	var gem: GridInventory.PlacedItem = _place("fire_gem_common", Vector2i(5, 7))
 	EventBus.inventory_changed.emit(HERO)
 	_bag.remove_item(gem)

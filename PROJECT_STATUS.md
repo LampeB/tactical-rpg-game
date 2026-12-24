@@ -107,7 +107,7 @@ started on 2026-12-21 with the mission loop.
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
-- GUT: the runner reports 826 tests, all passing (2026-12-24).
+- GUT: the runner reports 829 tests, all passing (2026-12-24).
 
 ## Next (Phase 3)
 
@@ -146,8 +146,10 @@ Order agreed on 2026-12-21
 
 ## Known gaps
 
-- 79 of the 142 item pictures are still to be drawn (cloth and plate armour,
-  rings, axes, recipes...): the item shows its name instead.
+- 77 of the 142 item pictures are still to be drawn (cloth and plate armour,
+  rings, recipes...): the item shows its name instead. The 12 weapons the alpha gives
+  are done ([decision](docs/decisions/2026-12-24-weapon-pictures-and-shapes.md));
+  its armour, gems and potions still have the old pictures.
 - The heroes at the camp wear stand-in clothes made of blocks.
 - The glossary is empty.
 - A fight reads the status chances and the health cost of gems on the first weapon

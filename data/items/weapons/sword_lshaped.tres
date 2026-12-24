@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/resources/conditional_modifier_rule.gd" id="1_625g8"]
 [ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_b361s"]
-[ext_resource type="Resource" path="res://data/shapes/shape_l.tres" id="3"]
+[ext_resource type="Resource" path="res://data/shapes/shape_1x3.tres" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/items/sword_lshaped.png" id="4"]
 [ext_resource type="Resource" path="res://data/skills/slash.tres" id="5_slash"]
 [ext_resource type="Resource" path="res://data/skills/power_strike.tres" id="6_pstrike"]
@@ -18,7 +18,7 @@ value = 6.0
 script = ExtResource("1")
 id = "sword_lshaped"
 display_name = "Broadsword"
-description = "An unusual broad-bladed sword with an L-shaped profile. Takes up more space but hits harder."
+description = "A long, broad-bladed sword. Takes up more space but hits harder."
 icon = ExtResource("4")
 rarity = 1
 hand_slots_required = 1

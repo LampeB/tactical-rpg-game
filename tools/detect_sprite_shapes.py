@@ -1,7 +1,7 @@
 """Detect item shapes from sprite PNGs by analyzing alpha channels.
 
-Scans all item .tres files, reads their referenced sprite, detects which 64x64
-cells are filled, and compares against the currently assigned shape. Outputs a
+Scans all item .tres files, reads their referenced sprite, detects which cells
+(64x64, or 24x24 for draw_item_icons.py) are filled, and compares against the currently assigned shape. Outputs a
 JSON report at tools/shape_report.json listing mismatches for Claude to process.
 
 Usage:
@@ -18,6 +18,7 @@ from pathlib import Path
 from PIL import Image
 
 CELL_SIZE = 64
+PIXEL_ART_CELL_SIZE = 24  # pictures made by draw_item_icons.py
 # Minimum percentage of non-transparent pixels in a cell to consider it "filled"
 ALPHA_THRESHOLD = 10  # percent
 
@@ -27,18 +28,20 @@ def get_filled_cells(image_path: str) -> list[tuple[int, int]]:
     """Return sorted list of (col, row) grid cells that have significant content."""
     img = Image.open(image_path).convert("RGBA")
     width, height = img.size
-    cols = width // CELL_SIZE
-    rows = height // CELL_SIZE
+    old_size = width % CELL_SIZE == 0 and height % CELL_SIZE == 0
+    side = CELL_SIZE if old_size else PIXEL_ART_CELL_SIZE
+    cols = width // side
+    rows = height // side
 
     filled = []
     for row in range(rows):
         for col in range(cols):
-            x0 = col * CELL_SIZE
-            y0 = row * CELL_SIZE
-            cell = img.crop((x0, y0, x0 + CELL_SIZE, y0 + CELL_SIZE))
+            x0 = col * side
+            y0 = row * side
+            cell = img.crop((x0, y0, x0 + side, y0 + side))
             pixels = cell.tobytes()
             # RGBA = 4 bytes per pixel, check alpha (every 4th byte starting at offset 3)
-            total = CELL_SIZE * CELL_SIZE
+            total = side * side
             opaque = sum(1 for i in range(3, len(pixels), 4) if pixels[i] > 20)
             if (opaque / total * 100) >= ALPHA_THRESHOLD:
                 filled.append((col, row))
