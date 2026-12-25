@@ -36,7 +36,7 @@ almost a second after its cast.
 - A sound is only raised as far as its peak allows (1 dB of margin). This keeps five below
   their target: stab (-17), dodge (-16), projectile impact (-21.5), button click (-25) and,
   barely, chest (-15.3).
-- Since [2026-12-25](2026-12-25-varied-clicks-and-hits.md) each play is up to 2.5 dB under
+- Since [2026-12-25](2026-12-25-varied-clicks-and-hits.md) each play is up to 4 dB under
   its level.
 - A volume set in the sound editor (`scenes/debug/sound_editor.tscn`) replaces the level.
 

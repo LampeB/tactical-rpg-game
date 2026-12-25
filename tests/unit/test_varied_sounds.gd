@@ -27,13 +27,14 @@ func test_the_lists_only_name_known_sounds() -> void:
 		assert_true(AudioManager.SFX.has(key), key)
 
 
-func test_every_version_is_there_and_lasts_like_its_sound() -> void:
+func test_every_version_is_there_and_lasts_about_as_long() -> void:
 	for key in AudioManager.SFX_VARIED:
 		var length: float = (load(AudioManager.SFX[key]) as AudioStream).get_length()
 		for version in range(1, AudioManager.SFX_VERSION_COUNT):
 			var path: String = AudioManager.get_sfx_version_path(key, version)
 			assert_true(ResourceLoader.exists(path), path)
-			assert_almost_eq((load(path) as AudioStream).get_length(), length, 0.05, path)
+			assert_almost_eq((load(path) as AudioStream).get_length(), length,
+				length * 0.25 + 0.07, path)
 
 
 func test_a_version_never_comes_twice_in_a_row() -> void:
@@ -61,18 +62,27 @@ func test_pitch_and_volume_change_within_their_limits() -> void:
 	assert_gt(volumes.size(), PLAYS / 2)
 
 
+func test_the_other_sounds_change_a_little_in_pitch() -> void:
+	var pitches: Dictionary[float, bool] = {}
+	for i in range(PLAYS):
+		var pitch: float = _play("menu_close").pitch_scale
+		pitches[pitch] = true
+		assert_almost_eq(pitch, 1.0, AudioManager.SFX_PITCH_SPREAD + 0.001)
+	assert_gt(pitches.size(), PLAYS / 2)
+
+
 func test_a_click_and_a_hit_start_at_once() -> void:
 	for key: String in [CLICK, HIT]:
 		var player: AudioStreamPlayer = _play(key)
 		assert_true(player.playing, key)
-		assert_gt(player.volume_db, AudioManager.SFX_LEVEL_DB[key] - 3.0, key)
+		assert_gt(player.volume_db, AudioManager.SFX_LEVEL_DB[key] - AudioManager.SFX_VOLUME_DROP_DB - 0.5, key)
 
 
 func test_a_long_spell_rises() -> void:
 	var player: AudioStreamPlayer = _play(LONG_SPELL)
 	assert_eq(player.volume_linear, 0.0)
 	await wait_seconds(AudioManager.SFX_RISE_MAX + 0.1)
-	assert_gt(player.volume_db, AudioManager.SFX_LEVEL_DB[LONG_SPELL] - 3.0)
+	assert_gt(player.volume_db, AudioManager.SFX_LEVEL_DB[LONG_SPELL] - AudioManager.SFX_VOLUME_DROP_DB - 0.5)
 
 
 func test_a_hit_falls_at_its_end() -> void:
@@ -99,7 +109,7 @@ func test_a_long_frame_does_not_silence_a_sound() -> void:
 	OS.delay_msec(700)
 	var player: AudioStreamPlayer = _play(HIT)
 	await wait_process_frames(2)
-	assert_gt(player.volume_db, AudioManager.SFX_LEVEL_DB[HIT] - 3.0)
+	assert_gt(player.volume_db, AudioManager.SFX_LEVEL_DB[HIT] - AudioManager.SFX_VOLUME_DROP_DB - 0.5)
 
 
 func test_a_player_taken_again_forgets_the_fall_of_its_last_sound() -> void:

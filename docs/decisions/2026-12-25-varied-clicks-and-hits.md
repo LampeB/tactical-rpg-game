@@ -18,18 +18,18 @@ variation and life: a rise, a fall and a small delay of random lengths, 0.1 to 0
 
 ## Decision
 
-- **Every sound**: another pitch (2% up or down) and volume (down to 2.5 dB lower) at each play. The
+- **Every sound**: another pitch (4% up or down) and volume (down to 4 dB lower) at each play. The
   end falls over a random part of the sound, up to 0.5 s, except under 0.2 s.
 - **Frequent sounds** (button click; item taken, placed, turned; slashes, stab, bash, critical hit,
   dodge, knock-out, projectile): four versions each, never the same twice in a row, and
-  6% of pitch.
+  10% of pitch. The versions themselves are 6 to 15% higher or lower than the first.
 - **Long spells** (fire, ice, lightning, dark): a rise of 0.1 to 0.3 s.
 - **No delay** at the start of any sound.
 
 ## Consequences
 
 - The first version is the file Thomas chose to keep. The three others are made from it: another
-  tone, with a quiet CC0 sound by Kenney under it, at the same loudness
+  tone, another pitch, and a CC0 sound by Kenney mixed in, at about the same loudness
   (`assets/audio/sfx/CREDITS.md`).
 - The volume only goes down, because `SFX_LEVEL_DB` leaves 1 dB before a sound saturates.
 - Changing the file of a frequent sound means making its versions again
@@ -39,4 +39,6 @@ variation and life: a rise, a fall and a small delay of random lengths, 0.1 to 0
 - The sound editor plays the sounds as in the game, so they vary there too: listen to a few
   plays before moving a volume.
 - Nothing plays the projectile impact yet; its versions are ready.
-- The amounts have not been judged by ear in the game: Thomas adjusts them.
+- A first try, with half these amounts and versions close to the original, was too light for Thomas
+  (2026-12-25).
+- The new amounts have not been judged by ear in the game: Thomas adjusts them.

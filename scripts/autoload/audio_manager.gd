@@ -123,15 +123,15 @@ const SFX_VERSION_COUNT := 4
 const SFX_RISING: Array[String] = ["fire_spell", "ice_spell", "lightning_spell", "dark_spell"]
 
 ## Part of its pitch a sound changes by at each play, up or down.
-const SFX_PITCH_SPREAD := 0.02
-const SFX_VARIED_PITCH_SPREAD := 0.06
+const SFX_PITCH_SPREAD := 0.04
+const SFX_VARIED_PITCH_SPREAD := 0.1
 ## Only downwards: SFX_LEVEL_DB leaves 1 dB before a sound saturates.
-const SFX_VOLUME_DROP_DB := 2.5
+const SFX_VOLUME_DROP_DB := 4.0
 const SFX_RISE_MIN := 0.1  ## Seconds
 const SFX_RISE_MAX := 0.3
 ## The end falls over a random part of the sound, up to SFX_FALL_MAX seconds.
 const SFX_FALL_PART_MIN := 0.15
-const SFX_FALL_PART_MAX := 0.45
+const SFX_FALL_PART_MAX := 0.6
 const SFX_FALL_MAX := 0.5
 ## Shorter sounds end as recorded: a fall, set once a frame, would erase them.
 const SFX_FALL_LENGTH_MIN := 0.2
