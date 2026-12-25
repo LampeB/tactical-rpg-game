@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="NpcData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="NpcData" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/npc_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resources/dialogue_conversation.gd" id="2"]
@@ -33,27 +33,21 @@ text = "Say the word, and it is done."
 [sub_resource type="Resource" id="line_r0"]
 script = ExtResource("4")
 speaker_npc_id = "weaver"
-text = "A Spatial Rune, you say? I happen to have one. Take it — you will need it when you are ready to ascend."
+text = "I have none to give. They gather around whatever rules a dangerous place. Set out on a mission, bring down its master, and one will be yours."
 
 [sub_resource type="Resource" id="choice_bye"]
 script = ExtResource("3")
 text = "Farewell."
 action = "end"
 
-[sub_resource type="Resource" id="choice_give_rune"]
+[sub_resource type="Resource" id="choice_about_runes"]
 script = ExtResource("3")
-text = "I need a Spatial Rune."
-next_conversation_id = "give_rune"
+text = "Where do I find a Spatial Rune?"
+next_conversation_id = "about_runes"
 
-[sub_resource type="Resource" id="choice_rune_confirm"]
+[sub_resource type="Resource" id="choice_runes_heard"]
 script = ExtResource("3")
-text = "Yes, please."
-action = "give_item:spatial_rune"
-next_conversation_id = "greeting"
-
-[sub_resource type="Resource" id="choice_rune_decline"]
-script = ExtResource("3")
-text = "Never mind."
+text = "I will look for one."
 next_conversation_id = "greeting"
 
 [sub_resource type="Resource" id="choice_ask_upgrade"]
@@ -75,7 +69,7 @@ next_conversation_id = "greeting"
 script = ExtResource("2")
 id = "greeting"
 lines = Array[DialogueLine]([SubResource("line_g0"), SubResource("line_g1")])
-choices = [SubResource("choice_ask_upgrade"), SubResource("choice_give_rune"), SubResource("choice_bye")]
+choices = [SubResource("choice_ask_upgrade"), SubResource("choice_about_runes"), SubResource("choice_bye")]
 
 [sub_resource type="Resource" id="conv_unlock_offer"]
 script = ExtResource("2")
@@ -83,14 +77,14 @@ id = "unlock_offer"
 lines = Array[DialogueLine]([SubResource("line_u0"), SubResource("line_u1"), SubResource("line_u2")])
 choices = [SubResource("choice_unlock_confirm"), SubResource("choice_back_from_unlock")]
 
-[sub_resource type="Resource" id="conv_give_rune"]
+[sub_resource type="Resource" id="conv_about_runes"]
 script = ExtResource("2")
-id = "give_rune"
+id = "about_runes"
 lines = Array[DialogueLine]([SubResource("line_r0")])
-choices = [SubResource("choice_rune_confirm"), SubResource("choice_rune_decline")]
+choices = [SubResource("choice_runes_heard")]
 
 [resource]
 script = ExtResource("1")
 id = "weaver"
 display_name = "The Weaver"
-conversations = [SubResource("conv_greeting"), SubResource("conv_unlock_offer"), SubResource("conv_give_rune")]
+conversations = [SubResource("conv_greeting"), SubResource("conv_unlock_offer"), SubResource("conv_about_runes")]

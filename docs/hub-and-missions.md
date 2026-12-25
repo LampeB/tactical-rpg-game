@@ -239,7 +239,7 @@ departure table → Set out → mission dungeon → boss room → exit → rewar
    ([way out](dungeon-world-system.md#way-out)) → `_do_exit_leave()` calls
    `MissionLauncher.finish_mission(mission_id, boss_beaten)` (true only when
    the dungeon has a BOSS room and it is cleared) before popping
-   back to the village with `{mission_done: id, gold}`; the hub then tells the mission
+   back to the village with `{mission_done: id, gold, items}`; the hub then tells the mission
    and its pay. The table opens on the next mission to do.
 
 Leaving any other way (game menu, party wipe) pays nothing.
@@ -247,9 +247,12 @@ Leaving any other way (game menu, party wipe) pays nothing.
 ### Rewards
 
 `MissionLauncher.compute_outcome(mission, boss_defeated, already_completed)`
-(pure) returns `{complete, gold_awarded}`. `finish_mission` applies it:
-`GameManager.mark_mission_complete(id)` and
-`GameManager.add_gold(gold_reward)`. There is no XP
+(pure) returns `{complete, gold_awarded, items}`. `finish_mission` applies it:
+`GameManager.mark_mission_complete(id)`, `GameManager.add_gold(gold_reward)`, and
+`reward_items` to the stash, even a full one, since they are given only once. The dungeon
+opens the stash again just before. Every mission gives a Spatial Rune, for the
+[next bag](backpack-tier-system.md#between-tiers-tier-unlock) of a hero
+([decision](decisions/2026-12-25-bag-rune-from-mission-bosses.md)). There is no XP
 ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)). Rewards are
 paid once: replaying a completed mission pays nothing beyond the gold its fights
 drop.
@@ -289,6 +292,7 @@ Camp Raid.
 @export var enemy_count_max: int = 5
 @export var dungeon_template: String   # DungeonGenTemplate id in data/dungeon_templates/
 @export var gold_reward: int           # paid once, on first completion
+@export var reward_items: Array[ItemData]  # given once, with the gold
 @export var map_location_id: String    # its place on the map (data/map_locations/)
 ```
 
@@ -326,7 +330,7 @@ Constants: `DUNGEON_WORLD_SCENE`, `BATTLE_MAP_ID = "forest_clearing"`,
 `GameManager.completed_missions: Array[String]` — mutated by
 `mark_mission_complete(id)` (idempotent). Serialized in the save file under
 `completed_missions`; older saves load with an empty list. When a mission
-completes, the mission's `gold_reward` is added. Older saves may still carry
+completes, the mission's `gold_reward` and `reward_items` are given. Older saves may still carry
 `mission_<id>_xp_awarded` / `quest_<id>_xp_*` story flags from before XP was
 dropped; nothing reads them.
 
@@ -381,3 +385,4 @@ hall.
 - **2026-12-23** — The departure table replaces the mission board, the guild board and the travel map; the journal screen is deleted ([decision](decisions/2026-12-23-departure-table.md)).
 - **2026-12-23** — Goals have a box; the Quests page of the game menu uses the lines and the brief of the departure table.
 - **2026-12-24** — The village is heard: ambience, distant sounds, very low music, steps by floor (cobbles, dirt, planks) ([decision](decisions/2026-12-24-steps-and-ambience.md)).
+- **2026-12-25** — Missions have `reward_items`; each gives a Spatial Rune once.

@@ -85,3 +85,11 @@ func test_a_poor_party_pays_nothing() -> void:
 	assert_false(_visit.pay_for(_visit.goods[0]))
 	assert_eq(GameManager.gold, 99)
 	assert_eq(ShopVisit.new(_shop).goods.size(), 3)
+
+
+func test_no_merchant_sells_a_spatial_rune() -> void:
+	var shops: Array = ShopDatabase.get_all_shops()
+	assert_gt(shops.size(), 0)
+	for shop: ShopData in shops:
+		for item in shop.stock:
+			assert_false(item.id.begins_with(Constants.SPATIAL_RUNE_ITEM_ID), shop.id)

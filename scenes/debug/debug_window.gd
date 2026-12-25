@@ -1,5 +1,5 @@
 extends Window
-## The debug window: gold on the first line, then every item of the game with a
+## The debug window: gold and a Spatial Rune on the first line, then every item of the game with a
 ## search and filters, and on the right how many to give and to whom. It is a window
 ## of its own so that the menu under it gets neither its keys nor its clicks.
 
@@ -62,6 +62,7 @@ class Choice:
 
 var _items: Array[ItemData] = []  ## the lines of the list
 var _gold: Label = CampKit.label("", 30, DesignTokens.FLAME_PALE)
+var _rune: BrushButton = null
 var _find := LineEdit.new()
 var _types := Choice.new()
 var _rarities := Choice.new()
@@ -134,13 +135,15 @@ func _make_gold_line() -> HBoxContainer:
 	line.add_child(CampKit.title("Debug", 64))
 	line.add_child(_gold)
 	for amount in _GOLD_GIFTS:
-		line.add_child(_make_gold_button("+%d" % amount, GameManager.add_gold.bind(amount)))
-	line.add_child(_make_gold_button("Back to zero",
+		line.add_child(_make_line_button("+%d" % amount, GameManager.add_gold.bind(amount)))
+	line.add_child(_make_line_button("Back to zero",
 		func() -> void: GameManager.spend_gold(GameManager.gold)))
+	_rune = _make_line_button("+1 Spatial Rune", _give_rune)
+	line.add_child(_rune)
 	return line
 
 
-func _make_gold_button(text: String, on_pressed: Callable) -> BrushButton:
+func _make_line_button(text: String, on_pressed: Callable) -> BrushButton:
 	var button := BrushButton.new(text, 28)
 	button.toggle_mode = false
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -263,11 +266,17 @@ func _draw_picture() -> void:
 
 func _give_chosen() -> void:
 	var item: ItemData = _get_chosen()
-	if item == null:
-		return
+	if item:
+		_give_item(item, _counts.value, _takers.value)
+
+
+## What the Weaver asks for a bigger bag.
+func _give_rune() -> void:
+	_give_item(ItemDatabase.get_item(Constants.SPATIAL_RUNE_ITEM_ID), 1, _STASH)
+
+
+func _give_item(item: ItemData, count: int, taker: String) -> void:
 	var party: Party = GameManager.party
-	var taker: String = _takers.value
-	var count: int = _counts.value
 	var given: int = DebugGifts.give_item(party, item, count, taker)
 	if given > 0:
 		_tell_the_game(item, taker)

@@ -275,8 +275,8 @@ for the volume of each sound) show when Developer tools is on in the settings.
 ## Debug window
 
 F1 opens it over the village, a dungeon or a menu, when Developer tools is on in
-the settings ([decision](decisions/2026-12-24-debug-window.md)). It gives gold,
-and any item of `ItemDatabase` (search by name or id, filters by type and
+the settings ([decision](decisions/2026-12-24-debug-window.md)). It gives gold, a
+Spatial Rune (to try the [bags](backpack-tier-system.md)) and any item of `ItemDatabase` (search by name or id, filters by type and
 rarity), 1 to 20 at a time, to the stash (on the ground in a dungeon) or to the backpack of a hero.
 
 - `scenes/debug/debug_menu.gd` (autoload `DebugMenu`) says when it can open: a game
@@ -333,6 +333,7 @@ the trigger point.
 ## Changelog
 
 - **2026-12-24** — The list of the stash shows the ground of the room in a dungeon.
+- **2026-12-25** — The debug window gives a Spatial Rune with a button.
 - **2026-12-24** — Debug window (F1).
 - **2026-12-23** — `WorldHud` (prompt and messages of the village and the dungeons), `BrushList` (answers); dialogues at the camp.
 - **2026-12-23** — One `CombatHud` for the battle scene and the dungeon; `action_menu`, `entity_status_bar`, `turn_order_bar`, `battle_log` and `dungeon_combat_hud` deleted.

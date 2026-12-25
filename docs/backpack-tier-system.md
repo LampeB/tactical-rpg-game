@@ -107,6 +107,12 @@ Tier-up is gated by gold + Spatial Rune items, at the weaver of the hub. The
 upgrade is driven by `GameManager.unlock_next_tier_via_weaver()` /
 `expand_all_inventories_via_weaver()`, wired through `BackpackUpgradeSystem`.
 
+Every mission gives one Spatial Rune, once, when the party leaves after its boss
+([decision](decisions/2026-12-25-bag-rune-from-mission-bosses.md),
+[rewards](hub-and-missions.md#rewards)). The Weaver tells where to find them and gives none;
+no merchant sells any. To test, the [debug window](scene-management-and-ui.md#debug-window)
+gives one. Only the base item (`spatial_rune`) counts, not its rarer variants.
+
 1. The player asks the weaver for a tier upgrade
 2. The system checks that gold + Spatial Rune count are sufficient
 3. The character advances to the next tier (per-character selection)
@@ -163,3 +169,7 @@ GameManager.can_expand_any() -> bool
 - [Items & Equipment](items-and-equipment.md) — Spatial Rune item (`data/items/consumables/spatial_rune.tres`)
 - [Save System](save-system.md) — backpack states persisted in save data
 - [Hub & Missions](hub-and-missions.md) — tier upgrades triggered at the weaver
+
+### Changelog
+
+- **2026-12-25** — Spatial Runes come from the bosses of the missions, no longer from the Weaver.

@@ -116,7 +116,8 @@ A dungeon-exclusive shop in NPC rooms that reference `dungeon_merchant`.
 - `data/npcs/dungeon_merchant.tres` — "Renn the Wandering Merchant", `role=SHOPKEEPER`, `shop_id="travelling_merchant"`
 - `data/shops/travelling_merchant.tres` — stock: uncommon and rare potions,
   uncommon gems (fire/ice/swift/thunder/power), T2 upgrade mats (whetstone,
-  tailor's needle, jeweler's orb), spatial rune (uncommon)
+  tailor's needle, jeweler's orb); no Spatial Rune, which comes from
+  [missions](hub-and-missions.md#rewards)
 
 **Pricing:** `buy_multiplier = 1.3`, `sell_multiplier = 0.4`, `shop_type = SPECIAL`.
 

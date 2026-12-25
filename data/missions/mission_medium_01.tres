@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="MissionData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MissionData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/mission_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/consumables/spatial_rune.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -12,6 +14,7 @@ encounter_path = "res://data/encounters/encounter_bandits.tres"
 enemy_count_min = 2
 enemy_count_max = 4
 gold_reward = 50
+reward_items = Array[ExtResource("2")]([ExtResource("3")])
 dungeon_template = "bandit_toll"
 map_location_id = "old_mine"
 required_missions = Array[String](["mission_easy_01"])

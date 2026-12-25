@@ -151,6 +151,16 @@ func test_a_full_stash_is_told() -> void:
 	assert_eq(_talk._toast.text, "The stash is full")
 
 
+func test_the_weaver_tells_where_the_runes_are_and_gives_none() -> void:
+	_talk_to("weaver")
+	var ids: Array[String] = []
+	for conversation in _talk._npc.conversations:
+		ids.append(conversation.id)
+		for choice in conversation.choices:
+			assert_false(choice.action.begins_with("give_item"), choice.text)
+	assert_has(ids, "about_runes")
+
+
 func test_the_weaver_makes_a_pack_for_gold_and_runes() -> void:
 	_talk_to("weaver")
 	GameManager.gold = 100000

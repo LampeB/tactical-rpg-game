@@ -341,3 +341,7 @@ func test_back_from_a_mission_the_village_tells_the_pay() -> void:
 	_hub.receive_data({"mission_done": "mission_easy_01", "gold": 20})
 	assert_true(_hub._world_hud._toast.visible)
 	assert_eq(_hub._world_hud._toast.text, "Wolves at the Edge: done, 20 gold earned")
+	_hub.receive_data({"mission_done": "mission_easy_01", "gold": 20,
+		"items": [ItemDatabase.get_item("spatial_rune")]})
+	assert_eq(_hub._world_hud._toast.text,
+		"Wolves at the Edge: done, 20 gold and Spatial Rune earned")

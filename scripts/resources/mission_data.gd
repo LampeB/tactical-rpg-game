@@ -44,3 +44,6 @@ extends Resource
 ## the dungeon's fights drop). There is no XP: progression is bought with
 ## gold (docs/decisions/2026-12-21-no-xp-progression-by-gold.md).
 @export var gold_reward: int = 0
+## Items given once with the gold. Every mission gives a Spatial Rune, which opens the
+## next bag of a hero (docs/decisions/2026-12-25-bag-rune-from-mission-bosses.md).
+@export var reward_items: Array[ItemData] = []

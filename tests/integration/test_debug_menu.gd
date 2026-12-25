@@ -97,6 +97,16 @@ func test_gold_is_added_and_taken_back() -> void:
 	assert_eq(GameManager.gold, 0)
 
 
+func test_a_rune_for_the_bags_is_one_click_away() -> void:
+	DebugMenu.open()
+	var before: int = GameManager.party.count_runes()
+	watch_signals(EventBus)
+	DebugMenu._window._rune.pressed.emit()
+	assert_eq(GameManager.party.count_runes(), before + 1)
+	assert_signal_emitted(EventBus, "stash_changed")
+	assert_string_contains(DebugMenu._window._result.text, "Spatial Rune")
+
+
 func test_enter_gives_the_chosen_item_to_the_stash() -> void:
 	DebugMenu.open()
 	_find("gem")
