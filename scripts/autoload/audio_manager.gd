@@ -111,6 +111,31 @@ const SFX_START: Dictionary[String, float] = {
 	"quest_complete": 0.13,
 }
 
+## Sounds heard again and again: each has SFX_VERSION_COUNT versions, its file then
+## `<file>_2.ogg` and on (docs/decisions/2026-12-25-varied-clicks-and-hits.md).
+const SFX_VARIED: Array[String] = [
+	"slash", "heavy_slash", "stab", "bash_hit", "critical_hit", "miss_dodge", "death_ko",
+	"projectile_launch", "projectile_impact",
+	"button_click", "item_pickup", "item_place", "item_rotate",
+]
+const SFX_VERSION_COUNT := 4
+## Long spells: they rise over a random time. The others start at once, on the click or the hit.
+const SFX_RISING: Array[String] = ["fire_spell", "ice_spell", "lightning_spell", "dark_spell"]
+
+## Part of its pitch a sound changes by at each play, up or down.
+const SFX_PITCH_SPREAD := 0.04
+const SFX_VARIED_PITCH_SPREAD := 0.1
+## Only downwards: SFX_LEVEL_DB leaves 1 dB before a sound saturates.
+const SFX_VOLUME_DROP_DB := 4.0
+const SFX_RISE_MIN := 0.1  ## Seconds
+const SFX_RISE_MAX := 0.3
+## The end falls over a random part of the sound, up to SFX_FALL_MAX seconds.
+const SFX_FALL_PART_MIN := 0.15
+const SFX_FALL_PART_MAX := 0.6
+const SFX_FALL_MAX := 0.5
+## Shorter sounds end as recorded: a fall, set once a frame, would erase them.
+const SFX_FALL_LENGTH_MIN := 0.2
+
 # --- Ambient paths ---
 const AMBIENT := {
 	"forest": "res://assets/audio/ambient/forest_ambient.mp3",
@@ -185,7 +210,9 @@ var _music_pause: Timer  ## Runs while the places are left without music
 var _ambience: Ambience
 var _footsteps: Footsteps
 var _sfx_pool: Array[AudioStreamPlayer] = []
+var _sfx_envelopes: Array[Tween] = []  ## Rise and fall playing on each player of the pool
 var _sfx_next: int = 0  ## Round-robin index
+var _sfx_last_version: Dictionary[String, int] = {}  ## sfx_key -> version played last
 
 # --- State ---
 var _current_music_key: String = ""
@@ -297,6 +324,7 @@ func _create_players() -> void:
 		p.bus = "SFX"
 		add_child(p)
 		_sfx_pool.append(p)
+		_sfx_envelopes.append(null)
 
 
 func _connect_signals() -> void:
@@ -353,18 +381,53 @@ func stop_music(fade_out: float = 0.5) -> void:
 
 
 func play_sfx(key: String) -> void:
-	## Play a sound effect by key. Uses round-robin pool.
+	## Play a sound effect by key, never twice quite the same. Uses round-robin pool.
 	if not SFX.has(key):
 		DebugLogger.log_warn("Unknown SFX key: %s" % key, "Audio")
 		return
-	var stream: AudioStream = _get_sfx_stream(key)
+	var stream: AudioStream = _get_sfx_stream(_pick_sfx_path(key))
 	if not stream:
 		return
-	var player: AudioStreamPlayer = _sfx_pool[_sfx_next]
+	var slot: int = _sfx_next
 	_sfx_next = (_sfx_next + 1) % SFX_POOL_SIZE
+	if _sfx_envelopes[slot]:
+		_sfx_envelopes[slot].kill()
+	var player: AudioStreamPlayer = _sfx_pool[slot]
+	player.stop()
 	player.stream = stream
-	player.volume_db = get_sfx_volume_db(key)
-	player.play(SFX_START.get(key, 0.0))
+	var spread: float = SFX_VARIED_PITCH_SPREAD if key in SFX_VARIED else SFX_PITCH_SPREAD
+	player.pitch_scale = randf_range(1.0 - spread, 1.0 + spread)
+	var volume_db: float = get_sfx_volume_db(key) - randf_range(0.0, SFX_VOLUME_DROP_DB)
+	var from: float = SFX_START.get(key, 0.0)
+	var length: float = (stream.get_length() - from) / player.pitch_scale
+	if length < SFX_FALL_LENGTH_MIN:
+		player.volume_db = volume_db
+		player.play(from)
+		return
+	var fall: float = minf(length * randf_range(SFX_FALL_PART_MIN, SFX_FALL_PART_MAX), SFX_FALL_MAX)
+	var rises: bool = key in SFX_RISING
+	var rise: float = randf_range(SFX_RISE_MIN, SFX_RISE_MAX) if rises else 0.0
+	_sfx_envelopes[slot] = SoundEnvelope.play(player, volume_db, rise, fall,
+		0.0 if rises else 1.0, from)
+	# A menu pauses the game, but the sounds started there are heard: they fall too
+	if get_tree().paused:
+		_sfx_envelopes[slot].set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+
+
+func _pick_sfx_path(key: String) -> String:
+	## File of a sound: for a varied one, another version than last time.
+	if not key in SFX_VARIED:
+		return SFX[key]
+	var version: int = SoundEnvelope.pick_other(SFX_VERSION_COUNT, _sfx_last_version.get(key, -1))
+	_sfx_last_version[key] = version
+	return get_sfx_version_path(key, version)
+
+
+func get_sfx_version_path(key: String, version: int) -> String:
+	## File of a version of a varied sound, from 0 (the sound itself).
+	if version == 0:
+		return SFX[key]
+	return "%s_%d.ogg" % [SFX[key].get_basename(), version + 1]
 
 
 func get_sfx_volume_db(key: String) -> float:
@@ -551,13 +614,12 @@ func _new_music_fade() -> Tween:
 	return _music_fade
 
 
-func _get_sfx_stream(key: String) -> AudioStream:
-	if _sfx_cache.has(key):
-		return _sfx_cache[key]
-	var path: String = SFX[key]
+func _get_sfx_stream(path: String) -> AudioStream:
+	if _sfx_cache.has(path):
+		return _sfx_cache[path]
 	var stream: AudioStream = load(path)
 	if stream:
-		_sfx_cache[key] = stream
+		_sfx_cache[path] = stream
 	else:
 		DebugLogger.log_warn("Failed to load SFX: %s" % path, "Audio")
 	return stream

@@ -43,4 +43,5 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-24 | [Armour shows on the heroes, and the Skeletal Arm becomes a Plant Arm](2026-12-24-armour-and-plant-arm.md) |
 | 2026-12-24 | [Big weapons are held with both hands, and metal looks like metal](2026-12-24-two-hands-and-surfaces.md) |
 | 2026-12-24 | [Steps, ambiences and quiet music while exploring](2026-12-24-steps-and-ambience.md) |
+| 2026-12-25 | [Clicks and hits change at each play](2026-12-25-varied-clicks-and-hits.md) |
 | 2026-12-25 | [Pictures of the armour, gems, potion and forge items](2026-12-25-gear-pictures.md) |

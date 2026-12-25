@@ -36,6 +36,8 @@ almost a second after its cast.
 - A sound is only raised as far as its peak allows (1 dB of margin). This keeps five below
   their target: stab (-17), dodge (-16), projectile impact (-21.5), button click (-25) and,
   barely, chest (-15.3).
+- Since [2026-12-25](2026-12-25-varied-clicks-and-hits.md) each play is up to 4 dB under
+  its level.
 - A volume set in the sound editor (`scenes/debug/sound_editor.tscn`) replaces the level.
 
 ## Consequences
@@ -43,6 +45,6 @@ almost a second after its cast.
 - The levels come from measures, not from listening: Thomas adjusts them by ear. The sound
   editor saves on his machine only, so the values he keeps are copied into `SFX_LEVEL_DB`.
 - The battle music plays at about -14 LUFS with the default settings: strong hits are above
-  it, the other combat sounds level with it.
+  it, the other combat sounds level with it, when they play at their full level.
 - The loudest sounds are quieter than before, the faintest louder.
 - A new sound needs a line in `SFX_LEVEL_DB`; a test checks it.

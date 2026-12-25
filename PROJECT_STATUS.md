@@ -118,11 +118,14 @@ started on 2026-12-21 with the mission loop.
   and the creatures keep hand-made ones.
 - Sounds: the files are kept, each with its own volume and without a late start; the
   levels are measured, to adjust by ear ([decision](docs/decisions/2026-12-24-sound-levels.md)).
-  No music on the loot screen of a fight.
+  No music on the loot screen of a fight. Pitch, volume and, except for the
+  shortest, end change at each play, and
+  the clicks, the moved items and the hits have four versions each
+  ([decision](docs/decisions/2026-12-25-varied-clicks-and-hits.md)).
 - Exploring is heard: steps that change with the floor and are never twice the same, an ambience in
   the village and in the dungeons, music very low with pauses
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
-- GUT: the runner reports 999 tests, all passing (2026-12-25).
+- GUT: the runner reports 1011 tests, all passing (2026-12-25).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

@@ -31,8 +31,11 @@ func test_a_late_sound_starts_inside_its_file() -> void:
 func test_a_sound_plays_at_its_level_from_its_start() -> void:
 	var player: AudioStreamPlayer = AudioManager._sfx_pool[AudioManager._sfx_next]
 	AudioManager.play_sfx(KEY)
-	assert_almost_eq(player.volume_db, AudioManager.SFX_LEVEL_DB[KEY], 0.001)
 	assert_gte(player.get_playback_position(), AudioManager.SFX_START[KEY] - 0.01)
+	await wait_seconds(AudioManager.SFX_RISE_MAX + 0.1)
+	assert_between(player.volume_db,
+		AudioManager.SFX_LEVEL_DB[KEY] - AudioManager.SFX_VOLUME_DROP_DB - 0.01,
+		AudioManager.SFX_LEVEL_DB[KEY] + 0.01)
 	player.stop()
 
 

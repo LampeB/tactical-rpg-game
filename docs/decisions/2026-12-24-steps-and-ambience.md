@@ -33,7 +33,8 @@ lengths (0.1 to 0.5 s), so that a repeated sound is never the same.
 - The rise and delay of a step are shorter than Thomas's 0.1 to 0.5 s (5 to 50 ms, up to 30 ms
   of delay for the leader and 120 ms for the others): a step lasts a quarter of a second, and
   the longer times would erase it or detach it from the foot.
-- Menu and combat sounds do not vary yet: Thomas has not decided.
+- Menu and combat sounds were left as they were; they vary since
+  [2026-12-25](2026-12-25-varied-clicks-and-hits.md).
 
 ## Consequences
 
