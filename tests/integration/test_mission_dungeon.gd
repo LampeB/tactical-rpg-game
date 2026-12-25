@@ -91,18 +91,21 @@ func test_outcome_first_clear_pays_gold() -> void:
 	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, true, [])
 	assert_true(outcome.complete)
 	assert_eq(outcome.gold_awarded, _mission.gold_reward)
+	assert_eq(outcome.items, _mission.reward_items)
 
 
 func test_outcome_without_boss_pays_nothing() -> void:
 	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, false, [])
 	assert_false(outcome.complete)
 	assert_eq(outcome.gold_awarded, 0)
+	assert_true(outcome.items.is_empty())
 
 
 func test_outcome_replay_pays_nothing() -> void:
 	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, true, [_mission.id])
 	assert_false(outcome.complete)
 	assert_eq(outcome.gold_awarded, 0)
+	assert_true(outcome.items.is_empty())
 
 
 func test_outcome_other_completed_missions_do_not_block() -> void:
@@ -123,9 +126,46 @@ func test_finish_mission_applies_rewards_once() -> void:
 	assert_eq(GameManager.gold, gold_before + _mission.gold_reward, "replay pays no gold")
 
 
+func test_every_mission_gives_one_spatial_rune() -> void:
+	var missions: Array = MissionDatabase.get_all()
+	assert_gt(missions.size(), 0)
+	for i in range(missions.size()):
+		var mission: MissionData = missions[i]
+		var runes: Array = mission.reward_items.filter(func(item: ItemData) -> bool:
+			return item.id == Constants.SPATIAL_RUNE_ITEM_ID)
+		assert_eq(runes.size(), 1, mission.id)
+
+
+func test_finish_mission_gives_its_rune_once() -> void:
+	var before: int = GameManager.party.count_runes()
+	var outcome: Dictionary = _MissionLauncher.finish_mission(_mission.id, true)
+	assert_eq(outcome.items, _mission.reward_items)
+	assert_eq(GameManager.party.count_runes(), before + 1)
+	_MissionLauncher.finish_mission(_mission.id, true)
+	assert_eq(GameManager.party.count_runes(), before + 1, "a replay gives none")
+
+
+func test_two_runes_do_not_merge() -> void:
+	# The Weaver counts the base rune only: a merged one would be lost.
+	var rune: ItemData = ItemDatabase.get_item(Constants.SPATIAL_RUNE_ITEM_ID)
+	assert_false(ItemUpgradeSystem.can_upgrade(rune, rune))
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	assert_true(ItemUpgradeSystem.can_upgrade(sword, sword), "the others still do")
+
+
+func test_a_full_stash_does_not_lose_the_rune() -> void:
+	while GameManager.party.add_to_stash(ItemDatabase.get_item("potion_common")):
+		pass
+	var before: int = GameManager.party.count_runes()
+	_MissionLauncher.finish_mission(_mission.id, true)
+	assert_eq(GameManager.party.count_runes(), before + 1)
+
+
 func test_finish_mission_without_boss_changes_nothing() -> void:
 	var gold_before: int = GameManager.gold
+	var runes_before: int = GameManager.party.count_runes()
 	_MissionLauncher.finish_mission(_mission.id, false)
+	assert_eq(GameManager.party.count_runes(), runes_before)
 	assert_false(GameManager.is_mission_complete(_mission.id))
 	assert_eq(GameManager.gold, gold_before)
 
@@ -151,9 +191,13 @@ func test_leaving_the_mission_dungeon_after_the_boss_pays_the_mission() -> void:
 	DungeonManager.register_generated_dungeon(dungeon)
 	dw.receive_data(_MissionLauncher.build_dungeon_scene_data(_mission, "run_wire"))
 	var gold_before: int = GameManager.gold
+	var stash_before: int = GameManager.party.stash.size()
+	assert_true(GameManager.party.is_stash_closed, "the case that matters: still in the dungeon")
 	dw._cleared_rooms[_boss_rooms(dungeon)[0].id] = true
 	dw._do_exit_leave()
 	assert_true(GameManager.is_mission_complete(_mission.id))
+	assert_eq(GameManager.party.stash.size(), stash_before + _mission.reward_items.size(),
+		"its items wait in the stash of the village, not on the ground left behind")
 	assert_eq(GameManager.gold, gold_before + _mission.gold_reward)
 
 

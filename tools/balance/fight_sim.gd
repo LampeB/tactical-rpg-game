@@ -12,7 +12,7 @@ enum Play {
 	THINKING,  ## best blow on the weakest enemy, spells, potions
 }
 
-const POTION_HEAL: int = 30  ## heal_minor, the starting potion
+const _POTION: SkillData = preload("res://data/skills/heal_minor.tres")  ## the starting potion
 const STARTING_POTIONS: int = 4
 const HURT_IN_FIGHT: float = 0.35  ## below this share of health a potion is drunk
 const MAX_TURNS: int = 2000
@@ -186,7 +186,7 @@ func _drink_in_fight(manager: CombatManager, hero: CombatEntity) -> bool:
 	if potions <= 0 or hurt == null:
 		return false
 	potions -= 1
-	manager.execute_skill(hero, load("res://data/skills/heal_minor.tres"), [hurt])
+	manager.execute_skill(hero, _POTION, [hurt])
 	return true
 
 
@@ -204,4 +204,4 @@ func _drink_between_fights() -> void:
 		while potions > 0 and GameManager.party.get_current_hp(id) > 0 \
 				and GameManager.party.get_current_hp(id) < full / 2:
 			potions -= 1
-			GameManager.party.heal_character(id, POTION_HEAL, 0, _tree)
+			GameManager.party.heal_character(id, _POTION.heal_amount, 0, _tree)

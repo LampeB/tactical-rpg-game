@@ -46,3 +46,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-25 | [Clicks and hits change at each play](2026-12-25-varied-clicks-and-hits.md) |
 | 2026-12-25 | [Pictures of the armour, gems, potion and forge items](2026-12-25-gear-pictures.md) |
 | 2026-12-25 | [Gentle fights that get harder from one mission to the next](2026-12-25-gentle-difficulty.md) |
+| 2026-12-25 | [The rune that opens the next bag comes from the boss of a mission](2026-12-25-bag-rune-from-mission-bosses.md) |

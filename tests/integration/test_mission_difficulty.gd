@@ -35,6 +35,7 @@ func test_missions_are_won_and_cost_more_and_more_health() -> void:
 
 
 func test_no_blow_takes_down_a_rested_hero() -> void:
+	seed(0)
 	var enemies: Dictionary = {}
 	for id in MISSION_IDS:
 		for i in range(RUNS):

@@ -81,7 +81,7 @@ started on 2026-12-21 with the mission loop.
   `act1_investigation` (its receipt is nowhere) and `doctors_supplies`
   (its dialogues exist, but the doctor and blacksmith stations do not open them).
 - Mission loop: departure table → the mission's own procedural
-  dungeon → its boss → exit, or the way out offered once all is explored → gold paid once
+  dungeon → its boss → exit, or the way out offered once all is explored → gold and a Spatial Rune paid once
   ([hub-and-missions.md](docs/hub-and-missions.md#mission-loop)).
 - 3D dungeon world (`scenes/dungeon_world/`): procedural rooms, special
   rooms, in-room combat, minimap, quest tracker. Closed rooms of 16 m with doors to open
@@ -128,8 +128,8 @@ started on 2026-12-21 with the mission loop.
 - Exploring is heard: steps that change with the floor and are never twice the same, an ambience in
   the village and in the dungeons, music very low with pauses
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
-- GUT: the runner reports 1014 tests, all passing (2026-12-25).
-- Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
+- GUT: the runner reports 1022 tests, all passing (2026-12-25).
+- Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
 ## Next (Phase 3)
@@ -182,6 +182,8 @@ Order agreed on 2026-12-21
 - After a lost fight in a dungeon the whole party walks on with no health: only a rest
   room puts it back up, the exit stays sealed, and the next fight never ends (the enemies
   have nobody to strike).
+- The missions give 3 Spatial Runes, enough for the second bag of each hero; the bags after
+  need more ([decision](docs/decisions/2026-12-25-bag-rune-from-mission-bosses.md)).
 - The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and
@@ -194,8 +196,6 @@ Order agreed on 2026-12-21
 
 ## Open questions
 
-- Which item unlocks a backpack tier: the generic Spatial Rune, or one item
-  per tier (for example dropped by a mission boss).
 - Who commands plants: Vex does for now, to test the Plant Arm. It depends on whether
   heroes have passives of their own or share one tree.
 - Does the gold-bought passive tree stay in the alpha, next to the backpack?

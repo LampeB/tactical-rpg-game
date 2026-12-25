@@ -1,16 +1,19 @@
-[gd_resource type="Resource" script_class="MissionData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MissionData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/mission_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/resources/item_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/consumables/spatial_rune.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
 id = "mission_easy_01"
 display_name = "Wolves at the Edge"
-summary = "A small pack of wolves has been spotted near the village outskirts. Drive them back."
+summary = "A pack of wolves has been spotted near the village outskirts. Drive them back."
 recommended_level = 1
 encounter_path = "res://data/encounters/encounter_wolf_pack.tres"
 enemy_count_min = 1
 enemy_count_max = 2
 gold_reward = 20
+reward_items = Array[ExtResource("2")]([ExtResource("3")])
 dungeon_template = "basement"
 map_location_id = "village_outskirts"

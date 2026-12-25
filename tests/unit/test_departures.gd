@@ -42,6 +42,12 @@ func test_missions_come_by_difficulty_with_their_state() -> void:
 	assert_eq(missions[2].lock_reason, "Complete first: Bandit Camp Raid")
 
 
+func test_a_mission_announces_its_items() -> void:
+	var wolves: Departures.Departure = _find(Departures.Group.MISSIONS, "mission_easy_01")
+	assert_eq(wolves.items.size(), 1)
+	assert_eq(wolves.items[0].id, Constants.SPATIAL_RUNE_ITEM_ID)
+
+
 func test_every_mission_has_a_place_of_its_own() -> void:
 	for mission in Departures.list_group(Departures.Group.MISSIONS):
 		assert_not_null(mission.place, "%s is on the map" % mission.id)

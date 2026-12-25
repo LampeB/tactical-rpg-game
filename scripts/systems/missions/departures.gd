@@ -118,6 +118,7 @@ static func _describe_mission(mission: MissionData) -> Departure:
 	departure.dungeon_id = mission.dungeon_template
 	departure.difficulty = mission.recommended_level
 	departure.gold = mission.gold_reward
+	departure.items = mission.reward_items
 	departure.enemies = _get_boss_enemies(mission)
 	if GameManager.is_mission_complete(mission.id):
 		departure.state = State.DONE

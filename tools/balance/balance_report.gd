@@ -33,7 +33,6 @@ func _report(mission: MissionData, play: FightSim.Play, runs: int) -> void:
 	var before_boss: float = 0.0
 	var down: float = 0.0
 	for i in range(runs):
-		seed(i)
 		for encounter in FightSim.list_encounters(mission, i):
 			names[encounter] = true
 		seed(i)
@@ -42,7 +41,7 @@ func _report(mission: MissionData, play: FightSim.Play, runs: int) -> void:
 		health += run.health
 		before_boss += run.before_boss
 		down += run.down
-	print("%s (difficulty %d): won %.0f%%, health at the boss %.0f%%, at the end %.0f%%, heroes down %.2f" % [
+	print("%s (difficulty %d): won %.0f%%, health before the last fight %.0f%%, at the end %.0f%%, heroes down %.2f" % [
 		mission.display_name, mission.recommended_level, 100.0 * won / runs,
 		100.0 * before_boss / runs, 100.0 * health / runs, down / runs])
 	for encounter: String in names:

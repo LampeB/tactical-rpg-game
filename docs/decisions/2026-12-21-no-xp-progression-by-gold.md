@@ -1,5 +1,8 @@
 # No XP: everything is bought with gold, heroes grow through their backpack
 
+> The item that unlocks a backpack tier was decided on 2026-12-25:
+> [the rune comes from the boss of a mission](2026-12-25-bag-rune-from-mission-bosses.md).
+
 - **Date**: 2026-12-21
 - **Decided by**: Thomas, in the Phase 3 thread, after the XP and levels
   proposal: "Est-ce qu'au final on a besoin de niveau ? [...] C'est un

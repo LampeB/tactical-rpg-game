@@ -313,7 +313,7 @@ the party and gear of a new game, health carried from fight to fight, rested bef
 | --- | --- | --- | --- | --- |
 | Wolves at the Edge | 3 slimes, 2 wolves | 3 wolves | 100 %, 80 % | 100 %, 81 % |
 | Bandit Camp Raid | 2 bandits | 3 bandits | 100 %, 57 % | 100 %, 69 % |
-| The Beast in the Woods | 3 goblins, 3 wolves | the minotaur | 96 %, 44 % | 100 %, 65 % |
+| The Beast in the Woods | 3 goblins, sometimes 3 wolves in a large side room | the minotaur | 96 %, 44 % | 100 %, 65 % |
 
 - No blow takes down a rested hero, critical hits included. The minotaur plays rarely
   (speed 4) and hits hard (about 50, 75 on a critical hit).
