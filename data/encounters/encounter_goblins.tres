@@ -7,6 +7,6 @@
 script = ExtResource("1")
 id = "encounter_goblins"
 display_name = "Goblin Raiders"
-enemies = [ExtResource("2"), ExtResource("2")]
+enemies = [ExtResource("2"), ExtResource("2"), ExtResource("2")]
 can_flee = true
 bonus_gold = 10

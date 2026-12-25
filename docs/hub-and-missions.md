@@ -300,9 +300,11 @@ Camp Raid.
 
 | id | display_name | Level | Dungeon template | Boss |
 | --- | --- | --- | --- | --- |
-| mission_easy_01 | Wolves at the Edge | 1 | basement | encounter_wolves |
-| mission_medium_01 | Bandit Camp Raid | 3 | bandit_toll | encounter_bandits |
+| mission_easy_01 | Wolves at the Edge | 1 | basement | encounter_wolf_pack |
+| mission_medium_01 | Bandit Camp Raid | 3 | bandit_toll | encounter_bandit_gang |
 | mission_hard_01 | The Beast in the Woods | 5 | garden | encounter_minotaur |
+
+How hard they are: [difficulty of the missions](combat-system.md#difficulty-of-the-missions).
 
 These are placeholders until the 5 alpha missions are written (Phase 4).
 
@@ -369,6 +371,7 @@ hall.
 
 ### Changelog
 
+- **2026-12-25** — The wolves and the bandits have a boss fight of their own, bigger than the fights before it.
 - **2026-12-23** — A station opens with the Interact key (E unless changed); the prompt shows it.
 - **2026-12-19** — Accept flow corrected: the guild board only accepts; the Travel Map generates the run and pushes `dungeon_world.tscn`.
 - **2026-12-20** — Battle background: VoxelGen hall instead of the forest clearing.

@@ -303,6 +303,36 @@ IDs in `CombatEntity.passive_special_effects`.
 Target selection adapts to the skill's `TargetType` (SINGLE_ENEMY → random
 player, ALL_ENEMIES → all players, SELF → self).
 
+## Difficulty of the missions
+
+Gentle, and harder from one mission to the next
+([decision](decisions/2026-12-25-gentle-difficulty.md)). Measured on 200 missions each with
+the party and gear of a new game, health carried from fight to fight, rested before leaving:
+
+| Mission | Rooms | Boss fight | Random blows: won, health left | Aimed blows, spells, potions |
+| --- | --- | --- | --- | --- |
+| Wolves at the Edge | 3 slimes, 2 wolves | 3 wolves | 100 %, 80 % | 100 %, 81 % |
+| Bandit Camp Raid | 2 bandits | 3 bandits | 100 %, 57 % | 100 %, 69 % |
+| The Beast in the Woods | 3 goblins, sometimes 3 wolves in a large side room | the minotaur | 96 %, 44 % | 100 %, 65 % |
+
+- No blow takes down a rested hero, critical hits included. The minotaur plays rarely
+  (speed 4) and hits hard (about 50, 75 on a critical hit).
+- The levers are the enemies (`data/enemies/`), then the number of enemies of an encounter
+  (`data/encounters/`, four at most: the arena has four places). An enemy or a
+  dungeon template also serves the contracts that use it.
+- Rest rooms, shrines, gear, spells and passives bought on the way are not counted: the
+  real game is a little easier.
+
+To measure again, about ten seconds per mission with 100 runs:
+
+```text
+godot --headless --path . res://tools/balance/balance_report.tscn -- --runs=100 [--mission=<id>]
+```
+
+`tools/balance/fight_sim.gd` plays the real `CombatManager`, `EnemyAI` and dungeon generator.
+`tests/integration/test_mission_difficulty.gd` fails when a mission is lost too often, is not
+harder than the one before, or when a blow can take down a rested hero.
+
 ## Victory & defeat
 
 **Victory** (all enemies dead):
@@ -576,6 +606,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-25** — Gentle difficulty that rises from one mission to the next, and a simulator to measure it ([decision](decisions/2026-12-25-gentle-difficulty.md)).
 - **2026-12-24** — Fight animations from a free library; dead enemies fall before they fade ([decision](decisions/2026-12-24-library-animations.md)).
 - **2026-12-24** — The menu stands beside the hero, the camera turns around them, targets are chosen on the whole battlefield with a still camera ([decision](decisions/2026-12-24-combat-menu-beside-the-hero.md)).
 - **2026-12-24** — Enemies have mana (`EnemyData.max_mp`) and cast their spells.

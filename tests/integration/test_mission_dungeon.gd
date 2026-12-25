@@ -25,7 +25,7 @@ func _boss_rooms(dungeon: DungeonData) -> Array:
 # === Dungeon generation ===
 
 func test_boss_encounter_id_is_the_encounter_file_name() -> void:
-	assert_eq(_MissionLauncher.boss_encounter_id(_mission), "encounter_wolves")
+	assert_eq(_MissionLauncher.boss_encounter_id(_mission), "encounter_wolf_pack")
 	assert_eq(_MissionLauncher.boss_encounter_id(MissionData.new()), "")
 	assert_eq(_MissionLauncher.boss_encounter_id(null), "")
 
@@ -36,7 +36,7 @@ func test_mission_dungeon_has_one_boss_with_the_mission_encounter() -> void:
 	assert_eq(dungeon.id, "run_a")
 	var bosses: Array = _boss_rooms(dungeon)
 	assert_eq(bosses.size(), 1, "a mission dungeon ends in exactly one boss room")
-	assert_eq(bosses[0].encounter_id, "encounter_wolves")
+	assert_eq(bosses[0].encounter_id, "encounter_wolf_pack")
 
 
 func test_mission_boss_overrides_the_template_boss() -> void:

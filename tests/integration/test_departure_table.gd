@@ -158,5 +158,5 @@ func test_errand_is_accepted_without_travelling() -> void:
 
 
 func test_brief_counts_the_enemies_of_the_boss_fight() -> void:
-	assert_eq(_Brief.format_enemies(_table._rows[0].departure.enemies), "Timber Wolf ×2")
+	assert_eq(_Brief.format_enemies(_table._rows[0].departure.enemies), "Timber Wolf ×3")
 	assert_eq(_Brief.format_enemies([] as Array[EnemyData]), "Unknown")

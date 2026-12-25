@@ -176,7 +176,7 @@ res://
 │   ├── menus/                     # game_menu + camp/ (its pages, options included)
 │   ├── shared/                    # environment_3d.tscn + starry sky shader
 │   └── item_editor/, tree_editor/, npc_editor/, backpack_editor/, debug/
-├── tools/                         # Offline scripts (Python, GDScript) and the animation preview
+├── tools/                         # Offline scripts (Python, GDScript), the animation preview and the fight simulator (balance/)
 └── tests/                         # GUT unit + integration tests
     ├── unit/
     └── integration/
