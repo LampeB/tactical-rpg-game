@@ -45,6 +45,6 @@ almost a second after its cast.
 - The levels come from measures, not from listening: Thomas adjusts them by ear. The sound
   editor saves on his machine only, so the values he keeps are copied into `SFX_LEVEL_DB`.
 - The battle music plays at about -14 LUFS with the default settings: strong hits are above
-  it, the other combat sounds level with it.
+  it, the other combat sounds level with it, when they play at their full level.
 - The loudest sounds are quieter than before, the faintest louder.
 - A new sound needs a line in `SFX_LEVEL_DB`; a test checks it.

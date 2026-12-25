@@ -100,8 +100,9 @@ func test_a_late_sound_falls_before_its_shortened_end() -> void:
 
 func test_an_item_moved_in_a_menu_falls_at_its_end() -> void:
 	get_tree().paused = true
-	var player: AudioStreamPlayer = _play("item_place")
-	await get_tree().create_timer(0.5, true).timeout
+	var player: AudioStreamPlayer = _play("item_rotate")  # always long enough to fall
+	var length: float = player.stream.get_length() / player.pitch_scale
+	await get_tree().create_timer(length + 0.1, true).timeout
 	assert_almost_eq(player.volume_linear, 0.0, 0.001)
 
 
