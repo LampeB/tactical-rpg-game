@@ -7,10 +7,10 @@
 script = ExtResource("1")
 id = "minotaur"
 display_name = "Minotaur"
-description = "An ancient beast of iron and fury. Slow as a boulder, hits like an avalanche. One swing is all it needs."
-max_hp = 600
-speed = 2
-physical_attack = 250
+description = "An ancient beast of iron and fury. Slow as a boulder, hits like an avalanche. Two swings are all it needs."
+max_hp = 700
+speed = 4
+physical_attack = 55
 physical_defense = 40
 magical_attack = 10
 magical_defense = 25

@@ -110,6 +110,9 @@ started on 2026-12-21 with the mission loop.
 - Spells ([spell-recipes.md](docs/spell-recipes.md)): 28 recipes, an item and the
   gems linked to it in the backpack; each hero learns one by assembling it. The
   amounts are a first draft, to balance by playing; bows have no recipe yet.
+- Difficulty: the three missions are gentle and get harder one after the other, measured
+  with simulated fights, to check by playing
+  ([combat-system.md](docs/combat-system.md#difficulty-of-the-missions)).
 - VoxelGen combat test scene (`scenes/debug/voxelgen_battle_test.tscn`) with
   VoxelGen heroes, wolves and a 4-armed gorilla, and the animation preview
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
@@ -125,7 +128,7 @@ started on 2026-12-21 with the mission loop.
 - Exploring is heard: steps that change with the floor and are never twice the same, an ambience in
   the village and in the dungeons, music very low with pauses
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
-- GUT: the runner reports 1011 tests, all passing (2026-12-25).
+- GUT: the runner reports 1014 tests, all passing (2026-12-25).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -176,6 +179,9 @@ Order agreed on 2026-12-21
 - The glossary is empty.
 - A fight reads the status chances and the health cost of gems on the first weapon
   of the backpack only; gems of this kind on the second weapon do nothing.
+- After a lost fight in a dungeon the whole party walks on with no health: only a rest
+  room puts it back up, the exit stays sealed, and the next fight never ends (the enemies
+  have nobody to strike).
 - The 3 missions are placeholders (content, chain order).
 - Only 3 playable characters (warrior, mage, rogue) out of 6 planned.
 - Only the wolf has creature animations (gallop, bite, trot). Bat, spider and

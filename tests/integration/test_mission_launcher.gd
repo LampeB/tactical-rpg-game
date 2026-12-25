@@ -87,11 +87,11 @@ func test_resolve_encounter_uses_fixed_path_when_set() -> void:
 	# mission_easy_01 ships with encounter_path set to the wolves encounter.
 	var encounter: EncounterData = _MissionLauncher.resolve_encounter(_mission)
 	assert_not_null(encounter)
-	assert_eq(encounter.id, "encounter_wolves",
+	assert_eq(encounter.id, "encounter_wolf_pack",
 		"resolve_encounter should return the exact EncounterData referenced by mission.encounter_path")
-	# Wolf encounter has 2 wolves
-	assert_eq(encounter.enemies.size(), 2,
-		"Wolf encounter should have exactly 2 wolves — no random count")
+	# The boss fight of the first mission has 3 wolves
+	assert_eq(encounter.enemies.size(), 3,
+		"Wolf encounter should have exactly 3 wolves — no random count")
 
 
 func test_resolve_encounter_falls_back_to_random_when_path_empty() -> void:
