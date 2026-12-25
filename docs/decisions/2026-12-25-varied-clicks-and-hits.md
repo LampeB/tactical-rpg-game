@@ -36,4 +36,7 @@ variation and life: a rise, a fall and a small delay of random lengths, 0.1 to 0
   (`<sound>_2.ogg` to `<sound>_4.ogg`); `SFX_VARIED` in `audio_manager.gd` lists them.
 - The rise and fall follow the game's time: a freeze on a hit delays the fall, so that sound may
   end as recorded. Real time would silence a sound played after a slow frame.
+- The sound editor plays the sounds as in the game, so they vary there too: listen to a few
+  plays before moving a volume.
+- Nothing plays the projectile impact yet; its versions are ready.
 - The amounts have not been judged by ear in the game: Thomas adjusts them.

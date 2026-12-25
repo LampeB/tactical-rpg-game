@@ -16,6 +16,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	get_tree().paused = false
 	AudioManager._sfx_volume_db = _volumes
 	for player in AudioManager._sfx_pool:
 		player.stop()
@@ -48,13 +49,16 @@ func test_a_version_never_comes_twice_in_a_row() -> void:
 
 func test_pitch_and_volume_change_within_their_limits() -> void:
 	var pitches: Dictionary[float, bool] = {}
+	var volumes: Dictionary[float, bool] = {}
 	var level: float = AudioManager.SFX_LEVEL_DB[HIT]
 	for i in range(PLAYS):
 		var player: AudioStreamPlayer = _play(HIT)
 		pitches[player.pitch_scale] = true
+		volumes[player.volume_db] = true
 		assert_almost_eq(player.pitch_scale, 1.0, AudioManager.SFX_VARIED_PITCH_SPREAD + 0.001)
 		assert_between(player.volume_db, level - AudioManager.SFX_VOLUME_DROP_DB - 0.01, level + 0.01)
 	assert_gt(pitches.size(), PLAYS / 2)
+	assert_gt(volumes.size(), PLAYS / 2)
 
 
 func test_a_click_and_a_hit_start_at_once() -> void:
@@ -74,6 +78,13 @@ func test_a_long_spell_rises() -> void:
 func test_a_hit_falls_at_its_end() -> void:
 	var player: AudioStreamPlayer = _play(HIT)
 	await wait_seconds(player.stream.get_length() / player.pitch_scale + 0.1)
+	assert_almost_eq(player.volume_linear, 0.0, 0.001)
+
+
+func test_an_item_moved_in_a_menu_falls_at_its_end() -> void:
+	get_tree().paused = true
+	var player: AudioStreamPlayer = _play("item_place")
+	await get_tree().create_timer(0.5, true).timeout
 	assert_almost_eq(player.volume_linear, 0.0, 0.001)
 
 

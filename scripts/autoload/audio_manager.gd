@@ -409,6 +409,9 @@ func play_sfx(key: String) -> void:
 	var rise: float = randf_range(SFX_RISE_MIN, SFX_RISE_MAX) if rises else 0.0
 	_sfx_envelopes[slot] = SoundEnvelope.play(player, volume_db, rise, fall,
 		0.0 if rises else 1.0, from)
+	# A menu pauses the game, but the sounds started there are heard: they fall too
+	if get_tree().paused:
+		_sfx_envelopes[slot].set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 
 
 func _pick_sfx_path(key: String) -> String:
