@@ -5,13 +5,15 @@ extends RefCounted
 
 
 ## Plays `player` up to `volume_db`, then down to nothing before its sound ends.
-## Rises from `rise_from` (part of the volume, 0 = silence).
+## Rises from `rise_from` (part of the volume, 0 = silence) and starts `from` seconds
+## into its file. Follows the game's time, whose long frames are cut short: in real time a
+## frame that loads something would count as played, and silence the sound.
 static func play(player: AudioStreamPlayer, volume_db: float, attack: float, release: float,
-		rise_from: float = 0.0) -> Tween:
+		rise_from: float = 0.0, from: float = 0.0) -> Tween:
 	var volume: float = db_to_linear(volume_db)
-	var length: float = player.stream.get_length() / player.pitch_scale
+	var length: float = (player.stream.get_length() - from) / player.pitch_scale
 	player.volume_linear = volume * rise_from
-	player.play()
+	player.play(from)
 	var tween: Tween = player.create_tween()
 	tween.tween_property(player, "volume_linear", volume, attack)
 	tween.tween_interval(maxf(length - attack - release, 0.0))
