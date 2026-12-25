@@ -127,7 +127,8 @@ func add_to_stash(item: ItemData) -> bool:
 
 
 func force_add_to_stash(item: ItemData) -> void:
-	## Emergency add — used only when an item has no other home (cancel-drag fallback).
+	## Emergency add — used only when an item has no other home (cancel-drag
+	## fallback) or is given only once (mission rewards).
 	stash.append(item)
 	stash_changed.emit()
 

@@ -112,6 +112,9 @@ power scaling (`Constants.TIER_BASE_POWER`).
 
 ### Merge catalysts
 
+Spatial Runes never merge: the Weaver counts the base one only
+([backpack tiers](backpack-tier-system.md#between-tiers-tier-unlock)).
+
 Merging items at group boundaries requires a catalyst. Free merges within a
 group need no catalyst. Since 2026-05-25 the catalyst depends on the item
 type: weapons use **Whetstones**, armor uses **Tailor's Needles**, gems use

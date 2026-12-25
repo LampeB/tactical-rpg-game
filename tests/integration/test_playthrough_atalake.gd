@@ -154,4 +154,4 @@ func test_a_mission_is_left_for_the_village_which_tells_its_pay() -> void:
 	await _wait_for_scene_manager()
 	assert_eq(get_tree().current_scene, _hub)
 	assert_true(GameManager.is_mission_complete("mission_easy_01"))
-	assert_eq(_hub._world_hud._toast.text, "Wolves at the Edge: done, 20 gold earned")
+	assert_eq(_hub._world_hud._toast.text, "Wolves at the Edge: done, 20 gold and Spatial Rune earned")

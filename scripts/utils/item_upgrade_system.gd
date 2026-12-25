@@ -12,6 +12,10 @@ static func can_upgrade(item1: ItemData, item2: ItemData) -> bool:
 	if item1.id != item2.id:
 		return false
 
+	# The Weaver only counts the base rune: merging two would lose both
+	if item1.id == Constants.SPATIAL_RUNE_ITEM_ID:
+		return false
+
 	# Must be same rarity
 	if item1.rarity != item2.rarity:
 		return false

@@ -11,7 +11,7 @@
 script = ExtResource("1")
 id = "spatial_rune"
 display_name = "Spatial Rune"
-description = "A crystallized fragment of compressed dimensional space. Skilled weavers use these to craft a superior backpack for the whole party."
+description = "A crystallized fragment of compressed dimensional space. The Weaver needs it to make a hero a bigger backpack. The boss of each mission leaves one, the first time."
 icon = ExtResource("9_icon")
 item_type = 3
 shape = ExtResource("2")

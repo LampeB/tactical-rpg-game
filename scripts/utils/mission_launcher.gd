@@ -122,6 +122,7 @@ static func build_dungeon_scene_data(mission: MissionData, run_id: String) -> Di
 ## What changes when the party leaves a mission dungeon. Returns:
 ##   - "complete": bool     mark the mission complete now
 ##   - "gold_awarded": int  gold to add
+##   - "items": Array[ItemData]  items to give
 ## Rewards are paid once: a mission already in `already_completed` (replayed)
 ## gives nothing. Pure, so it is unit-testable.
 static func compute_outcome(
@@ -129,7 +130,8 @@ static func compute_outcome(
 	boss_defeated: bool,
 	already_completed: Array,
 ) -> Dictionary:
-	var none: Dictionary = {"complete": false, "gold_awarded": 0}
+	var no_items: Array[ItemData] = []
+	var none: Dictionary = {"complete": false, "gold_awarded": 0, "items": no_items}
 	if mission == null or not boss_defeated:
 		return none
 	if mission.id in already_completed:
@@ -137,11 +139,14 @@ static func compute_outcome(
 	return {
 		"complete": true,
 		"gold_awarded": maxi(mission.gold_reward, 0),
+		"items": mission.reward_items,
 	}
 
 
-## Applies compute_outcome() to GameManager: completion and gold. There is no
-## XP (docs/decisions/2026-12-21-no-xp-progression-by-gold.md).
+## Applies compute_outcome() to GameManager: completion, gold and items. There is no
+## XP (docs/decisions/2026-12-21-no-xp-progression-by-gold.md). Call it once the stash
+## is open again: the ground of a dungeon is lost. Paid only once, the items go in the
+## stash even when it is full.
 ## Returns the outcome it applied.
 static func finish_mission(mission_id: String, boss_defeated: bool) -> Dictionary:
 	var mission: MissionData = MissionDatabase.get_mission(mission_id)
@@ -152,6 +157,11 @@ static func finish_mission(mission_id: String, boss_defeated: bool) -> Dictionar
 	GameManager.mark_mission_complete(mission.id)
 	if outcome.gold_awarded > 0:
 		GameManager.add_gold(outcome.gold_awarded)
-	DebugLogger.log_info("[MissionLauncher] Mission '%s' complete (gold=%d)" % [
-		mission.id, outcome.gold_awarded], "MissionLauncher")
+	var items: Array = outcome.items
+	for i in range(items.size()):
+		var item: ItemData = items[i]
+		if GameManager.receive_item(item).is_empty():
+			GameManager.party.force_add_to_stash(item)
+	DebugLogger.log_info("[MissionLauncher] Mission '%s' complete (gold=%d, items=%d)" % [
+		mission.id, outcome.gold_awarded, items.size()], "MissionLauncher")
 	return outcome
