@@ -189,7 +189,9 @@ def cells_of(family):
     """The cells of the shape that the items of this family use."""
     names = [f"{folder}/{family}{end}.tres" for folder in FOLDERS
         for end in ("_common", "_uncommon", "", "_t1")]
-    item = next(ITEMS / name for name in names if (ITEMS / name).exists())
+    item = next((ITEMS / name for name in names if (ITEMS / name).exists()), None)
+    if item is None:
+        raise SystemExit(f"{family}: no item file")
     shape = re.search(r'path="res://(data/shapes/\w+\.tres)"', item.read_text(encoding="utf-8")).group(1)
     line = re.search(r"^cells = (.*)$", (ROOT / shape).read_text(encoding="utf-8"), re.M).group(1)
     return {(int(x), int(y)) for x, y in re.findall(r"Vector2i\((\d+), (\d+)\)", line)}

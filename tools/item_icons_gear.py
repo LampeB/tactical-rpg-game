@@ -271,7 +271,7 @@ def draw_cloth_chestplate(c):
     c.shape("M26 92 H74 V106 H26Z", Bands(LEATHER, 0, 92, 0, 106), True, 3)
     c.shape("M42 88 H58 V110 H42Z", Bands(GOLD, 42, 88, 58, 110), True, 3)
     c.shape("M20 182 H80 V193 H20Z", GOLD[1])
-    c.shape("M3 104 L23 108 L22 117 L3 113Z M3 104", GOLD[1])
+    c.shape("M3 104 L23 108 L22 117 L3 113Z", GOLD[1])
     c.shape("M97 104 L77 108 L78 117 L97 113Z", GOLD[2])
 
 

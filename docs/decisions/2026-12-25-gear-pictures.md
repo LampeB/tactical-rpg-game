@@ -24,5 +24,6 @@ still had old, mixed or empty pictures.
 
 ## Consequences
 
-- Everything the alpha gives has a picture. The Plant Arm keeps its old one.
+- Everything the alpha puts in the backpack has a picture. The Plant Arm keeps its old one;
+  quest items, which are never in the backpack, have none.
 - Chain and plate armour, jewelry and recipes follow when the game gives them.

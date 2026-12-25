@@ -124,7 +124,7 @@ type: weapons use **Whetstones**, armor uses **Tailor's Needles**, gems use
 | Epic → Legendary | Whetstone III | `whetstone_t3` | 2000g |
 | Ascended → Unique | Master's Whetstone | `whetstone_t4` | 5000g |
 
-Catalysts are MATERIAL items (1×1, no icon yet). They live in the stash or the
+Catalysts are MATERIAL items (1×1). They live in the stash or the
 backpacks. In a dungeon the stash is closed: only those carried by the squad or lying in
 the room can be used, so the player must carry catalysts to merge mid-dungeon.
 
@@ -422,6 +422,7 @@ SHIELD, BOW, STAFF) and a `target_armor_slot` field on `ConditionalModifierRule`
 
 ## Changelog
 
+- **2026-12-25** — new pictures for the armour, gems, potion and forge items of the alpha.
 - **2026-12-24** — the Skeletal Arm is a Plant Arm (`plant_arm_*`), with a picture; armour shows on the heroes.
 - **2026-12-24** — new pictures for the 12 weapons of the alpha; axe, bow, frostbow,
   broadsword and staff take the shape of their picture.

@@ -60,7 +60,7 @@ SHAPES = {
 }
 
 # --- Icon paths per armor type ID ---
-# cloth_legs and chain_legs have no dedicated sprite; fall back to same-weight boots.
+# The upper rarities of chain_legs still show the chain boots.
 ICONS = {
     "cloth_helmet":       "res://assets/sprites/items/cloth_helmet.png",
     "leather_helmet":     "res://assets/sprites/items/leather_helmet.png",
@@ -74,7 +74,7 @@ ICONS = {
     "leather_gloves":     "res://assets/sprites/items/leather_gloves.png",
     "chain_gloves":       "res://assets/sprites/items/chain_gloves.png",
     "plate_gloves":       "res://assets/sprites/items/plate_gloves.png",
-    "cloth_legs":         "res://assets/sprites/items/cloth_boots.png",
+    "cloth_legs":         "res://assets/sprites/items/cloth_legs.png",
     "leather_legs":       "res://assets/sprites/items/leather_legs.png",
     "chain_legs":         "res://assets/sprites/items/chain_boots.png",
     "plate_legs":         "res://assets/sprites/items/plate_legs.png",
