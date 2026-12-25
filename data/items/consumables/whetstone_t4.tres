@@ -5,12 +5,14 @@
 [ext_resource type="Resource" path="res://data/shapes/shape_1x1.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_wh4sk"]
 [ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_wh4sm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/whetstone.png" id="9_icon"]
 
 [resource]
 script = ExtResource("1")
 id = "whetstone_t4"
 display_name = "Master's Whetstone"
 description = "A legendary sharpening stone said to have been shaped from a fallen star. Required to push an item to Unique rarity."
+icon = ExtResource("9_icon")
 item_type = 4
 shape = ExtResource("2")
 base_price = 5000

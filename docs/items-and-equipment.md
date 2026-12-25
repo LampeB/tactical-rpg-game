@@ -124,7 +124,7 @@ type: weapons use **Whetstones**, armor uses **Tailor's Needles**, gems use
 | Epic → Legendary | Whetstone III | `whetstone_t3` | 2000g |
 | Ascended → Unique | Master's Whetstone | `whetstone_t4` | 5000g |
 
-Catalysts are MATERIAL items (1×1, no icon yet). They live in the stash or the
+Catalysts are MATERIAL items (1×1). They live in the stash or the
 backpacks. In a dungeon the stash is closed: only those carried by the squad or lying in
 the room can be used, so the player must carry catalysts to merge mid-dungeon.
 
@@ -201,11 +201,15 @@ The weapons the alpha does not give still have their old shape and picture.
 
 ### Pictures
 
-`python tools/draw_item_icons.py` draws the pictures of these 12 weapons
-(`assets/sprites/items/<family>.png`): true pixel art, 24 art pixels per cell, one
-palette. It stops if a drawing leaves the cells of its shape. To change a weapon, change
-its function there and run it again. An L-shaped picture has two nearly invisible corner
-pixels: they keep it on its cells in the game, so do not remove them.
+`python tools/draw_item_icons.py` draws the pictures of the items the alpha gives: these
+12 weapons, the cloth and leather armour, the Chain Hauberk, the 12 gems, the potion and the
+forge items (orb, needle, whetstone, rune). Each is `assets/sprites/items/<family>.png`, shared
+by all its rarities: true pixel art, 24 art pixels per cell, one style. It stops if a drawing
+leaves the cells of its shape. To change an item, change its function (weapons in
+`draw_item_icons.py`, the rest in `item_icons_gear.py`) and run it again. An L-shaped picture
+has two nearly invisible corner pixels: they keep it on its cells in the game, so do not
+remove them. Each gem has its own outline and colour, to be told apart at a glance
+([decision](decisions/2026-12-25-gear-pictures.md)).
 
 ### Generator scripts
 
@@ -418,6 +422,7 @@ SHIELD, BOW, STAFF) and a `target_armor_slot` field on `ConditionalModifierRule`
 
 ## Changelog
 
+- **2026-12-25** — new pictures for the armour, gems, potion and forge items of the alpha.
 - **2026-12-24** — the Skeletal Arm is a Plant Arm (`plant_arm_*`), with a picture; armour shows on the heroes.
 - **2026-12-24** — new pictures for the 12 weapons of the alpha; axe, bow, frostbow,
   broadsword and staff take the shape of their picture.

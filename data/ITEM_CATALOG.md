@@ -270,13 +270,14 @@ The pictures drawn by `tools/draw_item_icons.py` have 24 px per cell.
 Each item has its own sprite file named `{item_base_id}.png` (e.g., `sword.png`, `katana.png`, `claymore.png`).
 Rarity distinction is cell tint only — all rarities of an item share the same sprite.
 
-The 12 weapons of the alpha are drawn by `tools/draw_item_icons.py`; the others are still placeholders.
+The items the alpha gives (12 weapons, 11 pieces of armour, 12 gems, the potion, 4 forge items) are drawn by
+`tools/draw_item_icons.py`; the others are still placeholders.
 
 Naming convention: `{item_base_id}.png` where item_base_id matches the id without the rarity suffix.
 
 **Standalone sprites** (not tied to a specific item):
 - `gem.png` — generic gem icon
-- `orb.png` — spatial rune icon
+- `orb.png` — old orb icon, not used
 - `heart.png` — UI heart icon
 - `Arrow01(32x32).png` — arrow projectile sprite
 

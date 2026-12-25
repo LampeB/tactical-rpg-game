@@ -30,7 +30,7 @@ SPRITE_MAP = {
     "leather_gloves":    "leather_gloves",
     "chain_gloves":      "chain_gloves",
     "plate_gloves":      "plate_gloves",
-    "cloth_legs":        "cloth_boots",      # no cloth_legs sprite — use boots
+    "cloth_legs":        "cloth_legs",
     "leather_legs":      "leather_legs",
     "chain_legs":        "chain_boots",      # no chain_legs sprite — use boots
     "plate_legs":        "plate_legs",
