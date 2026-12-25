@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/resources/stat_modifier.gd" id="3_kp77c"]
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_759rv"]
 [ext_resource type="Resource" path="res://data/shapes/shape_1x2.tres" id="5_odom4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/cloth_boots.png" id="6_fkvsy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/cloth_legs.png" id="6_fkvsy"]
 
 [sub_resource type="Resource" id="Resource_7e5rq"]
 script = ExtResource("3_kp77c")

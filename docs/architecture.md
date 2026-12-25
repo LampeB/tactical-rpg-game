@@ -113,7 +113,7 @@ Registered in `project.godot`, always available globally. 24 in total (order mat
 | TutorialManager | `scripts/autoload/tutorial_manager.gd` | First-encounter tutorial tooltips |
 | DisplayManager | `scripts/autoload/display_manager.gd` | Fullscreen, window scaling, font scale, debug-mode toggle, colorblind palette |
 | DayNightCycle | `scripts/autoload/day_night_cycle.gd` | Time-of-day state for battle lighting (cosmetic; to be removed in Phase 1) |
-| AudioManager | `scripts/autoload/audio_manager.gd` | Music + SFX playback with named buses; volume and start of each sound; `enter_place()` starts the ambience and music of the village or a dungeon, `play_step()` a step ([decision](decisions/2026-12-24-steps-and-ambience.md)) |
+| AudioManager | `scripts/autoload/audio_manager.gd` | Music + SFX playback with named buses; volume and start of each sound, varied at each play ([decision](decisions/2026-12-25-varied-clicks-and-hits.md)); `enter_place()` starts the ambience and music of the village or a dungeon, `play_step()` a step ([decision](decisions/2026-12-24-steps-and-ambience.md)) |
 | LocaleManager | `scripts/autoload/locale_manager.gd` | CSV-based translations, language selector |
 | LiveTweaks | `scripts/autoload/live_tweaks.gd` | Runtime-tweakable game variables (dev/balance) |
 | DebugMenu | `scenes/debug/debug_menu.gd` | F1: the debug window, which gives gold and items ([scene-management-and-ui.md](scene-management-and-ui.md#debug-window)) |

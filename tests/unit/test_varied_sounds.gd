@@ -81,6 +81,13 @@ func test_a_hit_falls_at_its_end() -> void:
 	assert_almost_eq(player.volume_linear, 0.0, 0.001)
 
 
+func test_a_late_sound_falls_before_its_shortened_end() -> void:
+	var player: AudioStreamPlayer = _play("quest_complete")
+	var length: float = player.stream.get_length() - AudioManager.SFX_START["quest_complete"]
+	await wait_seconds(length / player.pitch_scale + 0.05)
+	assert_almost_eq(player.volume_linear, 0.0, 0.001)
+
+
 func test_an_item_moved_in_a_menu_falls_at_its_end() -> void:
 	get_tree().paused = true
 	var player: AudioStreamPlayer = _play("item_place")

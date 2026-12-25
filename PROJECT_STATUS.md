@@ -124,7 +124,7 @@ started on 2026-12-21 with the mission loop.
 - Exploring is heard: steps that change with the floor and are never twice the same, an ambience in
   the village and in the dungeons, music very low with pauses
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
-- GUT: the runner reports 1009 tests, all passing (2026-12-25).
+- GUT: the runner reports 1010 tests, all passing (2026-12-25).
 - Debug window: with Developer tools on, F1 gives gold and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -165,10 +165,12 @@ Order agreed on 2026-12-21
 
 ## Known gaps
 
-- 76 of the 142 item pictures are still to be drawn (cloth and plate armour,
-  rings, recipes...): the item shows its name instead. The 12 weapons the alpha gives
-  are done ([decision](docs/decisions/2026-12-24-weapon-pictures-and-shapes.md));
-  its armour, gems and potions still have the old pictures.
+- 70 of the 145 item pictures are still to be drawn (chain and plate armour,
+  rings, recipes...): the item shows its name instead. What the alpha puts in the backpack is done:
+  12 weapons ([decision](docs/decisions/2026-12-24-weapon-pictures-and-shapes.md)),
+  11 pieces of armour, 12 gems, the potion and 4 forge items
+  ([decision](docs/decisions/2026-12-25-gear-pictures.md)). The Plant Arm keeps its old picture;
+  quest items have none.
 - Rings and amulets do not show on the heroes; armour, weapons and the Plant Arm do.
 - The glossary is empty.
 - A fight reads the status chances and the health cost of gems on the first weapon
