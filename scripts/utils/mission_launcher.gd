@@ -157,9 +157,11 @@ static func finish_mission(mission_id: String, boss_defeated: bool) -> Dictionar
 	GameManager.mark_mission_complete(mission.id)
 	if outcome.gold_awarded > 0:
 		GameManager.add_gold(outcome.gold_awarded)
-	for item: ItemData in outcome.items:
+	var items: Array = outcome.items
+	for i in range(items.size()):
+		var item: ItemData = items[i]
 		if GameManager.receive_item(item).is_empty():
 			GameManager.party.force_add_to_stash(item)
 	DebugLogger.log_info("[MissionLauncher] Mission '%s' complete (gold=%d, items=%d)" % [
-		mission.id, outcome.gold_awarded, outcome.items.size()], "MissionLauncher")
+		mission.id, outcome.gold_awarded, items.size()], "MissionLauncher")
 	return outcome

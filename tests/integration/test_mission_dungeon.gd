@@ -91,18 +91,21 @@ func test_outcome_first_clear_pays_gold() -> void:
 	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, true, [])
 	assert_true(outcome.complete)
 	assert_eq(outcome.gold_awarded, _mission.gold_reward)
+	assert_eq(outcome.items, _mission.reward_items)
 
 
 func test_outcome_without_boss_pays_nothing() -> void:
 	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, false, [])
 	assert_false(outcome.complete)
 	assert_eq(outcome.gold_awarded, 0)
+	assert_true(outcome.items.is_empty())
 
 
 func test_outcome_replay_pays_nothing() -> void:
 	var outcome: Dictionary = _MissionLauncher.compute_outcome(_mission, true, [_mission.id])
 	assert_false(outcome.complete)
 	assert_eq(outcome.gold_awarded, 0)
+	assert_true(outcome.items.is_empty())
 
 
 func test_outcome_other_completed_missions_do_not_block() -> void:
@@ -126,7 +129,8 @@ func test_finish_mission_applies_rewards_once() -> void:
 func test_every_mission_gives_one_spatial_rune() -> void:
 	var missions: Array = MissionDatabase.get_all()
 	assert_gt(missions.size(), 0)
-	for mission: MissionData in missions:
+	for i in range(missions.size()):
+		var mission: MissionData = missions[i]
 		var runes: Array = mission.reward_items.filter(func(item: ItemData) -> bool:
 			return item.id == Constants.SPATIAL_RUNE_ITEM_ID)
 		assert_eq(runes.size(), 1, mission.id)
@@ -139,6 +143,14 @@ func test_finish_mission_gives_its_rune_once() -> void:
 	assert_eq(GameManager.party.count_runes(), before + 1)
 	_MissionLauncher.finish_mission(_mission.id, true)
 	assert_eq(GameManager.party.count_runes(), before + 1, "a replay gives none")
+
+
+func test_two_runes_do_not_merge() -> void:
+	# The Weaver counts the base rune only: a merged one would be lost.
+	var rune: ItemData = ItemDatabase.get_item(Constants.SPATIAL_RUNE_ITEM_ID)
+	assert_false(ItemUpgradeSystem.can_upgrade(rune, rune))
+	var sword: ItemData = ItemDatabase.get_item("sword_common")
+	assert_true(ItemUpgradeSystem.can_upgrade(sword, sword), "the others still do")
 
 
 func test_a_full_stash_does_not_lose_the_rune() -> void:

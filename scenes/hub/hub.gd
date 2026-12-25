@@ -153,8 +153,9 @@ func receive_data(data: Dictionary) -> void:
 	if data.has("mission_done"):
 		var mission: MissionData = MissionDatabase.get_mission(data["mission_done"])
 		var pay: String = "%d gold" % int(data.get("gold", 0))
-		for item: ItemData in data.get("items", []):
-			pay += " and " + item.display_name
+		var items: Array = data.get("items", [])
+		for i in range(items.size()):
+			pay += " and " + items[i].display_name
 		_world_hud.say("%s: done, %s earned" % [mission.display_name, pay])
 	_player.refresh_visuals()
 	_player.set_physics_process(true)

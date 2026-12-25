@@ -34,4 +34,8 @@ gives one with a button.
   three heroes, or go further with one of them (the third bag costs two).
 - Bags past that need more runes than the alpha has missions: more sources, or lower
   costs, are a matter of balance for the missions to come.
-- A rune is never lost: it goes to the stash of the village even when that is full.
+- A rune is not lost by accident: it goes to the stash of the village even when that is
+  full, and two runes no longer merge into a rarer one that the Weaver does not count. It
+  can still be sold (250 gold) by choice.
+- In a save where missions were already done, they give no rune: old saves do not matter
+  ([decision](2026-12-24-no-old-saves.md)).

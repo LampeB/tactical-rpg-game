@@ -111,7 +111,7 @@ Every mission gives one Spatial Rune, once, when the party leaves after its boss
 ([decision](decisions/2026-12-25-bag-rune-from-mission-bosses.md),
 [rewards](hub-and-missions.md#rewards)). The Weaver tells where to find them and gives none;
 no merchant sells any. To test, the [debug window](scene-management-and-ui.md#debug-window)
-gives one. Only the base item (`spatial_rune`) counts, not its rarer variants.
+gives one. Only the base item (`spatial_rune`) counts, not its rarer variants, so two runes do not merge.
 
 1. The player asks the weaver for a tier upgrade
 2. The system checks that gold + Spatial Rune count are sufficient

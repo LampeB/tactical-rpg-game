@@ -90,6 +90,7 @@ func test_a_poor_party_pays_nothing() -> void:
 func test_no_merchant_sells_a_spatial_rune() -> void:
 	var shops: Array = ShopDatabase.get_all_shops()
 	assert_gt(shops.size(), 0)
-	for shop: ShopData in shops:
+	for i in range(shops.size()):
+		var shop: ShopData = shops[i]
 		for item in shop.stock:
 			assert_false(item.id.begins_with(Constants.SPATIAL_RUNE_ITEM_ID), shop.id)
