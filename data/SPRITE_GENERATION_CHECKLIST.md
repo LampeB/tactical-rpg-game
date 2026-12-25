@@ -623,13 +623,7 @@ X
   - *Interlocking metal rings drape over the head and neck, offering sturdy protection.*
   - **Prompt:** Pixel art icon of a "Chain Coif" (Interlocking metal rings drape over the head and neck, offering sturdy protection.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Cloth Hood** (`cloth_helmet.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A soft hood woven with arcane thread. Shields the mind from hostile magic.*
-  - **Prompt:** Pixel art icon of a "Cloth Hood" (A soft hood woven with arcane thread. Shields the mind from hostile magic.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Cloth Hood** (`cloth_helmet.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Crown of the Undying** (`crown_of_the_undying.png` | 64x128)
   - Shape: `shape_1x2` (2 cells)
@@ -640,13 +634,7 @@ X
   - *A crown of bone and blackened iron. Each kill feeds the wearer's shield with stolen vitality.*
   - **Prompt:** Pixel art icon of a "Crown of the Undying" (A crown of bone and blackened iron. Each kill feeds the wearer's shield with stolen vitality.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Leather Cap** (`leather_helmet.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A fitted leather cap that keeps the head protected without slowing the wearer.*
-  - **Prompt:** Pixel art icon of a "Leather Cap" (A fitted leather cap that keeps the head protected without slowing the wearer.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Leather Cap** (`leather_helmet.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Plate Helm** (`plate_helmet.png` | 64x128)
   - Shape: `shape_1x2` (2 cells)
@@ -659,32 +647,11 @@ X
 
 ### Chestplate
 
-- [ ] **Chain Hauberk** (`chain_chestplate.png` | 128x128)
-  - Shape: `shape_2x2` (4 cells)
-  ```
-X X
-X X
-```
-  - *A knee-length shirt of riveted chain. The backbone of any soldier's kit.*
-  - **Prompt:** Pixel art icon of a "Chain Hauberk" (A knee-length shirt of riveted chain. The backbone of any soldier's kit.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 128x128 pixels. The sprite must fill a 2x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Chain Hauberk** (`chain_chestplate.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Cloth Robe** (`cloth_chestplate.png` | 64x128)
-  - Shape: `shape_1x2` (2 cells)
-  ```
-X
-X
-```
-  - *An enchanter's robe layered with protective wards. Light as silk, strong against spells.*
-  - **Prompt:** Pixel art icon of a "Cloth Robe" (An enchanter's robe layered with protective wards. Light as silk, strong against spells.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Cloth Robe** (`cloth_chestplate.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Leather Vest** (`leather_chestplate.png` | 64x128)
-  - Shape: `shape_1x2` (2 cells)
-  ```
-X
-X
-```
-  - *A form-fitting vest of hardened leather. Favored by scouts and thieves alike.*
-  - **Prompt:** Pixel art icon of a "Leather Vest" (A form-fitting vest of hardened leather. Favored by scouts and thieves alike.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Leather Vest** (`leather_chestplate.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Plate Cuirass** (`plate_chestplate.png` | 128x192)
   - Shape: `shape_2x3` (6 cells)
@@ -725,22 +692,9 @@ X
   - *Chain-linked gloves with padded palms. Protect without sacrificing grip.*
   - **Prompt:** Pixel art icon of a "Chain Gauntlets" (Chain-linked gloves with padded palms. Protect without sacrificing grip.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Cloth Wraps** (`cloth_gloves.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *Spell-threaded bandages that channel magic through the fingertips.*
-  - **Prompt:** Pixel art icon of a "Cloth Wraps" (Spell-threaded bandages that channel magic through the fingertips.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Cloth Wraps** (`cloth_gloves.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Leather Bracers** (`leather_gloves.png` | 64x128)
-  - Shape: `shape_1x2` (2 cells)
-  ```
-X
-X
-```
-  - *Reinforced leather forearm guards. Keep the wrists steady for a killing stroke.*
-  - **Prompt:** Pixel art icon of a "Leather Bracers" (Reinforced leather forearm guards. Keep the wrists steady for a killing stroke.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Leather Bracers** (`leather_gloves.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Plate Gauntlets** (`plate_gloves.png` | 64x128)
   - Shape: `shape_1x2` (2 cells)
@@ -763,23 +717,9 @@ X
   - *Chain leggings laced over padded cloth. Standard issue for men-at-arms.*
   - **Prompt:** Pixel art icon of a "Chain Chausses" (Chain leggings laced over padded cloth. Standard issue for men-at-arms.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x192 pixels. The sprite must fill a 1x3 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Cloth Trousers** (`cloth_legs.png` | 64x128)
-  - Shape: `shape_1x2` (2 cells)
-  ```
-X
-X
-```
-  - *Loose-fitting trousers sewn with glyphs of warding. Move freely, think clearly.*
-  - **Prompt:** Pixel art icon of a "Cloth Trousers" (Loose-fitting trousers sewn with glyphs of warding. Move freely, think clearly.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Cloth Trousers** (`cloth_legs.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Leather Leggings** (`leather_legs.png` | 64x128)
-  - Shape: `shape_1x2` (2 cells)
-  ```
-X
-X
-```
-  - *Supple leather leggings built for quick footwork and silent movement.*
-  - **Prompt:** Pixel art icon of a "Leather Leggings" (Supple leather leggings built for quick footwork and silent movement.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Leather Leggings** (`leather_legs.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Plate Greaves** (`plate_legs.png` | 128x192)
   - Shape: `shape_l` (4 cells)
@@ -802,13 +742,7 @@ X
   - *Mail-clad boots with reinforced soles. Steady footing on any battlefield.*
   - **Prompt:** Pixel art icon of a "Chain Boots" (Mail-clad boots with reinforced soles. Steady footing on any battlefield.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Cloth Sandals** (`cloth_boots.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *Simple enchanted sandals. The wearer's feet barely touch the ground.*
-  - **Prompt:** Pixel art icon of a "Cloth Sandals" (Simple enchanted sandals. The wearer's feet barely touch the ground.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Cloth Sandals** (`cloth_boots.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Ironhide Greaves** (`ironhide_greaves.png` | 64x128)
   - Shape: `shape_1x2` (2 cells)
@@ -819,14 +753,7 @@ X
   - *Boots forged from living iron. They slow the wearer but grant an impenetrable barrier at battle's start.*
   - **Prompt:** Pixel art icon of a "Ironhide Greaves" (Boots forged from living iron. They slow the wearer but grant an impenetrable barrier at battle's start.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
 
-- [ ] **Leather Boots** (`leather_boots.png` | 64x128)
-  - Shape: `shape_1x2` (2 cells)
-  ```
-X
-X
-```
-  - *Soft-soled boots that make no sound. Perfect for those who strike first.*
-  - **Prompt:** Pixel art icon of a "Leather Boots" (Soft-soled boots that make no sound. Perfect for those who strike first.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x128 pixels. The sprite must fill a 1x2 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Leather Boots** (`leather_boots.png`): drawn by `tools/draw_item_icons.py`
 
 - [ ] **Plate Sabatons** (`plate_boots.png` | 64x192)
   - Shape: `shape_1x3` (3 cells)
@@ -971,101 +898,29 @@ X
 
 ## Modifier (Gem)
 
-- [ ] **Devastation Gem** (`devastation_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A dark gem crackling with destructive power. Adds +25% critical damage to adjacent weapons. Maximize your critical strikes!*
-  - **Prompt:** Pixel art icon of a "Devastation Gem" (A dark gem crackling with destructive power. Adds +25% critical damage to adjacent weapons. Maximize your critical strikes!) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Devastation Gem** (`devastation_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Fire Gem** (`fire_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A glowing ember gem. Adds fire damage and burn chance to weapons. Grants Fire Bolt to magic weapons.*
-  - **Prompt:** Pixel art icon of a "Fire Gem" (A glowing ember gem. Adds fire damage and burn chance to weapons. Grants Fire Bolt to magic weapons.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Fire Gem** (`fire_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Ice Gem** (`ice_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A crystalline frost gem. Adds ice damage and chill chance to weapons. Grants Ice Shard to magic weapons.*
-  - **Prompt:** Pixel art icon of a "Ice Gem" (A crystalline frost gem. Adds ice damage and chill chance to weapons. Grants Ice Shard to magic weapons.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Ice Gem** (`ice_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **MeGummy** (`megummy_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *An unstable explosive gem. All attacks become AoE, hitting every enemy! +8 Magical ATK. WARNING: Melee attacks cost 10 HP per use. Near a Staff, unlocks EXPLOOOOOOOOOOOOOOOSION!!!*
-  - **Prompt:** Pixel art icon of a "MeGummy" (An unstable explosive gem. All attacks become AoE, hitting every enemy! +8 Magical ATK. WARNING: Melee attacks cost 10 HP per use. Near a Staff, unlocks EXPLOOOOOOOOOOOOOOOSION!!!) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **MeGummy** (`megummy_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Mystic Gem** (`mystic_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A violet gem humming with arcane energy. Adds +15% special attack to adjacent weapons.*
-  - **Prompt:** Pixel art icon of a "Mystic Gem" (A violet gem humming with arcane energy. Adds +15% special attack to adjacent weapons.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Mystic Gem** (`mystic_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Poison Gem** (`poison_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A sickly green gem that oozes venom. Adds poison damage and poisoned status to weapons.*
-  - **Prompt:** Pixel art icon of a "Poison Gem" (A sickly green gem that oozes venom. Adds poison damage and poisoned status to weapons.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Poison Gem** (`poison_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Power Gem** (`power_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A glowing red gem pulsing with strength. Adds +15% physical attack to adjacent weapons.*
-  - **Prompt:** Pixel art icon of a "Power Gem" (A glowing red gem pulsing with strength. Adds +15% physical attack to adjacent weapons.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Power Gem** (`power_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Precision Gem** (`precision_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A crystalline gem that sharpens focus. Adds +5% crit rate and +10% crit damage to adjacent weapons.*
-  - **Prompt:** Pixel art icon of a "Precision Gem" (A crystalline gem that sharpens focus. Adds +5% crit rate and +10% crit damage to adjacent weapons.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Precision Gem** (`precision_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Ripple Gem** (`ripple_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A gem that creates cascading energy waves. [Future: Chains attack to 1 enemy for 20% damage. COMBO: If used with MeGummy, creates massive explosion (100% AoE) then ripple explosion (50% AoE)!]*
-  - **Prompt:** Pixel art icon of a "Ripple Gem" (A gem that creates cascading energy waves. [Future: Chains attack to 1 enemy for 20% damage. COMBO: If used with MeGummy, creates massive explosion (100% AoE) then ripple explosion (50% AoE)!]) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Ripple Gem** (`ripple_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Swift Gem** (`swift_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A shimmering gem that pulses rapidly. Adds +5 speed to adjacent weapons. [Future: Chance to attack twice]*
-  - **Prompt:** Pixel art icon of a "Swift Gem" (A shimmering gem that pulses rapidly. Adds +5 speed to adjacent weapons. [Future: Chance to attack twice]) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Swift Gem** (`swift_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Thunder Gem** (`thunder_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A crackling lightning gem. Adds shock damage and stun chance to weapons. Grants Thunder Bolt to magic weapons.*
-  - **Prompt:** Pixel art icon of a "Thunder Gem" (A crackling lightning gem. Adds shock damage and stun chance to weapons. Grants Thunder Bolt to magic weapons.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Thunder Gem** (`thunder_gem.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Vampiric Gem** (`vampiric_gem.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A blood-red gem that hungers. Adds damage to adjacent weapons. [Future: Life steal on hit]*
-  - **Prompt:** Pixel art icon of a "Vampiric Gem" (A blood-red gem that hungers. Adds damage to adjacent weapons. [Future: Life steal on hit]) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Vampiric Gem** (`vampiric_gem.png`): drawn by `tools/draw_item_icons.py`
 
 ### Gloves
 
@@ -1085,21 +940,9 @@ X X
 
 ## Consumable
 
-- [ ] **Health Potion** (`potion.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A basic healing potion. Restores 30 HP.*
-  - **Prompt:** Pixel art icon of a "Health Potion" (A basic healing potion. Restores 30 HP.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Health Potion** (`potion.png`): drawn by `tools/draw_item_icons.py`
 
-- [ ] **Spatial Rune** (`spatial_rune.png` | 64x64)
-  - Shape: `shape_1x1` (1 cells)
-  ```
-X
-```
-  - *A crystallized fragment of compressed dimensional space. Skilled weavers use these to craft a superior backpack for the whole party.*
-  - **Prompt:** Pixel art icon of a "Spatial Rune" (A crystallized fragment of compressed dimensional space. Skilled weavers use these to craft a superior backpack for the whole party.) for a tactical RPG inventory grid. Top-down view, transparent background, fantasy style. Image size: 64x64 pixels. The sprite must fill a 1x1 grid pattern where each cell is 64x64px. Only draw within the filled cells, leave empty cells transparent. Clean pixel art with visible outlines, warm color palette.
+- [x] **Spatial Rune** (`spatial_rune.png`): drawn by `tools/draw_item_icons.py`
 
 ---
 
