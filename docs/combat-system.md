@@ -342,7 +342,8 @@ harder than the one before, or when a blow can take down a rested hero.
 - Dead players remain dead (no auto-revive)
 - The loot screen shows what was found ([loot](loot-and-economy.md#the-loot-screen))
 
-**Defeat** (all players dead): `combat_finished(false)` emitted.
+**Defeat** (all players dead): `combat_finished(false)` emitted. In a dungeon the party is then
+back in the village, as it was before it left ([defeat](dungeon-world-system.md#defeat)).
 
 ## The HUD
 
@@ -606,6 +607,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-26** — A defeat in a dungeon brings back the game from before the departure ([decision](decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
 - **2026-12-25** — Gentle difficulty that rises from one mission to the next, and a simulator to measure it ([decision](decisions/2026-12-25-gentle-difficulty.md)).
 - **2026-12-24** — Fight animations from a free library; dead enemies fall before they fade ([decision](decisions/2026-12-24-library-animations.md)).
 - **2026-12-24** — The menu stands beside the hero, the camera turns around them, targets are chosen on the whole battlefield with a still camera ([decision](decisions/2026-12-24-combat-menu-beside-the-hero.md)).

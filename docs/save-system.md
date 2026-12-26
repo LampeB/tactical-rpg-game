@@ -100,6 +100,8 @@ quest of the open dungeon, else "The village"; saves made before 2026-12-23 say
 | `get_auto_save_meta()` | Auto-save slot metadata |
 | `delete_slot(slot_index)` | Delete a manual slot |
 | `has_any_save()` | Whether any save exists |
+| `snapshot_game()` | The whole game as a save writes it, without an open dungeon; nothing is written on disk |
+| `restore_game(snapshot)` | Puts that game back; the time played and the tutorials read stay |
 
 ## Restore flow
 
@@ -147,6 +149,7 @@ dungeon, in the same room
 | left_items | What lies [on the ground](loot-and-economy.md#in-a-dungeon): room id → `{items: [{item_id, rarity}], at: [x, z]}`. Missing in older saves: nothing |
 | modifiers | Shrine modifiers of the run |
 | cleared_fired | `dungeon_completed` already sent for this run |
+| game_before | The game as it was before the party left, given back after a [defeat](dungeon-world-system.md#defeat) |
 
 - On load, `dungeon_world._resume_run()` rebuilds or loads the dungeon
   (`DungeonManager.restore_run_dungeon`), then `apply_run_state()`. If the
@@ -207,6 +210,7 @@ date, place, squad, time played and gold.
 
 ## Changelog
 
+- **2026-12-26** — `dungeon_run.game_before`, `snapshot_game()` and `restore_game()`: a defeat in a dungeon undoes it.
 - **2026-12-24** — `dungeon_run.left_items`; vault and cache loot keeps its rarity.
 - **2026-12-23** — The list of saves is a page of the camp; a save tells its place; leaving to the desktop saves too.
 - **2026-12-23** — v13 `known_recipes`; an older save knows what its backpacks make.

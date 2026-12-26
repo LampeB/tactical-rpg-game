@@ -157,6 +157,8 @@ func receive_data(data: Dictionary) -> void:
 		for i in range(items.size()):
 			pay += " and " + items[i].display_name
 		_world_hud.say("%s: done, %s earned" % [mission.display_name, pay])
+	if data.has("party_fell"):
+		_world_hud.say("The party fell. It is back as it was before it left.")
 	_player.refresh_visuals()
 	_player.set_physics_process(true)
 

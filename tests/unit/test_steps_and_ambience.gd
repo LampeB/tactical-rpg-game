@@ -196,17 +196,16 @@ func test_the_tutorial_of_the_first_fight_does_not_keep_the_ambience() -> void:
 	assert_eq(AudioManager._current_music_key, "battle")
 
 
-func test_a_fight_fled_or_lost_brings_the_place_back() -> void:
+func test_a_fight_fled_brings_the_place_back() -> void:
 	var dungeon: Node3D = load("res://scenes/dungeon_world/dungeon_world.tscn").instantiate()
 	dungeon.debug_dungeon_id = ""
 	add_child_autofree(dungeon)
-	for fled in [true, false]:
-		AudioManager.stop_ambient(0.01)
-		EventBus.combat_ended.emit(false, [])
-		assert_eq(AudioManager._current_music_key, "defeat")
-		dungeon._on_combat_ended({"victory": false, "player_fled": fled}, "")
-		assert_eq(AudioManager._current_music_key, "overworld")
-		assert_eq(AudioManager._current_ambient_key, "dungeon")
+	AudioManager.stop_ambient(0.01)
+	EventBus.combat_ended.emit(false, [])
+	assert_eq(AudioManager._current_music_key, "defeat")
+	dungeon._on_combat_ended({"victory": false, "player_fled": true}, "")
+	assert_eq(AudioManager._current_music_key, "overworld")
+	assert_eq(AudioManager._current_ambient_key, "dungeon")
 
 
 func test_a_dialogue_lowers_the_quiet_music() -> void:

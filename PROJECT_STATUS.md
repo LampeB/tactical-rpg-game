@@ -130,7 +130,9 @@ started on 2026-12-21 with the mission loop.
 - Exploring is heard: steps that change with the floor and are never twice the same, an ambience in
   the village and in the dungeons, music very low with pauses
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
-- GUT: the runner reports 1025 tests, all passing (2026-12-26).
+- A lost fight in a dungeon brings the party back to the village as it was before it left
+  ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
+- GUT: the runner reports 1030 tests, all passing (2026-12-26).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -181,9 +183,6 @@ Order agreed on 2026-12-21
 - The glossary is empty.
 - A fight reads the status chances and the health cost of gems on the first weapon
   of the backpack only; gems of this kind on the second weapon do nothing.
-- After a lost fight in a dungeon the whole party walks on with no health: only a rest
-  room puts it back up, the exit stays sealed, and the next fight never ends (the enemies
-  have nobody to strike).
 - The missions give 3 Spatial Runes, enough for the second bag of each hero; the bags after
   need more ([decision](docs/decisions/2026-12-25-bag-rune-from-mission-bosses.md)).
 - The 3 missions are placeholders (content, chain order).
