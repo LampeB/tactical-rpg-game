@@ -228,7 +228,7 @@ func _start_fight() -> void:
 			return
 
 
-func test_a_lost_fight_gives_the_walls_and_the_doors_back() -> void:
+func test_a_fled_fight_gives_the_walls_and_the_doors_back() -> void:
 	_start_fight()
 	var room: Node3D = _dw._room_nodes[_dw._current_room_id]
 	var door: Node3D = _dw._room_doors[_dw._current_room_id][0]["door"]
@@ -236,7 +236,7 @@ func test_a_lost_fight_gives_the_walls_and_the_doors_back() -> void:
 	_dw._camera.global_position = door.global_position + Vector3(0.0, 4.0, 0.0)
 	_dw._process(0.0)
 	assert_false(door.visible, "cut away on each frame")
-	_dw._combat_bridge._on_combat_finished({"victory": false})
+	_dw._combat_bridge._on_combat_finished({"victory": false, "player_fled": true})
 	await wait_process_frames(2)
 	assert_true(room.visible and door.visible)
 	assert_true(_dw._shown_before_combat.is_empty())

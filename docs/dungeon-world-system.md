@@ -235,6 +235,19 @@ the room. The room stays `FLED` until cleared.
 Existing flee action → camera back to navigation, overlay fades out,
 controller re-enabled, room → `FLED`. The party stays where the fight ended.
 
+### Defeat
+
+The party is back in the village as it was before it left
+([decision](decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
+
+- When a dungeon opens, `dungeon_world` keeps `SaveManager.snapshot_game()` in `_game_before`;
+  it is saved with the run (`game_before`), so a dungeon reopened from a save still has it.
+- When a fight is lost (not fled), or won with no hero of the squad standing,
+  `_go_back_before_the_dungeon()` gives it to `SaveManager.restore_game()`, then returns to the
+  village with `{party_fell: true}`.
+- Everything a save holds goes back: gold, items, potions drunk, health and mana, learned
+  recipes, quest progress, what was explored. Only the time played and the tutorials read stay.
+
 ### Room clear
 
 Particle burst, doors drawn as the party left them, overlay fades out, camera back to navigation,
@@ -400,6 +413,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Changelog
 
+- **2026-12-26** — A lost fight brings the party back to the village as it was before it left ([decision](decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
 - **2026-12-24** — The stash is closed; what the party leaves stays in its room, in a sack; deals are paid from the backpacks.
 - **2026-12-24** — Rooms of 16 m with 6 m walls and a ceiling; doors the party opens; walls hidden in front of the fight's camera; a way out offered once all is explored.
 - **2026-12-24** — The dungeon replaces the departure table and is left for the village.

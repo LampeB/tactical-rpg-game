@@ -157,6 +157,29 @@ func _describe_place(run: Dictionary) -> String:
 	return quest.display_name if quest else "A dungeon"
 
 
+# === Before a dungeon ===
+
+## The whole game as a save would write it, without an open dungeon. A dungeon keeps it
+## to give it back after a defeat (dungeon_world.gd).
+func snapshot_game() -> Dictionary:
+	return _serialize({})
+
+
+## Puts the game back as snapshot_game() found it. The time played goes on, and the
+## tutorials read since stay read.
+func restore_game(snapshot: Dictionary) -> void:
+	var playtime: float = _playtime_accumulator
+	var tutorials: Dictionary = {}
+	for flag in GameManager.story_flags:
+		if str(flag).begins_with(TutorialManager.FLAG_PREFIX):
+			tutorials[flag] = GameManager.story_flags[flag]
+	_deserialize(snapshot)
+	_playtime_accumulator = playtime
+	for flag in tutorials:
+		GameManager.set_flag(flag, tutorials[flag])
+	EventBus.game_loaded.emit()
+
+
 # === Path Helpers ===
 
 func _slot_dir(slot_index: int) -> String:
@@ -343,7 +366,8 @@ func _migrate_legacy_save() -> void:
 
 # === Serialization ===
 
-func _serialize() -> Dictionary:
+## `dungeon_run`: the dungeon open when saving ({} in the hub); the hub reopens it on load.
+func _serialize(dungeon_run: Dictionary = DungeonManager.snapshot_active_run()) -> Dictionary:
 	var party: Party = GameManager.party
 	var overworld_pos: Vector3 = _get_overworld_position()
 	return {
@@ -367,8 +391,7 @@ func _serialize() -> Dictionary:
 		"map_id": GameManager.current_map_id,
 		"dungeon_states": DungeonManager.serialize(),
 		"quest_items": party.quest_items.duplicate(),
-		# Dungeon open when saving ({} in the hub); the hub reopens it on load.
-		"dungeon_run": DungeonManager.snapshot_active_run(),
+		"dungeon_run": dungeon_run,
 	}
 
 

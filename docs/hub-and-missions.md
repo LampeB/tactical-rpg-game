@@ -242,7 +242,8 @@ departure table → Set out → mission dungeon → boss room → exit → rewar
    back to the village with `{mission_done: id, gold, items}`; the hub then tells the mission
    and its pay. The table opens on the next mission to do.
 
-Leaving any other way (game menu, party wipe) pays nothing.
+Leaving any other way pays nothing. After a lost fight the hub gets `{party_fell: true}` and says
+so: the game is back as it was before the departure ([defeat](dungeon-world-system.md#defeat)).
 
 ### Rewards
 
@@ -371,6 +372,7 @@ hall.
 
 ### Changelog
 
+- **2026-12-26** — A lost fight in a dungeon brings the party back to the village as it was before it left.
 - **2026-12-25** — The wolves and the bandits have a boss fight of their own, bigger than the fights before it.
 - **2026-12-23** — A station opens with the Interact key (E unless changed); the prompt shows it.
 - **2026-12-19** — Accept flow corrected: the guild board only accepts; the Travel Map generates the run and pushes `dungeon_world.tscn`.

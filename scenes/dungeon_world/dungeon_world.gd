@@ -109,6 +109,9 @@ var _quest_id:           String      = ""
 ## Set when the run is a mission dungeon: leaving after the boss pays the
 ## mission's rewards (MissionLauncher.finish_mission).
 var _mission_id:         String      = ""
+## The game as it was before the party came in, given back after a defeat
+## (SaveManager.snapshot_game). Saved with the run.
+var _game_before:        Dictionary  = {}
 var _quest_tracker:      Control     = null
 var _game_menu:          CanvasLayer = null
 ## Third-person camera placement (follow_camera.gd).
@@ -201,6 +204,7 @@ func receive_data(data: Dictionary) -> void:
 	_quest_id = str(data.get("quest_id", ""))
 	_mission_id = str(data.get("mission_id", ""))
 	_clear_rooms()
+	_game_before = SaveManager.snapshot_game()
 	_load_dungeon(dungeon_id)
 	if _quest_tracker:
 		_quest_tracker.setup(_quest_id)
@@ -765,6 +769,9 @@ func _all_combat_cells_cleared(rd: RoomData) -> bool:
 func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 	var victory: bool = result.get("victory", false)
 	DebugLogger.log_info("Combat ended — room: %s, victory: %s" % [room_id, victory], "DungeonWorld")
+	if not result.get("player_fled", false) and (not victory or GameManager.party.is_squad_down()):
+		_go_back_before_the_dungeon()
+		return
 	if victory:
 		_cleared_rooms[room_id] = true
 		var base_id: String = room_id.get_slice("#", 0)
@@ -787,7 +794,7 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 	if not victory:
 		_end_combat_view()
 		_sync_follow_camera()
-		AudioManager.enter_place("dungeon")  # fled or lost, the party walks again
+		AudioManager.enter_place("dungeon")  # fled, the party walks again
 		return
 
 	_wait_for_loot_screen(result)
@@ -801,6 +808,20 @@ func _on_combat_ended(result: Dictionary, room_id: String) -> void:
 		"title":              "Victory!",
 	}
 	SceneManager.push_scene("res://scenes/loot/loot.tscn", loot_data)
+
+
+## The party has fallen: it is in the village again, as it was before it left. What it
+## found, spent and did since is undone (docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md).
+func _go_back_before_the_dungeon() -> void:
+	# Nothing may start in the rooms while the screen fades.
+	set_process(false)
+	_player.set_process_input(false)
+	_player.set_physics_process(false)
+	_ground.close()
+	if not _game_before.is_empty():
+		SaveManager.restore_game(_game_before)
+	DungeonManager.set_run_owner(null)
+	SceneManager.pop_scene({"party_fell": true})
 
 
 ## Restores the camera and the hidden walls once the loot screen signals it is fully
@@ -1680,6 +1701,7 @@ func snapshot_run() -> Dictionary:
 		"cleared_fired": _dungeon_cleared_fired,
 		"open_doors": open_doors,
 		"exit_offered": _exit_offered,
+		"game_before": _game_before,
 	}
 
 
@@ -1692,6 +1714,7 @@ func _resume_run(run: Dictionary) -> void:
 		return
 	_quest_id = str(run.get("quest_id", ""))
 	_mission_id = str(run.get("mission_id", ""))
+	_game_before = run.get("game_before", {})
 	_clear_rooms()
 	_load_dungeon(str(run.get("dungeon_id", "")))
 	if not _dungeon_data:

@@ -111,6 +111,14 @@ func set_squad(member_ids: Array[String]) -> void:
 	squad = member_ids.slice(0, Constants.MAX_SQUAD_SIZE)
 	squad_changed.emit()
 
+## True when no hero of the squad is standing.
+func is_squad_down() -> bool:
+	for id in squad:
+		if get_current_hp(id) > 0:
+			return false
+	return true
+
+
 func get_squad_members() -> Array:
 	var members: Array = []
 	for id in squad:

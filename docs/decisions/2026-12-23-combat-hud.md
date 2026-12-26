@@ -2,7 +2,8 @@
 
 - **Decided by**: Thomas (camp direction, plan of screens), 2026-12-23; details by Claude
 - **Status**: applies; the place of the menu and the camera of a hero's turn are replaced by
-  [2026-12-24](2026-12-24-combat-menu-beside-the-hero.md)
+  [2026-12-24](2026-12-24-combat-menu-beside-the-hero.md), and what follows a defeat in a
+  dungeon by [2026-12-26](2026-12-26-defeat-undoes-the-dungeon.md)
 
 ## Context
 
