@@ -149,7 +149,7 @@ dungeon, in the same room
 | left_items | What lies [on the ground](loot-and-economy.md#in-a-dungeon): room id → `{items: [{item_id, rarity}], at: [x, z]}`. Missing in older saves: nothing |
 | modifiers | Shrine modifiers of the run |
 | cleared_fired | `dungeon_completed` already sent for this run |
-| game_before | The game as it was before the party left, given back after a [defeat](dungeon-world-system.md#defeat). Missing in older saves: the party returns to the village as it is |
+| game_before | The game as it was before the party left, given back after a [defeat](dungeon-world-system.md#defeat) |
 
 - On load, `dungeon_world._resume_run()` rebuilds or loads the dungeon
   (`DungeonManager.restore_run_dungeon`), then `apply_run_state()`. If the

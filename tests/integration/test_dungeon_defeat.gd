@@ -19,6 +19,8 @@ func before_each() -> void:
 	SceneManager.clear_stack()
 	_mission = preload("res://data/missions/mission_easy_01.tres")
 	_hero = GameManager.party.squad[0]
+	GameManager.mark_mission_complete("done_before")
+	GameManager.party.unlocked_passives[_hero] = ["passive_before"]
 	_hub = HubScene.instantiate()
 	get_tree().root.add_child(_hub)
 	get_tree().current_scene = _hub
@@ -73,7 +75,8 @@ func _count_everywhere(item_id: String) -> int:
 	return items.filter(func(item: ItemData) -> bool: return item.id == item_id).size()
 
 
-## What a dungeon changes: gold, a found item, a potion drunk, wounds, flags, a learned recipe.
+## What a dungeon changes: gold, an item found and one used, wounds, a sold attribute, a learned
+## recipe, flags, a quest item, a mission done.
 func _live_through_the_dungeon() -> void:
 	var party: Party = GameManager.party
 	GameManager.add_gold(500)
@@ -82,6 +85,10 @@ func _live_through_the_dungeon() -> void:
 	if not bag.placed_items.is_empty():
 		bag.remove_item(bag.placed_items[0])
 	party.set_current_hp(_hero, 1)
+	party.roster[_hero].luck -= 1
+	party.quest_items["found_there"] = 2
+	GameManager.mark_mission_complete("done_there")
+	party.unlocked_passives[_hero].append("passive_there")
 	party.known_recipes[_hero] = ["a_recipe_found_there"]
 	GameManager.set_flag("found_in_the_dungeon")
 	GameManager.set_flag(TutorialManager.FLAG_PREFIX + "read_there")
@@ -138,7 +145,6 @@ func test_a_lost_fight_undoes_the_mission() -> void:
 	assert_eq(_count_everywhere("sword_common"), swords)
 	assert_gt(GameManager.party.get_current_hp(_hero), 1)
 	assert_false(GameManager.is_mission_complete(_mission.id))
-	assert_eq(DungeonManager.snapshot_active_run(), {}, "a save now is a save in the village")
 	assert_true(GameManager.has_flag(TutorialManager.FLAG_PREFIX + "read_there"), "tutorials stay read")
 	assert_gte(SaveManager._playtime_accumulator, 1234.0, "the time played goes on")
 	assert_true(_hub._player.is_physics_processing(), "the party walks in the village")
@@ -170,6 +176,7 @@ func test_a_fight_won_with_nobody_standing_is_lost() -> void:
 	for id in GameManager.party.squad:
 		GameManager.party.set_current_hp(id, 0)
 	dw._on_combat_ended({"victory": true}, "boss")
+	assert_eq(DungeonManager.snapshot_active_run(), {}, "a save during the fade is one of the village")
 	await _settle()
 	assert_same(get_tree().current_scene, _hub)
 	assert_eq(_describe_game(), before)
@@ -186,12 +193,21 @@ func test_fleeing_keeps_the_party_in_the_dungeon() -> void:
 	assert_eq(GameManager.party.get_current_hp(_hero), 1)
 
 
-func test_a_run_of_an_older_save_returns_to_the_village_as_the_party_is() -> void:
+func test_the_camp_of_the_village_shows_the_gear_from_before() -> void:
+	_hub._game_menu.toggle()
+	await get_tree().process_frame
+	var hero: Node3D = _hub._game_menu._stage._heroes["warrior"]
+	_hub._game_menu.toggle()
+	await get_tree().create_timer(0.6).timeout
+	assert_true(hero._model.has_meta(HeroGear.HOLD_RIGHT), "the warrior starts with a sword")
 	var dw: Node3D = await _start_mission()
-	_live_through_the_dungeon()
-	var gold: int = GameManager.gold
-	dw._game_before = {}
+	var bag: GridInventory = GameManager.party.grid_inventories["warrior"]
+	for placed in bag.placed_items.duplicate():
+		bag.remove_item(placed)
+	EventBus.inventory_changed.emit("warrior")
+	assert_false(hero._model.has_meta(HeroGear.HOLD_RIGHT), "disarmed in the dungeon")
+
 	dw._on_combat_ended({"victory": false}, "boss")
 	await _settle()
-	assert_same(get_tree().current_scene, _hub)
-	assert_eq(GameManager.gold, gold)
+
+	assert_true(hero._model.has_meta(HeroGear.HOLD_RIGHT))

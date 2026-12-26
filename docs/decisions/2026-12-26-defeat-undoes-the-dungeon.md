@@ -32,6 +32,4 @@ Details chosen by Claude:
 ## Consequences
 
 - Losing costs the time of the dungeon, never the party: there is no dead end any more.
-- A run saved before this change has no such save: a defeat returns the party to the
-  village as it is, and the doctor puts it back up.
 - How it works: [dungeon-world-system.md](../dungeon-world-system.md#defeat).

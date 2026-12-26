@@ -162,7 +162,8 @@ func _describe_place(run: Dictionary) -> String:
 ## The whole game as a save would write it, without an open dungeon. A dungeon keeps it
 ## to give it back after a defeat (dungeon_world.gd).
 func snapshot_game() -> Dictionary:
-	return _serialize({})
+	# A copy: _serialize() shares some lists with the game that goes on.
+	return _serialize({}).duplicate(true)
 
 
 ## Puts the game back as snapshot_game() found it. The time played goes on, and the
@@ -178,6 +179,8 @@ func restore_game(snapshot: Dictionary) -> void:
 	for flag in tutorials:
 		GameManager.set_flag(flag, tutorials[flag])
 	EventBus.game_loaded.emit()
+	# The village stayed open behind the dungeon: its heroes show the gear they have again.
+	EventBus.inventory_changed.emit("")
 
 
 # === Path Helpers ===
