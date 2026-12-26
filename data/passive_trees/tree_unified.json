@@ -1,5 +1,6 @@
 {
   "display_name": "Skill Tree",
+  "starting_nodes": ["w_vigor", "w_tough", "m_focus", "m_ward", "r_agility", "r_keen_eye"],
   "nodes": [
     {
       "id": "w_vigor",
@@ -28,7 +29,7 @@
     {
       "id": "w_fortitude",
       "display_name": "Fortitude",
-      "description": "Toughens the warrior's resolve.",
+      "description": "Toughens your resolve.",
       "tier": "MINOR",
       "gold_cost": 75,
       "prerequisites": ["w_vigor"],
@@ -118,7 +119,7 @@
     {
       "id": "w_bulwark",
       "display_name": "Bulwark",
-      "description": "The warrior becomes an unstoppable fortress.",
+      "description": "You become an unstoppable fortress.",
       "tier": "MINOR",
       "gold_cost": 500,
       "prerequisites": ["w_shield_wall", "w_retaliation"],
@@ -374,7 +375,7 @@
     {
       "id": "r_shadow_master",
       "display_name": "Shadow Master",
-      "description": "The ultimate rogue — deadly and elusive.",
+      "description": "Deadly and elusive, one with the shadows.",
       "tier": "MINOR",
       "gold_cost": 500,
       "prerequisites": ["r_first_strike", "r_fortune"],

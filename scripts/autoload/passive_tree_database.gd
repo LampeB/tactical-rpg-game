@@ -65,6 +65,7 @@ func _load_from_json(path: String):
 	var data: Dictionary = json.get_data()
 	var tree = _PassiveTreeData.new()
 	tree.display_name = data.get("display_name", "Skill Tree")
+	tree.starting_nodes.assign(data.get("starting_nodes", []))
 
 	var nodes_data: Array = data.get("nodes", [])
 	var nodes_built: Array = []

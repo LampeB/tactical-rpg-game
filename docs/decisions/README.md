@@ -47,3 +47,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-25 | [Pictures of the armour, gems, potion and forge items](2026-12-25-gear-pictures.md) |
 | 2026-12-25 | [Gentle fights that get harder from one mission to the next](2026-12-25-gentle-difficulty.md) |
 | 2026-12-25 | [The rune that opens the next bag comes from the boss of a mission](2026-12-25-bag-rune-from-mission-bosses.md) |
+| 2026-12-26 | [One passive tree for all heroes, with six entrances open to everyone](2026-12-26-shared-passive-tree.md) |

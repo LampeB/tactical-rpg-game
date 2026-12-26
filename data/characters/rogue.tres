@@ -23,4 +23,3 @@ magical_defense = 6
 commands_plants = true
 grid_template = ExtResource("2")
 backpack_data = ExtResource("3")
-starting_passive_nodes = ["r_agility", "r_keen_eye"]

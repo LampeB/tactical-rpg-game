@@ -31,22 +31,21 @@ var _clicked: String = ""
 var _bounds := Rect2()
 var _accent: Color = DesignTokens.FLAME
 var _fresh: Array = []  ## just learnt
-var _distances: Dictionary = {}  ## id -> 0 (the hero's first passives) to 1, for the entrance
+var _distances: Dictionary = {}  ## id -> 0 (the entrances of the tree) to 1, for the entrance
 var _reveal: float = 1.0
 var _burst: float = 1.0
 var _reveal_tween: Tween = null
 var _burst_tween: Tween = null
 
 
-## `starts`: where the map appears from.
-func setup(tree: PassiveTreeData, starts: Array, accent: Color) -> void:
+func setup(tree: PassiveTreeData, accent: Color) -> void:
 	_tree = tree
 	_accent = accent
 	_fresh = []
 	_pointed = ""
 	_clicked = ""
 	_bounds = _measure_bounds()
-	_measure_distances(starts)
+	_measure_distances()
 	_reveal = 0.0
 	if _reveal_tween:
 		_reveal_tween.kill()
@@ -117,12 +116,12 @@ func _measure_bounds() -> Rect2:
 	return bounds
 
 
-func _measure_distances(starts: Array) -> void:
+func _measure_distances() -> void:
 	_distances.clear()
 	var furthest: float = 1.0
 	for node in _tree.nodes:
 		var closest: float = INF
-		for id in starts:
+		for id in _tree.starting_nodes:
 			closest = minf(closest, _tree.get_node_by_id(id).position.distance_to(node.position))
 		_distances[node.id] = closest if is_finite(closest) else 0.0
 		furthest = maxf(furthest, _distances[node.id])
@@ -203,7 +202,7 @@ func _draw_node(node: PassiveNodeData, at: Vector2) -> void:
 	_Glyphs.draw(self, node, tile.grow(-side * (1.0 - _GLYPH_RATIO) / 2.0), Color(ink, strength * seen))
 
 
-## The map appears around the hero's first passives, then further.
+## The map appears around the entrances of the tree, then further.
 func _seen(id: String) -> float:
 	return clampf(_reveal * 2.0 - _distances.get(id, 0.0), 0.0, 1.0)
 

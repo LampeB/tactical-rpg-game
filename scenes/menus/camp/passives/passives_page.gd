@@ -59,7 +59,7 @@ func _place_at_the_bottom(control: Control, up: float) -> void:
 func setup_embedded(character_id: String) -> void:
 	_character_id = character_id
 	_tree = PassiveTreeDatabase.get_passive_tree()
-	_map.setup(_tree, _starts(), DesignTokens.hero_accent(character_id))
+	_map.setup(_tree, DesignTokens.hero_accent(character_id))
 	_refresh_state()
 	_select(_suggest())
 
@@ -72,21 +72,20 @@ func _known() -> Array:
 	return GameManager.party.get_unlocked_passives(_character_id)
 
 
-func _starts() -> Array:
-	return GameManager.party.roster[_character_id].starting_passive_nodes
-
-
 func _route_to(id: String) -> Array[String]:
-	return PassiveRoute.find(_tree, _known(), _starts(), id)
+	return PassiveRoute.find(_tree, _known(), _tree.starting_nodes, id)
 
 
 func _open_passives() -> Array[String]:
-	return PassiveRoute.first_steps(_tree, _known(), _starts())
+	return PassiveRoute.first_steps(_tree, _known(), _tree.starting_nodes)
 
 
-## What to show first: a passive that can be learnt now.
+## What to show first: a passive that can be learnt now, next to the known ones if any.
 func _suggest() -> String:
 	var open: Array[String] = _open_passives()
+	for id in open:
+		if not id in _tree.starting_nodes:
+			return id
 	return open[0] if not open.is_empty() else _tree.nodes[0].id
 
 

@@ -45,9 +45,8 @@ playable characters to recruit, maybe 8. Three exist today.
 @export var grid_template: GridTemplate     # Fallback when no backpack data
 @export var backpack_data: BackpackData     # See backpack-tier-system.md
 
-# Skills & passives
+# Skills
 @export var innate_skills: Array[SkillData]
-@export var starting_passive_nodes: Array[String]
 ```
 
 Character `.tres` files live in `data/characters/`. Each character has its own
@@ -176,4 +175,5 @@ read by `ModelAnimator`).
 
 ## Changelog
 
+- **2026-12-26** — `starting_passive_nodes` is gone: the entrances of the passive tree are the same for every hero.
 - **2026-12-24** — Two-handed weapons are held with both hands; the Plant Arm on the back is longer and stands apart; metal, leather and cloth look like what they are.

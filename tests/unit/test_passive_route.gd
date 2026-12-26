@@ -48,10 +48,18 @@ func test_every_passive_costs_more_than_the_one_before() -> void:
 		+ Constants.get_passive_cost(3) + Constants.get_passive_cost(4))
 
 
-func test_every_hero_can_reach_every_passive_of_the_game() -> void:
+func test_the_entrances_of_the_game_are_the_passives_without_a_prerequisite() -> void:
 	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
-	for id in ["warrior", "mage", "rogue"]:
-		var hero: CharacterData = load("res://data/characters/%s.tres" % id)
+	var roots: Array[String] = []
+	for node in tree.nodes:
+		if node.prerequisites.is_empty():
+			roots.append(node.id)
+	assert_eq(tree.starting_nodes, roots)
+
+
+func test_every_passive_of_the_game_can_be_reached_from_each_entrance() -> void:
+	var tree: PassiveTreeData = PassiveTreeDatabase.get_passive_tree()
+	for start in tree.starting_nodes:
 		for node in tree.nodes:
-			assert_false(PassiveRoute.find(tree, [], hero.starting_passive_nodes, node.id).is_empty(),
-				"%s can reach %s" % [id, node.id])
+			assert_false(PassiveRoute.find(tree, [], [start], node.id).is_empty(),
+				"%s can be reached from %s" % [node.id, start])

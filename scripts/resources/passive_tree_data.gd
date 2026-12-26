@@ -3,6 +3,8 @@ extends Resource
 ## Defines the unified passive skill tree shared by all characters.
 
 @export var display_name: String = ""
+## Ids of the entrances: any hero can learn them first.
+@export var starting_nodes: Array[String] = []
 @export var nodes: Array[PassiveNodeData] = []
 
 var _node_map: Dictionary = {}

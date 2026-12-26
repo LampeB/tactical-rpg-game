@@ -22,4 +22,3 @@ magical_attack = 6
 magical_defense = 8
 grid_template = ExtResource("2")
 backpack_data = ExtResource("3")
-starting_passive_nodes = ["w_vigor", "w_tough"]
