@@ -90,6 +90,7 @@ tree is on the screen, without scrolling or zooming.
 - **Cursor**: shows a passive, the way to it (bright tiles), what is learnt on the
   way, the price, and what it changes in the hero's stats on the left. When it
   leaves the tile, the chosen passive is shown again.
+- **On opening**: a passive that can be learnt now, next to the known ones if any.
 - **Click or arrows**: choose a passive. **Double click, Enter or the button**:
   learn the passive shown and everything on the way, if the party has the gold.
   `EventBus.passive_unlocked` is emitted for each one.

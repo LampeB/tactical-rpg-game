@@ -110,10 +110,10 @@ func test_the_previous_hero_key_works_on_azerty() -> void:
 
 
 func test_the_first_passive_shown_is_previewed_too() -> void:
-	GameManager.party.unlock_passive("rogue", "w_vigor")
+	GameManager.party.unlock_passive("rogue", "w_tough")
 	_menu._select_character("rogue")
-	assert_eq(_page._selected, "w_tough")  # +2 physical defense
-	assert_eq(_menu._plate._changes[Enums.Stat.PHYSICAL_DEFENSE].text, "+2")
+	assert_eq(_page._selected, "w_might", "next to what the hero knows")  # +3 physical attack
+	assert_eq(_menu._plate._changes[Enums.Stat.PHYSICAL_ATTACK].text, "+3")
 
 
 func test_every_hero_starts_from_the_same_entrances() -> void:

@@ -80,9 +80,12 @@ func _open_passives() -> Array[String]:
 	return PassiveRoute.first_steps(_tree, _known(), _tree.starting_nodes)
 
 
-## What to show first: a passive that can be learnt now.
+## What to show first: a passive that can be learnt now, next to the known ones if any.
 func _suggest() -> String:
 	var open: Array[String] = _open_passives()
+	for id in open:
+		if not id in _tree.starting_nodes:
+			return id
 	return open[0] if not open.is_empty() else _tree.nodes[0].id
 
 

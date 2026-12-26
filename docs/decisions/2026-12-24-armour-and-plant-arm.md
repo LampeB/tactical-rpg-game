@@ -1,5 +1,8 @@
 # Armour shows on the heroes, and the Skeletal Arm becomes a Plant Arm
 
+> Heroes share one passive tree since 2026-12-26:
+> [one passive tree](2026-12-26-shared-passive-tree.md). Who commands plants stays open.
+
 - **Decided by**: Thomas, 2026-12-24; details by Claude
 - **Status**: applies; that Vex commands plants is only there to test the rules
 
