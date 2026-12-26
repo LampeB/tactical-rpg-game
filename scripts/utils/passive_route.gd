@@ -43,7 +43,7 @@ static func _explore(tree: PassiveTreeData, known: Array, starts: Array) -> Dict
 	return came_from
 
 
-## What can be learnt now: the hero's starting passives and the neighbours of the known ones.
+## What can be learnt now: the entrances of the tree and the neighbours of the known ones.
 static func first_steps(tree: PassiveTreeData, known: Array, starts: Array) -> Array[String]:
 	var steps: Array[String] = []
 	var neighbours: Dictionary = tree.get_neighbor_map()

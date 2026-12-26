@@ -110,9 +110,26 @@ func test_the_previous_hero_key_works_on_azerty() -> void:
 
 
 func test_the_first_passive_shown_is_previewed_too() -> void:
-	_menu._select_character("rogue")  # Agility: +2 speed
-	assert_eq(_page._selected, "r_agility")
-	assert_eq(_menu._plate._changes[Enums.Stat.SPEED].text, "+2")
+	GameManager.party.unlock_passive("rogue", "w_vigor")
+	_menu._select_character("rogue")
+	assert_eq(_page._selected, "w_tough")  # +2 physical defense
+	assert_eq(_menu._plate._changes[Enums.Stat.PHYSICAL_DEFENSE].text, "+2")
+
+
+func test_every_hero_starts_from_the_same_entrances() -> void:
+	for id in GameManager.party.squad:
+		_menu._select_character(id)
+		assert_eq(_page._open_passives(), _page._tree.starting_nodes, id)
+
+
+func test_what_a_hero_learns_is_theirs_alone() -> void:
+	_page._select("m_focus")  # the warrior, by an entrance that was the mage's
+	_page._learn()
+	assert_eq(GameManager.party.get_unlocked_passives(_hero), ["m_focus"])
+	_menu._select_character("mage")
+	assert_eq(GameManager.party.get_unlocked_passives("mage"), [])
+	assert_true("m_focus" in _page._open_passives())
+	assert_eq(_page._price.text, "%d gold" % Constants.get_passive_cost(0))
 
 
 func test_the_cursor_shows_a_passive_and_leaves_the_chosen_one() -> void:

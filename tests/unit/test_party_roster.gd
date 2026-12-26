@@ -48,4 +48,4 @@ func test_roster_duplicate_shares_nested_resources() -> void:
 	var roster_char: CharacterData = party.roster["warrior"]
 	if db_char.grid_template:
 		assert_eq(roster_char.grid_template, db_char.grid_template)
-	assert_eq(roster_char.starting_passive_nodes, db_char.starting_passive_nodes)
+	assert_eq(roster_char.innate_skills, db_char.innate_skills)

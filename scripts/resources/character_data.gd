@@ -38,10 +38,6 @@ var backpack_tiers: Array[BackpackTierConfig]:
 			return backpack_data.get_tier_configs()
 		return []
 
-@export_group("Passive Tree")
-## Node IDs in the unified skill tree where this character can start unlocking.
-@export var starting_passive_nodes: Array[String] = []
-
 @export_group("3D Model")
 ## Custom 3D model scene. Null = CSG placeholder from CSGCharacterFactory.
 @export var model_scene: PackedScene

@@ -4,8 +4,9 @@
 
 ## Overview
 
-A unified skill tree shared by all characters, with per-character unlock
-tracking. Nodes provide stat bonuses or special combat effects. Unlocked with
+One skill tree for all characters
+([decision](decisions/2026-12-26-shared-passive-tree.md)): the same six entrances
+are open to everyone, and each hero buys passives of their own. Nodes provide stat bonuses or special combat effects. Unlocked with
 gold. For the alpha the current tree is kept as is; the 1,000-node expansion
 is frozen.
 
@@ -24,6 +25,7 @@ is frozen.
 
 ```gdscript
 @export var display_name: String
+@export var starting_nodes: Array[String]   # The entrances, for every hero
 @export var nodes: Array[PassiveNodeData]
 
 func build_caches() -> void                              # Populate _node_map + _neighbor_map; called once by PassiveTreeDatabase after JSON load
@@ -54,8 +56,9 @@ calls `build_caches()`.
 1. **Symmetric adjacency**: connections are bidirectional — if A lists B as a
    prerequisite, both A→B and B→A are valid paths. `get_neighbor_map()` builds
    this adjacency from the `prerequisites` field.
-2. **First passives**: each hero starts with none and can learn their
-   `CharacterData.starting_passive_nodes`, then any neighbour of what they know.
+2. **Entrances**: a hero starts with no passive. The six `starting_nodes` of the
+   tree can be learnt by any hero at any time, and so can any neighbour of what
+   they know. What a hero learns is for that hero only.
 3. **Price**: 50 gold for a hero's first passive, 10 more for each one they
    already know (`Constants.get_passive_cost`), whichever it is; the node's
    `gold_cost` is not used. The shortest way to a passive is therefore the cheapest.
@@ -120,4 +123,5 @@ canvas editing. Hidden from the alpha build.
 
 ## Changelog
 
+- **2026-12-26** — The six entrances are open to every hero (`starting_nodes` in the JSON); `CharacterData.starting_passive_nodes` is gone.
 - **2026-12-23** — A page of the camp on the chosen hero, with the way to a passive and its price; the queue, its confirmation and `scenes/passive_tree/` are gone.

@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-25.
+Last updated: 2026-12-26.
 
 This file says what is actually delivered, what is being worked on and what is
 open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
@@ -107,6 +107,8 @@ started on 2026-12-21 with the mission loop.
   Arm lets them hold a two-handed weapon in one hand, or is a long arm out of the back
   with a weapon of its own (Vex, to test). Metal shines, leather is worn, cloth is woven
   ([characters-and-party.md](docs/characters-and-party.md#items-on-the-model)).
+- Passives ([passive-skill-tree.md](docs/passive-skill-tree.md)): one tree of 39 passives for all
+  heroes, bought with gold, with six entrances open to everyone; each hero learns their own.
 - Spells ([spell-recipes.md](docs/spell-recipes.md)): 28 recipes, an item and the
   gems linked to it in the backpack; each hero learns one by assembling it. The
   amounts are a first draft, to balance by playing; bows have no recipe yet.
@@ -128,7 +130,7 @@ started on 2026-12-21 with the mission loop.
 - Exploring is heard: steps that change with the floor and are never twice the same, an ambience in
   the village and in the dungeons, music very low with pauses
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
-- GUT: the runner reports 1022 tests, all passing (2026-12-25).
+- GUT: the runner reports 1025 tests, all passing (2026-12-26).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -196,9 +198,8 @@ Order agreed on 2026-12-21
 
 ## Open questions
 
-- Who commands plants: Vex does for now, to test the Plant Arm. It depends on whether
-  heroes have passives of their own or share one tree.
-- Does the gold-bought passive tree stay in the alpha, next to the backpack?
+- Who commands plants: Vex does for now, to test the Plant Arm. Heroes share one passive
+  tree since 2026-12-26, so it can be a passive anyone learns, or stay with one hero.
 
 - Character density (1/128 or 1/64 m per voxel): to measure in combat
   (decision 3). Kael ships at 1/128 until then.

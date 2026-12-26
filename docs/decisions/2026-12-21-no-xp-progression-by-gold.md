@@ -2,6 +2,8 @@
 
 > The item that unlocks a backpack tier was decided on 2026-12-25:
 > [the rune comes from the boss of a mission](2026-12-25-bag-rune-from-mission-bosses.md).
+> The passive tree stays in the alpha, common to all heroes:
+> [one passive tree](2026-12-26-shared-passive-tree.md) (2026-12-26).
 
 - **Date**: 2026-12-21
 - **Decided by**: Thomas, in the Phase 3 thread, after the XP and levels
