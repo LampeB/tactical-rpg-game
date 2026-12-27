@@ -75,8 +75,8 @@ The departure table is a station of the walkable 3D hub
 
 1. **Main Menu** — Continue / New game / Load / Settings / Quit.
 2. **Hub** — a walkable market square (`scenes/hub/hub.tscn`, Node3D); see
-   [hub-and-missions.md](hub-and-missions.md#3d-hub) for its stations.
-3. **Departure table** — missions, story and contracts on a relief map → Set out.
+   [hub-and-missions.md](hub-and-missions.md#3d-hub) for its stations. A second town, `tarvil.tscn`, is reached from the departure table.
+3. **Departure table** — missions, story, contracts and towns on a relief map → Set out.
 4. **Mission dungeon** — a procedural dungeon from the mission's template,
    explored room by room; combat rooms fight in place (turn-based ATB) with
    loot after each victory.
@@ -164,7 +164,7 @@ res://
 │                                  #   VoxelGenModel, VoxelGenHall, ModelAnimator, PoseAnimPlayer
 ├── scenes/
 │   ├── main_menu/                 # The camp, the title and the first list
-│   ├── hub/                       # hub.tscn + departure/ (departure table, relief map)
+│   ├── hub/                       # hub.tscn, tarvil.tscn + departure/ (departure table, relief map)
 │   ├── dungeon_world/             # 3D dungeon: generation, rooms, in-room combat, minimap, quest tracker
 │   ├── dungeon/                   # Older 2D grid dungeon
 │   ├── battle/                    # Combat scene + battle UI + attack cinematic
@@ -211,7 +211,7 @@ graph TD
 2. Creates Party with starter characters (warrior, mage, rogue) + initializes vitals
 3. Adds starter items to stash, sets starting gold (`Constants.STARTING_GOLD`)
 4. Resets `completed_missions` to empty
-5. `SceneManager.clear_stack()` + `SceneManager.replace_scene("res://scenes/hub/hub.tscn")`
+5. `SceneManager.clear_stack()` + `SceneManager.replace_scene(Towns.get_current().scene_path)`
 6. Starter loadouts are equipped by `_auto_equip_starter_loadouts()`
 
 ### Launching a mission

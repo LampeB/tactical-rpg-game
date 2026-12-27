@@ -187,7 +187,7 @@ right.
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │ Where to?                                        Bandit Camp Raid    │
-│ [Missions] Story  Contracts                      summary             │
+│ [Missions] Story  Contracts  Towns               summary             │
 │                                                                      │
 │ ███ Wolves at the Edge  20 gold     relief map   goals, enemies,     │
 │     Bandit Camp Raid                of cubes     difficulty, pay     │

@@ -19,7 +19,7 @@ func _ready() -> void:
 			_add_block(Vector3(x * (_TOP.x / 2.0 - _LEG), (_HEIGHT - _TOP.y) / 2.0, z * (_TOP.z / 2.0 - _LEG)),
 				Vector3(_LEG, _HEIGHT - _TOP.y, _LEG), _WOOD.darkened(0.2))
 	var map: MultiMeshInstance3D = _MapModel.new()
-	map.build(Departures.get_places().values())
+	map.build(Departures.get_map_places())
 	map.scale = Vector3.ONE * _MAP_SCALE
 	map.position.y = _HEIGHT + _MAP_LIFT
 	add_child(map)

@@ -3,13 +3,17 @@ extends MultiMeshInstance3D
 ## and a small model of each place. One MultiMesh draws all of it.
 
 const SIZE := Vector2(15.0, 9.0)
-const VILLAGE := Vector2(0.46, 0.55)
+const VILLAGE := Vector2(0.46, 0.55)  ## the first town: every road starts there
 const CUBE := 0.15
 const _COLUMNS := 100
 const _ROWS := 60
 const _DEPTH := 0.45  ## thickness of the map under its lowest ground
 const _SEED := 11
 const _ROAD_STEPS := 48
+const ROAD_POINTS := _ROAD_STEPS + 1
+## Water round an island: from, to this far from its centre.
+const _SHORE := 1.0
+const _STRAIT_END := 1.45
 
 const _GRASS := Color("567a3c")
 const _WOODS := Color("3a5c34")
@@ -23,10 +27,13 @@ const _SLATE := Color("4d5673")
 const _LEAF := Color("34602f")
 const _PALE_LEAF := Color("5c8a3a")
 const _WHEAT := Color("d9ac45")
+const _SAND := Color("c9b27c")
 const _DARK := Color("1b1613")
 
 ## Models by landmark name: [function, ground colour, radius of that ground].
 const LANDMARKS := {
+	"village": ["_add_village", _EARTH, 0.95],
+	"island": ["_add_island", _SAND, 1.0],
 	"fields": ["_add_fields", _WHEAT, 0.0],
 	"clearing": ["_add_clearing", _WOODS, 1.25],
 	"warehouse": ["_add_warehouse", _EARTH, 0.5],
@@ -44,6 +51,7 @@ var _cubes: Array[Transform3D] = []
 var _colors := PackedColorArray()
 var _roads: Dictionary = {}  # Vector2i cell -> true
 var _places: Array = []
+var _islands: Array[Vector2] = []
 
 
 func build(places: Array) -> void:
@@ -51,12 +59,14 @@ func build(places: Array) -> void:
 	_random.seed = _SEED
 	_noise.seed = _SEED
 	_noise.frequency = 0.22
+	for place in places:
+		if place.landmark == "island":
+			_islands.append(to_map(place.map_position))
 	for i in range(places.size()):
 		for point in get_road(places[i]):
 			_roads[_cell(point)] = true
 			_roads[_cell(point + Vector2(CUBE, 0.0))] = true
 	_add_ground()
-	_add_village()
 	for i in range(places.size()):
 		var place: MapLocationData = places[i]
 		if LANDMARKS.has(place.landmark):
@@ -82,6 +92,20 @@ static func get_road(place: MapLocationData) -> PackedVector2Array:
 	return points
 
 
+## The road from a town to a place, empty when they are the same. All roads
+## meet at the first town.
+static func get_route(from: MapLocationData, to: MapLocationData) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	if from.map_position == to.map_position:
+		return points
+	if from.map_position != VILLAGE:
+		points = get_road(from)
+		points.reverse()
+	if to.map_position != VILLAGE:
+		points.append_array(get_road(to))
+	return points
+
+
 ## Height of the ground at a point of the map.
 func get_height(at: Vector2) -> float:
 	var height: float = maxf(0.0, _noise.get_noise_2d(at.x, at.y)) * 0.7
@@ -102,7 +126,11 @@ func _on_ground(at: Vector2) -> Vector3:
 	return Vector3(at.x, get_height(at), at.y)
 
 
-func _is_river(at: Vector2) -> bool:
+func _is_water(at: Vector2) -> bool:
+	for island in _islands:
+		var far: float = at.distance_to(island)
+		if far > _SHORE and far < _STRAIT_END:
+			return true
 	return absf(at.x - 1.15 - sin(at.y * 0.75) * 0.55) < 0.3
 
 
@@ -121,7 +149,7 @@ func _add_ground() -> void:
 		var at: Vector2 = (Vector2(cell) + Vector2(0.5, 0.5)) * CUBE - SIZE / 2.0
 		var top: float = get_height(at)
 		var color: Color = _get_ground_color(at, top)
-		if _is_river(at):
+		if _is_water(at):
 			top = 0.0 if _roads.has(cell) else -CUBE
 			color = _WOOD if _roads.has(cell) else _WATER
 		elif _roads.has(cell):
@@ -136,8 +164,6 @@ func _get_ground_color(at: Vector2, height: float) -> Color:
 		var look: Array = LANDMARKS.get(place.landmark, [])
 		if not look.is_empty() and at.distance_to(to_map(place.map_position)) < look[2] * _random.randf_range(0.8, 1.1):
 			return look[1]
-	if at.distance_to(to_map(VILLAGE)) < 0.95:
-		return _EARTH
 	return _STONE if height > 0.5 else _GRASS
 
 
@@ -150,7 +176,7 @@ func _add_scattered_trees() -> void:
 
 
 func _is_free(at: Vector2) -> bool:
-	if _is_river(at) or at.distance_to(to_map(VILLAGE)) < 1.4:
+	if _is_water(at) or at.distance_to(to_map(VILLAGE)) < 1.4:
 		return false
 	for x in range(-1, 2):
 		for y in range(-1, 2):
@@ -166,14 +192,22 @@ func _is_free(at: Vector2) -> bool:
 # Models
 # ---------------------------------------------------------------------------
 
-func _add_village() -> void:
-	var centre: Vector3 = _on_ground(to_map(VILLAGE))
+func _add_village(centre: Vector3) -> void:
 	for i in range(9):
 		var angle: float = TAU * i / 9.0 + 0.2
 		var spot := Vector3(cos(angle) * 0.95, 0, sin(angle) * 0.75)
 		_add_house(centre + spot, Vector3(0.36, 0.2 + 0.1 * (i % 3), 0.3), _THATCH if i % 3 else _SLATE)
 	_add_block(centre, Vector3(0.18, 0.12, 0.18), _STONE)
 	_add_block(centre + Vector3(0, 0.12, 0), Vector3(0.1, 0.02, 0.1), _WATER)
+
+
+## Low houses round a square open on the water, and a pier.
+func _add_island(at: Vector3) -> void:
+	for i in range(7):
+		var angle: float = PI + PI * i / 6.0
+		_add_house(at + Vector3(cos(angle) * 0.66, 0, sin(angle) * 0.6 + 0.12),
+			Vector3(0.32, 0.18, 0.28), _THATCH)
+	_add_block(at + Vector3(0.3, 0, 0.95), Vector3(0.14, 0.04, 0.7), _WOOD)
 
 
 ## A house of `size` (without its roof), its roof a stair of cubes.

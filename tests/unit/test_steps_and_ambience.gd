@@ -87,9 +87,9 @@ func test_a_held_party_is_silent() -> void:
 
 
 func test_the_floor_of_the_village() -> void:
-	assert_eq(_Hub.floor_kind(Vector3.ZERO, false), Footsteps.STONE)
-	assert_eq(_Hub.floor_kind(_Hub.SPAWN, false), Footsteps.DIRT)
-	assert_eq(_Hub.floor_kind(Vector3(15.0, 0.0, 9.0), true), Footsteps.WOOD)
+	assert_eq(_Hub.floor_kind("cobble_tile", false), Footsteps.STONE)
+	assert_eq(_Hub.floor_kind("path_tile", false), Footsteps.DIRT)
+	assert_eq(_Hub.floor_kind("", true), Footsteps.WOOD)
 
 
 func test_every_place_has_its_ambience_and_music() -> void:

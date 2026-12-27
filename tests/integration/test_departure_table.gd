@@ -105,7 +105,7 @@ func test_keys_choose_a_line_and_a_group() -> void:
 	assert_eq(_table._group, Departures.Group.STORY)
 	_press(KEY_Q)
 	_press(KEY_Q)
-	assert_eq(_table._group, Departures.Group.CONTRACTS, "the groups go round")
+	assert_eq(_table._group, Departures.Group.TOWNS, "the groups go round")
 	_press(KEY_UP)
 	assert_eq(_table._selected, _table._rows.size() - 1)
 

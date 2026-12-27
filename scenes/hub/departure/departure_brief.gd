@@ -35,14 +35,18 @@ func show_departure(departure: Departures.Departure) -> void:
 	if departure == null:
 		return
 	custom_minimum_size.x = width
-	var where: String = departure.place.display_name if departure.place else "Place unknown"
-	add_child(CampKit.label(where, _TEXT_SIZE, DesignTokens.FLAME_PALE))
+	if departure.town == null:  # a town is its own place
+		var where: String = departure.place.display_name if departure.place else "Place unknown"
+		add_child(CampKit.label(where, _TEXT_SIZE, DesignTokens.FLAME_PALE))
 	add_child(_wrapped(CampKit.title(departure.title, _TITLE_SIZE)))
 	if not departure.part.is_empty():
 		add_child(_wrapped(CampKit.title(departure.part, 30, DesignTokens.FLAME_PALE)))
 	add_child(_wrapped(CampKit.label(departure.text, _TEXT_SIZE)))
 	if departure.state == Departures.State.LOCKED:
 		_add_section("Locked", departure.lock_reason)
+		return
+	if departure.town:
+		_add_section("Journey", _describe_journey(departure))
 		return
 	if departure.difficulty > 0:
 		_add_heading("Difficulty")
@@ -52,6 +56,14 @@ func show_departure(departure: Departures.Departure) -> void:
 	else:
 		_add_goals(departure)
 	_add_reward(departure)
+
+
+func _describe_journey(departure: Departures.Departure) -> String:
+	if departure.state == Departures.State.HERE:
+		return "You are here"
+	if Towns.is_visited(departure.town):
+		return "Teleport, at no cost"
+	return "By road the first time. After that, you can teleport here."
 
 
 ## One line per kind of enemy: "Timber Wolf ×2".

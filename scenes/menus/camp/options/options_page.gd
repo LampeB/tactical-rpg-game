@@ -12,7 +12,6 @@ enum Section { SAVE, LOAD, SCREEN, SOUND, KEYS, LEAVE }
 const _SettingsPage := preload("res://scenes/menus/camp/options/settings_page.gd")
 const _SavesPage := preload("res://scenes/menus/camp/options/saves_page.gd")
 const _LeavePage := preload("res://scenes/menus/camp/options/leave_page.gd")
-const _HUB := "res://scenes/hub/hub.tscn"
 const _MAIN_MENU := "res://scenes/main_menu/main_menu.tscn"
 const _TOP := 84.0
 const _NAMES := {
@@ -91,7 +90,7 @@ func open(to: int) -> void:
 func _enter_game() -> void:
 	SaveManager.start_playtime_tracking()
 	SceneManager.clear_stack()
-	SceneManager.replace_scene(_HUB)
+	SceneManager.replace_scene(Towns.get_current().scene_path)
 
 
 func _leave_game(to_desktop: bool) -> void:

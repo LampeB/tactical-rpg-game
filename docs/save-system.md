@@ -60,7 +60,7 @@ user://saves/
 ```
 
 Used by the list of saves without loading the full save. `location` is the mission or
-quest of the open dungeon, else "The village"; saves made before 2026-12-23 say
+quest of the open dungeon, else the name of the town the party is in; saves made before 2026-12-23 say
 "Overworld".
 
 ## Serialized state
@@ -69,7 +69,7 @@ quest of the open dungeon, else "The village"; saves made before 2026-12-23 say
 | --- | --- |
 | version | Save format version (13) |
 | gold | `GameManager.gold` |
-| story_flags | `GameManager.story_flags` |
+| story_flags | `GameManager.story_flags`, with the current and the visited [towns](hub-and-missions.md#towns) |
 | current_location | `GameManager.current_location_name` |
 | map_id | `GameManager.current_map_id` (default "forest_clearing" — the battle background) |
 | completed_missions | `GameManager.completed_missions` (Array[String]) |
@@ -113,7 +113,7 @@ quest of the open dungeon, else "The village"; saves made before 2026-12-23 say
 5. `map_id` sets `GameManager.current_map_id` (battle background lookup)
 6. `dungeon_run` goes to `DungeonManager.set_pending_run()`
 7. The Continue / Load flow in `main_menu.gd` / `options_page.gd` then calls
-   `SceneManager.replace_scene("res://scenes/hub/hub.tscn")`; the hub's
+   `SceneManager.replace_scene(Towns.get_current().scene_path)`; the hub's
    `_ready()` takes the pending run, if any, and pushes `dungeon_world.tscn`
    with `{resume_run}`, so the player is back in the dungeon
 
@@ -210,6 +210,7 @@ date, place, squad, time played and gold.
 
 ## Changelog
 
+- **2026-12-27** — A game loads in the town the party was in.
 - **2026-12-26** — `dungeon_run.game_before`, `snapshot_game()` and `restore_game()`: a defeat in a dungeon undoes it.
 - **2026-12-24** — `dungeon_run.left_items`; vault and cache loot keeps its rarity.
 - **2026-12-23** — The list of saves is a page of the camp; a save tells its place; leaving to the desktop saves too.

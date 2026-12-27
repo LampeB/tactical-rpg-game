@@ -1,9 +1,10 @@
 extends Control
 ## Departure table (docs/hub-and-missions.md): the one place to leave the
-## village from. Missions, story quests and guild contracts are lines on the
+## town from. Missions, story quests, guild contracts and towns are lines on the
 ## left, places on the relief map, and the selected one is told on the right.
 ## Setting out accepts the quest if needed and enters its dungeon, which takes the
-## place of this screen: leaving the dungeon goes straight back to the village.
+## place of this screen: leaving the dungeon goes straight back to the town.
+## A town already visited is reached by teleportation, at no cost.
 ## Mission rewards are paid by dungeon_world (MissionLauncher.finish_mission).
 
 const _Stage := preload("res://scenes/hub/departure/map_stage.gd")
@@ -14,9 +15,10 @@ const _GROUPS := {
 	Departures.Group.MISSIONS: "Missions",
 	Departures.Group.STORY: "Story",
 	Departures.Group.CONTRACTS: "Contracts",
+	Departures.Group.TOWNS: "Towns",
 }
-const _HINTS := "Up / Down  choose     %s / %s  missions, story, contracts     " \
-	+ "Enter  set out     Esc  back to the village"
+const _HINTS := "Up / Down  choose     %s / %s  other lists     " \
+	+ "Enter  set out     Esc  back to the town"
 const _LIST_AT := Vector2(CampKit.SCREEN_MARGIN, 236)
 const _ROW_STEP := 72.0
 const _BRIEF_AT := -492.0  ## from the right of the screen
@@ -201,11 +203,15 @@ func _select(index: int) -> void:
 
 func _offer_action(departure: Departures.Departure) -> void:
 	if Departures.can_set_out(departure):
-		_action.offer("Set out", true)
+		_action.offer(_get_action_name(departure), true)
 	elif departure.state == Departures.State.OPEN and departure.quest:
 		_action.offer("Accept", true)
 	else:
 		_action.offer("Locked" if departure.state == Departures.State.LOCKED else "", false)
+
+
+func _get_action_name(departure: Departures.Departure) -> String:
+	return "Teleport" if departure.town and Towns.is_visited(departure.town) else "Set out"
 
 
 func _get_selected() -> Departures.Departure:
@@ -268,17 +274,23 @@ func set_out() -> void:
 	if not Departures.can_set_out(departure):
 		_accept(departure)
 		return
-	var data: Dictionary = Departures.prepare(departure)
-	if data.is_empty():
+	var data: Dictionary = {} if departure.town else Departures.prepare(departure)
+	if data.is_empty() and not departure.town:
 		return
 	_leaving = true
-	_action.offer("Set out", false)
+	_action.offer(_get_action_name(departure), false)
 	AudioManager.play_sfx("item_place")
 	_sparks.spray(_action.get_global_rect().get_center(), 60, Vector2(-600, -260))
-	_stage.march(departure.place)
+	if departure.town and Towns.is_visited(departure.town):
+		_stage.teleport(departure.town)
+	else:
+		_stage.march(departure.place)
 	while TutorialManager.is_showing():  # the first quest explains itself first
 		await get_tree().process_frame
 	await get_tree().create_timer(_Stage.MARCH_TIME).timeout
+	if departure.town:
+		Towns.travel_to(departure.town)
+		return
 	SceneManager.replace_scene(MissionLauncher.DUNGEON_WORLD_SCENE, data)
 
 

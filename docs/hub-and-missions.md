@@ -4,7 +4,7 @@
 
 ## Overview
 
-Out of battle, the player walks a single hub scene and opens its services.
+Out of battle, the player walks a town and opens its services.
 Missions and quests launch battles or dungeons, then return to the hub. The
 hub fronts the existing systems (combat, grid inventory, shops, crafting,
 passive tree, save/load). Since 2026-12-22 it is a walkable third-person
@@ -15,6 +15,8 @@ passive tree, save/load). Since 2026-12-22 it is a walkable third-person
 **Key files:**
 
 - `scenes/hub/hub.gd` / `hub.tscn` — the village hub: layout (stations, scenery, ground), station use, party auto-init, doctor heal
+- `scenes/hub/tarvil.gd` / `tarvil.tscn` — the second town, on the same script
+- `scripts/systems/missions/towns.gd` — `Towns`: the current town, the visited ones, travelling; `data/towns/*.tres`, `scripts/resources/town_data.gd`
 - `assets/voxelgen/village/` — the village assets, built by VoxelGen (`library/village.py`)
 - `scenes/hub/departure/departure_table.gd` / `.tscn` — the one place to leave from: missions, story, contracts, on a relief map
 - `scripts/systems/missions/departures.gd` — `Departures`: missions and quests in one form, their place, their dungeon
@@ -91,6 +93,35 @@ dungeon run from a loaded save is reopened at once
 ([decision](decisions/2026-12-22-load-resumes-dungeon.md)). Every fight comes
 from a dungeon room, and every dungeon is entered from the departure table.
 
+## Towns
+
+There are two towns ([decision](decisions/2026-12-27-second-town-and-teleport.md)). The first
+is the [market square](#3d-hub). **Tarvil** (`tarvil.gd` extends `hub.gd` and
+overrides the functions of its "The town" section) is a fishing village: the
+same square with low houses on three sides, and on the south side a quay 4 m
+deep on the sea, closed by a low invisible wall. It has a departure table, a
+merchant, a doctor and the camp, but no weaver and no blacksmith.
+
+The **Towns** list of the departure table takes the party to another town:
+
+- the first journey is made by road, once the missions in
+  `TownData.required_missions` are completed ("Wolves at the Edge" for Tarvil);
+- a town already visited is reached by teleportation, at no cost;
+- the town the party is in says "You are here". There is no way to travel from
+  a dungeon.
+
+`Towns.travel_to(town)` frees the town left behind and opens the other scene
+with `{first_visit}`. A town's `_ready()` calls `Towns.arrive(id)`, which
+writes the story flags `current_town` and `town_<id>_visited`: a save, a new
+game and a defeat handle them like any flag. Loading opens
+`Towns.get_current().scene_path`, and a dungeon is left for the town it was
+entered from. On the map all roads start at the first town, so a road from
+Tarvil goes through it (`map_model.gd` `get_route()`).
+
+To add a town: a scene whose script extends `hub.gd`, and a `TownData` in
+`data/towns/`. `TownData` is a `MapLocationData`, with `summary`, `scene_path`
+and `required_missions`.
+
 ## Departure table
 
 `scenes/hub/departure/departure_table.gd`. It replaces the mission board, the
@@ -99,7 +130,7 @@ guild board and the travel map
 seeing where it is and leaving are one gesture.
 
 - **Left**: the lines of a group. **Missions**; **Story**, the quests done
-  once; **Contracts**, the repeatable ones (`is_repeatable`). In progress comes
+  once; **Contracts**, the repeatable ones (`is_repeatable`); **[Towns](#towns)**. In progress comes
   first. The screen opens on the first group with something left to do.
 - **Middle**: the relief map, made of cubes (`map_model.gd`). The camera goes to
   the selected place, a road of embers leads there and the enemies of the fight
@@ -109,7 +140,7 @@ seeing where it is and leaving are one gesture.
 - The Quests page of the game menu (`scenes/menus/camp/quests_page.gd`) lists the
   quests with the same lines and text; a quest is accepted from there too.
 - **Set out**: the squad's pawn runs down the road, then the dungeon opens.
-  Every dungeon (mission, story, contract) is left for the village
+  Every dungeon (mission, story, contract) is left for the town it was entered from
   ([decision](decisions/2026-12-24-home-rarity-and-size.md)).
 
 | Input | Does |
@@ -117,7 +148,7 @@ seeing where it is and leaving are one gesture.
 | Up, Down, or the cursor | chooses a line |
 | Q, E (by position) | goes to the other groups |
 | Enter, double click, or "Set out" | leaves |
-| Esc | back to the village |
+| Esc | back to the town |
 
 A quest is accepted when the squad sets out for it; there is no separate step.
 The two quests with nowhere to go (`doctors_supplies`, `act1_investigation`)
@@ -345,8 +376,8 @@ SceneManager.replace_scene("res://scenes/main_menu/main_menu.tscn")
 ```
 
 `replace` (not `push`) because the main menu is the root of the navigation
-tree. Continue / Load Game always land back at the hub via
-`SceneManager.replace_scene("res://scenes/hub/hub.tscn")`.
+tree. Continue / Load Game always land back in the party's town via
+`SceneManager.replace_scene(Towns.get_current().scene_path)`.
 
 ## What was removed
 
@@ -372,6 +403,7 @@ hall.
 
 ### Changelog
 
+- **2026-12-27** — A second town, Tarvil, and teleporting between towns ([decision](decisions/2026-12-27-second-town-and-teleport.md)).
 - **2026-12-26** — A lost fight in a dungeon brings the party back to the village as it was before it left.
 - **2026-12-25** — The wolves and the bandits have a boss fight of their own, bigger than the fights before it.
 - **2026-12-23** — A station opens with the Interact key (E unless changed); the prompt shows it.

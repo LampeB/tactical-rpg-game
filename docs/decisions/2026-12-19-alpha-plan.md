@@ -43,7 +43,7 @@ New ideas go to the "After the alpha" list in
 | Save | Yes | Test with a dungeon in progress |
 | Hub dialogue and NPCs | Yes | 3 to 5 NPCs, alpha story texts |
 | Investigation between dungeons | Frozen | After the alpha |
-| Multi-hub, chapters, multiple endings, cutscenes | Frozen | After the alpha |
+| Multi-hub, chapters, multiple endings, cutscenes | Frozen | After the alpha, except a second town ([2026-12-27](2026-12-27-second-town-and-teleport.md)) |
 | Full gamepad, Steam Deck | Frozen | Keyboard and mouse only |
 | Internal editors (items, NPCs, tree, maps) | Dev tools | Hidden in the build, kept in the editor |
 | Open world, terrain, rivers, day/night cycle | Removed | Known dead code, to delete |
