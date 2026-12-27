@@ -18,7 +18,7 @@ const _GROUPS := {
 	Departures.Group.TOWNS: "Towns",
 }
 const _HINTS := "Up / Down  choose     %s / %s  other lists     " \
-	+ "Enter  set out     Esc  back to the town"
+	+ "Enter  go     Esc  back to the town"
 const _LIST_AT := Vector2(CampKit.SCREEN_MARGIN, 236)
 const _ROW_STEP := 72.0
 const _BRIEF_AT := -492.0  ## from the right of the screen
@@ -274,24 +274,36 @@ func set_out() -> void:
 	if not Departures.can_set_out(departure):
 		_accept(departure)
 		return
-	var data: Dictionary = {} if departure.town else Departures.prepare(departure)
-	if data.is_empty() and not departure.town:
+	if departure.town:
+		_travel_to(departure.town)
 		return
+	var data: Dictionary = Departures.prepare(departure)
+	if data.is_empty():
+		return
+	_leave(departure)
+	_stage.march(departure.place)
+	while TutorialManager.is_showing():  # the first quest explains itself first
+		await get_tree().process_frame
+	await get_tree().create_timer(_Stage.MARCH_TIME).timeout
+	SceneManager.replace_scene(MissionLauncher.DUNGEON_WORLD_SCENE, data)
+
+
+## By road the first time, then by teleportation.
+func _travel_to(town: TownData) -> void:
+	_leave(_get_selected())
+	if Towns.is_visited(town):
+		_stage.teleport(town)
+	else:
+		_stage.march(town)
+	await get_tree().create_timer(_Stage.MARCH_TIME).timeout
+	Towns.travel_to(town)
+
+
+func _leave(departure: Departures.Departure) -> void:
 	_leaving = true
 	_action.offer(_get_action_name(departure), false)
 	AudioManager.play_sfx("item_place")
 	_sparks.spray(_action.get_global_rect().get_center(), 60, Vector2(-600, -260))
-	if departure.town and Towns.is_visited(departure.town):
-		_stage.teleport(departure.town)
-	else:
-		_stage.march(departure.place)
-	while TutorialManager.is_showing():  # the first quest explains itself first
-		await get_tree().process_frame
-	await get_tree().create_timer(_Stage.MARCH_TIME).timeout
-	if departure.town:
-		Towns.travel_to(departure.town)
-		return
-	SceneManager.replace_scene(MissionLauncher.DUNGEON_WORLD_SCENE, data)
 
 
 ## A quest settled without travelling.

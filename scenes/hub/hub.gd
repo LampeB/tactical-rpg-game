@@ -170,6 +170,10 @@ func _get_ground_kind(x: float, z: float) -> String:
 	return ground_kind(x, z)
 
 
+# =============================================================
+# Life of the scene
+# =============================================================
+
 ## A save made inside a dungeon reopens it on load, at the same place
 ## (docs/save-system.md, "Dungeon run"). Leaving it returns here.
 func _resume_saved_dungeon() -> void:

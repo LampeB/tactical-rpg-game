@@ -14,7 +14,7 @@ Where this page and those two disagree, they win.
   loot, gold → back to the hub, save. No XP: progression is bought with gold
   ([decision](decisions/2026-12-21-no-xp-progression-by-gold.md)).
 - **Loop (today)**: main menu → hub (walkable market square) → a station:
-  the departure table (missions, story, contracts) → 3D dungeon world → combat in rooms
+  the departure table (missions, story, contracts, towns) → 3D dungeon world → combat in rooms
   → back to the hub.
 - **Exploration**: `scenes/dungeon_world/` is a persistent 3D dungeon with
   procedural generation, room instancing, special rooms, in-room combat, a

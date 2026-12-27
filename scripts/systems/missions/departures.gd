@@ -1,6 +1,6 @@
 class_name Departures
 extends RefCounted
-## Everything the party can leave the village for, in one form: missions, story
+## Everything the party can leave the town for, in one form: missions, story
 ## quests, guild contracts and the other towns, with their place on the map.
 ## See docs/hub-and-missions.md, "Departure table".
 

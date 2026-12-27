@@ -133,7 +133,7 @@ left or confirmed twice checks it first.
 | Scene | Navigation | Data passed |
 | --- | --- | --- |
 | Main Menu | Entry point | — |
-| Hub | replace from main menu (New Game / Continue / Load) | — |
+| Hub: the party's [town](hub-and-missions.md#towns) | replace from main menu (New Game / Continue / Load), or from the departure table to another town | `{first_visit}` from another town |
 | [Departure table](hub-and-missions.md#departure-table) | push from hub (its station) | — |
 | Dungeon world | replaces the departure table; push from the hub for a saved run | `{dungeon_id, quest_id}`, plus `mission_id` for a mission |
 | Battle | push from the VoxelGen combat test scene and the capture tool only (dungeon fights run in the room) | `{encounter, map_id, fight_position, grid_inventories}` |

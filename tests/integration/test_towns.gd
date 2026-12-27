@@ -203,6 +203,14 @@ func test_tarvil_can_be_walked_and_its_services_used() -> void:
 	assert_eq(doors, 12, "the houses of three sides of the square")
 
 
+func test_the_ground_of_tarvil() -> void:
+	var town: Node3D = _show(TarvilScene)
+	assert_eq(town._get_ground_kind(0.0, 0.0), "cobble_tile", "the square")
+	assert_eq(town._get_ground_kind(0.0, 14.0), "cobble_tile", "the quay")
+	assert_eq(town._get_ground_kind(0.0, -13.0), "path_tile", "the north street")
+	assert_eq(town._get_ground_kind(0.0, _Tarvil.QUAY_EDGE + 1.0), "", "the sea")
+
+
 func test_tarvil_is_closed_by_the_sea_and_the_streets() -> void:
 	var town: Node3D = _show(TarvilScene)
 	await get_tree().physics_frame

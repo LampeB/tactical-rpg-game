@@ -14,6 +14,7 @@ const ROAD_POINTS := _ROAD_STEPS + 1
 ## Water round an island: from, to this far from its centre.
 const _SHORE := 1.0
 const _STRAIT_END := 1.45
+const _BANK := 0.8  ## the ground rises from the water over this distance
 
 const _GRASS := Color("567a3c")
 const _WOODS := Color("3a5c34")
@@ -119,6 +120,11 @@ func get_height(at: Vector2) -> float:
 	var from_village: float = at.distance_to(to_map(VILLAGE))
 	if from_village < 1.5:
 		height *= from_village / 1.5
+	for island in _islands:
+		var from_island: float = at.distance_to(island)
+		if from_island <= _SHORE:
+			return CUBE
+		height *= clampf((from_island - _STRAIT_END) / _BANK, 0.0, 1.0)
 	return snappedf(height, CUBE / 2.0)
 
 

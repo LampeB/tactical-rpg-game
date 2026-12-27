@@ -18,8 +18,8 @@ passive tree, save/load). Since 2026-12-22 it is a walkable third-person
 - `scenes/hub/tarvil.gd` / `tarvil.tscn` — the second town, on the same script
 - `scripts/systems/missions/towns.gd` — `Towns`: the current town, the visited ones, travelling; `data/towns/*.tres`, `scripts/resources/town_data.gd`
 - `assets/voxelgen/village/` — the village assets, built by VoxelGen (`library/village.py`)
-- `scenes/hub/departure/departure_table.gd` / `.tscn` — the one place to leave from: missions, story, contracts, on a relief map
-- `scripts/systems/missions/departures.gd` — `Departures`: missions and quests in one form, their place, their dungeon
+- `scenes/hub/departure/departure_table.gd` / `.tscn` — the one place to leave from: missions, story, contracts, towns, on a relief map
+- `scripts/systems/missions/departures.gd` — `Departures`: missions, quests and towns in one form, their place, their dungeon
 - `scenes/hub/departure/map_model.gd` — the relief map; `map_table.gd` shows it on the square, `map_stage.gd` on the screen
 - `scripts/utils/mission_launcher.gd` — mission dungeon building, outcome rules and rewards
 - `scripts/resources/mission_data.gd` — MissionData
@@ -241,7 +241,7 @@ EventBus signals: `quest_accepted(quest_id: String)`,
 A mission is a procedural dungeon run that ends with a boss:
 
 ```text
-departure table → Set out → mission dungeon → boss room → exit → rewards → village
+departure table → Set out → mission dungeon → boss room → exit → rewards → town
 ```
 
 1. The [departure table](#departure-table) lists every
@@ -262,7 +262,7 @@ departure table → Set out → mission dungeon → boss room → exit → rewar
    - `DungeonManager.register_generated_dungeon(dungeon)`;
    - `SceneManager.replace_scene(dungeon_world.tscn, {dungeon_id: run_id,
      quest_id: "", mission_id})`. The dungeon takes the place of the table, so
-     leaving it returns to the village, like a run reopened from a save
+     leaving it returns to the town, like a run reopened from a save
      ([save system](save-system.md#dungeon-run)).
 4. In the dungeon, the exit stays sealed until the boss room is cleared
    (`DungeonWorld.is_boss_defeated`).
@@ -270,7 +270,7 @@ departure table → Set out → mission dungeon → boss room → exit → rewar
    ([way out](dungeon-world-system.md#way-out)) → `_do_exit_leave()` calls
    `MissionLauncher.finish_mission(mission_id, boss_beaten)` (true only when
    the dungeon has a BOSS room and it is cleared) before popping
-   back to the village with `{mission_done: id, gold, items}`; the hub then tells the mission
+   back to the town with `{mission_done: id, gold, items}`; the hub then tells the mission
    and its pay. The table opens on the next mission to do.
 
 Leaving any other way pays nothing. After a lost fight the hub gets `{party_fell: true}` and says

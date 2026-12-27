@@ -151,6 +151,18 @@ func test_a_lost_fight_undoes_the_mission() -> void:
 	assert_eq(AudioManager._current_ambient_key, "town")
 
 
+func test_a_lost_fight_brings_back_to_the_town_of_departure() -> void:
+	_hub.free()
+	_hub = load("res://scenes/hub/tarvil.tscn").instantiate()
+	get_tree().root.add_child(_hub)
+	get_tree().current_scene = _hub
+	await get_tree().process_frame
+	var dw: Node3D = await _start_mission()
+	await _lose_boss_fight(dw)
+	assert_same(get_tree().current_scene, _hub)
+	assert_eq(Towns.get_current().id, "tarvil")
+
+
 func test_a_dungeon_reopened_from_a_save_still_knows_the_game_before() -> void:
 	var before: Dictionary = _describe_game()
 	var dw: Node3D = await _start_mission()
