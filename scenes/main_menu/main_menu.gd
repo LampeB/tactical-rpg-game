@@ -5,7 +5,6 @@ enum Entry { CONTINUE, NEW_GAME, LOAD, SETTINGS, TOOLS, QUIT }
 
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
 const _OptionsPage := preload("res://scenes/menus/camp/options/options_page.gd")
-const _HUB := "res://scenes/hub/hub.tscn"
 const _TITLES := {
 	Entry.CONTINUE: "Continue",
 	Entry.NEW_GAME: "New game",
@@ -206,7 +205,7 @@ func _start_new_game() -> void:
 
 func _enter_hub() -> void:
 	SceneManager.clear_stack()
-	SceneManager.replace_scene(_HUB)
+	SceneManager.replace_scene(Towns.get_current().scene_path)
 
 
 # ---------------------------------------------------------------------------

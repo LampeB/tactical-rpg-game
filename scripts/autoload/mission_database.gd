@@ -54,9 +54,14 @@ func is_unlocked(mission: MissionData) -> bool:
 ## Display names of the required missions not completed yet (the id when the
 ## mission is unknown), for the departure table's "Locked" line.
 func get_missing_requirements(mission: MissionData) -> Array[String]:
+	return get_missing_missions(mission.required_missions)
+
+
+## Display names of those of `ids` not completed yet.
+func get_missing_missions(ids: Array[String]) -> Array[String]:
 	var missing: Array[String] = []
-	for i in range(mission.required_missions.size()):
-		var req_id: String = mission.required_missions[i]
+	for i in range(ids.size()):
+		var req_id: String = ids[i]
 		if GameManager.is_mission_complete(req_id):
 			continue
 		var req: MissionData = _missions.get(req_id)

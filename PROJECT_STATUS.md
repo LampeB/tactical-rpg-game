@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-26.
+Last updated: 2026-12-27.
 
 This file says what is actually delivered, what is being worked on and what is
 open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
@@ -76,6 +76,9 @@ started on 2026-12-21 with the mission loop.
   the departure table, merchant, weaver, doctor,
   blacksmith and party camp, a keeper behind each service stall
   ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).
+- A second town, Tarvil, a fishing village with a quay on the sea, open after the first mission; the departure table
+  teleports the party between the towns already visited
+  ([hub-and-missions.md](docs/hub-and-missions.md#towns)).
 - Departure table: missions (3 placeholders), story and contracts on a relief map, one action to leave
   ([hub-and-missions.md](docs/hub-and-missions.md#departure-table)). Two quests cannot be finished yet:
   `act1_investigation` (its receipt is nowhere) and `doctors_supplies`
@@ -132,7 +135,7 @@ started on 2026-12-21 with the mission loop.
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1030 tests, all passing (2026-12-26).
+- GUT: the runner reports 1044 tests, all passing (2026-12-27).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -181,6 +184,8 @@ Order agreed on 2026-12-21
   quest items have none.
 - Rings and amulets do not show on the heroes; armour, weapons and the Plant Arm do.
 - The glossary is empty.
+- Tarvil uses the houses, stalls and keepers of the first town, sells the same things and has no quest of its own;
+  the sea is a flat plane.
 - A fight reads the status chances and the health cost of gems on the first weapon
   of the backpack only; gems of this kind on the second weapon do nothing.
 - The missions give 3 Spatial Runes, enough for the second bag of each hero; the bags after
@@ -217,6 +222,6 @@ Order agreed on 2026-12-21
 ## After the alpha
 
 Ideas kept out of scope until the alpha ships: investigation between
-dungeons, multi-hub (the alpha has one walkable 3D hub), backpacks as items
+dungeons, more than two towns, backpacks as items
 any hero can equip, chapters, multiple endings, cutscenes, full gamepad and
 Steam Deck, the 1,000-node passive tree.

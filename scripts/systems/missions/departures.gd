@@ -1,7 +1,7 @@
 class_name Departures
 extends RefCounted
-## Everything the party can leave the village for, in one form: missions, story
-## quests and guild contracts, with their place on the map and their dungeon.
+## Everything the party can leave the town for, in one form: missions, story
+## quests, guild contracts and the other towns, with their place on the map.
 ## See docs/hub-and-missions.md, "Departure table".
 
 const _DungeonGenerator := preload("res://scripts/systems/dungeon/dungeon_generator.gd")
@@ -10,8 +10,8 @@ const _PLACES_DIR := "res://data/map_locations/"
 const _DUNGEONS_DIR := "res://data/dungeons/"
 const _ENEMIES_DIR := "res://data/enemies/"
 
-enum Group { MISSIONS, STORY, CONTRACTS }
-enum State { LOCKED, OPEN, ACTIVE, DONE }
+enum Group { MISSIONS, STORY, CONTRACTS, TOWNS }
+enum State { LOCKED, OPEN, ACTIVE, DONE, HERE }  ## HERE: the town the party is in
 
 
 ## One line of the departure table.
@@ -33,6 +33,7 @@ class Departure:
 	var items: Array[ItemData] = []
 	var mission: MissionData = null
 	var quest: QuestData = null
+	var town: TownData = null
 
 
 static var _places: Dictionary = {}  # id -> MapLocationData
@@ -45,7 +46,17 @@ static func get_places() -> Dictionary:
 
 
 static func list_group(group: Group) -> Array[Departure]:
-	return _list_missions() if group == Group.MISSIONS else _list_quests(group)
+	match group:
+		Group.MISSIONS:
+			return _list_missions()
+		Group.TOWNS:
+			return _list_towns()
+	return _list_quests(group)
+
+
+## All that stands on the relief map: the places of the dungeons and the towns.
+static func get_map_places() -> Array:
+	return get_places().values() + Towns.get_all()
 
 
 ## True when the party can leave for it now.
@@ -54,11 +65,14 @@ static func can_set_out(departure: Departure) -> bool:
 		return false
 	if departure.mission:
 		return MissionLauncher.can_launch(departure.mission)
+	if departure.town:
+		return departure.state == State.OPEN
 	return departure.state != State.DONE
 
 
 ## Accepts the quest if needed and readies the dungeon. Returns the scene data
 ## for MissionLauncher.DUNGEON_WORLD_SCENE, empty when it cannot be built.
+## Not for a town: Towns.travel_to().
 static func prepare(departure: Departure) -> Dictionary:
 	if departure.mission:
 		return _prepare_mission(departure.mission)
@@ -139,6 +153,36 @@ static func _get_boss_enemies(mission: MissionData) -> Array[EnemyData]:
 		for enemy in encounter.enemies:
 			result.append(enemy)
 	return result
+
+
+# ---------------------------------------------------------------------------
+# Towns
+# ---------------------------------------------------------------------------
+
+static func _list_towns() -> Array[Departure]:
+	var result: Array[Departure] = []
+	var towns: Array[TownData] = Towns.get_all()
+	for i in range(towns.size()):
+		result.append(_describe_town(towns[i]))
+	return result
+
+
+static func _describe_town(town: TownData) -> Departure:
+	var departure := Departure.new()
+	departure.id = town.id
+	departure.group = Group.TOWNS
+	departure.town = town
+	departure.title = town.display_name
+	departure.text = town.summary
+	departure.place = town
+	departure.lock_reason = Towns.get_lock_reason(town)
+	if town == Towns.get_current():
+		departure.state = State.HERE
+	elif departure.lock_reason.is_empty():
+		departure.state = State.OPEN
+	else:
+		departure.state = State.LOCKED
+	return departure
 
 
 # ---------------------------------------------------------------------------

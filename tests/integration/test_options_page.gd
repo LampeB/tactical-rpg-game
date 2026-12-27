@@ -256,6 +256,18 @@ func test_leaving_without_a_save_asks_first() -> void:
 	assert_false(SceneManager.is_transitioning())
 
 
+func test_loading_opens_the_town_of_the_save() -> void:
+	Towns.arrive("tarvil")
+	SaveManager.save_to_slot(0)
+	Towns.arrive(Towns.FIRST)
+	var options: Control = _open_menu()._views[Menu.Tab.OPTIONS]
+	options.open(Options.Section.LOAD)
+	options._saves._act()
+	await _wait_for_scene()
+	assert_eq(get_tree().current_scene.scene_file_path, "res://scenes/hub/tarvil.tscn")
+	get_tree().current_scene.queue_free()
+
+
 func test_loading_and_leaving_change_the_scene() -> void:
 	SaveManager.save_to_slot(0)
 	var menu: CanvasLayer = _open_menu()

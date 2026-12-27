@@ -145,10 +145,10 @@ func delete_slot(slot_index: int) -> bool:
 	return true
 
 
-## Where the party is, for the list of saves: its mission or quest, or the village.
+## Where the party is, for the list of saves: its mission or quest, or the town.
 func _describe_place(run: Dictionary) -> String:
 	if run.is_empty():
-		return "The village"
+		return Towns.get_current().display_name
 	var mission_id: String = str(run.get("mission_id", ""))
 	var mission: MissionData = null if mission_id.is_empty() else MissionDatabase.get_mission(mission_id)
 	if mission:

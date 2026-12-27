@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TownData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/town_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+summary = "The market square where the party started. Merchant, weaver, doctor and blacksmith."
+scene_path = "res://scenes/hub/hub.tscn"
+id = "village"
+display_name = "The village"
+map_position = Vector2(0.46, 0.55)
+landmark = "village"

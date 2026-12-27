@@ -83,9 +83,10 @@ func test_a_mission_without_a_place_cannot_be_left_for() -> void:
 
 
 func test_places_are_on_the_map_with_a_known_model() -> void:
-	var places: Dictionary = Departures.get_places()
-	for id in places:
-		var place: MapLocationData = places[id]
+	var places: Array = Departures.get_map_places()
+	for i in range(places.size()):
+		var place: MapLocationData = places[i]
+		var id: String = place.id
 		assert_true(Rect2(0, 0, 1, 1).has_point(place.map_position), "%s is on the map" % id)
 		assert_true(_MapModel.LANDMARKS.has(place.landmark), "%s has a model" % id)
 		if not place.dungeon_id.is_empty():

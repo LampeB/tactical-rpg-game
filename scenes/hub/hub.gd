@@ -5,6 +5,8 @@ extends Node3D
 ## walked in third person like the dungeon (same player body and follow
 ## camera). Each service is a station on the square: walk up to it and press
 ## E. Esc opens the game menu (party, inventory, save, load, settings, quit).
+## The first town is this scene; the others extend this script and override
+## the functions of "The town" (tarvil.gd).
 ## See docs/hub-and-missions.md, "3D hub".
 
 const _FollowCamera   = preload("res://scenes/dungeon_world/follow_camera.gd")
@@ -109,6 +111,7 @@ var _prompt_station: String = ""  ## the one the prompt tells; "" to write it ag
 
 func _ready() -> void:
 	_ensure_party_initialized()
+	Towns.arrive(_get_town_id())
 	_setup_environment()
 	_build_village()
 	_setup_ui()
@@ -117,8 +120,8 @@ func _ready() -> void:
 	_game_menu.can_open = _is_live
 	_game_menu.closed.connect(func() -> void: _prompt_station = "")  # its key may have changed
 	_player.refresh_visuals()
-	_player.rotation.y = -PI / 2.0
-	_player.position = SPAWN + Vector3(0.0, 1.0, 0.0)
+	_player.rotation.y = _get_spawn_yaw()
+	_player.position = _get_spawn() + Vector3(0.0, 1.0, 0.0)
 	_player.teleport_party(_player.position, -_player.global_transform.basis.z)
 	_camera.fov = 75.0
 	_camera.near = 0.05
@@ -129,6 +132,47 @@ func _ready() -> void:
 	AudioManager.enter_place("town")
 	_resume_saved_dungeon()
 
+
+# =============================================================
+# The town: what another town changes
+# =============================================================
+
+func _get_town_id() -> String:
+	return Towns.FIRST
+
+
+func _get_spawn() -> Vector3:
+	return SPAWN
+
+
+func _get_spawn_yaw() -> float:
+	return -PI / 2.0
+
+
+func _get_stations() -> Array:
+	return STATIONS
+
+
+func _get_scenery() -> Array:
+	return SCENERY
+
+
+func _get_house_specs() -> Array[Dictionary]:
+	return house_specs()
+
+
+## Ways out of the square, each closed by an invisible wall BLOCK_AT metres away.
+func _get_streets() -> Array[Vector3]:
+	return [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]
+
+
+func _get_ground_kind(x: float, z: float) -> String:
+	return ground_kind(x, z)
+
+
+# =============================================================
+# Life of the scene
+# =============================================================
 
 ## A save made inside a dungeon reopens it on load, at the same place
 ## (docs/save-system.md, "Dungeon run"). Leaving it returns here.
@@ -157,6 +201,10 @@ func receive_data(data: Dictionary) -> void:
 		for i in range(items.size()):
 			pay += " and " + items[i].display_name
 		_world_hud.say("%s: done, %s earned" % [mission.display_name, pay])
+	if data.has("first_visit"):
+		var town: String = Towns.get_current().display_name
+		_world_hud.say("%s. The departure table can now teleport you here." % town
+			if data["first_visit"] else town)
 	if data.has("party_fell"):
 		_world_hud.say("The party fell. It is back as it was before it left.")
 	_player.refresh_visuals()
@@ -165,7 +213,8 @@ func receive_data(data: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	_update_houses()
-	_player.floor_kind = floor_kind(_player.global_position, _in_house)
+	var at: Vector3 = _player.global_position
+	_player.floor_kind = floor_kind(_get_ground_kind(at.x, at.z), _in_house)
 	_follow_cam.sync(_camera, _player,
 		INDOOR_CAMERA_DISTANCE if _in_house else _FollowCamera.DISTANCE)
 	# Only while the hub is the live scene: during the fade to a pushed screen
@@ -235,8 +284,9 @@ func station_label(id: String) -> String:
 func nearest_station(pos: Vector3) -> String:
 	var best: String = ""
 	var best_dist: float = INTERACT_RADIUS
-	for i in range(STATIONS.size()):
-		var st: Dictionary = STATIONS[i]
+	var stations: Array = _get_stations()
+	for i in range(stations.size()):
+		var st: Dictionary = stations[i]
 		var at: Vector3 = st["pos"]
 		var dist: float = Vector2(at.x - pos.x, at.z - pos.z).length()
 		if dist <= best_dist:
@@ -281,8 +331,9 @@ func _heal_party() -> void:
 
 
 func _station(id: String) -> Dictionary:
-	for i in range(STATIONS.size()):
-		var st: Dictionary = STATIONS[i]
+	var stations: Array = _get_stations()
+	for i in range(stations.size()):
+		var st: Dictionary = stations[i]
 		if st["id"] == id:
 			return st
 	return {}
@@ -296,19 +347,21 @@ func _build_village() -> void:
 	_body = StaticBody3D.new()
 	add_child(_body)
 	_build_ground()
-	var specs: Array[Dictionary] = house_specs()
+	var specs: Array[Dictionary] = _get_house_specs()
 	for i in range(specs.size()):
 		_houses.append(_HouseBuilder.build(self, _body, specs[i]))
 	# invisible walls behind the street blockers
-	for dir in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+	for dir in _get_streets():
 		var across_x: bool = dir.z != 0.0
 		var size := Vector3(STREET_HALF * 2.0, 4.0, 0.5) if across_x else Vector3(0.5, 4.0, STREET_HALF * 2.0)
 		_add_box(dir * BLOCK_AT + Vector3(0.0, 2.0, 0.0), size, 0.0)
-	for i in range(SCENERY.size()):
-		var it: Dictionary = SCENERY[i]
+	var scenery: Array = _get_scenery()
+	for i in range(scenery.size()):
+		var it: Dictionary = scenery[i]
 		_place(str(it["asset"]), it["pos"], float(it["yaw"]), it["box"])
-	for i in range(STATIONS.size()):
-		var st: Dictionary = STATIONS[i]
+	var stations: Array = _get_stations()
+	for i in range(stations.size()):
+		var st: Dictionary = stations[i]
 		_place(str(st["asset"]), st["pos"], float(st["yaw"]), st["box"])
 		if st.has("keeper"):
 			_place(str(st["keeper"]), keeper_position(st), float(st["yaw"]), KEEPER_BOX)
@@ -385,7 +438,7 @@ func _build_ground() -> void:
 		for iz in range(steps):
 			var x: float = -HALF_SIZE + TILE * (ix + 0.5)
 			var z: float = -HALF_SIZE + TILE * (iz + 0.5)
-			var kind: String = ground_kind(x, z)
+			var kind: String = _get_ground_kind(x, z)
 			if kind != "":
 				(by_kind[kind] as Array).append(Transform3D(Basis(), Vector3(x, -0.25, z)))
 	for kind in by_kind:
@@ -395,11 +448,12 @@ func _build_ground() -> void:
 	_add_box(Vector3(0.0, -0.5, 0.0), Vector3(HALF_SIZE * 2.0, 1.0, HALF_SIZE * 2.0), 0.0)
 
 
-## What the party walks on: planks in a house, dirt in the streets, else cobbles.
-static func floor_kind(at: Vector3, in_house: bool) -> StringName:
+## What the party walks on, on a kind of ground tile: planks in a house, dirt
+## in the streets, else cobbles.
+static func floor_kind(ground: String, in_house: bool) -> StringName:
 	if in_house:
 		return Footsteps.WOOD
-	return Footsteps.DIRT if ground_kind(at.x, at.z) == "path_tile" else Footsteps.STONE
+	return Footsteps.DIRT if ground == "path_tile" else Footsteps.STONE
 
 
 ## Ground tile at (x, z): cobbles on the square, dirt in the four streets up

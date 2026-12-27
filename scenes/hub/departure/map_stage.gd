@@ -5,8 +5,8 @@ extends SubViewportContainer
 const _MapModel := preload("res://scenes/hub/departure/map_model.gd")
 const _Hero := preload("res://scenes/ui/camp/camp_hero.gd")
 
-## Part of the road the squad covers: it stops in front of the enemies.
-const _MARCH_END := 0.86
+## Part of a road the squad leaves: it stops in front of the enemies.
+const _MARCH_STOP := 0.14
 const MARCH_TIME := 0.65
 const _TRAVEL_TIME := 0.7
 const _WIDE_AT := Vector3(-0.3, 9.4, 8.0)
@@ -17,6 +17,7 @@ const _FOV := 38.0
 const _HERO_HEIGHT := 0.62
 const _ENEMY_HEIGHT := 0.7
 const _ENEMY_SPOTS: Array[Vector3] = [Vector3(0.1, 0, 0.25), Vector3(0.62, 0, 0.0), Vector3(-0.42, 0, 0.05)]
+const _IN_TOWN := Vector2(0.1, 0.35)  ## where the party stands in a town, from its centre
 const _TRAIL_EVERY := 3
 const _TRAIL_SIDE := 0.085
 const _TABLE_WOOD := Color("4a2f1c")
@@ -51,7 +52,7 @@ func _init() -> void:
 func _ready() -> void:
 	_add_light()
 	_add_table()
-	_map.build(Departures.get_places().values())
+	_map.build(Departures.get_map_places())
 	_world.add_child(_map)
 	_world.add_child(_party)
 	_world.add_child(_enemies)
@@ -109,7 +110,7 @@ func flare(strength: float = 1.0) -> void:
 # Pawns
 # ---------------------------------------------------------------------------
 
-## Puts the squad's leader in the village.
+## Puts the squad's leader in the town the party is in.
 func set_party(leader: CharacterData) -> void:
 	for child in _party.get_children():
 		child.queue_free()
@@ -118,17 +119,32 @@ func set_party(leader: CharacterData) -> void:
 	_party.add_child(_make_pawn(body, _HERO_HEIGHT))
 	_Hero.show_items(body, leader.id)
 	HeroGear.bend_elbows(body)
-	_party.position = _get_ground(_MapModel.to_map(_MapModel.VILLAGE) + Vector2(0.1, 0.35))
+	_party.position = _get_town_spot(Towns.get_current())
 	_party.rotation.y = 0.0
+
+
+func _get_town_spot(town: MapLocationData) -> Vector3:
+	return _get_ground(_MapModel.to_map(town.map_position) + _IN_TOWN)
+
+
+## The party's pawn vanishes and is in the town.
+func teleport(town: TownData) -> void:
+	var tween: Tween = create_tween().set_trans(Tween.TRANS_BACK)
+	tween.tween_property(_party, "scale", Vector3.ONE * 0.01, MARCH_TIME * 0.4).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		_party.position = _get_town_spot(town)
+		flare())
+	tween.tween_property(_party, "scale", Vector3.ONE, MARCH_TIME * 0.5).set_ease(Tween.EASE_OUT)
 
 
 ## The party's pawn runs to the place.
 func march(place: MapLocationData) -> void:
 	if _party.get_child_count() == 0:
 		return
-	var road: PackedVector2Array = _MapModel.get_road(place)
+	var road: PackedVector2Array = _MapModel.get_route(Towns.get_current(), place)
+	var end: float = 1.0 - _MARCH_STOP * _MapModel.ROAD_POINTS / road.size()
 	var tween: Tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tween.tween_method(_put_party_on_road.bind(road), 0.0, _MARCH_END, MARCH_TIME)
+	tween.tween_method(_put_party_on_road.bind(road), 0.0, end, MARCH_TIME)
 	flare()
 
 
@@ -215,7 +231,7 @@ func _add_trail() -> void:
 
 
 func _light_trail(place: MapLocationData) -> void:
-	var road: PackedVector2Array = _MapModel.get_road(place)
+	var road: PackedVector2Array = _MapModel.get_route(Towns.get_current(), place)
 	var cubes: MultiMesh = _trail.multimesh
 	cubes.visible_instance_count = 0
 	@warning_ignore("integer_division")
