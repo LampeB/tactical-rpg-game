@@ -4,6 +4,7 @@ extends GutTest
 
 const _HEIGHT := 1000.0
 const _Setting := preload("res://scenes/menus/camp/options/game_setting.gd")
+const _SpellRow := preload("res://scenes/menus/camp/spells/spell_row.gd")
 const _SettingRow := preload("res://scenes/menus/camp/options/setting_row.gd")
 
 
@@ -63,6 +64,45 @@ func test_the_mouse_reaches_a_line_up_to_the_end_of_its_note() -> void:
 	assert_signal_not_emitted(row, "pointed", "nothing is drawn there")
 	_click(screen, Vector2(end - 5.0, 630.0))
 	assert_signal_emitted(row, "pointed")
+
+
+func test_the_mouse_reaches_a_bent_answer_without_a_note() -> void:
+	var row := BrushRow.new()
+	row.on_axis = false
+	row.fill("Leave", "", 0)
+	var screen: SubViewport = _put_on_a_screen(row)
+	watch_signals(row)
+	_click(screen, Vector2(row._line.global_position.x + BrushRow.SIZE.x - 5.0, 630.0))
+	assert_signal_emitted(row, "pointed")
+
+
+func test_the_mouse_reaches_the_end_of_a_bent_spell() -> void:
+	var row := _SpellRow.new()
+	row.setup({"title": "Fire Bolt", "cost": "5 MP", "ready": true, "new": false, "tiles": []},
+		DesignTokens.FLAME)
+	var screen: SubViewport = _put_on_a_screen(row)
+	await wait_frames(2)
+	watch_signals(row)
+	assert_gt(row._line.position.x, 100.0)
+	_click(screen, Vector2(row._line.global_position.x + row.size.x - 5.0, 630.0))
+	assert_signal_emitted(row, "pointed")
+
+
+func test_the_curve_follows_the_shape_of_the_screen() -> void:
+	var row := BrushRow.new()
+	row.fill("Wolves", "", 0)
+	var screen: SubViewport = _put_on_a_screen(row)
+	screen.size = Vector2i(2160, 1800)
+	assert_almost_eq(row._line.position.x, CampKit.curve_of(row), 0.01)
+	assert_lt(row._line.position.x, 125.0)
+
+
+func test_a_line_with_its_own_shape_stays_straight() -> void:
+	var row := BrushRow.new()
+	row.is_curved = false
+	row.fill("Attack", "", 0)
+	_put_on_a_screen(row)
+	assert_eq(row._line.position.x, 0.0)
 
 
 func test_a_click_on_a_cube_of_a_bent_setting_chooses_it() -> void:

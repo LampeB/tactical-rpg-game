@@ -115,12 +115,12 @@ A page of the camp: see [scene-management-and-ui.md](scene-management-and-ui.md#
 │ Legend of the                                                        │
 │ VALLEY'S END                                                         │
 │                                                                      │
-│ ███ Continue                        (the camp, 3D)                   │
-│     From the last save                                               │
-│     New game                                                         │
-│     Load                                                             │
-│     Settings                                                         │
-│     Quit                                                             │
+│       ███ Continue                  (the camp, 3D)                   │
+│      From the last save                                              │
+│             New game                                                 │
+│                  Load                                                │
+│              Settings                                                │
+│                 Quit                                                 │
 │ hints                                                                │
 └──────────────────────────────────────────────────────────────────────┘
 ```

@@ -2,7 +2,8 @@ class_name CurveBox
 extends VBoxContainer
 ## A column whose lines follow the curve of the camp menus (CampKit.curve_of)
 ## instead of one straight edge. A line with a minimum width keeps it and goes past the
-## column by the shift: leave CampKit.CURVE free on the right.
+## column by the shift: leave CampKit.CURVE free on the right. Give a wrapped text
+## a minimum width, so that its height does not depend on the curve.
 
 
 func _init() -> void:

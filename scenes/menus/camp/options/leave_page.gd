@@ -16,6 +16,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for i in range(_CHOICES.size()):
 		var row := BrushRow.new()
+		row.on_axis = false
 		row.fill(_CHOICES[i], "", i)
 		row.position.y = i * (BrushRow.SIZE.y + DesignTokens.GAP_S)
 		row.pointed.connect(_select.bind(i))
@@ -23,10 +24,13 @@ func _ready() -> void:
 		add_child(row)
 		_rows.append(row)
 	var note: Label = CampKit.label("The game is saved first, as a quick save.", 25)
-	note.position.x = _BRIEF_AT
 	note.custom_minimum_size.x = _BRIEF_WIDTH
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(note)
+	var brief := CurveBox.new()
+	brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brief.position.x = _BRIEF_AT
+	brief.add_child(note)
+	add_child(brief)
 	_action.position = Vector2(_BRIEF_AT, 70)
 	_action.pressed.connect(_act)
 	add_child(_action)

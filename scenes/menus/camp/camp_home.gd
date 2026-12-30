@@ -41,6 +41,19 @@ var _tags: Dictionary = {}  ## character id -> Control
 var _stage: CampStage
 
 
+func _enter_tree() -> void:
+	get_viewport().size_changed.connect(_follow_curve)
+
+
+func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(_follow_curve)
+
+
+func _follow_curve() -> void:
+	for i in range(_rows.size()):
+		_rows[i].node.position.x = _left_of(i)
+
+
 ## `entries`: [[key, title], ...] in order. Called again, it changes the list.
 func setup(entries: Array, stage: CampStage) -> void:
 	_stage = stage

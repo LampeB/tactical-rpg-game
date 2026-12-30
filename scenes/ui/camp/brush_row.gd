@@ -66,6 +66,8 @@ func fill(text: String, note: String, variant: int, dim: bool = false) -> void:
 	_words.add_child(_note)
 	if on_axis:
 		_put_on_axis()
+	else:
+		_reach = size.x
 	if dim:
 		_resting_alpha = _DIM_ALPHA
 	_words.modulate.a = _resting_alpha
