@@ -2,12 +2,21 @@ extends Control
 ## All stats page of the game menu: every number of the hero, and what the chosen
 ## one is made of.
 
-const _ROW := Vector2(560, 50)
-const _NAME_ROOM := 330.0
-const _VALUE_SIZE := 28
+const _ROW_WIDTH := 560.0
+const _NAME_ROOM := 340.0
+## The first line of a group is what the group is about: it is told louder.
+const _MAIN_HEIGHT := 86.0
+const _MAIN_SIZE := 52
+const _MAIN_VALUE_SIZE := 64
+const _LINE_HEIGHT := 44.0
+const _LINE_SIZE := 31
+const _VALUE_SIZE := 30
+const _TOTAL_SIZE := 170
+const _DIGITS_SHARE := 0.9  ## of the font size, from the first to the last pixel
+const _DIGITS_DROP := 0.04  ## of the font size, left empty over the digits
 const _BRUSH_ROOM := 34  ## on the left of the lines, for their brush
 const _LIST_AT := 50.0
-const _DETAIL_AT := 680.0
+const _DETAIL_AT := 750.0
 const _DETAIL_WIDTH := 500.0
 const _GROUP_GAP := 14.0
 
@@ -17,19 +26,20 @@ var _selected: int = -1
 var _scroll := ScrollContainer.new()
 var _list: VBoxContainer = UiKit.vbox(0)
 var _detail_scroll := ScrollContainer.new()
-var _detail: VBoxContainer = UiKit.vbox(DesignTokens.GAP_S)
+var _detail := CurveBox.new()
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(CampKit.night_pool(_LIST_AT, _LIST_AT + _ROW.x))
-	_add_scroll(_scroll, _LIST_AT - _BRUSH_ROOM, _LIST_AT + _ROW.x + _BRUSH_ROOM)
+	add_child(CampKit.night_pool(_LIST_AT, _LIST_AT + _ROW_WIDTH + CampKit.CURVE))
+	_add_scroll(_scroll, _LIST_AT - _BRUSH_ROOM, _LIST_AT + _ROW_WIDTH + CampKit.CURVE)
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_theme_constant_override("margin_left", _BRUSH_ROOM)
 	_scroll.add_child(margin)
 	margin.add_child(_list)
-	_add_scroll(_detail_scroll, _DETAIL_AT, _DETAIL_AT + _DETAIL_WIDTH + 20.0)
+	_add_scroll(_detail_scroll, _DETAIL_AT, _DETAIL_AT + _DETAIL_WIDTH + CampKit.CURVE + 20.0)
+	_detail.add_theme_constant_override("separation", DesignTokens.GAP_S)
 	_detail_scroll.add_child(_detail)
 
 
@@ -63,9 +73,10 @@ func _add_row(index: int) -> void:
 		gap.custom_minimum_size.y = _GROUP_GAP
 		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_list.add_child(gap)
-	var row := BrushRow.new(_ROW)
+	var row := BrushRow.new(Vector2(_ROW_WIDTH, _MAIN_HEIGHT if line.starts_group else _LINE_HEIGHT))
 	row.name_room = _NAME_ROOM
-	row.note_size = _VALUE_SIZE
+	row.name_size = _MAIN_SIZE if line.starts_group else _LINE_SIZE
+	row.note_size = _MAIN_VALUE_SIZE if line.starts_group else _VALUE_SIZE
 	row.fill(line.name, line.value, index)
 	row.mouse_filter = Control.MOUSE_FILTER_PASS  # the wheel scrolls the list
 	row.pointed.connect(_select.bind(index))
@@ -90,6 +101,7 @@ func _show_detail(line: HeroSheet.Line) -> void:
 		_detail.remove_child(child)
 		child.queue_free()
 	_detail_scroll.scroll_vertical = 0
+	_detail.add_child(_make_total(line.value))
 	_detail.add_child(CampKit.fitted_title(line.name, Vector2(_DETAIL_WIDTH, 66), 54))
 	_detail.add_child(_wrapped(line.about, _DETAIL_WIDTH, DesignTokens.FLAME_PALE))
 	var gap := Control.new()
@@ -99,6 +111,18 @@ func _show_detail(line: HeroSheet.Line) -> void:
 		_detail.add_child(CampKit.label("Nothing yet.", 25, DesignTokens.BONE_DIM))
 	for source in line.sources:
 		_detail.add_child(_make_source(source))
+
+
+## The total, much larger than its name. The font leaves a lot of room over and under
+## its digits: a box of their height holds them.
+func _make_total(value: String) -> Control:
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.custom_minimum_size = Vector2(_DETAIL_WIDTH, UIThemes.scaled_font_size(_TOTAL_SIZE) * _DIGITS_SHARE)
+	var total: Label = CampKit.label(value, _TOTAL_SIZE, DesignTokens.FLAME_PALE)
+	box.add_child(total)
+	total.position.y = -UIThemes.scaled_font_size(_TOTAL_SIZE) * _DIGITS_DROP
+	return box
 
 
 func _make_source(source: PackedStringArray) -> Control:

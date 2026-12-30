@@ -1,4 +1,4 @@
-extends Control
+extends CurveLine
 ## One spell in the list of the Spells page: name, cost, recipe.
 
 signal pointed()
@@ -8,7 +8,8 @@ const _WIDTH := 750.0
 const _NAME_SIZE := 38
 const _NAME_AT := 22.0
 const _NAME_ROOM := 300.0
-const _COST_AT := 330.0
+const NAMES_END := _NAME_AT + _NAME_ROOM
+const _COST_AT := 340.0
 const _TILES_AT := 418.0
 const _TILE := 50.0
 const _TILE_STEP := 55.0
@@ -22,21 +23,23 @@ func setup(entry: Dictionary, accent: Color) -> void:
 	custom_minimum_size = Vector2(_WIDTH, HEIGHT)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_filter = Control.MOUSE_FILTER_PASS  # the wheel scrolls the list
+	_reach = _WIDTH
 	var plate := ColorRect.new()
 	plate.color = Color(DesignTokens.INK, 0.72)
 	plate.size = custom_minimum_size
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(plate)
+	_line.add_child(plate)
 	_brush.step = 11.0
 	_brush.color = accent
 	_brush.size = Vector2(_WIDTH - 24, HEIGHT)
-	add_child(_brush)
+	_line.add_child(_brush)
 	var words := Control.new()
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.modulate.a = 1.0 if entry["ready"] else _RESTING_ALPHA
-	add_child(words)
+	_line.add_child(words)
 	var spell: Label = CampKit.fitted_title(entry["title"], Vector2(_NAME_ROOM, HEIGHT), _NAME_SIZE)
 	spell.position.x = _NAME_AT
+	spell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	words.add_child(spell)
 	var cost: Label = CampKit.label(entry["cost"], 23)
 	cost.position = Vector2(_COST_AT, 24)
@@ -44,12 +47,12 @@ func setup(entry: Dictionary, accent: Color) -> void:
 	if entry["new"]:
 		var mark: Label = CampKit.title("New", 24, DesignTokens.FLAME_PALE)
 		mark.position = Vector2(_NAME_AT, -6)
-		add_child(mark)
+		_line.add_child(mark)
 	var tiles: Array = entry["tiles"]
 	for i in range(tiles.size()):
 		var tile := RecipeTile.new(tiles[i]["item"], tiles[i]["in_place"], _TILE)
 		tile.position = Vector2(_TILES_AT + i * _TILE_STEP, (HEIGHT - _TILE) / 2.0)
-		add_child(tile)
+		_line.add_child(tile)
 
 
 func select(on: bool) -> void:

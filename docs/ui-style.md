@@ -18,6 +18,19 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   sparks (`EmberSparks`) and moves the fire. Nothing lasts more than 0.8 s or
   stops the player's input, except the greeting of a merchant, a smith or a chest
   (0.6 s on the way in). The banner of a new spell stays 2 s to be read.
+- **Curve**: lists and sheets never line up on a straight edge. They follow one
+  soft curve, deepest at the middle of the screen, that depends on the height only
+  and does not move with the choice (`CampKit.curve_of`,
+  [decision](decisions/2026-12-30-texts-on-a-curve.md)). A `BrushRow` and a sheet in
+  a `CurveBox` follow it by themselves; a new kind of line extends `CurveLine`, which
+  also keeps the mouse on what is drawn. A sheet leaves `CampKit.CURVE` free on its
+  right. Dense grids (backpack, stash, forge) stay
+  straight, and the fight menu keeps its own lean beside the hero. Page titles, main
+  actions, room texts and spoken words keep their place.
+- **Axis**: in a list with values, names end on an axis and values begin right after
+  it. The stroke is as long as the words. Answers without a note begin on the left.
+- **Sizes tell what matters**: the number of a sheet (total, reward) is much larger
+  than its title; captions are small and dim.
 - **Fonts** (`CampKit`): Almendra for names and titles, Newsreader for reading and
   for every number (Almendra's digits look Roman), Texturina for small choices.
 - **The main action** of a screen is one `BrushAction`: `offer(word, enabled)`.
@@ -105,6 +118,7 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 
 ## Changelog
 
+- **2026-12-30** — Texts on a curve and an axis; `CurveBox`; large numbers on the sheets.
 - **2026-12-24** — The camp heroes are the game's models with their items; the stand-in clothes are gone.
 - **2026-12-24** — Base size 2160 × 1215 (everything 11 % smaller); item tiles in the colour of their rarity.
 - **2026-12-23** — Dungeon panels, map and prompts, dialogues; `BrushList`.

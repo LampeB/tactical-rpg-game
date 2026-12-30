@@ -8,6 +8,9 @@ const READING: FontFile = preload("res://assets/ui/fonts/newsreader.ttf")
 const _SMALL_CAPS: FontFile = preload("res://assets/ui/fonts/texturina.ttf")
 ## Free room on the left of a camp screen.
 const SCREEN_MARGIN := 74.0
+## How far the texts of the menus lean out at the middle of the screen: they follow
+## one soft curve, the same everywhere, rather than a straight edge.
+const CURVE := 130.0
 const _NIGHT_SPREAD := 70.0
 const _SMALL_WEIGHT := 600
 const _SMALLEST_SIZE := 18
@@ -50,6 +53,32 @@ static func fitted_title(text: String, room: Vector2, size: int) -> Label:
 	l.size = room
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l
+
+
+## What the curve adds on the left at height `y` of a screen `height` high.
+static func curve_at(y: float, height: float) -> float:
+	var from_middle: float = 2.0 * y / height - 1.0
+	return CURVE * maxf(0.0, 1.0 - from_middle * from_middle)
+
+
+## The same for the middle of a node, where it is on the screen now.
+static func curve_of(node: Control) -> float:
+	if not node.is_inside_tree():
+		return 0.0
+	var middle: Vector2 = node.get_global_transform() * (node.size / 2.0)
+	return curve_at(middle.y, node.get_viewport_rect().size.y)
+
+
+## The title of a part of a list, ending at `axis` like the names under it, on the curve.
+static func list_heading(text: String, axis: float) -> CurveBox:
+	var box := CurveBox.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var heading: Label = title(text, 32, DesignTokens.FLAME_PALE)
+	heading.custom_minimum_size.x = axis
+	heading.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	box.add_child(heading)
+	return box
 
 
 ## Night coming from one side of the screen, so that the text on it reads well.

@@ -1,8 +1,12 @@
-extends VBoxContainer
+extends CurveBox
 ## What is known about the selected departure, on the right of the map, or about
 ## the selected quest in the game menu.
 
-const _TITLE_SIZE := 52
+const _TITLE_SIZE := 64
+const _TITLE_LEADING := -22  ## two lines are one title
+const _CAPTION_SIZE := 21
+const _BOSS_SIZE := 42
+const _GOLD_SIZE := 104
 const _TEXT_SIZE := 25
 const _MAX_DIFFICULTY := 5
 const _PIP := 20.0
@@ -18,6 +22,7 @@ var room: float = 945.0:
 
 
 func _init() -> void:
+	super()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", DesignTokens.GAP_S)
 	minimum_size_changed.connect(_fit)
@@ -38,7 +43,9 @@ func show_departure(departure: Departures.Departure) -> void:
 	if departure.town == null:  # a town is its own place
 		var where: String = departure.place.display_name if departure.place else "Place unknown"
 		add_child(CampKit.label(where, _TEXT_SIZE, DesignTokens.FLAME_PALE))
-	add_child(_wrapped(CampKit.title(departure.title, _TITLE_SIZE)))
+	var title: Label = _wrapped(CampKit.title(departure.title, _TITLE_SIZE))
+	title.add_theme_constant_override("line_spacing", _TITLE_LEADING)
+	add_child(title)
 	if not departure.part.is_empty():
 		add_child(_wrapped(CampKit.title(departure.part, 30, DesignTokens.FLAME_PALE)))
 	add_child(_wrapped(CampKit.label(departure.text, _TEXT_SIZE)))
@@ -49,10 +56,11 @@ func show_departure(departure: Departures.Departure) -> void:
 		_add_section("Journey", _describe_journey(departure))
 		return
 	if departure.difficulty > 0:
-		_add_heading("Difficulty")
+		_add_caption("Difficulty")
 		add_child(_make_pips(departure.difficulty))
 	if departure.mission:
-		_add_section("Boss", format_enemies(departure.enemies))
+		_add_caption("Boss")
+		add_child(_wrapped(CampKit.title(format_enemies(departure.enemies), _BOSS_SIZE)))
 	else:
 		_add_goals(departure)
 	_add_reward(departure)
@@ -107,9 +115,14 @@ func _add_reward(departure: Departures.Departure) -> void:
 		return
 	if departure.gold == 0 and departure.items.is_empty():
 		return
-	_add_heading("Reward")
+	_add_caption("Reward")
 	if departure.gold > 0:
-		add_child(CampKit.label("%d gold" % departure.gold, _TEXT_SIZE))
+		var pay: HBoxContainer = UiKit.hbox(DesignTokens.GAP_M)
+		pay.add_child(CampKit.label(str(departure.gold), _GOLD_SIZE, DesignTokens.FLAME_PALE))
+		var unit: Label = CampKit.title("gold", 40, DesignTokens.FLAME_PALE)
+		unit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pay.add_child(unit)
+		add_child(pay)
 	for item in departure.items:
 		var row: HBoxContainer = UiKit.hbox(DesignTokens.GAP_M)
 		row.add_child(RecipeTile.new(item, true, _REWARD_TILE))
@@ -124,12 +137,22 @@ func _add_section(heading: String, text: String) -> void:
 	add_child(_wrapped(CampKit.label(text, _TEXT_SIZE)))
 
 
+## A word in small letters over what is told in large ones.
+func _add_caption(text: String) -> void:
+	_add_gap()
+	add_child(CampKit.label(text, _CAPTION_SIZE, DesignTokens.BONE_DIM))
+
+
 func _add_heading(text: String) -> void:
+	_add_gap()
+	add_child(CampKit.title(text, 30, DesignTokens.FLAME_PALE))
+
+
+func _add_gap() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = DesignTokens.GAP_XS
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(gap)
-	add_child(CampKit.title(text, 30, DesignTokens.FLAME_PALE))
 
 
 func _wrapped(label: Label) -> Label:

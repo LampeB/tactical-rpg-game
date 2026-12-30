@@ -31,7 +31,7 @@ var _version: int = 0  ## 0 is the newest save of the slot
 var _erase_armed: bool = false
 var _armed_at: int = 0
 var _list: VBoxContainer = UiKit.vbox(DesignTokens.GAP_S)
-var _brief: VBoxContainer = UiKit.vbox(DesignTokens.GAP_S)
+var _brief := CurveBox.new()
 var _action := BrushAction.new(Vector2(420, _ACTION_HEIGHT))
 var _erase := BrushButton.new("", 24)
 
@@ -41,6 +41,7 @@ func _ready() -> void:
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_list)
 	_list.custom_minimum_size.x = _LIST_WIDTH
+	_brief.add_theme_constant_override("separation", DesignTokens.GAP_S)
 	_brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_brief.position = Vector2(_BRIEF_AT, 0)
 	_brief.custom_minimum_size.x = _BRIEF_WIDTH

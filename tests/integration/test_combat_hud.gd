@@ -96,6 +96,7 @@ func test_arrows_and_enter_open_the_aim() -> void:
 	_press("escape")
 	assert_eq(_orch._state, _orch.BattleState.PLAYER_ACTION)
 	assert_eq(_hud.menu._rows.size(), 5, "Esc comes back to the first list")
+	assert_eq(_hud.menu._rows[_ATTACK]._line.position.x, 0.0, "the fight menu keeps its own lean")
 
 
 func test_two_weapons_are_a_list() -> void:

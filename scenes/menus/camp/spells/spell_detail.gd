@@ -1,4 +1,4 @@
-extends VBoxContainer
+extends CurveBox
 ## The selected spell, on the right of the Spells page: what it does, and where
 ## its item and its gems are.
 

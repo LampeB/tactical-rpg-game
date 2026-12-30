@@ -115,12 +115,12 @@ A page of the camp: see [scene-management-and-ui.md](scene-management-and-ui.md#
 │ Legend of the                                                        │
 │ VALLEY'S END                                                         │
 │                                                                      │
-│ ███ Continue                        (the camp, 3D)                   │
-│     From the last save                                               │
-│     New game                                                         │
-│     Load                                                             │
-│     Settings                                                         │
-│     Quit                                                             │
+│       ███ Continue                  (the camp, 3D)                   │
+│      From the last save                                              │
+│             New game                                                 │
+│                  Load                                                │
+│              Settings                                                │
+│                 Quit                                                 │
 │ hints                                                                │
 └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -163,15 +163,18 @@ The camp fills the screen; a page lies over it. Inventory page:
 │ Options                                                              │
 │ Q ▓Save▓ Load  Screen  Sound  Keys  Leave E                          │
 │                                                                      │
-│ ███ Quick save   23 Dec 14:32          23 Dec 14:32                  │
-│     Slot one     Empty                 The village                   │
-│     Slot two     22 Dec 20:10          Kael, Lyra, Vex               │
-│     ...                                2h 10m played   235 gold      │
+│ ███ Quick save  23 Dec 14:32         23 Dec 14:32                    │
+│       Slot one  Empty                 The village                    │
+│        Slot two  22 Dec 20:10          Kael, Lyra, Vex               │
+│             ...                        2h 10m played   235 gold      │
 │                                                                      │
 │                                        ███ Save        Erase         │
 │ hints                                                       235 gold │
 └──────────────────────────────────────────────────────────────────────┘
 ```
+
+Names end on an axis bent by the curve (see [ui-style.md](ui-style.md), "Curve" and
+"Axis").
 
 Screen, Sound and Keys: the setting and its value on the left, what it does on the
 right.
@@ -189,9 +192,9 @@ right.
 │ Where to?                                        Bandit Camp Raid    │
 │ [Missions] Story  Contracts  Towns               summary             │
 │                                                                      │
-│ ███ Wolves at the Edge  20 gold     relief map   goals, enemies,     │
-│     Bandit Camp Raid                of cubes     difficulty, pay     │
-│     The Beast in the Woods                                           │
+│ ███ Wolves at the Edge  20 gold     relief map    goals, enemies,    │
+│         Bandit Camp Raid  Locked    of cubes       difficulty, pay   │
+│    The Beast in the Woods  Locked                                    │
 │                                                  ███ Set out         │
 │ hints                                                       100 gold │
 └──────────────────────────────────────────────────────────────────────┘

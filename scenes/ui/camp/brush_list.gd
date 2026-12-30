@@ -26,7 +26,7 @@ class Answer:
 ## Set before offer().
 var row_room: Vector2 = BrushRow.SIZE
 ## Set before offer(); the note has the rest of the line.
-var name_room: float = 370.0
+var name_room: float = BrushRow.NAME_ROOM
 var answers: Array[Answer] = []
 var selected: int = -1
 
@@ -42,9 +42,11 @@ func offer(new_answers: Array[Answer]) -> void:
 	clear()
 	answers = new_answers
 	_offered_at = Time.get_ticks_msec()
+	var has_notes: bool = answers.any(func(answer: Answer) -> bool: return not answer.note.is_empty())
 	for i in range(answers.size()):
 		var row := BrushRow.new(row_room)
 		row.name_room = name_room
+		row.on_axis = has_notes
 		row.fill(answers[i].text, answers[i].note, i, not answers[i].is_open)
 		row.position.y = i * (row_room.y + _GAP)
 		row.mouse_entered.connect(select.bind(i))

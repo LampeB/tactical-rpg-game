@@ -220,6 +220,8 @@ func _open_list(choices: Array[Choice]) -> void:
 func _make_row(room: Vector2, font_size: int, index: int) -> BrushRow:
 	var row := BrushRow.new(room)
 	row.name_size = font_size
+	row.on_axis = false
+	row.is_curved = false  # it leans on its own, beside the hero
 	row.mouse_entered.connect(_select.bind(index))
 	row.pointed.connect(_activate.bind(index))
 	_rows.append(row)

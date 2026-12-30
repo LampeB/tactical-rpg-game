@@ -21,12 +21,12 @@ const _HINTS := "Up / Down  choose     %s / %s  other lists     " \
 	+ "Enter  go     Esc  back to the town"
 const _LIST_AT := Vector2(CampKit.SCREEN_MARGIN, 236)
 const _ROW_STEP := 72.0
-const _BRIEF_AT := -492.0  ## from the right of the screen
+const _BRIEF_AT := -590.0  ## from the right of the screen
 const _ACTION_TOP := -190.0  ## from the bottom
 const _BURN_TIME := 0.6
 ## The names of the places show only between the list and the brief.
 const _TAG_DROP := 96.0  ## under the pawns
-const _TAG_LEFT := 690.0
+const _TAG_LEFT := 740.0
 const _TAG_MARGIN := 40.0
 const _TAG_BOTTOM := 90.0
 

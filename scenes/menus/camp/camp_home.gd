@@ -7,13 +7,18 @@ signal chosen(entry: int)
 ## The cursor or the arrows reached another entry.
 signal selection_changed(at: Vector2)
 
-const _LIST_X := 128.0
+const _LIST_X := 84.0
+const _NAME_ROOM := 560.0  ## the entries end on the curve
 const _ROW_HEIGHT := 104.0
 const _SUBTITLE_ROOM := 34.0
 const _TEXT_SIZE := 78
-const _RESTING_SCALE := 0.8
-const _SELECTED_SCALE := 1.12
+const _TITLE_HEIGHT := 104.0
+const _RESTING_SCALE := 0.72
+const _SELECTED_SCALE := 1.35
 const _RESTING_ALPHA := 0.55
+const _SELECTED_SHIFT := 14.0
+const _BRUSH_RECT := Rect2(-240, -6, _NAME_ROOM + 290.0, 108)
+const _SUBTITLE_AT := Vector2(-30, 109)
 const _TAG_BAR := Vector2(150, 6)
 
 
@@ -35,6 +40,19 @@ var _rows: Array[Row] = []
 var _selected: int = -1
 var _tags: Dictionary = {}  ## character id -> Control
 var _stage: CampStage
+
+
+func _enter_tree() -> void:
+	get_viewport().size_changed.connect(_follow_curve)
+
+
+func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(_follow_curve)
+
+
+func _follow_curve() -> void:
+	for i in range(_rows.size()):
+		_rows[i].node.position.x = _left_of(i)
 
 
 ## `entries`: [[key, title], ...] in order. Called again, it changes the list.
@@ -60,7 +78,7 @@ func appear(squad: Array, entry: int) -> void:
 	visible = true
 	_make_tags(squad)
 	for i in range(_rows.size()):
-		CampKit.slide_in(_rows[i].node, _LIST_X, 190.0, 0.03 * i)
+		CampKit.slide_in(_rows[i].node, _left_of(i), 190.0, 0.03 * i)
 	_selected = -1
 	for i in range(_rows.size()):
 		if _rows[i].entry == entry:
@@ -84,27 +102,38 @@ func _make_row(index: int, entry: int, text: String) -> Row:
 	var row := Row.new()
 	row.entry = entry
 	row.node = Control.new()
-	row.node.position = Vector2(_LIST_X, list_top + index * _ROW_HEIGHT)
-	row.node.size = Vector2(620, _ROW_HEIGHT - 6)
+	row.node.size = Vector2(_NAME_ROOM + 60.0, _ROW_HEIGHT - 6)
 	row.node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	row.node.mouse_entered.connect(_select.bind(index))
 	row.node.gui_input.connect(_on_row_input.bind(index))
 	row.brush = CubeBrush.new()
 	row.brush.variant = index + 3
-	row.brush.position = Vector2(-96, -2)
-	row.brush.size = Vector2(660, 98)
+	row.brush.position = _BRUSH_RECT.position
+	row.brush.size = _BRUSH_RECT.size
 	row.node.add_child(row.brush)
-	row.title = CampKit.title(text, _TEXT_SIZE)
-	row.title.pivot_offset = Vector2(0, 52)
+	# Selected, it grows to the left and stays under the mouse at every text size.
+	row.title = CampKit.fitted_title(text,
+		Vector2(_NAME_ROOM / _SELECTED_SCALE, _TITLE_HEIGHT), _TEXT_SIZE)
+	row.title.custom_minimum_size.x = _NAME_ROOM
+	row.title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.title.pivot_offset = Vector2(_NAME_ROOM, _TITLE_HEIGHT / 2.0)
 	row.title.scale = Vector2.ONE * _RESTING_SCALE
 	row.title.modulate.a = _RESTING_ALPHA
 	row.node.add_child(row.title)
 	row.subtitle = CampKit.label("", 28)
-	row.subtitle.position = Vector2(44, 100)
+	row.subtitle.custom_minimum_size.x = _NAME_ROOM
+	row.subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.subtitle.position = _SUBTITLE_AT
 	row.subtitle.modulate.a = 0.0
 	row.node.add_child(row.subtitle)
 	add_child(row.node)
+	row.node.position = Vector2(_left_of(index), list_top + index * _ROW_HEIGHT)
 	return row
+
+
+## The curve does not move with the selection.
+func _left_of(index: int) -> float:
+	return _LIST_X + CampKit.curve_at(list_top + (index + 0.5) * _ROW_HEIGHT, get_viewport_rect().size.y)
 
 
 func _on_row_input(event: InputEvent, index: int) -> void:
@@ -128,7 +157,7 @@ func _select(index: int) -> void:
 		_rows[i].move.tween_property(_rows[i].node, "position:y", top, 0.24)
 	if not first:
 		AudioManager.play_sfx("button_click")
-	selection_changed.emit(Vector2(700, list_top + index * _ROW_HEIGHT + 50))
+	selection_changed.emit(Vector2(_left_of(index) + _NAME_ROOM, list_top + index * _ROW_HEIGHT + 50))
 
 
 func _show_selected(row: Row, on: bool) -> void:
@@ -143,7 +172,7 @@ func _show_selected(row: Row, on: bool) -> void:
 	tween.set_trans(Tween.TRANS_BACK if on else Tween.TRANS_CUBIC)
 	tween.tween_property(row.title, "scale",
 		Vector2.ONE * (_SELECTED_SCALE if on else _RESTING_SCALE), 0.24)
-	tween.tween_property(row.title, "position:x", 34.0 if on else 0.0, 0.24)
+	tween.tween_property(row.title, "position:x", _SELECTED_SHIFT if on else 0.0, 0.24)
 	tween.tween_property(row.title, "modulate:a", 1.0 if on else _RESTING_ALPHA, 0.15)
 	tween.tween_property(row.subtitle, "modulate:a", 0.95 if on else 0.0, 0.2 if on else 0.06)
 
