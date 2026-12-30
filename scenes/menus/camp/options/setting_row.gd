@@ -32,7 +32,6 @@ func _init() -> void:
 func setup(shown: _Setting, variant: int) -> void:
 	setting = shown
 	fill(setting.name, "", variant)
-	_brush.size.x = size.x + _BRUSH_OVERRUN
 	_value_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_value_box.position.x = _VALUE_AT
 	_words.add_child(_value_box)
@@ -50,6 +49,12 @@ func setup(shown: _Setting, variant: int) -> void:
 		_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if setting.action.is_empty() \
 			else HORIZONTAL_ALIGNMENT_LEFT
 	refresh()
+
+
+## The value is as wide in every row.
+func _measure() -> void:
+	_brush.size.x = size.x + _BRUSH_OVERRUN
+	_reach = size.x
 
 
 ## Shows the setting as it is now.

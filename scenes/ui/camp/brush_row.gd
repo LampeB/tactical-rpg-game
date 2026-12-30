@@ -1,8 +1,7 @@
 class_name BrushRow
-extends Control
+extends CurveLine
 ## One line of a camp list: a name, a short note, and a brush stroke under the
-## selected one. The names end and the notes begin on an axis, and the axis follows
-## the curve of the menus (CampKit.curve_of).
+## selected one. The names end and the notes begin on an axis, bent by the curve.
 
 signal pointed()
 signal confirmed()
@@ -19,6 +18,7 @@ const AXIS := _NAME_AT + NAME_ROOM
 const _NOTE_GAP := 26.0  ## across the axis
 const _BRUSH_TAIL := 74.0  ## of the stroke after the last word
 const _CHOSEN_SCALE := 1.1
+const _CHOSEN_SHIFT := 18.0
 
 ## Room for the name; the note has the rest. Set before fill().
 var name_room: float = NAME_ROOM
@@ -29,10 +29,7 @@ var name_size: int = 38
 
 ## False: the names begin on the left and the notes end on the right. Set before fill().
 var on_axis: bool = true
-## False where the list has its own shape. Set before fill().
-var is_curved: bool = true
 
-var _line := Control.new()  ## all that is drawn, moved along the curve
 var _heading: Label
 var _brush := CubeBrush.new()
 var _words := Control.new()
@@ -43,21 +40,14 @@ var _was_clicked: bool = false
 
 
 func _init(room: Vector2 = SIZE) -> void:
+	super()
 	custom_minimum_size = room
 	size = room
-	set_notify_transform(true)
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED or what == NOTIFICATION_READY:
-		_line.position.x = CampKit.curve_of(self) if is_curved else 0.0
 
 
 ## `variant` changes the shape of the brush stroke from one row to the next.
 func fill(text: String, note: String, variant: int, dim: bool = false) -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_line)
 	_brush.step = 9.0
 	_brush.variant = variant
 	_brush.position.x = -30
@@ -86,10 +76,17 @@ func _put_on_axis() -> void:
 	_heading.pivot_offset = Vector2(name_room, size.y / 2.0)
 	_note.position.x = _NAME_AT + name_room + _NOTE_GAP
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_note.minimum_size_changed.connect(_measure)  # the font comes with the screen
+	_measure()
+
+
+## The stroke and the mouse go as far as the words.
+func _measure() -> void:
 	var end: float = _NAME_AT + name_room
 	if not _note.text.is_empty():
 		end = _note.position.x + _note.get_minimum_size().x
 	_brush.size.x = end - _brush.position.x + _BRUSH_TAIL
+	_reach = end + _CHOSEN_SHIFT
 
 
 func select(on: bool) -> void:
@@ -100,7 +97,7 @@ func select(on: bool) -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(_words, "position:x", 18.0 if on else 0.0, 0.2)
+	_tween.tween_property(_words, "position:x", _CHOSEN_SHIFT if on else 0.0, 0.2)
 	if on_axis:
 		_tween.tween_property(_heading, "scale", Vector2.ONE * (_CHOSEN_SCALE if on else 1.0), 0.2)
 	_tween.tween_property(_words, "modulate:a", 1.0 if on else _resting_alpha, 0.15)

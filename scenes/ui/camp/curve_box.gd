@@ -1,11 +1,20 @@
 class_name CurveBox
 extends VBoxContainer
 ## A column whose lines follow the curve of the camp menus (CampKit.curve_of)
-## instead of one straight edge. A line that fills the column keeps its right end.
+## instead of one straight edge. A line with a minimum width keeps it and goes past the
+## column by the shift: leave CampKit.CURVE free on the right.
 
 
 func _init() -> void:
 	set_notify_transform(true)
+
+
+func _enter_tree() -> void:
+	get_viewport().size_changed.connect(queue_sort)
+
+
+func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(queue_sort)
 
 
 func _notification(what: int) -> void:

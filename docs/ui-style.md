@@ -22,7 +22,9 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   soft curve, deepest at the middle of the screen, that depends on the height only
   and does not move with the choice (`CampKit.curve_of`,
   [decision](decisions/2026-12-30-texts-on-a-curve.md)). A `BrushRow` and a sheet in
-  a `CurveBox` follow it by themselves. Dense grids (backpack, stash, forge) stay
+  a `CurveBox` follow it by themselves; a new kind of line extends `CurveLine`, which
+  also keeps the mouse on what is drawn. A sheet leaves `CampKit.CURVE` free on its
+  right. Dense grids (backpack, stash, forge) stay
   straight, and the fight menu keeps its own lean beside the hero.
 - **Axis**: in a list with values, names end on an axis and values begin right after
   it. The stroke is as long as the words. Answers without a note begin on the left.

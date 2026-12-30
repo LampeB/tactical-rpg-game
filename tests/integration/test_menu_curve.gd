@@ -3,6 +3,8 @@ extends GutTest
 ## (docs/ui-style.md, "Curve").
 
 const _HEIGHT := 1000.0
+const _Setting := preload("res://scenes/menus/camp/options/game_setting.gd")
+const _SettingRow := preload("res://scenes/menus/camp/options/setting_row.gd")
 
 
 func _make_row(at: float, note: String = "20 gold") -> BrushRow:
@@ -28,6 +30,52 @@ func test_a_line_follows_the_curve_where_it_stands() -> void:
 	row.position.y = get_viewport().get_visible_rect().size.y / 2.0
 	await wait_frames(2)
 	assert_gt(row._line.position.x, high, "scrolled to the middle, it leans further")
+
+
+## A line at the middle of a screen of its own: nothing of the test runner is over it.
+func _put_on_a_screen(row: Control) -> SubViewport:
+	var screen := SubViewport.new()
+	screen.size = Vector2i(2160, 1215)
+	add_child_autofree(screen)
+	row.position.y = 600.0
+	screen.add_child(row)
+	return screen
+
+
+func _click(screen: SubViewport, at: Vector2) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = at
+	click.global_position = at
+	screen.push_input(click, true)
+
+
+func test_the_mouse_reaches_a_line_up_to_the_end_of_its_note() -> void:
+	var row := BrushRow.new()
+	row.fill("Wolves", "a rather long note at the end", 0)
+	var screen: SubViewport = _put_on_a_screen(row)
+	await wait_frames(2)  # the font comes with the screen
+	watch_signals(row)
+	var end: float = row._note.global_position.x + row._note.get_minimum_size().x
+	assert_gt(end - 5.0, row.get_global_rect().end.x, "the note goes past the row")
+	_click(screen, Vector2(end + 60.0, 630.0))
+	assert_signal_not_emitted(row, "pointed", "nothing is drawn there")
+	_click(screen, Vector2(end - 5.0, 630.0))
+	assert_signal_emitted(row, "pointed")
+
+
+func test_a_click_on_a_cube_of_a_bent_setting_chooses_it() -> void:
+	var setting := _Setting.new()
+	setting.is_bar = true
+	setting.values.assign(["0", "1", "2", "3", "4"])
+	setting.apply = func(_index: int) -> void: pass
+	var row := _SettingRow.new()
+	row.setup(setting, 0)
+	var screen: SubViewport = _put_on_a_screen(row)
+	assert_gt(row._line.position.x, 100.0)
+	_click(screen, row._cubes[2].get_global_rect().get_center())
+	assert_eq(setting.current, 3)
 
 
 func test_choosing_a_line_does_not_move_the_curve() -> void:

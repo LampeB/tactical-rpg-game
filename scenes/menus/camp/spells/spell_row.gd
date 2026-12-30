@@ -1,4 +1,4 @@
-extends Control
+extends CurveLine
 ## One spell in the list of the Spells page: name, cost, recipe.
 
 signal pointed()
@@ -16,16 +16,6 @@ const _TILE_STEP := 55.0
 const _RESTING_ALPHA := 0.6
 
 var _brush := CubeBrush.new()
-var _line := Control.new()  ## all that is drawn, moved along the curve
-
-
-func _init() -> void:
-	set_notify_transform(true)
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED or what == NOTIFICATION_READY:
-		_line.position.x = CampKit.curve_of(self)
 
 
 ## `entry`: see spells_page.gd.
@@ -33,8 +23,7 @@ func setup(entry: Dictionary, accent: Color) -> void:
 	custom_minimum_size = Vector2(_WIDTH, HEIGHT)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_filter = Control.MOUSE_FILTER_PASS  # the wheel scrolls the list
-	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_line)
+	_reach = _WIDTH
 	var plate := ColorRect.new()
 	plate.color = Color(DesignTokens.INK, 0.72)
 	plate.size = custom_minimum_size

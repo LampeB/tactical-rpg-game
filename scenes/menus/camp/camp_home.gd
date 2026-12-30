@@ -15,6 +15,9 @@ const _TEXT_SIZE := 78
 const _RESTING_SCALE := 0.72
 const _SELECTED_SCALE := 1.35
 const _RESTING_ALPHA := 0.55
+const _SELECTED_SHIFT := 14.0
+const _BRUSH_RECT := Rect2(-240, -6, _NAME_ROOM + 290.0, 108)
+const _SUBTITLE_AT := Vector2(-30, 104)
 const _TAG_BAR := Vector2(150, 6)
 
 
@@ -91,8 +94,8 @@ func _make_row(index: int, entry: int, text: String) -> Row:
 	row.node.gui_input.connect(_on_row_input.bind(index))
 	row.brush = CubeBrush.new()
 	row.brush.variant = index + 3
-	row.brush.position = Vector2(-240, -6)
-	row.brush.size = Vector2(_NAME_ROOM + 290.0, 108)
+	row.brush.position = _BRUSH_RECT.position
+	row.brush.size = _BRUSH_RECT.size
 	row.node.add_child(row.brush)
 	row.title = CampKit.title(text, _TEXT_SIZE)
 	row.title.custom_minimum_size.x = _NAME_ROOM
@@ -104,7 +107,7 @@ func _make_row(index: int, entry: int, text: String) -> Row:
 	row.subtitle = CampKit.label("", 28)
 	row.subtitle.custom_minimum_size.x = _NAME_ROOM
 	row.subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.subtitle.position = Vector2(-30, 104)
+	row.subtitle.position = _SUBTITLE_AT
 	row.subtitle.modulate.a = 0.0
 	row.node.add_child(row.subtitle)
 	add_child(row.node)
@@ -153,7 +156,7 @@ func _show_selected(row: Row, on: bool) -> void:
 	tween.set_trans(Tween.TRANS_BACK if on else Tween.TRANS_CUBIC)
 	tween.tween_property(row.title, "scale",
 		Vector2.ONE * (_SELECTED_SCALE if on else _RESTING_SCALE), 0.24)
-	tween.tween_property(row.title, "position:x", 14.0 if on else 0.0, 0.24)
+	tween.tween_property(row.title, "position:x", _SELECTED_SHIFT if on else 0.0, 0.24)
 	tween.tween_property(row.title, "modulate:a", 1.0 if on else _RESTING_ALPHA, 0.15)
 	tween.tween_property(row.subtitle, "modulate:a", 0.95 if on else 0.0, 0.2 if on else 0.06)
 
