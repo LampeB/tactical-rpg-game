@@ -11,7 +11,7 @@ signal item_requested(item: GridInventory.PlacedItem)
 const _Row := preload("res://scenes/menus/camp/spells/spell_row.gd")
 const _Detail := preload("res://scenes/menus/camp/spells/spell_detail.gd")
 const _LIST_WIDTH := 770.0
-const _DETAIL_AT := 790.0
+const _DETAIL_AT := 920.0
 const _ROW_GAP := 8
 const _UNKNOWN_TITLE := "???"
 
@@ -29,7 +29,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	_scroll.offset_right = _LIST_WIDTH
+	_scroll.offset_right = _LIST_WIDTH + CampKit.CURVE
 	add_child(_scroll)
 	_scroll.add_child(_list)
 	_detail.position = Vector2(_DETAIL_AT, 0)
@@ -130,7 +130,7 @@ func _make_tiles(recipe: SpellRecipe, inventory: GridInventory, known: bool) -> 
 
 
 func _add_heading(text: String) -> void:
-	_list.add_child(CampKit.title(text, 32, DesignTokens.FLAME_PALE))
+	_list.add_child(CampKit.list_heading(text, _Row.NAMES_END))
 
 
 func _add_entry(entry: Dictionary) -> void:

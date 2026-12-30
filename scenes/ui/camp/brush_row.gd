@@ -1,25 +1,39 @@
 class_name BrushRow
 extends Control
 ## One line of a camp list: a name, a short note, and a brush stroke under the
-## selected one.
+## selected one. The names end and the notes begin on an axis, and the axis follows
+## the curve of the menus (CampKit.curve_of).
 
 signal pointed()
 signal confirmed()
 
 const SIZE := Vector2(590, 64)
+const NAME_ROOM := 370.0
 const _NAME_AT := 24.0
 const _NOTE_MARGIN := 60.0
 const _BRUSH_OVERRUN := 40.0  ## the end of the stroke is ragged
 const _RESTING_ALPHA := 0.7
 const _DIM_ALPHA := 0.4
+## Where the names end, with the usual room.
+const AXIS := _NAME_AT + NAME_ROOM
+const _NOTE_GAP := 26.0  ## across the axis
+const _BRUSH_TAIL := 74.0  ## of the stroke after the last word
+const _CHOSEN_SCALE := 1.1
 
 ## Room for the name; the note has the rest. Set before fill().
-var name_room: float = 370.0
+var name_room: float = NAME_ROOM
 ## Set before fill().
 var note_size: int = 22
 ## Set before fill().
 var name_size: int = 38
 
+## False: the names begin on the left and the notes end on the right. Set before fill().
+var on_axis: bool = true
+## False where the list has its own shape. Set before fill().
+var is_curved: bool = true
+
+var _line := Control.new()  ## all that is drawn, moved along the curve
+var _heading: Label
 var _brush := CubeBrush.new()
 var _words := Control.new()
 var _note: Label
@@ -31,30 +45,51 @@ var _was_clicked: bool = false
 func _init(room: Vector2 = SIZE) -> void:
 	custom_minimum_size = room
 	size = room
+	set_notify_transform(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED or what == NOTIFICATION_READY:
+		_line.position.x = CampKit.curve_of(self) if is_curved else 0.0
 
 
 ## `variant` changes the shape of the brush stroke from one row to the next.
 func fill(text: String, note: String, variant: int, dim: bool = false) -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_line)
 	_brush.step = 9.0
 	_brush.variant = variant
 	_brush.position.x = -30
 	_brush.size = size + Vector2(_BRUSH_OVERRUN, 0)
-	add_child(_brush)
+	_line.add_child(_brush)
 	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_words)
-	var heading: Label = CampKit.fitted_title(text, Vector2(name_room, size.y), name_size)
-	heading.position.x = _NAME_AT
-	_words.add_child(heading)
+	_line.add_child(_words)
+	_heading = CampKit.fitted_title(text, Vector2(name_room, size.y), name_size)
+	_heading.position.x = _NAME_AT
+	_words.add_child(_heading)
 	_note = CampKit.label(note, note_size)
 	_note.size = Vector2(size.x - _NAME_AT - name_room - _NOTE_MARGIN, size.y)
 	_note.position.x = _NAME_AT + name_room
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_words.add_child(_note)
+	if on_axis:
+		_put_on_axis()
 	if dim:
 		_resting_alpha = _DIM_ALPHA
 	_words.modulate.a = _resting_alpha
+
+
+func _put_on_axis() -> void:
+	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_heading.pivot_offset = Vector2(name_room, size.y / 2.0)
+	_note.position.x = _NAME_AT + name_room + _NOTE_GAP
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var end: float = _NAME_AT + name_room
+	if not _note.text.is_empty():
+		end = _note.position.x + _note.get_minimum_size().x
+	_brush.size.x = end - _brush.position.x + _BRUSH_TAIL
 
 
 func select(on: bool) -> void:
@@ -66,6 +101,8 @@ func select(on: bool) -> void:
 		_tween.kill()
 	_tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_words, "position:x", 18.0 if on else 0.0, 0.2)
+	if on_axis:
+		_tween.tween_property(_heading, "scale", Vector2.ONE * (_CHOSEN_SCALE if on else 1.0), 0.2)
 	_tween.tween_property(_words, "modulate:a", 1.0 if on else _resting_alpha, 0.15)
 
 

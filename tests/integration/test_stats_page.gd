@@ -154,7 +154,8 @@ func test_no_line_for_an_unknown_hero() -> void:
 func test_the_mouse_chooses_a_number() -> void:
 	_page._rows[6].mouse_entered.emit()
 	assert_eq(_page._selected, 6)
-	assert_eq(_page._detail.get_child(0).text, "Health")
+	assert_eq(_page._detail.get_child(0).get_child(0).text, _page._lines[6].value, "the number, in large")
+	assert_eq(_page._detail.get_child(1).text, "Health")
 
 
 func test_up_and_down_go_round_the_numbers() -> void:

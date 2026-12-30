@@ -45,6 +45,7 @@ func offer(new_answers: Array[Answer]) -> void:
 	for i in range(answers.size()):
 		var row := BrushRow.new(row_room)
 		row.name_room = name_room
+		row.on_axis = answers.any(func(answer: Answer) -> bool: return not answer.note.is_empty())
 		row.fill(answers[i].text, answers[i].note, i, not answers[i].is_open)
 		row.position.y = i * (row_room.y + _GAP)
 		row.mouse_entered.connect(select.bind(i))

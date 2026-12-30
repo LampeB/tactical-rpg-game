@@ -1,0 +1,80 @@
+extends GutTest
+## The texts of the camp menus follow one soft curve that does not move
+## (docs/ui-style.md, "Curve").
+
+const _HEIGHT := 1000.0
+
+
+func _make_row(at: float, note: String = "20 gold") -> BrushRow:
+	var row := BrushRow.new()
+	row.fill("Wolves", note, 0)
+	row.position.y = at
+	add_child_autofree(row)
+	return row
+
+
+func test_the_curve_is_deepest_at_the_middle_of_the_screen() -> void:
+	assert_eq(CampKit.curve_at(_HEIGHT / 2.0, _HEIGHT), CampKit.CURVE)
+	assert_eq(CampKit.curve_at(0.0, _HEIGHT), 0.0)
+	assert_eq(CampKit.curve_at(_HEIGHT, _HEIGHT), 0.0)
+	assert_almost_eq(CampKit.curve_at(200.0, _HEIGHT), CampKit.curve_at(800.0, _HEIGHT), 0.01)
+	assert_eq(CampKit.curve_at(-50.0, _HEIGHT), 0.0, "a line scrolled out of the screen")
+
+
+func test_a_line_follows_the_curve_where_it_stands() -> void:
+	var row: BrushRow = _make_row(60.0)
+	var high: float = row._line.position.x
+	assert_almost_eq(high, CampKit.curve_of(row), 0.01)
+	row.position.y = get_viewport().get_visible_rect().size.y / 2.0
+	await wait_frames(2)
+	assert_gt(row._line.position.x, high, "scrolled to the middle, it leans further")
+
+
+func test_choosing_a_line_does_not_move_the_curve() -> void:
+	var row: BrushRow = _make_row(200.0)
+	var before: float = row._line.position.x
+	row.select(true)
+	await wait_seconds(0.3)
+	assert_eq(row._line.position.x, before)
+
+
+func test_names_end_and_notes_begin_on_the_axis() -> void:
+	var row: BrushRow = _make_row(200.0)
+	assert_eq(row._heading.position.x + row._heading.size.x, BrushRow.AXIS)
+	assert_eq(row._heading.horizontal_alignment, HORIZONTAL_ALIGNMENT_RIGHT)
+	assert_gt(row._note.position.x, BrushRow.AXIS)
+	assert_eq(row._note.horizontal_alignment, HORIZONTAL_ALIGNMENT_LEFT)
+
+
+func test_the_stroke_is_as_long_as_the_words() -> void:
+	var short: BrushRow = _make_row(200.0, "")
+	var long: BrushRow = _make_row(300.0, "to tier 6: 4000 gold, 5 runes")
+	assert_lt(short._brush.size.x, long._brush.size.x)
+
+
+func test_answers_without_a_note_begin_on_the_left() -> void:
+	var list := BrushList.new()
+	add_child_autofree(list)
+	list.offer([BrushList.Answer.new("Pray"), BrushList.Answer.new("Leave")] as Array[BrushList.Answer])
+	assert_false(list._rows[0].on_axis)
+	var priced := BrushList.Answer.new("Kael")
+	priced.note = "200 gold"
+	list.offer([priced, BrushList.Answer.new("Never mind")] as Array[BrushList.Answer])
+	assert_true(list._rows[0].on_axis)
+	assert_true(list._rows[1].on_axis, "one list has one axis")
+
+
+func test_the_lines_of_a_sheet_follow_the_curve() -> void:
+	var box := CurveBox.new()
+	box.size.x = 400.0
+	for i in range(2):
+		var line := Label.new()
+		line.text = "Line"
+		line.custom_minimum_size.y = 200.0
+		box.add_child(line)
+	add_child_autofree(box)
+	await wait_frames(2)
+	for line: Control in box.get_children():
+		assert_almost_eq(line.position.x, CampKit.curve_of(line), 0.01)
+	assert_gt((box.get_child(1) as Control).position.x, (box.get_child(0) as Control).position.x)
+	assert_almost_eq((box.get_child(1) as Control).get_rect().end.x, box.size.x, 0.01)

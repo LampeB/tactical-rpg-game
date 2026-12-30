@@ -1,4 +1,4 @@
-extends VBoxContainer
+extends CurveBox
 ## The chosen passive, on the right of the map: what it gives, and what the hero
 ## learns on the way to it.
 

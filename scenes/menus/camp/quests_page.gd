@@ -29,7 +29,7 @@ func _ready() -> void:
 	add_child(_scroll)
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	_scroll.offset_left = -_BRUSH_ROOM
-	_scroll.offset_right = _LIST_WIDTH
+	_scroll.offset_right = _LIST_WIDTH + CampKit.CURVE
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", _BRUSH_ROOM)
 	_scroll.add_child(margin)
@@ -69,7 +69,7 @@ func refresh(quest_id: String = "") -> void:
 func _add_section(quests: Array, state: Departures.State) -> void:
 	if quests.is_empty():
 		return
-	_list.add_child(CampKit.title(_SECTIONS[state], 32, DesignTokens.FLAME_PALE))
+	_list.add_child(CampKit.list_heading(_SECTIONS[state], BrushRow.AXIS))
 	for i in range(quests.size()):
 		var row: Control = _Row.new()
 		row.setup(quests[i], _rows.size())

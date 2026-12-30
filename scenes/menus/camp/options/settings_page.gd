@@ -34,7 +34,7 @@ func _ready() -> void:
 	add_child(_scroll)
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	_scroll.offset_left = -_BRUSH_ROOM
-	_scroll.offset_right = _LIST_WIDTH
+	_scroll.offset_right = _LIST_WIDTH + CampKit.CURVE
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", _BRUSH_ROOM)
 	_scroll.add_child(margin)
@@ -44,7 +44,8 @@ func _ready() -> void:
 
 
 func _add_brief() -> void:
-	var brief: VBoxContainer = UiKit.vbox(DesignTokens.GAP_M)
+	var brief := CurveBox.new()
+	brief.add_theme_constant_override("separation", DesignTokens.GAP_M)
 	brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	brief.position = Vector2(_BRIEF_AT, 0)
 	add_child(brief)

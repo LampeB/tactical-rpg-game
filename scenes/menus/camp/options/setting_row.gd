@@ -26,12 +26,13 @@ var _cubes: Array[ColorRect] = []
 
 func _init() -> void:
 	super(_ROOM)
-	name_room = _VALUE_AT - _NAME_AT
+	name_room = _VALUE_AT - _NAME_AT - DesignTokens.GAP_S
 
 
 func setup(shown: _Setting, variant: int) -> void:
 	setting = shown
 	fill(setting.name, "", variant)
+	_brush.size.x = size.x + _BRUSH_OVERRUN
 	_value_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_value_box.position.x = _VALUE_AT
 	_words.add_child(_value_box)
@@ -46,7 +47,8 @@ func setup(shown: _Setting, variant: int) -> void:
 		_add_cubes()
 	else:
 		_value.position.x = _ARROW_WIDTH
-		_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if setting.action.is_empty() \
+			else HORIZONTAL_ALIGNMENT_LEFT
 	refresh()
 
 
@@ -109,7 +111,7 @@ func _gui_input(event: InputEvent) -> void:
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	pointed.emit()
-	var at: float = click.position.x - _words.position.x - _VALUE_AT - _ARROW_WIDTH
+	var at: float = click.position.x - _line.position.x - _words.position.x - _VALUE_AT - _ARROW_WIDTH
 	if at < 0.0 or at > _VALUE_WIDTH:
 		return
 	if not setting.action.is_empty():
