@@ -12,12 +12,13 @@ const _NAME_ROOM := 560.0  ## the entries end on the curve
 const _ROW_HEIGHT := 104.0
 const _SUBTITLE_ROOM := 34.0
 const _TEXT_SIZE := 78
+const _TITLE_HEIGHT := 104.0
 const _RESTING_SCALE := 0.72
 const _SELECTED_SCALE := 1.35
 const _RESTING_ALPHA := 0.55
 const _SELECTED_SHIFT := 14.0
 const _BRUSH_RECT := Rect2(-240, -6, _NAME_ROOM + 290.0, 108)
-const _SUBTITLE_AT := Vector2(-30, 104)
+const _SUBTITLE_AT := Vector2(-30, 109)
 const _TAG_BAR := Vector2(150, 6)
 
 
@@ -110,10 +111,12 @@ func _make_row(index: int, entry: int, text: String) -> Row:
 	row.brush.position = _BRUSH_RECT.position
 	row.brush.size = _BRUSH_RECT.size
 	row.node.add_child(row.brush)
-	row.title = CampKit.title(text, _TEXT_SIZE)
+	# Selected, it grows to the left and stays under the mouse at every text size.
+	row.title = CampKit.fitted_title(text,
+		Vector2(_NAME_ROOM / _SELECTED_SCALE, _TITLE_HEIGHT), _TEXT_SIZE)
 	row.title.custom_minimum_size.x = _NAME_ROOM
 	row.title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.title.pivot_offset = Vector2(_NAME_ROOM, 52)
+	row.title.pivot_offset = Vector2(_NAME_ROOM, _TITLE_HEIGHT / 2.0)
 	row.title.scale = Vector2.ONE * _RESTING_SCALE
 	row.title.modulate.a = _RESTING_ALPHA
 	row.node.add_child(row.title)
@@ -154,7 +157,7 @@ func _select(index: int) -> void:
 		_rows[i].move.tween_property(_rows[i].node, "position:y", top, 0.24)
 	if not first:
 		AudioManager.play_sfx("button_click")
-	selection_changed.emit(Vector2(700, list_top + index * _ROW_HEIGHT + 50))
+	selection_changed.emit(Vector2(_left_of(index) + _NAME_ROOM, list_top + index * _ROW_HEIGHT + 50))
 
 
 func _show_selected(row: Row, on: bool) -> void:

@@ -5,7 +5,16 @@ extends GutTest
 const _HEIGHT := 1000.0
 const _Setting := preload("res://scenes/menus/camp/options/game_setting.gd")
 const _SpellRow := preload("res://scenes/menus/camp/spells/spell_row.gd")
+const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
 const _SettingRow := preload("res://scenes/menus/camp/options/setting_row.gd")
+
+
+func before_each() -> void:
+	get_tree().paused = false
+
+
+func after_each() -> void:
+	UIThemes.font_scale = 1.0
 
 
 func _make_row(at: float, note: String = "20 gold") -> BrushRow:
@@ -86,6 +95,23 @@ func test_the_mouse_reaches_the_end_of_a_bent_spell() -> void:
 	assert_gt(row._line.position.x, 100.0)
 	_click(screen, Vector2(row._line.global_position.x + row.size.x - 5.0, 630.0))
 	assert_signal_emitted(row, "pointed")
+
+
+func test_the_mouse_reaches_the_first_letter_of_a_camp_entry_in_large_text() -> void:
+	UIThemes.font_scale = 1.4
+	var home := _CampHome.new()
+	var screen: SubViewport = _put_on_a_screen(home)
+	home.position.y = 0.0
+	home.setup([[0, "Inventory"], [1, "New game"]], null)
+	watch_signals(home)
+	for i in range(2):
+		home._select(i)
+		await wait_seconds(0.35)
+		var title: Label = home._rows[i].title
+		var width: float = CampKit.TITLE.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			title.get_theme_font_size("font_size")).x
+		_click(screen, title.get_global_transform() * Vector2(title.size.x - width + 3.0, 52.0))
+		assert_signal_emitted_with_parameters(home, "chosen", [i], i)
 
 
 func test_the_curve_follows_the_shape_of_the_screen() -> void:
