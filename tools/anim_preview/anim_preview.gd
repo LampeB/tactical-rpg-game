@@ -9,10 +9,13 @@ extends Node3D
 ##   Writes <out>/<anim>_sheet.png and quits.
 ## Video: add --write-movie <file.avi> --fixed-fps 30 before "--" and pass --play:
 ##   the clip is played twice in real time, then the tool quits.
+## Bow: --bow[=longbow] puts one in the left hand; its string and an arrow follow the events
+##   "grab", "nock" and "release" of the clip.
 ## A .glb model is loaded at runtime (VoxelGen parts are renamed to the battle names,
 ## humanoid or four-legged, by VoxelGenModel.prepare).
 
 const CELL := Vector2i(360, 440)
+const SPEED := 22.0  ## Of an arrow, metres per second.
 
 var _args: Dictionary = {}
 var _model: Node3D = null
@@ -20,9 +23,15 @@ var _player: PoseAnimPlayer = null
 var _camera: Camera3D = null
 var _label: Label = null
 var _vp: SubViewport = null
+var _string: BowString = null
+var _bow: Node3D = null
+var _arrow: Node3D = null
+var _flight: Vector3 = Vector3.BACK
+var _left_at: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
+	process_priority = 1  # after the player: the string goes where the fist is now
 	for a in OS.get_cmdline_user_args():
 		var s: String = a.trim_prefix("--")
 		var eq: int = s.find("=")
@@ -43,6 +52,8 @@ func _ready() -> void:
 	_vp.add_child(_model)
 	if _args.has("weapon"):
 		_attach_weapon(String(_args["weapon"]))
+	elif _args.has("bow"):
+		_attach_bow("bow" if String(_args["bow"]) == "1" else String(_args["bow"]))
 	elif _args.has("sword"):
 		_attach_sword()
 	_player = PoseAnimPlayer.new()
@@ -53,6 +64,10 @@ func _ready() -> void:
 	var clip: Dictionary = PoseAnimPlayer.load_clip(anim)
 	if clip.is_empty():
 		push_error("[AnimPreview] no clip " + anim)
+		get_tree().quit(1)
+		return
+	if _string and not (clip.get("events", {}) as Dictionary).has_all(["grab", "nock", "release"]):
+		push_error("[AnimPreview] --bow needs a clip with the events grab, nock and release")
 		get_tree().quit(1)
 		return
 	_player.set_clip_data(clip)
@@ -108,6 +123,12 @@ func _build_stage() -> void:
 func _load_model(path: String) -> Node3D:
 	if path.is_empty() or path == "csg":
 		return CSGCharacterFactory.create_humanoid(Color(0.6, 0.55, 0.5))
+	if path.begins_with("res://"):
+		var model: Node3D = VoxelGenModel.instantiate(path)
+		if model:
+			return model
+		push_error("[AnimPreview] cannot load " + path)
+		return CSGCharacterFactory.create_humanoid(Color(0.6, 0.55, 0.5))
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if doc.append_from_file(path, state) != OK:
@@ -126,6 +147,48 @@ func _attach_sword() -> void:
 		marker.add_child(sword)
 
 
+func _attach_bow(bow: String) -> void:
+	_bow = HeroGear.make_weapon(bow)
+	var hand: Node3D = PoseAnimPlayer.add_hand_attach(_model, "Left")
+	if _bow == null or hand == null:
+		push_error("[AnimPreview] cannot attach the bow " + bow)
+		return
+	hand.add_child(_bow)
+	PoseAnimPlayer.add_hand_attach(_model)
+	_string = BowString.add_to(_bow)
+	_arrow = HeroGear.make_weapon("arrow")
+	if _string == null or _arrow == null:
+		push_error("[AnimPreview] no string on %s, or no arrow" % bow)
+		_string = null
+		return
+	_vp.add_child(_arrow)
+
+
+## The string and the arrow at time `t` of the clip.
+func _place_arrow(t: float) -> void:
+	if _string == null:
+		return
+	var events: Dictionary = _player._clip["events"]
+	var fist: Vector3 = (_model.find_child("RightHandAttach", true, false) as Node3D).global_position
+	var grip: Vector3 = _bow.global_position
+	var way: Vector3 = (grip - fist).normalized()
+	var release: float = events["release"]
+	_arrow.visible = t >= float(events["grab"]) and t < release + 0.5
+	if t < float(events["nock"]):
+		# out of the quiver, notch up, then along the bow
+		var part: float = smoothstep(float(events["grab"]), float(events["nock"]), t)
+		way = Vector3(0.1, -1.0, -0.15).normalized().slerp(way, part)
+	elif t <= release:
+		_string.pull_to(fist)
+		_flight = way
+		_left_at = fist
+	else:
+		_string.release()
+		way = _flight
+		fist = _left_at + way * SPEED * (t - release)
+	_arrow.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, way)), fist)
+
+
 func _attach_weapon(path: String) -> void:
 	## A game weapon scene, attached as the battle attaches it (RightHandAttach marker).
 	var marker: Node3D = PoseAnimPlayer.add_hand_attach(_model)
@@ -136,6 +199,11 @@ func _attach_weapon(path: String) -> void:
 	var weapon: Node3D = scene.instantiate()
 	weapon.scale = Vector3.ONE * 0.8
 	marker.add_child(weapon)
+
+
+func _process(_delta: float) -> void:
+	if _player and _player.is_playing():
+		_place_arrow(_player._time)
 
 
 func _set_view(view: int) -> void:
@@ -175,6 +243,7 @@ func _render_sheet(anim: String) -> void:
 		for i in times.size():
 			var t: float = times[i]
 			_player.apply_at(t)
+			_place_arrow(t)
 			var tag: String = ""
 			for ev in events:
 				if is_equal_approx(float(events[ev]), t):

@@ -27,7 +27,7 @@ archive.
 | [dungeon-world-system.md](dungeon-world-system.md) | 3D persistent dungeon (the current exploration) |
 | [dungeon-exploration-system.md](dungeon-exploration-system.md) | Older 2D grid dungeon (`scenes/dungeon/`): no scene or script opens it any more; candidate for the Phase 1 dead-code cleanup |
 | [combat-system.md](combat-system.md) | Turn-based combat, orchestrator, cinematic melee rush |
-| [animation_format.md](animation_format.md) | Pose animation clips and the preview tool |
+| [animation_format.md](animation_format.md) | Pose animation clips, the animation maker and the preview tool |
 | [characters-and-party.md](characters-and-party.md) | Characters, party, stats |
 | [inventory-and-grid-system.md](inventory-and-grid-system.md) | Grid inventory |
 | [backpack-tier-system.md](backpack-tier-system.md) | Backpack tiers |

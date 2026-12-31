@@ -33,8 +33,8 @@ silent too, and a rug sounded like stone.
   4. the voice of the one hit, 0.05 to 0.11 s later, or its last cry. Each hero and each of the 13
      enemies has its own.
 - A critical hit keeps its sound over the layers, and a dodge its own. A **skill** keeps its sound too; a
-  physical one adds layers 1 to 3, and every one that hurts adds the voices. One that strikes nothing,
-  like a war cry, swings no weapon.
+  physical one adds layers 1 to 3, and every one that hurts adds the voices. One without
+  physical scaling, like Warcry or Explosion, swings no weapon.
 - A **counter-attack** is heard 0.4 s after the blow it answers, with the same layers, then the cry of
   the attacker if it falls.
 - The dark mage, the forest elemental and the wraith strike from afar: their basic attack keeps the

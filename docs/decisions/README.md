@@ -58,5 +58,6 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-31 | [The camp of the menus is seen through the same long lens](2026-12-31-long-lens-at-the-camp.md) |
 | 2026-12-31 | [The menus take a colour in each act](2026-12-31-a-colour-per-act.md) |
 | 2026-12-31 | [Water, leaves, fire, hair and clothes move](2026-12-31-a-world-that-moves.md) |
+| 2026-12-31 | [A maker of animations of our own](2026-12-31-animation-maker.md) |
 | 2026-12-31 | [The market square and the dungeon rooms are dressed](2026-12-31-dressed-square-and-dungeons.md) |
 | 2026-12-31 | [Blows in layers, voices, and things heard where they stand](2026-12-31-layered-fight-sounds.md) |

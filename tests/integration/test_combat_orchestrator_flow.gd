@@ -470,8 +470,9 @@ func test_a_war_cry_swings_no_weapon() -> void:
 	var sprite: Node3D = _orch.get_entity_sprite(_orch._combat_manager.player_entities[0])
 	watch_signals(sprite)
 	var warcry: SkillData = load("res://data/skills/warcry.tres")
-	sprite.play_attack_animation(_orch._is_weapon_swung(Enums.CombatAction.SKILL, warcry))
-	await wait_for_signal(sprite.animation_finished, 4.0)
+	var hero: CombatEntity = _orch._combat_manager.player_entities[0]
+	await _orch._play_from_place(hero, [hero], Enums.CombatAction.SKILL, warcry)
+	assert_signal_emitted(sprite, "animation_finished")
 	assert_signal_not_emitted(sprite, "strike_started")
 	assert_true(_orch._is_weapon_swung(Enums.CombatAction.ATTACK, null))
 	var blow := SkillData.new()
@@ -486,3 +487,38 @@ func test_a_blow_in_place_swings_its_weapon() -> void:
 	sprite.play_attack_animation()
 	await wait_for_signal(sprite.animation_finished, 4.0)
 	assert_signal_emitted(sprite, "strike_started")
+
+
+func test_an_attacker_that_survives_a_counter_attack_is_hurt() -> void:
+	_start_with_models()
+	_forget_blows()
+	var hero: CombatEntity = _orch._combat_manager.player_entities[0]
+	var slime: CombatEntity = _orch._combat_manager.enemy_entities[0]
+	_orch._on_counter_attacked(hero, slime, {"actual_damage": 3})
+	await wait_seconds(_orch.COUNTER_DELAY + 0.1)
+	var heard: Array[String] = _get_blows()
+	assert_true(heard.any(func(file: String) -> bool: return file.begins_with("slime_hurt")), str(heard))
+	assert_false(heard.has("slime_death.ogg"))
+
+
+func test_a_splash_that_does_not_hurt_draws_no_cry() -> void:
+	_start_with_models()
+	var hero: CombatEntity = _orch._combat_manager.player_entities[0]
+	var splash := ToolModifierState.new()
+	splash.force_aoe = true
+	hero.tool_modifier_states["test"] = splash
+	var slime: CombatEntity = _orch._combat_manager.enemy_entities[0]
+	var goblin: CombatEntity = CombatEntity.from_enemy(load("res://data/enemies/goblin.tres"))
+	_orch._combat_manager.enemy_entities.append(goblin)
+	for enemy: CombatEntity in [slime, goblin] as Array[CombatEntity]:
+		enemy.max_hp = 9999
+		enemy.current_hp = 9999
+	for shield: int in [9999, 0] as Array[int]:
+		goblin.shield_hp = shield
+		_forget_blows()
+		_orch._combat_manager.current_entity = hero
+		_orch._pending_action_type = Enums.CombatAction.ATTACK
+		_orch._execute_player_action([slime])
+		await wait_for_signal(_orch._action_played, 8.0)
+		var is_heard: bool = _get_blows().any(func(file: String) -> bool: return file.begins_with("goblin_hurt"))
+		assert_eq(is_heard, shield == 0, str(_get_blows()))

@@ -98,6 +98,7 @@ get_effective_stat(stat) =
 - `action_resolved(results)` — action completed
 - `combat_finished(victory)` — battle over
 - `entity_died(entity)` — death event
+- `counter_attacked(defender, attacker, result)` — counter-attack, before the `entity_died` it may cause
 - `status_ticked(entity, damage, status_name)` — DoT tick
 - `log_message(text, color)` — battle log entry
 
