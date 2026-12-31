@@ -12,6 +12,7 @@ var _offset: Vector2 = Vector2.ZERO  ## from the point of the arena to the numbe
 
 
 func _init() -> void:
+	process_priority = BattleLens.PROCESS_ORDER + 1  # follows the picture of this frame
 	add_theme_font_override("font", CampKit.READING)
 	add_theme_color_override("font_outline_color", DesignTokens.INK)
 	add_theme_constant_override("outline_size", 14)
