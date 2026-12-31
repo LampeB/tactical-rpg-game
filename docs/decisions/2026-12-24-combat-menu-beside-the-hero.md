@@ -3,7 +3,9 @@
 - **Decided by**: Thomas, 2026-12-24 ("like Clair Obscur"), after a summary of the
   change; details by Claude
 - **Status**: applies; replaces the place of the menu and the camera of
-  [One HUD for every fight](2026-12-23-combat-hud.md) while a hero plays
+  [One HUD for every fight](2026-12-23-combat-hud.md) while a hero plays;
+  in a dungeon the hero may shift slightly
+  ([long lens](2026-12-31-long-lens-in-fights.md))
 
 ## Context
 
