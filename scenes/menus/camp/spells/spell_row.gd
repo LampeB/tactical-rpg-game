@@ -3,16 +3,16 @@ extends CurveLine
 
 signal pointed()
 
-const HEIGHT := 78.0
-const _WIDTH := 750.0
-const _NAME_SIZE := 38
+const HEIGHT := 62.0
+const _WIDTH := 670.0
+const _NAME_SIZE := 30
 const _NAME_AT := 22.0
-const _NAME_ROOM := 300.0
+const _NAME_ROOM := 250.0
 const NAMES_END := _NAME_AT + _NAME_ROOM
-const _COST_AT := 340.0
-const _TILES_AT := 418.0
-const _TILE := 50.0
-const _TILE_STEP := 55.0
+const _COST_AT := 288.0
+const _TILES_AT := 360.0
+const _TILE := 42.0
+const _TILE_STEP := 47.0
 const _RESTING_ALPHA := 0.6
 
 var _brush := CubeBrush.new()
@@ -29,7 +29,7 @@ func setup(entry: Dictionary, accent: Color) -> void:
 	plate.size = custom_minimum_size
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line.add_child(plate)
-	_brush.step = 11.0
+	_brush.step = 9.0
 	_brush.color = accent
 	_brush.size = Vector2(_WIDTH - 24, HEIGHT)
 	_line.add_child(_brush)
@@ -41,11 +41,11 @@ func setup(entry: Dictionary, accent: Color) -> void:
 	spell.position.x = _NAME_AT
 	spell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	words.add_child(spell)
-	var cost: Label = CampKit.label(entry["cost"], 23)
-	cost.position = Vector2(_COST_AT, 24)
+	var cost: Label = CampKit.label(entry["cost"], 20)
+	cost.position = Vector2(_COST_AT, 18)
 	words.add_child(cost)
 	if entry["new"]:
-		var mark: Label = CampKit.title("New", 24, DesignTokens.FLAME_PALE)
+		var mark: Label = CampKit.title("New", 20, DesignTokens.FLAME_PALE)
 		mark.position = Vector2(_NAME_AT, -6)
 		_line.add_child(mark)
 	var tiles: Array = entry["tiles"]

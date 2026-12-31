@@ -4,7 +4,7 @@ extends "res://scenes/inventory/inventory_panel.gd"
 ## words above it choose the one to show; an item held over a word opens it.
 
 const _StashPanelScene := preload("res://scenes/inventory/ui/stash_panel.tscn")
-const _WORD_SIZE := 34
+const _WORD_SIZE := 28
 ## Room of the lists, against 1.1 for what is told of the item.
 const _LIST_SHARE := 1.5
 

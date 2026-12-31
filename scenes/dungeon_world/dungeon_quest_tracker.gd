@@ -3,9 +3,9 @@ extends Control
 ## CanvasLayer, so both hide during a fight.
 
 const _AT := Vector2(40, 30)
-const _TITLE_ROOM := Vector2(520, 48)
+const _TITLE_ROOM := Vector2(520, 42)
 const _TEXT_WIDTH := 440.0
-const _TEXT_SIZE := 24
+const _TEXT_SIZE := 21
 const _MARK_SIDE := 14.0
 const _OUTLINE := 8
 
@@ -74,7 +74,7 @@ func _write_title(text: String) -> void:
 		return
 	if _title:
 		_title.queue_free()
-	_title = CampKit.fitted_title(text, _TITLE_ROOM, 36)
+	_title = CampKit.fitted_title(text, _TITLE_ROOM, 30)
 	add_child(_title)
 	_brush.size = Vector2(CampKit.TITLE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 		_title.get_theme_font_size("font_size")).x + 90.0, _TITLE_ROOM.y)

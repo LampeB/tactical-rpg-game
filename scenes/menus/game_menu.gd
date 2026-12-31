@@ -51,17 +51,17 @@ const _QuestsPage := preload("res://scenes/menus/camp/quests_page.gd")
 const _OptionsPage := preload("res://scenes/menus/camp/options/options_page.gd")
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
 ## Room left on the sides of a page: beside the hero, or around the fire.
-const _HERO_PAGE_LEFT := 660.0
+const _HERO_PAGE_LEFT := 760.0
 const _TITLE_AT := 100.0
 ## The panel of a page beside the hero goes from here to the right of the screen.
-const _HERO_PANEL_LEFT := 650.0
+const _HERO_PANEL_LEFT := 730.0
 ## Width of the panels under the other pages, on the left and on the right (CampPanel).
 const _PANELS := {
 	HOME: Vector2(_CampHome.PANEL, CampPanel.SHUT),
 	Tab.INVENTORY: Vector2(CampPanel.SHUT, 780.0),
-	Tab.QUESTS: Vector2(735.0, 870.0),
+	Tab.QUESTS: Vector2(590.0, 640.0),
 	Tab.OPTIONS: _OptionsPage.PANELS,
-	Tab.GLOSSARY: Vector2(735.0, CampPanel.SHUT),
+	Tab.GLOSSARY: Vector2(590.0, CampPanel.SHUT),
 }
 const _CAMERA_TIME := 0.75
 const _BURN_TIME := 0.7
@@ -162,14 +162,14 @@ func _build_page() -> void:
 	_page.add_child(_plate)
 	_plate.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_plate.offset_left = CampKit.SCREEN_MARGIN
-	_plate.offset_top = -366.0
+	_plate.offset_top = -326.0
 	_plate.all_stats_requested.connect(open_tab.bind(Tab.STATS))
 	_hero_tabs = _HeroTabs.new()
 	_hero_tabs.position = Vector2(CampKit.SCREEN_MARGIN, 46)
 	_page.add_child(_hero_tabs)
 	_hero_tabs.hero_selected.connect(_select_character)
-	_page_title = CampKit.title("", 64)
-	_page_title.position.y = 28
+	_page_title = CampKit.title("", 50)
+	_page_title.position.y = 34
 	_page.add_child(_page_title)
 	_content_area = _full_rect(Control.new())
 	_page.add_child(_content_area)
@@ -283,7 +283,7 @@ func _show_home() -> void:
 func _on_entry_chosen(entry: int) -> void:
 	AudioManager.play_sfx("item_place")
 	_stage.flare()
-	_sparks.spray(Vector2(420, 260 + 104 * _entry_index(entry)), 46, Vector2(700, -180))
+	_sparks.spray(Vector2(420, _CampHome.LIST_TOP + _CampHome.ROW_HEIGHT * (_entry_index(entry) + 0.5)), 46, Vector2(700, -180))
 	open_tab(entry)
 
 
@@ -347,7 +347,7 @@ func _lay_out_page(tab: int) -> void:
 		_content_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return
 	_content_area.offset_left = left
-	_content_area.offset_top = 124.0
+	_content_area.offset_top = 118.0
 	_content_area.offset_right = -40.0 if hero_page else -_OptionsPage.SIDE
 	_content_area.offset_bottom = -76.0
 
@@ -422,7 +422,7 @@ func _create_options() -> Control:
 
 
 func _create_glossary_placeholder() -> Control:
-	var note: Label = CampKit.label("Nothing is written here yet.", 30, DesignTokens.BONE_DIM)
+	var note: Label = CampKit.label("Nothing is written here yet.", 25, DesignTokens.BONE_DIM)
 	_content_area.add_child(note)
 	return note
 

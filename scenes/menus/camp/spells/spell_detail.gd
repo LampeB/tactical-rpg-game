@@ -3,9 +3,9 @@ extends CurveBox
 ## its item and its gems are.
 
 const _Pattern := preload("res://scenes/menus/camp/spells/spell_pattern.gd")
-const _WIDTH := 430.0
-const _TITLE_SIZE := 54
-const _PATTERN_ROOM := Vector2(430, 300)
+const _WIDTH := 400.0
+const _TITLE_SIZE := 42
+const _PATTERN_ROOM := Vector2(400, 280)
 
 
 ## `entry`: see spells_page.gd.
@@ -19,22 +19,22 @@ func show_entry(entry: Dictionary, character_id: String) -> void:
 	_add_title(entry["title"], DesignTokens.hero_accent(character_id))
 	if not entry["known"]:
 		_add_text("A spell sleeps in this mix. Take the item (%s), link %s to it, and see." % [
-			SpellBook.describe_item(recipe), _count(recipe.get_gem_count(), "gem")], 26)
+			SpellBook.describe_item(recipe), _count(recipe.get_gem_count(), "gem")], 22)
 		return
-	_add_text(recipe.skill.description, 26, DesignTokens.FLAME_PALE)
-	_add_text(_describe_cost(recipe.skill), 24)
+	_add_text(recipe.skill.description, 22, DesignTokens.FLAME_PALE)
+	_add_text(_describe_cost(recipe.skill), 21)
 	_add_gap()
 	if entry["ready"]:
 		_add_pattern(entry["assembly"], character_id)
-		_add_text("Move one away and the spell goes to sleep.", 22, DesignTokens.BONE_DIM)
-		_add_text("F  show it in the backpack", 24, DesignTokens.FLAME_SOFT)
+		_add_text("Move one away and the spell goes to sleep.", 20, DesignTokens.BONE_DIM)
+		_add_text("F  show it in the backpack", 21, DesignTokens.FLAME_SOFT)
 	else:
 		_add_ingredients(recipe, character_id)
-		_add_text("Link the gems to the item again to wake it up.", 22, DesignTokens.BONE_DIM)
+		_add_text("Link the gems to the item again to wake it up.", 20, DesignTokens.BONE_DIM)
 
 
 func _add_title(text: String, accent: Color) -> void:
-	add_child(CampKit.fitted_title(text, Vector2(_WIDTH, 66), _TITLE_SIZE))
+	add_child(CampKit.fitted_title(text, Vector2(_WIDTH, 52), _TITLE_SIZE))
 	var rule := CubeBrush.new()
 	rule.step = 5.0
 	rule.color = accent
@@ -60,8 +60,8 @@ func _add_ingredients(recipe: SpellRecipe, character_id: String) -> void:
 
 
 func _add_ingredient(text: String, matches: Callable, character_id: String) -> void:
-	_add_text(text, 28)
-	_add_text(_locate(matches, character_id), 21, DesignTokens.BONE_DIM)
+	_add_text(text, 24)
+	_add_text(_locate(matches, character_id), 19, DesignTokens.BONE_DIM)
 
 
 ## "2 in this backpack, 1 in the stash", or that there is none.

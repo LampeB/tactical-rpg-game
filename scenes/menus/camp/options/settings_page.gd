@@ -7,10 +7,10 @@ signal message_requested(text: String)
 const _Settings := preload("res://scenes/menus/camp/options/game_settings.gd")
 const _Setting := preload("res://scenes/menus/camp/options/game_setting.gd")
 const _Row := preload("res://scenes/menus/camp/options/setting_row.gd")
-const _LIST_WIDTH := 860.0
+const _LIST_WIDTH := 720.0
 const _BRUSH_ROOM := 34  ## on the left of the lines, for their brush
-const _BRIEF_AT := -530.0  ## from the right
-const _BRIEF_WIDTH := 430.0
+const _BRIEF_AT := -470.0  ## from the right
+const _BRIEF_WIDTH := 380.0
 
 enum Section { SCREEN, SOUND, KEYS }
 
@@ -22,10 +22,10 @@ var _asking: bool = false  ## the next key pressed goes to the selected line
 var _swallowed: Key = KEY_NONE  ## its release must not reach the menu
 var _scroll := ScrollContainer.new()
 var _list: VBoxContainer = UiKit.vbox(DesignTokens.GAP_XS)
-var _name: Label = CampKit.title("", 44)
-var _about: Label = CampKit.label("", 25)
-var _reset := BrushButton.new("", 24)
-var _reset_all := BrushButton.new("Reset every key", 24)
+var _name: Label = CampKit.title("", 36)
+var _about: Label = CampKit.label("", 22)
+var _reset := BrushButton.new("", 21)
+var _reset_all := BrushButton.new("Reset every key", 21)
 
 
 func _ready() -> void:

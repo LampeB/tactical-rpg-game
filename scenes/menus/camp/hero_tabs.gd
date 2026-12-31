@@ -3,8 +3,8 @@ extends HBoxContainer
 
 signal hero_selected(character_id: String)
 
-const _NAME_SIZE := 44
-const _KEY_SIZE := 30
+const _NAME_SIZE := 34
+const _KEY_SIZE := 24
 const _RESTING := Color(1, 1, 1, 0.5)
 
 var _names: Dictionary = {}  ## character id -> Button
@@ -14,7 +14,7 @@ func setup(squad: Array, roster: Dictionary) -> void:
 	for child in get_children():
 		child.queue_free()
 	_names.clear()
-	add_theme_constant_override("separation", 20)
+	add_theme_constant_override("separation", 16)
 	add_child(CampKit.label(CampKit.key_name(KEY_Q), _KEY_SIZE, DesignTokens.FLAME_SOFT))
 	for i in range(squad.size()):
 		var hero: CharacterData = roster.get(squad[i])

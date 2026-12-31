@@ -9,10 +9,10 @@ uniform bool from_left = true;
 uniform vec4 night : source_color;
 uniform vec4 flame : source_color;
 
-const float STEP = 24.0;
+const float STEP = 18.0;
 const float TEETH = 5.0;  // the longest row of cubes still held by the panel
-const float REACH = 330.0;  // how far the loose cubes go
-const float CROWD = 0.42;  // of the loose cubes, against the edge
+const float REACH = 230.0;  // how far the loose cubes go
+const float CROWD = 0.38;  // of the loose cubes, against the edge
 const float EMBERS = 0.3;  // share of the cubes that glow
 const float FIRE_HEIGHT = 0.62;
 

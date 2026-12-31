@@ -5,7 +5,7 @@ extends Control
 
 const _HeroTabs := preload("res://scenes/menus/camp/hero_tabs.gd")
 const _HeroPlate := preload("res://scenes/menus/camp/hero_plate.gd")
-const _PLATE_TOP := -366.0
+const _PLATE_TOP := -326.0
 const _PANEL_WIDTH := 780.0
 const _CAMERA_TIME := 0.8
 const _BURN_TIME := 0.6

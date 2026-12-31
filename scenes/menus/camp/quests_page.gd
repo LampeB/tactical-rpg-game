@@ -9,18 +9,18 @@ const _SECTIONS := {
 	Departures.State.OPEN: "To take",
 	Departures.State.DONE: "Done",
 }
-const _LIST_WIDTH := 640.0
+const _LIST_WIDTH := 520.0
 const _BRUSH_ROOM := 34  ## on the left of the lines, for their brush
-const _BRIEF_AT := -645.0  ## from the right
-const _BRIEF_WIDTH := 510.0
-const _ACTION_HEIGHT := 92.0
+const _BRIEF_AT := -490.0  ## from the right
+const _BRIEF_WIDTH := 430.0
+const _ACTION_HEIGHT := BrushAction.ROOM.y
 
 var _rows: Array[Control] = []
 var _selected: int = -1
 var _scroll := ScrollContainer.new()
 var _list: VBoxContainer = UiKit.vbox(DesignTokens.GAP_S)
 var _brief: VBoxContainer = _Brief.new()
-var _action := BrushAction.new(Vector2(420, _ACTION_HEIGHT))
+var _action := BrushAction.new()
 
 
 func _ready() -> void:

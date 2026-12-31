@@ -5,13 +5,13 @@ extends CanvasLayer
 
 const _PROMPT_BOTTOM := 200.0
 const _KEY_SIDE := 54.0
-const _HEIGHT := 60.0
+const _HEIGHT := 52.0
 const _GAP := 26.0
 
 var _prompt := Control.new()
 var _key_brush := CubeBrush.new()
-var _key: Label = CampKit.label("", 30, DesignTokens.BONE, CampKit.small_font())
-var _words: Label = CampKit.title("", 40)
+var _key: Label = CampKit.label("", 26, DesignTokens.BONE, CampKit.small_font())
+var _words: Label = CampKit.title("", 34)
 var _toast := CampToast.new()
 
 

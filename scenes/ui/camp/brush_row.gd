@@ -6,26 +6,28 @@ extends CurveLine
 signal pointed()
 signal confirmed()
 
-const SIZE := Vector2(590, 64)
-const NAME_ROOM := 370.0
+const SIZE := Vector2(480, 50)
+const NAME_ROOM := 290.0
 const _NAME_AT := 24.0
 const _NOTE_MARGIN := 60.0
 const _BRUSH_OVERRUN := 40.0  ## the end of the stroke is ragged
+const _STROKE_CUBE := 9.0  ## of the stroke, smaller in a low line
+const _STROKE_CUBES_HIGH := 7.0
 const _RESTING_ALPHA := 0.7
 const _DIM_ALPHA := 0.4
 ## Where the names end, with the usual room.
 const AXIS := _NAME_AT + NAME_ROOM
-const _NOTE_GAP := 26.0  ## across the axis
-const _BRUSH_TAIL := 74.0  ## of the stroke after the last word
+const _NOTE_GAP := 22.0  ## across the axis
+const _BRUSH_TAIL := 60.0  ## of the stroke after the last word
 const _CHOSEN_SCALE := 1.1
-const _CHOSEN_SHIFT := 18.0
+const _CHOSEN_SHIFT := 14.0
 
 ## Room for the name; the note has the rest. Set before fill().
 var name_room: float = NAME_ROOM
 ## Set before fill().
-var note_size: int = 22
+var note_size: int = 20
 ## Set before fill().
-var name_size: int = 38
+var name_size: int = 30
 
 ## False: the names begin on the left and the notes end on the right. Set before fill().
 var on_axis: bool = true
@@ -48,7 +50,7 @@ func _init(room: Vector2 = SIZE) -> void:
 ## `variant` changes the shape of the brush stroke from one row to the next.
 func fill(text: String, note: String, variant: int, dim: bool = false) -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_brush.step = 9.0
+	_brush.step = minf(_STROKE_CUBE, size.y / _STROKE_CUBES_HIGH)
 	_brush.variant = variant
 	_brush.position.x = -30
 	_brush.size = size + Vector2(_BRUSH_OVERRUN, 0)

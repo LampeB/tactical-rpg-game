@@ -2,18 +2,18 @@ extends CurveBox
 ## What is known about the selected departure, on the right of the map, or about
 ## the selected quest in the game menu.
 
-const _TITLE_SIZE := 64
-const _TITLE_LEADING := -22  ## two lines are one title
-const _CAPTION_SIZE := 21
-const _BOSS_SIZE := 42
-const _GOLD_SIZE := 104
-const _TEXT_SIZE := 25
+const _TITLE_SIZE := 48
+const _TITLE_LEADING := -16  ## two lines are one title
+const _CAPTION_SIZE := 19
+const _BOSS_SIZE := 32
+const _GOLD_SIZE := 76
+const _TEXT_SIZE := 22
 const _MAX_DIFFICULTY := 5
-const _PIP := 20.0
-const _REWARD_TILE := 48.0
+const _PIP := 16.0
+const _REWARD_TILE := 42.0
 
 ## Set before the first show_departure().
-var width: float = 440.0
+var width: float = 390.0
 ## Height above the main action.
 var room: float = 945.0:
 	set(value):
@@ -47,7 +47,7 @@ func show_departure(departure: Departures.Departure) -> void:
 	title.add_theme_constant_override("line_spacing", _TITLE_LEADING)
 	add_child(title)
 	if not departure.part.is_empty():
-		add_child(_wrapped(CampKit.title(departure.part, 30, DesignTokens.FLAME_PALE)))
+		add_child(_wrapped(CampKit.title(departure.part, 25, DesignTokens.FLAME_PALE)))
 	add_child(_wrapped(CampKit.label(departure.text, _TEXT_SIZE)))
 	if departure.state == Departures.State.LOCKED:
 		_add_section("Locked", departure.lock_reason)
@@ -119,7 +119,7 @@ func _add_reward(departure: Departures.Departure) -> void:
 	if departure.gold > 0:
 		var pay: HBoxContainer = UiKit.hbox(DesignTokens.GAP_M)
 		pay.add_child(CampKit.label(str(departure.gold), _GOLD_SIZE, DesignTokens.FLAME_PALE))
-		var unit: Label = CampKit.title("gold", 40, DesignTokens.FLAME_PALE)
+		var unit: Label = CampKit.title("gold", 30, DesignTokens.FLAME_PALE)
 		unit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pay.add_child(unit)
 		add_child(pay)
@@ -145,7 +145,7 @@ func _add_caption(text: String) -> void:
 
 func _add_heading(text: String) -> void:
 	_add_gap()
-	add_child(CampKit.title(text, 30, DesignTokens.FLAME_PALE))
+	add_child(CampKit.title(text, 25, DesignTokens.FLAME_PALE))
 
 
 func _add_gap() -> void:

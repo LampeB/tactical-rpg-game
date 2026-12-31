@@ -8,8 +8,8 @@ extends "res://scenes/inventory/counter/counter_panel.gd"
 ## The party goes, with what it keeps already in the stash.
 signal departed()
 
-const _ACTION_ROOM := Vector2(430, 78)
-const _ACTION_SIZE := 42
+const _ACTION_ROOM := Vector2(370, 68)
+const _ACTION_SIZE := 36
 
 var _haul: LootHaul = null
 var _action := BrushAction.new(_ACTION_ROOM)

@@ -13,7 +13,6 @@ const _Detail := preload("res://scenes/menus/camp/passives/passive_detail.gd")
 const _MAP_LEFT := 90.0  ## the edge of the panel leans that far
 const _MAP_WIDTH := 740.0
 const _DETAIL_AT := 856.0
-const _ACTION_ROOM := Vector2(400, 92)
 ## Arrows only: on AZERTY the key of move_left is also the one of the previous hero.
 const _DIRECTIONS := {
 	"ui_up": Vector2.UP, "ui_down": Vector2.DOWN, "ui_left": Vector2.LEFT, "ui_right": Vector2.RIGHT,
@@ -25,9 +24,9 @@ var _selected: String = ""
 var _shown: String = ""  ## the one told on the right: pointed at, or selected
 var _map: Control = _Map.new()
 var _detail: VBoxContainer = _Detail.new()
-var _action := BrushAction.new(_ACTION_ROOM)
-var _price: Label = CampKit.label("", 28, DesignTokens.FLAME_PALE)
-var _summary: Label = CampKit.label("", 26, DesignTokens.FLAME_PALE)
+var _action := BrushAction.new()
+var _price: Label = CampKit.label("", 24, DesignTokens.FLAME_PALE)
+var _summary: Label = CampKit.label("", 22, DesignTokens.FLAME_PALE)
 
 
 func _ready() -> void:
@@ -41,10 +40,10 @@ func _ready() -> void:
 	_map.double_picked.connect(_on_double_picked)
 	_detail.position = Vector2(_DETAIL_AT, 0)
 	add_child(_detail)
-	_summary.position = Vector2(270, -56)
+	_summary.position = Vector2(280, -52)
 	add_child(_summary)
-	_place_at_the_bottom(_price, 146.0)
-	_place_at_the_bottom(_action, 100.0)
+	_place_at_the_bottom(_price, 118.0)
+	_place_at_the_bottom(_action, 80.0)
 	_action.pressed.connect(_learn)
 	visibility_changed.connect(_on_visibility_changed)
 

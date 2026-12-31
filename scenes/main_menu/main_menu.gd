@@ -23,7 +23,7 @@ const _TOOLS: Array[Array] = [
 	["Sounds", "res://scenes/debug/sound_editor.tscn"],
 ]
 const _SQUAD: Array[String] = ["warrior", "mage", "rogue"]
-const _LIST_TOP := 356.0
+const _LIST_TOP := 320.0
 const _CAMERA_TIME := 0.75
 const _BURN_TIME := 0.7
 const _READING_MSEC := 500
@@ -81,11 +81,11 @@ func _add_layer(layer: Control, parent: Control = self) -> void:
 
 
 func _add_title() -> void:
-	var above: Label = CampKit.title("Legend of the", 64, DesignTokens.FLAME_PALE)
-	above.position = Vector2(CampKit.SCREEN_MARGIN + 6.0, 56)
+	var above: Label = CampKit.title("Legend of the", 50, DesignTokens.FLAME_PALE)
+	above.position = Vector2(CampKit.SCREEN_MARGIN + 6.0, 66)
 	_front.add_child(above)
-	var title: Label = CampKit.title("Valley's End", 168)
-	title.position = Vector2(CampKit.SCREEN_MARGIN, 96)
+	var title: Label = CampKit.title("Valley's End", 132)
+	title.position = Vector2(CampKit.SCREEN_MARGIN, 98)
 	_front.add_child(title)
 
 
@@ -96,7 +96,7 @@ func _add_options() -> void:
 	add_child(_options)
 	_options.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_options.offset_left = _OptionsPage.SIDE
-	_options.offset_top = 110.0
+	_options.offset_top = 104.0
 	_options.offset_right = -_OptionsPage.SIDE
 	_options.offset_bottom = -76.0
 	_options.hints_changed.connect(func(text: String) -> void: _hints.text = text + "     Esc  back")

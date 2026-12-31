@@ -9,12 +9,12 @@ const _NIGHT_TOP := 0.45  ## share of the screen
 const _LEFT := 74.0
 const _WORDS_TOP := -230.0  ## from the bottom, like the rest
 const _WORDS_WIDTH := 980.0
-const _WORDS_SIZE := 31
+const _WORDS_SIZE := 27
 const _SMALLEST_WORDS := 20
-const _NAME_ROOM := Vector2(760, 84)
+const _NAME_ROOM := Vector2(760, 72)
 const _LIST_LEFT := 1390.0
 const _LIST_BOTTOM := -90.0
-const _ROW_ROOM := Vector2(690, 64)
+const _ROW_ROOM := Vector2(690, 52)
 const _ANSWER_WIDTH := 600.0
 const _HERO_WIDTH := 190.0  ## the rest of the line is for the price
 const _RAISE_PRICE := 1  ## gold for each fallen hero
@@ -65,8 +65,8 @@ func _add_words(bottom: Control) -> void:
 	_name_brush.step = 11.0
 	_name_brush.position = Vector2(-60, _WORDS_TOP - _NAME_ROOM.y - 4)
 	bottom.add_child(_name_brush)
-	_name = CampKit.title("", 62)
-	_name.position = Vector2(_LEFT, _WORDS_TOP - _NAME_ROOM.y - 10)
+	_name = CampKit.title("", 52)
+	_name.position = Vector2(_LEFT, _WORDS_TOP - _NAME_ROOM.y - 16)
 	bottom.add_child(_name)
 	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_words.scroll_active = false
