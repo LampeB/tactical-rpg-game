@@ -20,6 +20,7 @@ const ENCOUNTER_NAME_TIME: float = 1.4  ## during the walk-in
 const LAST_BLOW_TIME:    float = 0.9  ## the last blow and its number, before "Victory!" or "Defeat"
 const VICTORY_DELAY:     float = 1.5
 const DEFEAT_DELAY:      float = 2.0
+const COUNTER_DELAY:     float = 0.4  ## a counter-attack is heard after the blow it answers
 const AIM_SLACK:         float = 24.0  ## travel of the mouse (px) before it may aim at someone else
 const BATTLE_LOG_PATH         := "res://battle_log.txt"
 
@@ -152,6 +153,7 @@ var _pending_target_type:  int       = -1
 var _pending_item:         ItemData  = null
 var _pending_weapon:       ItemData  = null
 var _strike_weapons:       Array     = []    ## Of the blows to come, for the sound of each swing
+var _countered: CombatEntity = null  ## Hit by a counter-attack that is not heard yet
 var _aimed:                CombatEntity = null  ## under the cursor, or reached with the arrows
 ## The camera leaves the hero while the target is already being chosen, which makes the
 ## models slide under the cursor, and they move in place: the aim holds
@@ -204,6 +206,7 @@ func start(encounter_data: EncounterData, grid_inventories: Dictionary,
 	_combat_manager.action_resolved.connect(_on_action_resolved)
 	_combat_manager.combat_finished.connect(_on_combat_finished)
 	_combat_manager.entity_died.connect(_on_entity_died)
+	_combat_manager.counter_attacked.connect(_on_counter_attacked)
 	_combat_manager.log_message.connect(_on_log_message)
 	_combat_manager.status_ticked.connect(_on_status_ticked)
 
@@ -585,8 +588,8 @@ func _show_outcome(word: String, color: Color, delay: float) -> void:
 
 
 func _on_entity_died(entity: CombatEntity) -> void:
-	AudioManager.play_sfx("death_ko")
-	AudioManager.play_voice(entity, true)
+	if entity != _countered:  # that one is heard falling after the counter-attack
+		_play_death_sounds(entity)
 	var sprite: Node3D = _entity_sprites.get(entity)
 	if sprite:
 		if entity.is_player and sprite.has_method("show_ko_pose"):
@@ -1005,7 +1008,8 @@ func _execute_player_action(targets: Array) -> void:
 				for s_r in splash_results:
 					var splash_result: Dictionary = {"actual_damage": s_r.damage, "is_crit": s_r.is_crit}
 					_spawn_damage_popup(s_r.target, splash_result)
-					_play_hurt_voice(s_r.target)
+					if s_r.damage > 0:
+						_play_hurt_voice(s_r.target)
 				_spawn_vfx_on_targets(targets, Enums.SkillVFX.SLASH, Color.WHITE, result.get("is_crit", false))
 				_play_blow_sounds(source, _pending_weapon, targets[0], result)
 				await _play_target_reactions(targets, result)
@@ -1166,7 +1170,7 @@ func _play_from_place(source: CombatEntity, targets: Array, action_type: int, sk
 		if _is_magical_action(action_type, skill):
 			sprite.play_cast_animation()
 		else:
-			sprite.play_attack_animation()
+			sprite.play_attack_animation(_is_weapon_swung(action_type, skill))
 		await sprite.animation_finished
 	if action_type == Enums.CombatAction.ATTACK:
 		if not _is_melee(source, action_type, skill):
@@ -1275,6 +1279,12 @@ func _is_magical_action(action_type: int, skill: SkillData) -> bool:
 	if skill.heal_amount > 0 or skill.heal_percent > 0.0:
 		return true
 	return false
+
+
+## False for a war cry or a spell without scaling: nothing is struck, whatever clip is played.
+func _is_weapon_swung(action_type: int, skill: SkillData) -> bool:
+	return action_type == Enums.CombatAction.ATTACK or skill == null \
+			or skill.physical_scaling > 0.0 or skill.has_meta("multi_strike_count")
 
 
 func _play_hurt_animation_for(target: CombatEntity, dmg: int) -> void:
@@ -1430,7 +1440,23 @@ func _play_skill_hit_sounds(source: CombatEntity, skill: SkillData, result: Dict
 		_play_hurt_voice(target)
 
 
-## The one that falls has cried already (_on_entity_died).
+## The counter-attack is resolved with the attack: it is heard just after it.
+func _on_counter_attacked(defender: CombatEntity, attacker: CombatEntity, result: Dictionary) -> void:
+	_countered = attacker
+	AudioManager.play_swing(defender, null, COUNTER_DELAY)
+	await get_tree().create_timer(COUNTER_DELAY).timeout
+	_countered = null
+	_play_blow_sounds(defender, null, attacker, result)
+	if attacker.is_dead:
+		_play_death_sounds(attacker)
+
+
+func _play_death_sounds(entity: CombatEntity) -> void:
+	AudioManager.play_sfx("death_ko")
+	AudioManager.play_voice(entity, true)
+
+
+## The one that falls has its own cry (_play_death_sounds).
 func _play_hurt_voice(target: CombatEntity) -> void:
 	if not target.is_dead:
 		AudioManager.play_voice(target)
