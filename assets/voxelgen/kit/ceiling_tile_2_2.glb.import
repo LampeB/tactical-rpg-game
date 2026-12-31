@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ukal707e7dy0"
-path="res://.godot/imported/wall_segment.glb-b1c02a5640e954e29083a154c126ac23.scn"
+uid="uid://v6gn6j3of5mi"
+path="res://.godot/imported/ceiling_tile_2_2.glb-a0f5a109e0dd91411fed836643069e87.scn"
 
 [deps]
 
-source_file="res://assets/voxelgen/kit/wall_segment.glb"
-dest_files=["res://.godot/imported/wall_segment.glb-b1c02a5640e954e29083a154c126ac23.scn"]
+source_file="res://assets/voxelgen/kit/ceiling_tile_2_2.glb"
+dest_files=["res://.godot/imported/ceiling_tile_2_2.glb-a0f5a109e0dd91411fed836643069e87.scn"]
 
 [params]
 

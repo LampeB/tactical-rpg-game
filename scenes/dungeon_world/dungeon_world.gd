@@ -46,22 +46,22 @@ const SHRINE_CURSES := [
 const DUNGEON_THEMES: Dictionary = {
 	Enums.DungeonType.HOUSE: {
 		"wall": Color(0.38, 0.28, 0.20), "ambient": Color(0.45, 0.38, 0.30),
-		"ambient_energy": 2.2, "bg": Color(0.05, 0.04, 0.03)},
+		"ambient_energy": 0.95, "bg": Color(0.05, 0.04, 0.03)},
 	Enums.DungeonType.CAVE: {
 		"wall": Color(0.30, 0.28, 0.27), "ambient": Color(0.30, 0.32, 0.40),
-		"ambient_energy": 2.0, "bg": Color(0.02, 0.02, 0.04)},
+		"ambient_energy": 0.85, "bg": Color(0.02, 0.02, 0.04)},
 	Enums.DungeonType.FOREST: {
 		"wall": Color(0.26, 0.33, 0.20), "ambient": Color(0.32, 0.42, 0.30),
-		"ambient_energy": 2.8, "bg": Color(0.03, 0.05, 0.03)},
+		"ambient_energy": 1.2, "bg": Color(0.03, 0.05, 0.03)},
 	Enums.DungeonType.RUINS: {
 		"wall": Color(0.42, 0.40, 0.35), "ambient": Color(0.45, 0.42, 0.38),
-		"ambient_energy": 3.0, "bg": Color(0.05, 0.05, 0.06)},
+		"ambient_energy": 1.25, "bg": Color(0.05, 0.05, 0.06)},
 	Enums.DungeonType.MINE: {
 		"wall": Color(0.33, 0.26, 0.18), "ambient": Color(0.40, 0.32, 0.22),
-		"ambient_energy": 2.0, "bg": Color(0.03, 0.02, 0.02)},
+		"ambient_energy": 0.85, "bg": Color(0.03, 0.02, 0.02)},
 	Enums.DungeonType.SEWER: {
 		"wall": Color(0.24, 0.28, 0.24), "ambient": Color(0.28, 0.35, 0.30),
-		"ambient_energy": 1.8, "bg": Color(0.02, 0.03, 0.03)},
+		"ambient_energy": 0.75, "bg": Color(0.02, 0.03, 0.03)},
 }
 
 @export var debug_dungeon_id: String = "test_all_rooms"
@@ -375,7 +375,7 @@ func _setup_environment() -> void:
 	_environment.background_color = Color(0.04, 0.03, 0.08)
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_environment.ambient_light_color = Color(0.35, 0.30, 0.40)
-	_environment.ambient_light_energy = 2.5
+	_environment.ambient_light_energy = 1.05
 	var we: WorldEnvironment = WorldEnvironment.new()
 	we.environment = _environment
 	add_child(we)

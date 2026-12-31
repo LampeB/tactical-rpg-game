@@ -32,6 +32,10 @@ const KIT_STOREY := 3.0
 const CUTAWAY_MARGIN := 0.4
 ## Group of the ceiling pieces, next to the wall sides "N", "S", "W", "E".
 const CEILING := "C"
+## The torches light a room, the chandelier only keeps its middle readable
+## (docs/decisions/2026-12-31-stones-and-darker-rooms.md).
+const TORCH_ENERGY := 2.4
+const CHANDELIER_ENERGY := 2.6
 ## Drop of the chandelier's origin (its lowest point) below the ceiling.
 const CHANDELIER_DROP := 1.59
 ## Half the kit pillar width (0.625 m).
@@ -58,7 +62,7 @@ var _prop_origin:        Vector3      = Vector3.ZERO
 ## Combat-cell markers by local cell — removed when the cell is cleared.
 var _cell_markers:       Dictionary   = {}
 ## Group -> {kit piece name -> Array[Transform3D]} collected while building, turned
-## into one MultiMeshInstance3D per group and piece by _flush_kit(). Kept afterwards
+## into one MultiMeshInstance3D per group and kit file by _flush_kit(). Kept afterwards
 ## (small) so tests can check the layout without a rendering server. A group is what a
 ## fight hides together: "" (the floor, never hidden), a wall side ("N"), a corner
 ## ("NW", hidden with either of its sides) or CEILING.
@@ -405,7 +409,7 @@ func _build_floor() -> void:
 				for j in range(tiles):
 					var pos := Vector3(cx * ROOM_SIZE - half + (i + 0.5) * KIT_STEP, FLOOR_TILE_Y,
 						cz * ROOM_SIZE - half + (j + 0.5) * KIT_STEP)
-					_kit_at("", "floor_tile", pos, (i * 7 + j * 3) % 4 * PI / 2.0)
+					_kit_at("", "floor_tile", pos, 0.0)
 
 
 ## Ceiling tiles over the whole footprint, with a chandelier in each cell. Its collision
@@ -421,7 +425,7 @@ func _build_ceiling() -> void:
 			for i in range(tiles):
 				for j in range(tiles):
 					_kit_at(CEILING, "ceiling_tile", cell + Vector3(-half + (i + 0.5) * KIT_STEP,
-						WALL_HEIGHT, -half + (j + 0.5) * KIT_STEP), (i * 3 + j * 7) % 4 * PI / 2.0)
+						WALL_HEIGHT, -half + (j + 0.5) * KIT_STEP), 0.0)
 
 
 ## Builds perimeter walls cell-edge by cell-edge. A cell edge gets a door gap
@@ -515,18 +519,18 @@ func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: floa
 		var frame: float = DOOR_WIDTH / 2.0 + KIT_PILLAR_HALF - nudge
 		_pillar_at(side, row - axis * frame)
 		_pillar_at(side, row + axis * frame)
-	# two torches on the inner face, a quarter of the way from each end,
-	# and one warm light between them
+	# two torches on the inner face, a quarter of the way from each end, each with its light
 	var face: Vector3 = Vector3(center.x, 1.5, center.z) + inward * (2.0 * KIT_WALL_HALF)
-	_kit_at(side, "torch", face - axis * (ROOM_SIZE / 4.0) + inward * 0.11, facing)
-	_kit_at(side, "torch", face + axis * (ROOM_SIZE / 4.0) + inward * 0.11, facing)
-	var light := OmniLight3D.new()
-	light.position = face + inward * 0.5 + Vector3(0, 0.5, 0)
-	light.light_color = Color(1.0, 0.62, 0.32)
-	light.light_energy = 1.6
-	# short range: the light must not reach the next room through the wall
-	light.omni_range = 7.0
-	add_child(light)
+	for end in [-1.0, 1.0]:
+		var foot: Vector3 = face + axis * (end * ROOM_SIZE / 4.0)
+		_kit_at(side, "torch", foot + inward * 0.11, facing)
+		var light := OmniLight3D.new()
+		light.position = foot + inward * 0.5 + Vector3(0, 0.5, 0)
+		light.light_color = Color(1.0, 0.62, 0.32)
+		light.light_energy = TORCH_ENERGY
+		# short range: the light must not reach far into the next room through the wall
+		light.omni_range = 7.0
+		add_child(light)
 
 
 ## One chandelier and its light per footprint cell so large rooms stay evenly lit.
@@ -539,7 +543,7 @@ func _build_lights() -> void:
 			light.position = hang
 			# reaches the corners of the cell, not the next room's far wall
 			light.omni_range = 14.0
-			light.light_energy = 4.0
+			light.light_energy = CHANDELIER_ENERGY
 			light.light_color = Color(1.0, 0.85, 0.7)
 			add_child(light)
 
@@ -593,9 +597,11 @@ func _flush_kit() -> void:
 		_kit_groups[group] = holder
 		var pieces: Dictionary = _kit_batches[group]
 		for piece in pieces:
-			var mesh: Mesh = kit_mesh(piece)
-			if mesh:
-				holder.add_child(_make_multimesh(str(piece), mesh, pieces[piece]))
+			var by_file: Dictionary = StonePattern.split(str(piece), pieces[piece], position)
+			for file in by_file:
+				var mesh: Mesh = kit_mesh(file)
+				if mesh:
+					holder.add_child(_make_multimesh(str(file), mesh, by_file[file]))
 
 
 static func _make_multimesh(piece: String, mesh: Mesh, xforms: Array) -> MultiMeshInstance3D:

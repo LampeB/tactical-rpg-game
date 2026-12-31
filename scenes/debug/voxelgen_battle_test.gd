@@ -104,10 +104,10 @@ class VoxelGenBattleDriver:
 
 	# --- the hall ---------------------------------------------------------------
 
-	func _spawn(parent: Node3D, asset: String, pos: Vector3, rot_y: float = 0.0, rot_x: float = 0.0) -> Node3D:
-		var n: Node3D = _instance(asset)
-		n.position = pos
-		n.rotation = Vector3(rot_x, rot_y, 0.0)
+	func _spawn(parent: Node3D, asset: String, pos: Vector3, rot_y: float = 0.0) -> Node3D:
+		var at := Transform3D(Basis(Vector3.UP, rot_y), pos)
+		var n: Node3D = _instance(StonePattern.piece_at(asset, at))
+		n.transform = at
 		parent.add_child(n)
 		return n
 
@@ -129,7 +129,7 @@ class VoxelGenBattleDriver:
 		for x in xs:
 			for z in zs:
 				_spawn(hall, "floor_tile", Vector3(x, -0.25, z))
-				_spawn(hall, "ceiling_tile", Vector3(x, top + 0.25, z), 0.0, PI)
+				_spawn(hall, "ceiling_tile", Vector3(x, top, z))
 		var wx: float = HALL_HALF_X + 0.25
 		var wz: float = HALL_HALF_Z + 0.25
 		for row in 2:
