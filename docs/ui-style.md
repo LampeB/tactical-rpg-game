@@ -10,6 +10,11 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
 - **One place**: `CampStage` (`scenes/ui/camp/camp_stage.gd`) draws the camp, the
   squad around the fire and the camera: `go(shot, time)` moves to `WIDE`, `FAR`,
   `BETWEEN` or `BETWEEN_WIDE` (the squad in the gap of two panels) or a hero, `strike(id)` makes a hero move, `flare()` makes the fire jump.
+- **Like a model on a table**: the camp is seen through an 85 mm lens with blur, from 25°
+  above; the stalls and the forge from the front
+  ([decision](decisions/2026-12-31-long-lens-at-the-camp.md)). A shot of `CampStage` says
+  what the picture shows (place, point looked at, field of view); the stage steps back and
+  up from it by itself. What stands far in front of the point looked at is not drawn (`_CLEAR_SHARE`).
 - **Panels** (`CampPanel`): every list, sheet and stash of a menu lies on a sheet of night coming from
   one side of the screen. Its inner edge follows the curve and breaks up into cubes,
   some of them glowing, that drift slowly towards the scene.
@@ -134,6 +139,7 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 
 ## Changelog
 
+- **2026-12-31** — The camp through a long lens, from higher.
 - **2026-12-31** — A colour per act instead of orange (`DesignTokens.act_brush`, `on_brush`).
 - **2026-12-31** — Smaller texts and narrower panels: the scene has more room.
 - **2026-12-31** — `CampPanel` under every zone of the menus; their side shades and the night pools go.

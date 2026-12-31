@@ -102,7 +102,7 @@ started on 2026-12-21 with the mission loop.
   them with the menu, then goes behind the party to choose a target; it follows the
   attacks; heroes take a ready stance for the hovered action
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera. Dungeon
-  fights are seen through an 85 mm lens with blur, like a model on a table (2026-12-31;
+  fights and the camp of the menus are seen through an 85 mm lens with blur, like a model on a table (2026-12-31;
   its cost on a real graphics card is not measured yet).
 - Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
   camp, with a new inventory page, a spells page, the passives, the quests and every stat with what it is made of; the inventory shows the
@@ -142,7 +142,7 @@ started on 2026-12-21 with the mission loop.
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1106 tests, all passing (2026-12-31).
+- GUT: the runner reports 1112 tests, all passing (2026-12-31).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
