@@ -11,7 +11,6 @@ const SCREEN_MARGIN := 74.0
 ## How far the texts of the menus lean out at the middle of the screen: they follow
 ## one soft curve, the same everywhere, rather than a straight edge.
 const CURVE := 130.0
-const _NIGHT_SPREAD := 70.0
 const _SMALL_WEIGHT := 600
 const _SMALLEST_SIZE := 18
 
@@ -99,29 +98,6 @@ static func side_shade(from_left: bool) -> TextureRect:
 	return shade
 
 
-## A pool of night behind what lies between `left` and `right`, on the full height of
-## its parent: the camp and its fire stay in the dark there.
-static func night_pool(left: float, right: float) -> TextureRect:
-	var ramp := Gradient.new()
-	ramp.colors = PackedColorArray([Color(DesignTokens.INK, 0.8), Color(DesignTokens.INK, 0.0)])
-	ramp.set_offset(0, 0.55)
-	var texture := GradientTexture2D.new()
-	texture.gradient = ramp
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.0, 0.5)
-	var night := TextureRect.new()
-	night.texture = texture
-	night.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	night.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	night.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	night.offset_left = left - _NIGHT_SPREAD
-	night.offset_right = right + _NIGHT_SPREAD
-	night.offset_top = -_NIGHT_SPREAD
-	night.offset_bottom = _NIGHT_SPREAD
-	return night
-
-
 ## What is printed on the key at this position of a QWERTY keyboard.
 static func key_name(key: Key) -> String:
 	if DisplayServer.get_name() == "headless":  # it knows no keyboard
@@ -133,6 +109,8 @@ static func key_name(key: Key) -> String:
 ## The keys that work now, along the bottom of the screen.
 static func hints_line(text: String = "") -> Label:
 	var hints: Label = label(text, 22, DesignTokens.BONE_DIM)
+	hints.add_theme_color_override("font_outline_color", DesignTokens.INK)
+	hints.add_theme_constant_override("outline_size", 8)  # over the fire too
 	hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	hints.offset_left = SCREEN_MARGIN
 	hints.offset_top = -50.0

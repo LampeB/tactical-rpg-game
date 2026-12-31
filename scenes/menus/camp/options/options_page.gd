@@ -9,6 +9,9 @@ signal saved(at: Vector2)
 
 enum Section { SAVE, LOAD, SCREEN, SOUND, KEYS, LEAVE }
 
+## Panels under the page, on the left and on the right (CampPanel), and its margin.
+const PANELS := Vector2(925.0, 640.0)
+const SIDE := 80.0
 const _SettingsPage := preload("res://scenes/menus/camp/options/settings_page.gd")
 const _SavesPage := preload("res://scenes/menus/camp/options/saves_page.gd")
 const _LeavePage := preload("res://scenes/menus/camp/options/leave_page.gd")

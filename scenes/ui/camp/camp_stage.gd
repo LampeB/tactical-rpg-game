@@ -9,8 +9,12 @@ const _MODELS := "res://assets/voxelgen/%s.glb"
 ## Camera shots: [position, point looked at, field of view].
 const WIDE := "wide"
 const FAR := "far"
+const BETWEEN := "between"  ## the whole squad, in the gap between two panels
+const BETWEEN_WIDE := "between_wide"  ## the same, beside a wider panel
 const COUNTER := "counter"
 const _SHOTS := {
+	BETWEEN_WIDE: [Vector3(-1.3, 2.6, 10.9), Vector3(-1.45, 0.7, 0), 40.0],
+	BETWEEN: [Vector3(0.1, 2.6, 10.9), Vector3(-0.05, 0.7, 0), 40.0],
 	FAR: [Vector3(-0.6, 2.6, 8.2), Vector3(-1.5, 1.1, 0), 40.0],
 	COUNTER: [Vector3(-0.75, 1.7, -0.75), Vector3(-0.5, 1.25, -3.6), 46.0],
 	SPOILS: [Vector3(-0.5, 2.3, -1.3), Vector3(-0.5, 0.55, -3.6), 46.0],
@@ -209,7 +213,7 @@ func _place(id: String) -> Array:
 # Camera and fire
 # ---------------------------------------------------------------------------
 
-## Puts the camera on a shot at once: WIDE, FAR, COUNTER, SPOILS or a character id.
+## Puts the camera on a shot at once: WIDE, FAR, BETWEEN, BETWEEN_WIDE, COUNTER, SPOILS or a character id.
 func cut(shot: String) -> void:
 	if _camera_tween:
 		_camera_tween.kill()

@@ -24,14 +24,14 @@ const _TOOLS: Array[Array] = [
 ]
 const _SQUAD: Array[String] = ["warrior", "mage", "rogue"]
 const _LIST_TOP := 356.0
-const _PAGE_SIDE := 250.0
 const _CAMERA_TIME := 0.75
 const _BURN_TIME := 0.7
 const _READING_MSEC := 500
 const _HINTS := "Up / Down  choose     Enter  open"
 
 var _stage := CampStage.new()
-var _shade: TextureRect = CampKit.side_shade(true)
+var _left_panel := CampPanel.new(true)
+var _right_panel := CampPanel.new(false)
 var _front := Control.new()  ## title and list
 var _home: Control = _CampHome.new()
 var _options: Control = _OptionsPage.new()
@@ -47,8 +47,8 @@ var _armed_at: int = 0
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_add_layer(_stage)
-	add_child(_shade)
-	_shade.anchor_right = 0.6
+	add_child(_left_panel)
+	add_child(_right_panel)
 	_add_layer(_front)
 	_add_title()
 	_home.list_top = _LIST_TOP
@@ -95,9 +95,9 @@ func _add_options() -> void:
 	_options.setup(sections)
 	add_child(_options)
 	_options.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_options.offset_left = _PAGE_SIDE
+	_options.offset_left = _OptionsPage.SIDE
 	_options.offset_top = 110.0
-	_options.offset_right = -_PAGE_SIDE
+	_options.offset_right = -_OptionsPage.SIDE
 	_options.offset_bottom = -76.0
 	_options.hints_changed.connect(func(text: String) -> void: _hints.text = text + "     Esc  back")
 	_options.message_requested.connect(_toast.say)
@@ -113,7 +113,8 @@ func _show_home(entry: Entry) -> void:
 	_front.visible = true
 	_options.visible = false
 	_hints.text = _HINTS
-	_shade.anchor_right = 0.6
+	_left_panel.slide_to(_CampHome.PANEL)
+	_right_panel.slide_to(CampPanel.SHUT)
 	var entries: Array = []
 	for id in _TITLES:
 		if _is_offered(id):
@@ -147,8 +148,9 @@ func _open_options(section: int) -> void:
 	_front.visible = false
 	_options.visible = true
 	_options.open(section)
-	_shade.anchor_right = 1.6
-	_stage.go(CampStage.FAR, _CAMERA_TIME)
+	_left_panel.slide_to(_OptionsPage.PANELS.x)
+	_right_panel.slide_to(_OptionsPage.PANELS.y)
+	_stage.go(CampStage.BETWEEN_WIDE, _CAMERA_TIME)
 
 
 func _on_selection_changed(at: Vector2) -> void:

@@ -4,8 +4,8 @@ extends Control
 signal chosen(to_desktop: bool)
 
 const _CHOICES: Array[String] = ["Main menu", "Desktop"]
-const _BRIEF_AT := 760.0
-const _BRIEF_WIDTH := 620.0
+const _BRIEF_AT := -530.0  ## from the right
+const _BRIEF_WIDTH := 430.0
 
 var _rows: Array[BrushRow] = []
 var _selected: int = -1
@@ -28,12 +28,17 @@ func _ready() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var brief := CurveBox.new()
 	brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	brief.position.x = _BRIEF_AT
 	brief.add_child(note)
 	add_child(brief)
-	_action.position = Vector2(_BRIEF_AT, 70)
-	_action.pressed.connect(_act)
+	brief.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	brief.offset_left = _BRIEF_AT
+	brief.offset_right = _BRIEF_AT + _BRIEF_WIDTH
 	add_child(_action)
+	_action.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_action.offset_left = _BRIEF_AT
+	_action.offset_right = _BRIEF_AT + _action.custom_minimum_size.x
+	_action.offset_top = 70.0
+	_action.pressed.connect(_act)
 	_select(0)
 	_action.offer("Leave", true)
 

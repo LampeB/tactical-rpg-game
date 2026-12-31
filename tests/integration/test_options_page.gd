@@ -101,6 +101,27 @@ func test_erasing_asks_first() -> void:
 	assert_eq(page._selected, 1)
 
 
+func test_the_question_before_erasing_fits_on_the_screen() -> void:
+	var scale: float = UIThemes.font_scale
+	UIThemes.font_scale = 1.4
+	SaveManager.save_to_slot(0)
+	SaveManager.save_to_slot(0)
+	var page: Control = SavesPage.new()
+	add_child_autofree(page)
+	page.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	page.position = Vector2(Options.SIDE, 194)
+	page.size = Vector2(2160 - 2 * Options.SIDE, 945)
+	page.open(true)
+	page._select(1)
+	page._erase_slot()
+	await wait_process_frames(2)
+	assert_lt(page._erase.get_global_rect().end.x, 2160.0)
+	assert_lt(page._erase.get_global_rect().end.y, page._action.global_position.y)
+	assert_lt(page._brief.get_global_rect().end.x, 2160.0)
+	assert_lt(page._brief.get_global_rect().end.y, page._erase.global_position.y)
+	UIThemes.font_scale = scale
+
+
 func test_the_quick_save_cannot_be_erased() -> void:
 	SaveManager.auto_save()
 	var page: Control = _open_saves(false)

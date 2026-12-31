@@ -23,10 +23,13 @@ const _LIST_AT := Vector2(CampKit.SCREEN_MARGIN, 236)
 const _ROW_STEP := 72.0
 const _BRIEF_AT := -590.0  ## from the right of the screen
 const _ACTION_TOP := -190.0  ## from the bottom
+## Width of the panels under the list and the brief (CampPanel).
+const _LIST_PANEL := 720.0
+const _BRIEF_PANEL := 650.0
 const _BURN_TIME := 0.6
 ## The names of the places show only between the list and the brief.
 const _TAG_DROP := 96.0  ## under the pawns
-const _TAG_LEFT := 740.0
+const _TAG_LEFT := 860.0
 const _TAG_MARGIN := 40.0
 const _TAG_BOTTOM := 90.0
 
@@ -65,14 +68,11 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var night := ColorRect.new()
 	night.color = DesignTokens.INK
-	for layer in [night, _stage, _tag_layer]:
-		_add_layer(layer)
-	var left: TextureRect = CampKit.side_shade(true)
-	left.anchor_right = 0.5
-	add_child(left)
-	var right: TextureRect = CampKit.side_shade(false)
-	right.anchor_left = 0.56
-	add_child(right)
+	_add_layer(night)
+	_add_layer(_stage)
+	_add_panel(true, _LIST_PANEL)
+	_add_panel(false, _BRIEF_PANEL)
+	_add_layer(_tag_layer)
 	var heading: Label = CampKit.title("Where to?", 84)
 	heading.position = Vector2(CampKit.SCREEN_MARGIN, 30)
 	add_child(heading)
@@ -89,6 +89,12 @@ func _build_ui() -> void:
 	add_child(_gold)
 	_add_layer(_sparks)
 	_add_layer(_burn)
+
+
+func _add_panel(from_left: bool, width: float) -> void:
+	var panel := CampPanel.new(from_left)
+	add_child(panel)
+	panel.slide_to(width)
 
 
 func _add_layer(layer: Control) -> void:
