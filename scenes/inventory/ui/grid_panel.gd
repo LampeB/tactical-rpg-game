@@ -631,7 +631,7 @@ func _add_glow_for_item(item_cells: Array[Vector2i]) -> void:
 
 	# Shared animated color — all segments reference the same ColorRect array
 	var segments: Array[ColorRect] = []
-	var color_a := DesignTokens.FLAME_PALE
+	var color_a := DesignTokens.act_pale
 
 	for pos in item_cells:
 		var px: float = float((pos.x - _grid_origin.x) * cs)
@@ -679,12 +679,12 @@ func _add_glow_for_item(item_cells: Array[Vector2i]) -> void:
 		var tween := container.create_tween().set_loops()
 		tween.tween_callback(func() -> void:
 			for seg in segments:
-				seg.color = DesignTokens.FLAME_PALE
+				seg.color = DesignTokens.act_pale
 		)
 		tween.tween_interval(0.5)
 		tween.tween_callback(func() -> void:
 			for seg in segments:
-				seg.color = DesignTokens.FLAME
+				seg.color = DesignTokens.act_brush
 		)
 		tween.tween_interval(0.5)
 
@@ -702,7 +702,7 @@ func _add_link(from: GridInventory.PlacedItem, to: GridInventory.PlacedItem) -> 
 		return
 	var start: Vector2 = _item_visuals[from].position + _item_visuals[from].size / 2.0
 	var end: Vector2 = _item_visuals[to].position + _item_visuals[to].size / 2.0
-	for stroke in [[7.0, DesignTokens.FLAME], [2.5, DesignTokens.FLAME_PALE]]:
+	for stroke in [[7.0, DesignTokens.act_brush], [2.5, DesignTokens.act_pale]]:
 		var line := Line2D.new()
 		line.width = stroke[0]
 		line.default_color = stroke[1]

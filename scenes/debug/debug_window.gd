@@ -61,7 +61,7 @@ class Choice:
 
 
 var _items: Array[ItemData] = []  ## the lines of the list
-var _gold: Label = CampKit.label("", 30, DesignTokens.FLAME_PALE)
+var _gold: Label = CampKit.label("", 30, DesignTokens.act_pale)
 var _rune: BrushButton = null
 var _find := LineEdit.new()
 var _types := Choice.new()
@@ -69,12 +69,12 @@ var _rarities := Choice.new()
 var _list := ItemList.new()
 var _picture := Control.new()
 var _name: Label = CampKit.title("", 40)
-var _kind: Label = CampKit.label("", _TEXT_SIZE, DesignTokens.FLAME_PALE)
+var _kind: Label = CampKit.label("", _TEXT_SIZE, DesignTokens.act_pale)
 var _about: Label = CampKit.label("", _TEXT_SIZE, DesignTokens.BONE_DIM)
 var _counts := Choice.new()
 var _takers := Choice.new()
 var _give := BrushAction.new()
-var _result: Label = CampKit.label("", _TEXT_SIZE, DesignTokens.FLAME_PALE)
+var _result: Label = CampKit.label("", _TEXT_SIZE, DesignTokens.act_pale)
 
 
 func _init() -> void:
@@ -190,10 +190,10 @@ func _make_gift_column() -> VBoxContainer:
 	column.add_child(_kind)
 	_about.custom_minimum_size.y = _DESCRIPTION_HEIGHT
 	column.add_child(_about)
-	column.add_child(CampKit.title("How many", 30, DesignTokens.FLAME_PALE))
+	column.add_child(CampKit.title("How many", 30, DesignTokens.act_pale))
 	_counts.offer(_COUNTS.map(func(count: int) -> Array: return [str(count), count]))
 	column.add_child(_counts)
-	column.add_child(CampKit.title("Where", 30, DesignTokens.FLAME_PALE))
+	column.add_child(CampKit.title("Where", 30, DesignTokens.act_pale))
 	column.add_child(_takers)
 	_give.pressed.connect(_give_chosen)
 	column.add_child(_give)

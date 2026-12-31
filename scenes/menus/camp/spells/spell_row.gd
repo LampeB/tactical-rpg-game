@@ -45,7 +45,7 @@ func setup(entry: Dictionary, accent: Color) -> void:
 	cost.position = Vector2(_COST_AT, 18)
 	words.add_child(cost)
 	if entry["new"]:
-		var mark: Label = CampKit.title("New", 20, DesignTokens.FLAME_PALE)
+		var mark: Label = CampKit.title("New", 20, DesignTokens.act_pale)
 		mark.position = Vector2(_NAME_AT, -6)
 		_line.add_child(mark)
 	var tiles: Array = entry["tiles"]

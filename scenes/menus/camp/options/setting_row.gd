@@ -22,6 +22,8 @@ var setting: _Setting
 var _value: Label
 var _value_box := Control.new()
 var _cubes: Array[ColorRect] = []
+var _arrows: Array[BrushButton] = []
+var _words_color: Color = DesignTokens.BONE
 
 
 func _init() -> void:
@@ -64,8 +66,23 @@ func refresh() -> void:
 		_value.text = InputManager.get_action_key_name(setting.action)
 		return
 	_value.text = setting.values[setting.current]
+	_color_cubes()
+
+
+func _color_words(color: Color) -> void:
+	super(color)
+	_words_color = color
+	_value.add_theme_color_override("font_color", color)
+	for arrow in _arrows:
+		arrow.add_theme_color_override("font_color", Color(color, DesignTokens.BONE_DIM.a))
+		arrow.add_theme_color_override("font_hover_color",
+			DesignTokens.act_soft if color == DesignTokens.BONE else color)
+	_color_cubes()
+
+
+func _color_cubes() -> void:
 	for i in range(_cubes.size()):
-		_cubes[i].color = DesignTokens.BONE if i < setting.current else Color(DesignTokens.BONE, 0.2)
+		_cubes[i].color = _words_color if i < setting.current else Color(_words_color, 0.2)
 
 
 ## Waiting for the new key.
@@ -94,6 +111,7 @@ func _add_arrow(word: String, step: int, at: float) -> void:
 		pointed.emit()
 		change(step))
 	_value_box.add_child(arrow)
+	_arrows.append(arrow)
 
 
 ## One cube for each step of the bar over the lowest value, then the value.

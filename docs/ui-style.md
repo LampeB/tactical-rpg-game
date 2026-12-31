@@ -17,9 +17,15 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   light beside them. What belongs to the hero (backpack, slots, name, tabs) has none.
   The panels slide from one page to the next (`slide_to(width)`). A panel and what lies
   on it are placed from the same side: the screen can be wider than 16:9. The fight menu and the dungeon rooms still use a side shade.
-- **Selected** is a brush stroke of orange cubes (`CubeBrush`; `BrushButton` for
-  a filter or a small choice), in the hero's colour for what is theirs (name,
-  spells). Nothing else is orange, except weapons.
+- **Selected** is a brush stroke of cubes (`CubeBrush`; `BrushButton` for
+  a filter or a small choice) in the colour of the act, or in the hero's colour for what
+  is theirs (name, spells). Orange is left to the fire, to Kael, and to low health and the
+  words at the end of a fight.
+- **Colour of the act** ([decision](decisions/2026-12-31-a-colour-per-act.md)): green,
+  turquoise, violet, then golden ivory. `DesignTokens.act_brush` is the stroke, `act_soft`
+  the keys and selected names, `act_pale` the secondary text. Read them when the screen is
+  built, never in a `const`. Words on a stroke take `DesignTokens.on_brush(color)`: they
+  are dark on a bright stroke, so the stroke must be longer than the words.
 - **Every action answers**: a chosen entry, a landed item or a new hero sends
   sparks (`EmberSparks`) and moves the fire. Nothing lasts more than 0.8 s or
   stops the player's input, except the greeting of a merchant, a smith or a chest
@@ -128,6 +134,7 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 
 ## Changelog
 
+- **2026-12-31** — A colour per act instead of orange (`DesignTokens.act_brush`, `on_brush`).
 - **2026-12-31** — Smaller texts and narrower panels: the scene has more room.
 - **2026-12-31** — `CampPanel` under every zone of the menus; their side shades and the night pools go.
 - **2026-12-30** — Texts on a curve and an axis; `CurveBox`; large numbers on the sheets.

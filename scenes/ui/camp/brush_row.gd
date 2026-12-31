@@ -94,6 +94,7 @@ func _measure() -> void:
 
 
 func select(on: bool) -> void:
+	_color_words(DesignTokens.on_brush(_brush.color) if on else DesignTokens.BONE)
 	if on:
 		_brush.paint()
 	else:
@@ -105,6 +106,11 @@ func select(on: bool) -> void:
 	if on_axis:
 		_tween.tween_property(_heading, "scale", Vector2.ONE * (_CHOSEN_SCALE if on else 1.0), 0.2)
 	_tween.tween_property(_words, "modulate:a", 1.0 if on else _resting_alpha, 0.15)
+
+
+func _color_words(color: Color) -> void:
+	_heading.add_theme_color_override("font_color", color)
+	_note.add_theme_color_override("font_color", color)
 
 
 func _gui_input(event: InputEvent) -> void:

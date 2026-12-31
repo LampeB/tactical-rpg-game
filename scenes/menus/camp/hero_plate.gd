@@ -37,7 +37,7 @@ func _ready() -> void:
 	_name = CampKit.title("", _NAME_SIZE)
 	_name.position = Vector2(34, -26)
 	add_child(_name)
-	_pack = CampKit.label("", 21, DesignTokens.FLAME_PALE)
+	_pack = CampKit.label("", 21, DesignTokens.act_pale)
 	_pack.position = Vector2(8, 120)
 	add_child(_pack)
 	_hp = _add_gauge(Vector2(8, 154), DesignTokens.MOSS)

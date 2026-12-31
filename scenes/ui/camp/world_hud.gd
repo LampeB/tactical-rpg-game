@@ -32,6 +32,8 @@ func _ready() -> void:
 		label.add_theme_color_override("font_outline_color", DesignTokens.INK)
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_prompt.add_child(label)
+	_key.add_theme_color_override("font_color", DesignTokens.on_brush(_key_brush.color))
+	_key.add_theme_color_override("font_outline_color", DesignTokens.edge_on_brush(_key_brush.color))
 	add_child(_toast)
 
 

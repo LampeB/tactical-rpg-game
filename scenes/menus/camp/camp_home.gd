@@ -19,7 +19,7 @@ const _RESTING_SCALE := 0.72
 const _SELECTED_SCALE := 1.35
 const _RESTING_ALPHA := 0.55
 const _SELECTED_SHIFT := 14.0
-const _BRUSH_RECT := Rect2(-240, -6, _NAME_ROOM + 285.0, 88)
+const _BRUSH_RECT := Rect2(-240, -6, _NAME_ROOM + 325.0, 88)
 const _SUBTITLE_AT := Vector2(-30, 90)
 const _TAG_BAR := Vector2(120, 5)
 
@@ -163,6 +163,8 @@ func _select(index: int) -> void:
 
 
 func _show_selected(row: Row, on: bool) -> void:
+	row.title.add_theme_color_override("font_color",
+		DesignTokens.on_brush(row.brush.color) if on else DesignTokens.BONE)
 	if on:
 		row.brush.paint()
 	else:

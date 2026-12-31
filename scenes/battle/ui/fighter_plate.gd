@@ -116,9 +116,9 @@ func get_global_center() -> Vector2:
 func _refresh_brush() -> void:
 	match _highlight:
 		HighlightType.PRIMARY:
-			_brush.color = DesignTokens.FLAME
+			_brush.color = DesignTokens.act_brush
 		HighlightType.SECONDARY:
-			_brush.color = Color(DesignTokens.FLAME, 0.6)
+			_brush.color = Color(DesignTokens.act_brush, 0.6)
 		HighlightType.INVALID:
 			_brush.color = Color(DesignTokens.INK, 0.8)
 		_:

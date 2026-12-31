@@ -8,12 +8,14 @@ const WIPE_TIME := 0.12
 
 ## Side of a cube, in px.
 @export var step: float = 14.0
-@export var color: Color = DesignTokens.FLAME:
+@export var color: Color = DesignTokens.act_brush:
 	set(value):
 		color = value
 		queue_redraw()
 ## Changes the shape of the ends.
 @export var variant: int = 1
+## How far the end breaks up, 0 to 1.
+@export var ragged: float = 1.0
 
 ## How much of the stroke is painted, 0 to 1.
 var painted: float = 0.0:
@@ -54,11 +56,11 @@ func _draw() -> void:
 	for i in range(rows):
 		var y: float = i * step
 		var shift: float = (rows - i) * step * 0.45
-		var ragged: float = _cube(i * 7 + variant, 5) * step * 0.9
+		var cut: float = _cube(i * 7 + variant, 5) * step * 0.9 * ragged
 		var start: float = shift - _cube(i * 3 + variant, 3) * step * 0.6
-		draw_rect(Rect2(start, y, maxf(0.0, width - ragged), step + 0.6), color)
+		draw_rect(Rect2(start, y, maxf(0.0, width - cut), step + 0.6), color)
 		if painted > 0.3:  # a loose cube off the end of the row
-			var x: float = shift + width - ragged + step * (1 + _cube(i + variant * 5, 3))
+			var x: float = shift + width - cut + step * (1 + _cube(i + variant * 5, 3) * ragged)
 			draw_rect(Rect2(x, y + step * 0.2, step * 0.55, step * 0.55), color)
 
 

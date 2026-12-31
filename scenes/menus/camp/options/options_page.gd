@@ -63,13 +63,13 @@ func setup(sections: Array[int]) -> void:
 
 func _make_tabs() -> HBoxContainer:
 	var bar: HBoxContainer = UiKit.hbox(DesignTokens.GAP_XL)
-	bar.add_child(CampKit.label(CampKit.key_name(KEY_Q), 23, DesignTokens.FLAME_SOFT))
+	bar.add_child(CampKit.label(CampKit.key_name(KEY_Q), 23, DesignTokens.act_soft))
 	for id in _sections:
 		var tab := BrushButton.new(_NAMES[id], 25)
 		tab.pressed.connect(open.bind(id))
 		bar.add_child(tab)
 		_tabs[id] = tab
-	bar.add_child(CampKit.label(CampKit.key_name(KEY_E), 23, DesignTokens.FLAME_SOFT))
+	bar.add_child(CampKit.label(CampKit.key_name(KEY_E), 23, DesignTokens.act_soft))
 	return bar
 
 

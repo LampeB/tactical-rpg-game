@@ -25,7 +25,7 @@ func _init(from_left: bool = true) -> void:
 	_material.set_shader_parameter("from_left", from_left)
 	_material.set_shader_parameter("curve", CampKit.CURVE)
 	_material.set_shader_parameter("night", Color(DesignTokens.INK, _NIGHT_ALPHA))
-	_material.set_shader_parameter("flame", DesignTokens.FLAME)
+	_material.set_shader_parameter("flame", DesignTokens.act_brush)
 	material = _material
 	width = SHUT
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

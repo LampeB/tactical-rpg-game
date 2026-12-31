@@ -11,7 +11,7 @@ var _tween: Tween = null
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_font_override("font", CampKit.READING)
-	UIThemes.style_label(self, 28, DesignTokens.FLAME_PALE)
+	UIThemes.style_label(self, 28, DesignTokens.act_pale)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	add_theme_stylebox_override("normal", _make_plate())
 	grow_horizontal = Control.GROW_DIRECTION_BOTH

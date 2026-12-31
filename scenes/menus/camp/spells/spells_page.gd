@@ -22,7 +22,7 @@ var _selected: int = -1
 var _scroll := ScrollContainer.new()
 var _list: VBoxContainer = UiKit.vbox(_ROW_GAP)
 var _detail: VBoxContainer = _Detail.new()
-var _summary: Label = CampKit.label("", 22, DesignTokens.FLAME_PALE)
+var _summary: Label = CampKit.label("", 22, DesignTokens.act_pale)
 
 
 func _ready() -> void:

@@ -15,19 +15,19 @@ func setup(squad: Array, roster: Dictionary) -> void:
 		child.queue_free()
 	_names.clear()
 	add_theme_constant_override("separation", 16)
-	add_child(CampKit.label(CampKit.key_name(KEY_Q), _KEY_SIZE, DesignTokens.FLAME_SOFT))
+	add_child(CampKit.label(CampKit.key_name(KEY_Q), _KEY_SIZE, DesignTokens.act_soft))
 	for i in range(squad.size()):
 		var hero: CharacterData = roster.get(squad[i])
 		if hero:
 			_add_name(hero)
-	add_child(CampKit.label(CampKit.key_name(KEY_E), _KEY_SIZE, DesignTokens.FLAME_SOFT))
+	add_child(CampKit.label(CampKit.key_name(KEY_E), _KEY_SIZE, DesignTokens.act_soft))
 
 
 func select(character_id: String) -> void:
 	for id in _names:
 		_names[id].modulate = Color.WHITE if id == character_id else _RESTING
 		_names[id].add_theme_color_override("font_color",
-			DesignTokens.FLAME_SOFT if id == character_id else DesignTokens.BONE)
+			DesignTokens.act_soft if id == character_id else DesignTokens.BONE)
 
 
 func _add_name(hero: CharacterData) -> void:
@@ -38,7 +38,7 @@ func _add_name(hero: CharacterData) -> void:
 		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	button.add_theme_font_override("font", CampKit.TITLE)
 	UIThemes.style_button(button, _NAME_SIZE, DesignTokens.BONE)
-	button.add_theme_color_override("font_hover_color", DesignTokens.FLAME_PALE)
+	button.add_theme_color_override("font_hover_color", DesignTokens.act_pale)
 	button.pressed.connect(func() -> void: hero_selected.emit(hero.id))
 	add_child(button)
 	_names[hero.id] = button

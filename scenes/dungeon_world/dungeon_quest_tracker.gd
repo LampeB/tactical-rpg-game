@@ -75,6 +75,7 @@ func _write_title(text: String) -> void:
 	if _title:
 		_title.queue_free()
 	_title = CampKit.fitted_title(text, _TITLE_ROOM, 30)
+	_title.add_theme_color_override("font_color", DesignTokens.on_brush(_brush.color))
 	add_child(_title)
 	_brush.size = Vector2(CampKit.TITLE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
 		_title.get_theme_font_size("font_size")).x + 90.0, _TITLE_ROOM.y)

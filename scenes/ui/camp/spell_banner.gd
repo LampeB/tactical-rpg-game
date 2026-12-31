@@ -85,7 +85,7 @@ func _make_strip(character_id: String, recipe: SpellRecipe) -> Control:
 	brush.color = DesignTokens.hero_accent(character_id)
 	strip.add_child(brush)
 	brush.ready.connect(brush.paint)
-	var kind: Label = CampKit.title("New spell", 42, DesignTokens.FLAME_PALE)
+	var kind: Label = CampKit.title("New spell", 42, DesignTokens.act_pale)
 	kind.position = Vector2(84, 8)
 	strip.add_child(kind)
 	var spell: Label = CampKit.fitted_title(recipe.skill.display_name, _NAME_ROOM, _NAME_SIZE)

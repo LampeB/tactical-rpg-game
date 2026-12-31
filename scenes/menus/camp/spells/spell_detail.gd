@@ -21,13 +21,13 @@ func show_entry(entry: Dictionary, character_id: String) -> void:
 		_add_text("A spell sleeps in this mix. Take the item (%s), link %s to it, and see." % [
 			SpellBook.describe_item(recipe), _count(recipe.get_gem_count(), "gem")], 22)
 		return
-	_add_text(recipe.skill.description, 22, DesignTokens.FLAME_PALE)
+	_add_text(recipe.skill.description, 22, DesignTokens.act_pale)
 	_add_text(_describe_cost(recipe.skill), 21)
 	_add_gap()
 	if entry["ready"]:
 		_add_pattern(entry["assembly"], character_id)
 		_add_text("Move one away and the spell goes to sleep.", 20, DesignTokens.BONE_DIM)
-		_add_text("F  show it in the backpack", 21, DesignTokens.FLAME_SOFT)
+		_add_text("F  show it in the backpack", 21, DesignTokens.act_soft)
 	else:
 		_add_ingredients(recipe, character_id)
 		_add_text("Link the gems to the item again to wake it up.", 20, DesignTokens.BONE_DIM)
