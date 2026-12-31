@@ -33,4 +33,4 @@ everything sharp.
 - The cutaway of the room follows the lens, which stands far outside the walls.
 - The battle scene (`battle.tscn`), which no mission opens any more, keeps its lens: its
   hall has no cutaway.
-- The cost of the blur on a real graphics card is not measured yet.
+- On Thomas's computer (1920x1080), a fight runs at about 850 fps with the blur, 970 without.
