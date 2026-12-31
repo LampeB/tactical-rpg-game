@@ -20,6 +20,9 @@ and asked to take up the general idea in our own tool.
 - `tools/anim_maker/` makes our pose clips from a sketch: the hands, the feet and the eyes at a
   few moments. It bends the limbs, keeps the feet on the ground and the body in balance, and
   gives weight to the moves ([animation_format.md](../animation_format.md#animation-maker)).
+- The maker knows how thick the body is: what would go through it is pushed out, and the tests
+  refuse the bow shot if something still does beyond a small tolerance, on the body it is made
+  for. Thomas asked for it after the first bow shot, whose string and hand crossed the head.
 - First trial on the bow shot. Thomas sees it on video before it goes further.
 
 ## Consequences

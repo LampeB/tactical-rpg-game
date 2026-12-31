@@ -19,7 +19,7 @@ const _LOOKS: Dictionary = {
 const _SPEECH: Array[String] = ["small", "open", "small", "round", "rest", "open", "small", "grin", "round", "small", "open", "rest"]
 ## The face of an animation of the body (data/animations/), for as long as it lasts.
 const _CLIP_MOODS: Dictionary = {"attack_heavy": Mood.ANGRY, "attack_slash": Mood.ANGRY,
-	"attack_slash_back": Mood.ANGRY, "defend": Mood.ANGRY, "hurt": Mood.HURT}
+	"attack_slash_back": Mood.ANGRY, "bow_shot": Mood.ANGRY, "defend": Mood.ANGRY, "hurt": Mood.HURT}
 const SYLLABLES := 8.5   ## Per second.
 ## Seconds between two blinks, and how long the eyes are half closed, closed, half closed.
 const BLINK_EVERY := Vector2(1.8, 5.0)

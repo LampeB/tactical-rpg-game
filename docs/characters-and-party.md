@@ -153,7 +153,7 @@ inventory, the departure map, the hub, the dungeon and the fights
   `off_grip`; on a bow the second one is the string. `TwoHandGrip` bends the arms just
   before each picture, over whatever the animation does, and gives the animation its pose
   back in the same breath: outside of a picture, the arms are those of the animation. A second big weapon goes to the two plant arms, posed once.
-- **Models**: 23 weapons and an arrow in `assets/voxelgen/weapons/`. The item id without its rarity
+- **Models**: 23 weapons, an arrow and a quiver in `assets/voxelgen/weapons/`. The item id without its rarity
   picks one, else the weapon's category does. A new weapon family needs a line in
   `_FAMILY_MODELS` only when the category's model does not fit.
 - Rings and amulets are not shown.
@@ -188,6 +188,7 @@ read by `ModelAnimator`).
 
 ## Changelog
 
+- **2026-12-31** — The three heroes have smaller hands and lower shoulder joints; their armour is made again to fit.
 - **2026-12-31** — Hair, cape and skirt swing without entering the body; faces blink, speak and show moods.
 - **2026-12-26** — `starting_passive_nodes` is gone: the entrances of the passive tree are the same for every hero.
 - **2026-12-24** — Two-handed weapons are held with both hands; the Plant Arm on the back is longer and stands apart; metal, leather and cloth look like what they are.

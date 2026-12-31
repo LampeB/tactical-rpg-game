@@ -18,7 +18,9 @@ const SIDES: Array[String] = ["Left", "Right"]
 const STRETCH := 0.992
 ## The furthest a wrist and a neck may turn from the part before them, in radians.
 const WRIST := deg_to_rad(62.0)
-const NECK := deg_to_rad(68.0)
+const NECK := deg_to_rad(75.0)
+## How far a forearm turns its hand around itself, in radians.
+const TWIST := deg_to_rad(100.0)
 ## The furthest an elbow or a knee may go around its limb from a picture to the next, in radians:
 ## when a fist passes in line with the way of its elbow, that way means nothing for a moment.
 const SWIVEL := deg_to_rad(14.0)
@@ -34,6 +36,9 @@ var _down: Dictionary = {}  ## limb part -> rotation from its rest axis to strai
 var _root_rest: Vector3
 var _poles: Dictionary = {}  ## limb -> the way its joint pointed in the last picture
 var _new_poles: Dictionary = {}
+## Side -> how far the hand is turned around its forearm: in the last picture, and in this one.
+var _twists: Dictionary = {}
+var _new_twists: Dictionary = {}
 
 
 func _init(body: Node3D) -> void:
@@ -80,6 +85,7 @@ func apply(pose: Dictionary) -> void:
 ## The pose is the one of the picture: the next one starts from there.
 func keep() -> void:
 	_poles = _new_poles.duplicate()
+	_twists = _new_twists.duplicate()
 
 
 func get_mass_centre() -> Vector3:
@@ -98,6 +104,11 @@ func get_mass_centre() -> Vector3:
 
 func get_fist(side: String) -> Vector3:
 	return _part(side + "HandAttach").global_position - _root_rest
+
+
+## In the world, unlike get_fist.
+func get_place(part: String) -> Vector3:
+	return _part(part).global_position
 
 
 func _part(part: String) -> Node3D:
@@ -119,23 +130,39 @@ func _put_fist(side: String, goal: Vector3, aim: Vector3, elbow: Vector3) -> voi
 		_reach(side + "Arm", arm, goal - (grip.global_position - arm[2].global_position), elbow)
 		arm[2].transform.basis = _rest[side + "Hand"]
 		if aim != Vector3.ZERO:
-			_aim_hand(arm, aim)
+			_aim_hand(side, arm, aim)
 
 
 ## Points the hand at a direction, thumb up, as far as the wrist allows; a short `aim` only
 ## turns it a part of the way.
-func _aim_hand(arm: Array[Node3D], aim: Vector3) -> void:
+func _aim_hand(side: String, arm: Array[Node3D], aim: Vector3) -> void:
 	var down: Vector3 = -aim.normalized()
 	# thumb up; a hand that points up or down has it to the front
-	var above: Vector3 = Vector3.UP if absf(down.y) < 0.98 else Vector3.BACK
+	var above: Vector3 = Vector3.UP.lerp(Vector3.BACK, smoothstep(0.6, 0.95, absf(down.y)))
 	var up: Vector3 = (above - down * down.dot(above)).normalized()
 	var wanted := Basis(down.cross(up), down, up)
 	var forearm: Quaternion = arm[1].global_basis.get_rotation_quaternion()
 	var turn: Quaternion = forearm.inverse() * wanted.get_rotation_quaternion()
 	if turn.get_angle() > PI:
 		turn = -turn
-	turn = Quaternion.IDENTITY.slerp(turn, minf(1.0, WRIST / maxf(turn.get_angle(), 0.001)) * minf(aim.length(), 1.0))
+	# around itself a hand turns with the forearm, much further than the wrist bends
+	var twist := Quaternion(0.0, turn.y, 0.0, turn.w)
+	twist = twist.normalized() if twist.length() > 0.01 else Quaternion.IDENTITY
+	var bend: Quaternion = turn * twist.inverse()
+	# from a picture to the next it goes on the same way round, and stops at its limit
+	var angle: float = 2.0 * atan2(twist.y, twist.w)
+	if _twists.has(side):
+		angle = _twists[side] + angle_difference(_twists[side], angle)
+	_new_twists[side] = clampf(angle, -TWIST, TWIST)
+	var share: float = minf(aim.length(), 1.0)
+	turn = _limit(bend, WRIST, share) * Quaternion(Vector3.UP, _new_twists[side] * share)
 	arm[2].global_basis = Basis(forearm * turn)
+
+
+static func _limit(turn: Quaternion, most: float, share: float) -> Quaternion:
+	if turn.w < 0.0:
+		turn = -turn
+	return Quaternion.IDENTITY.slerp(turn, minf(1.0, most / maxf(turn.get_angle(), 0.001)) * share)
 
 
 ## Bends a limb of two pieces so that its end is at `goal`; the joint points to `way`.

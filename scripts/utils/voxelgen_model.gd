@@ -75,6 +75,7 @@ static func prepare(model: Node3D) -> void:
 		var part: Node = model.find_child(src, true, false)
 		if part:
 			part.name = QUADRUPED_PART_NAMES[src]
+	StringHand.set_shown(model, false)
 	model.name = "VoxelGenModel"
 	model.set_meta("pose_rig", true)
 	var rig: String = RIG_CREATURE
