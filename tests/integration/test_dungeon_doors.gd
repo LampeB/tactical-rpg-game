@@ -196,11 +196,9 @@ func test_a_fight_hides_the_door_with_its_wall() -> void:
 	var entry: Dictionary = _dw._room_doors[_dw._current_room_id][0]
 	var door: Node3D = entry["door"]
 	_dw._begin_combat_view(_dw._current_room_id)
-	_dw._camera.global_position = door.global_position + Vector3(0.0, 4.0, 0.0)
-	_dw._update_combat_cutaway()
+	_dw._update_combat_cutaway(door.global_position + Vector3(0.0, 4.0, 0.0))
 	assert_false(door.visible)
-	_dw._camera.global_position = _dw._room_world_pos(_dw._current_room_id) + Vector3(0.0, 4.0, 0.0)
-	_dw._update_combat_cutaway()
+	_dw._update_combat_cutaway(_dw._room_world_pos(_dw._current_room_id) + Vector3(0.0, 4.0, 0.0))
 	assert_true(door.visible)
 	_dw._end_combat_view()
 

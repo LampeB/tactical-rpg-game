@@ -517,6 +517,26 @@ follow the room's entry side in the dungeon.
 - A duration of 0 is a hard cut; the director caches the last preset so the same
   shot is not applied twice.
 
+### The long lens
+
+A dungeon fight is not drawn from the camera above but through `BattleLens`
+(`scripts/systems/combat/battle_lens.gd`), an 85 mm lens that follows it
+([decision](decisions/2026-12-31-long-lens-in-fights.md)). The presets keep their own
+`fov`: it tells how big the fighters are on the screen. Every frame the lens:
+
+- finds how far the fighters in the middle of the picture are, and moves its focus there;
+- steps back along the view until they have the same size (from 3.4 to about 12 m for a
+  menu shot, from 12 to about 75 m for the battlefield);
+- tips `TILT` further down around them, between `LOWEST` (it would pass under the floor)
+  and `HIGHEST`;
+- blurs what is nearer and further. In a shot of the whole battlefield every fighter stays
+  sharp and the lens stands a little further back.
+
+The exploration lens turns into the long one during the walk-in. After a victory the last
+picture stays until the loot screen hides the change. `CombatOrchestrator.view_camera` is
+the lens (damage numbers), `popup_camera` the camera the melee rush moves. MSAA must stay
+off on a viewport that uses this blur: in tests it blurred the whole picture.
+
 
 ### Ready stances while browsing actions
 
@@ -607,6 +627,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-31** — Dungeon fights are seen through an 85 mm lens with blur, tipped 15° further down ([decision](decisions/2026-12-31-long-lens-in-fights.md)).
 - **2026-12-26** — A defeat in a dungeon brings back the game from before the departure ([decision](decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
 - **2026-12-25** — Gentle difficulty that rises from one mission to the next, and a simulator to measure it ([decision](decisions/2026-12-25-gentle-difficulty.md)).
 - **2026-12-24** — Fight animations from a free library; dead enemies fall before they fade ([decision](decisions/2026-12-24-library-animations.md)).

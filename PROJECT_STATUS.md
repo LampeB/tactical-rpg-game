@@ -98,7 +98,9 @@ started on 2026-12-21 with the mission loop.
   combat: on a hero's turn the menu stands beside them and the camera turns around
   them with the menu, then goes behind the party to choose a target; it follows the
   attacks; heroes take a ready stance for the hovered action
-  ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera.
+  ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera. Dungeon
+  fights are seen through an 85 mm lens with blur, like a model on a table (2026-12-31;
+  its cost on a real graphics card is not measured yet).
 - Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
   camp, with a new inventory page, a spells page, the passives, the quests and every stat with what it is made of; the inventory shows the
   hero's slots, taken and free; the departure table, the merchant,

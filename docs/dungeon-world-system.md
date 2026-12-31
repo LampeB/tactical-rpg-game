@@ -259,7 +259,9 @@ The bridge hands the dungeon camera to a `BattleCameraDirector`, the same
 one as the classic battle scene
 ([combat-system.md](combat-system.md#dynamic-combat-camera)): orbit from the
 follow camera to the home shot during the walk-in, then the menu, target and
-action shots, all rotated with the room's entry side. When the fight ends the
+action shots, all rotated with the room's entry side. The fight is drawn through
+an 85 mm lens that follows this camera from further back
+([the long lens](combat-system.md#the-long-lens)). When the fight ends the
 bridge gives back the exploration fov and clears the shake offsets;
 `dungeon_world` puts the camera back behind the party. The cinematic
 melee rush ([combat-system.md](combat-system.md#cinematic-melee-rush)) uses
@@ -267,9 +269,10 @@ the same camera when the model supports it.
 
 ### Cutaway
 
-The shots orbit further out and higher than a 16 m room. During a fight
-`dungeon_world` draws only the room of the fight, its doors shut, and each frame
-`RoomInstance.update_cutaway()` hides the walls and the ceiling the camera is past or
+The lens stands further out and higher than a 16 m room. During a fight
+`dungeon_world` draws only the room of the fight, its doors shut, and each time the lens
+moves (`view_moved` of the bridge)
+`RoomInstance.update_cutaway()` hides the walls and the ceiling it is past or
 within `CUTAWAY_MARGIN` of. All is shown again when the fight ends.
 
 ## Enemy behavior
@@ -430,3 +433,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-22** — Third-person navigation: follow camera behind the party leader, pulled in front of walls; party models shown, followers spread sideways.
 - **2026-12-23** — `follow_camera.gd` `sync()` takes an optional `max_distance` (the hub brings the camera to 2.5 m inside a house).
 - **2026-12-24** — A dungeon is heard: ambience, distant sounds, very low music, echoing steps; they stop for a fight and come back after it, won, lost or fled ([decision](decisions/2026-12-24-steps-and-ambience.md)).
+- **2026-12-31** — Fights are drawn through a long lens; the cutaway follows it ([decision](decisions/2026-12-31-long-lens-in-fights.md)).

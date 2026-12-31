@@ -164,6 +164,22 @@ func test_valid_encounter_moves_camera_with_director() -> void:
 	assert_ne(_camera.global_position, start_pos, "The intro orbit moves the camera")
 
 
+func test_the_fight_is_seen_through_the_long_lens() -> void:
+	_bridge.start("encounter_slimes")
+	await _wait_for_bridge_start()
+	var lens: BattleLens = _bridge._lens
+	assert_true(lens.current)
+	assert_eq(_bridge._orchestrator.view_camera, lens, "damage numbers follow the lens")
+	assert_signal_emitted(_bridge, "view_moved", "the walls in front of the lens can be hidden")
+	_force_victory()
+	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
+	assert_true(lens.current, "the last picture stays until the loot screen")
+	EventBus.loot_screen_shown.emit()
+	assert_true(_camera.current)
+	await get_tree().process_frame
+	assert_false(is_instance_valid(lens))
+
+
 func test_combat_end_restores_camera_lens() -> void:
 	_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	_camera.fov = 75.0
