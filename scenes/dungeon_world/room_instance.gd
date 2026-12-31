@@ -20,8 +20,8 @@ const INTERACT_RADIUS := 5.0
 const KIT_DIR := "res://assets/voxelgen/kit/"
 ## Kit module width (floor tiles and wall segments are 2 m).
 const KIT_STEP := 2.0
-## Kit floor tiles are 0.25 m thick; this puts their top at the collision floor top.
-const FLOOR_TILE_Y := -0.2
+## Kit floor tiles are 0.25 m thick; this puts their level stones at the collision floor top.
+const FLOOR_TILE_Y := -0.2 + StonePattern.RELIEF
 ## Half the kit wall thickness (0.5 m). Each room draws its wall row this far
 ## inside its own edge, so two rooms sharing an edge put their rows back to
 ## back instead of on top of each other (no z-fighting).

@@ -128,7 +128,7 @@ class VoxelGenBattleDriver:
 		var top: float = 2.0 * WALL_H
 		for x in xs:
 			for z in zs:
-				_spawn(hall, "floor_tile", Vector3(x, -0.25, z))
+				_spawn(hall, "floor_tile", Vector3(x, -0.25 + StonePattern.RELIEF, z))
 				_spawn(hall, "ceiling_tile", Vector3(x, top, z))
 		var wx: float = HALL_HALF_X + 0.25
 		var wz: float = HALL_HALF_Z + 0.25

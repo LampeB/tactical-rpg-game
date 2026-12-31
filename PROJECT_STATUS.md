@@ -51,7 +51,8 @@ started on 2026-12-21 with the mission loop.
       torches, chests, barrels) (2026-12-20). Irregular stones on the floors, walls and
       town cobbles, darker rooms lit by their torches, halo of the flames, darker corners and an
       edge of light around the bodies (2026-12-31,
-      [decision](docs/decisions/2026-12-31-stones-and-darker-rooms.md)); frame rate to check on Thomas's computer.
+      [decision](docs/decisions/2026-12-31-stones-and-darker-rooms.md)); about 850 fps in a fight on
+      Thomas's computer in 1920x1080.
 - [x] Every enemy in VoxelGen (13: wolf, bandit, goblin, skeleton, orc, dark
       mage, slime, bat, spider, wraith, forest elemental, troll, minotaur) and
       the nine special-room props (lectern, counter, bedroll, basin, altar,
@@ -146,7 +147,7 @@ started on 2026-12-21 with the mission loop.
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1112 tests, all passing (2026-12-31).
+- GUT: the runner reports 1121 tests, all passing (2026-12-31).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

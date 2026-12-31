@@ -98,8 +98,10 @@ pattern (VoxelGen `library/stonework.py`), into 3 x 3 files on the ground
 (`floor_tile_<a>_<b>`) and 4 along a wall (`wall_segment_<a>`). `StonePattern`
 (`scripts/utils/stone_pattern.gd`) picks the file from the place of the piece in the
 dungeon, so stones run on from a piece to the next: never turn a floor or ceiling piece.
-Only the joints are dug, by one voxel, on the floor and the lower walls: the rest is painted
-in a texture, which keeps the meshes small. To change them, rebuild in VoxelGen and copy all the files of the pattern together.
+On the floor and the lower walls, a stone sticks out by one voxel, is level or is sunk by one,
+and wears by one voxel in places (edge, middle, slope, crack). The party walks at the height of
+the level stones (`StonePattern.RELIEF`); the colours are in a texture,
+which keeps the meshes small. To change them, rebuild in VoxelGen and copy all the files of the pattern together.
 
 Collision stays as plain boxes under the room's `StaticBody3D`; each wall box
 runs from the edge to `WALL_COLLISION_DEPTH` (0.7 m) inside, deeper than the
@@ -472,3 +474,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-31** — Irregular stones cut from one pattern (`StonePattern`); darker rooms, one light per torch ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 - **2026-12-31** — Stones with one voxel of relief, painted in a texture; halo of the flames, darker corners and an edge of light around the bodies ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 - **2026-12-31** — Dressing: furniture along the walls of the rooms, in three themes.
+- **2026-12-31** — Stones on three levels, worn by one voxel in places ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
