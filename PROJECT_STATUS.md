@@ -109,7 +109,7 @@ started on 2026-12-21 with the mission loop.
   attacks; heroes take a ready stance for the hovered action
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera. Dungeon
   fights and the camp of the menus are seen through an 85 mm lens with blur, like a model on a table (2026-12-31;
-  its cost on a real graphics card is not measured yet).
+  on Thomas's computer, about 850 fps in a fight with the blur, 970 without).
 - Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
   camp, with a new inventory page, a spells page, the passives, the quests and every stat with what it is made of; the inventory shows the
   hero's slots, taken and free; the departure table, the merchant,
