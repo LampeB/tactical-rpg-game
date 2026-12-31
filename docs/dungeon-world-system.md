@@ -99,7 +99,8 @@ pattern (VoxelGen `library/stonework.py`), into 3 x 3 files on the ground
 (`scripts/utils/stone_pattern.gd`) picks the file from the place of the piece in the
 dungeon, so stones run on from a piece to the next: never turn a floor or ceiling piece.
 On the floor and the lower walls, a stone sticks out by one voxel, is level or is sunk by one,
-and wears by one voxel in places (edge, middle, slope, crack); the colours are in a texture,
+and wears by one voxel in places (edge, middle, slope, crack). The party walks at the height of
+the level stones (`StonePattern.RELIEF`); the colours are in a texture,
 which keeps the meshes small. To change them, rebuild in VoxelGen and copy all the files of the pattern together.
 
 Collision stays as plain boxes under the room's `StaticBody3D`; each wall box

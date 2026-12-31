@@ -5,6 +5,7 @@ extends GutTest
 const RoomInstanceScene = preload("res://scenes/dungeon_world/room_instance.tscn")
 const RoomInstance = preload("res://scenes/dungeon_world/room_instance.gd")
 const DungeonPlayer = preload("res://scenes/dungeon_world/dungeon_player.gd")
+const DungeonCombatBridge = preload("res://scenes/dungeon_world/dungeon_combat_bridge.gd")
 ## Deepest kit piece from the room edge: the torch tip (row inset 0.5 m +
 ## torch offset 0.11 m + half its depth, measured from torch.glb).
 const VISUAL_DEPTH := 0.64
@@ -74,6 +75,13 @@ func test_stones_follow_the_place_of_the_room() -> void:
 			expected[file] = int(expected.get(file, 0)) + 1
 		for file in StonePattern.files(piece):
 			assert_eq(_count(inst, piece, file), expected[file], file)
+
+
+func test_level_stones_are_at_the_walking_height() -> void:
+	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [])
+	var at: Transform3D = inst.kit_transforms("floor_tile")[0]
+	var top: float = at.origin.y + RoomInstance.kit_mesh("floor_tile_0_0").get_aabb().end.y
+	assert_almost_eq(top - StonePattern.RELIEF, DungeonCombatBridge.FLOOR_TOP, 0.001)
 
 
 func test_door_leaves_a_gap_framed_by_pillars() -> void:

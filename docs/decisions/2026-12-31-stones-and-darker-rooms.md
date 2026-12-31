@@ -26,10 +26,11 @@ stone or for a part of it.
 
 - **Stones**: the second one, for the floors, walls, ceilings, pillars and arches of the
   dungeon and the cobbles of the towns. They are drawn on one seamless pattern that loops
-  after 6 m on the ground and 8 m along a wall, cut into 2 m pieces. A stone sticks
-  out by one voxel, is level or is sunk by one, and may lose one voxel in places: a worn edge,
-  a hollow, a slope, a crack. The joints are at the lowest level; shades are painted. The ceilings and the upper walls,
-  far away, are only painted.
+  after 6 m on the ground and 8 m along a wall, cut into 2 m pieces. On the
+  floors, the lower walls and the cobbles, a stone sticks out by one voxel, is level or is
+  sunk by one, and may lose one voxel in places: a worn edge, a hollow, a slope, a crack. The
+  joints are at the lowest level; shades are painted. The ceilings and the upper walls, far
+  away, are only painted.
 - **Light**: the ambient light of the dungeons is divided by about 2.3, the chandeliers go
   from 4.0 to 2.6, and each torch has its own light (2.4) where one light (1.6) stood
   between two torches.
