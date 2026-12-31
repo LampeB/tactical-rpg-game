@@ -98,7 +98,8 @@ pattern (VoxelGen `library/stonework.py`), into 3 x 3 files on the ground
 (`floor_tile_<a>_<b>`) and 4 along a wall (`wall_segment_<a>`). `StonePattern`
 (`scripts/utils/stone_pattern.gd`) picks the file from the place of the piece in the
 dungeon, so stones run on from a piece to the next: never turn a floor or ceiling piece.
-To change them, rebuild in VoxelGen and copy all the files of the pattern together.
+Only their joints are dug, by one voxel: the rest is painted in a texture, which keeps the
+meshes small. To change them, rebuild in VoxelGen and copy all the files of the pattern together.
 
 Collision stays as plain boxes under the room's `StaticBody3D`; each wall box
 runs from the edge to `WALL_COLLISION_DEPTH` (0.7 m) inside, deeper than the

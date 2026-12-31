@@ -429,7 +429,7 @@ func _update_houses() -> void:
 			return
 
 
-## Ground tiles (one MultiMesh per kind) over one flat collision slab:
+## Ground tiles (one MultiMesh per file) over one flat collision slab:
 ## cobbles on the square, dirt in the streets.
 func _build_ground() -> void:
 	var by_kind: Dictionary = {"cobble_tile": [], "path_tile": []}
@@ -442,9 +442,7 @@ func _build_ground() -> void:
 			if kind != "":
 				(by_kind[kind] as Array).append(Transform3D(Basis(), Vector3(x, -0.25, z)))
 	for kind in by_kind:
-		var xforms: Array[Transform3D] = []
-		xforms.assign(by_kind[kind])
-		var by_file: Dictionary = StonePattern.split(str(kind), xforms)
+		var by_file: Dictionary = StonePattern.split(str(kind), by_kind[kind])
 		for file in by_file:
 			var places: Array[Transform3D] = []
 			places.assign(by_file[file])

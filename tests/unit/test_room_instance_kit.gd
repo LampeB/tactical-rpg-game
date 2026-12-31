@@ -52,6 +52,28 @@ func test_closed_room_has_full_floor_and_walls() -> void:
 	assert_eq(lights, 8 + 1, "one light per torch plus the chandelier")
 
 
+func test_stones_follow_the_place_of_the_room() -> void:
+	# 16 m is not a whole number of loops: a room further on starts elsewhere in the pattern
+	var rd := RoomData.new()
+	rd.id = "far_room"
+	rd.room_type = Enums.RoomType.JUNCTION
+	rd.footprint = Vector2i.ONE
+	var inst: Node3D = RoomInstanceScene.instantiate()
+	inst.position = Vector3(inst.ROOM_SIZE, 0.0, 0.0)
+	add_child_autofree(inst)
+	inst.setup(rd, [])
+	for piece in ["floor_tile", "ceiling_tile"]:
+		for file in StonePattern.files(piece):
+			for holder in inst.get_children():
+				var mmi := holder.get_node_or_null(file) as MultiMeshInstance3D
+				if mmi == null:
+					continue
+				for i in range(mmi.multimesh.instance_count):
+					var at: Transform3D = mmi.multimesh.get_instance_transform(i)
+					assert_eq(StonePattern.piece_at(piece, at.translated(inst.position)), file)
+					assert_true(at.basis.is_equal_approx(Basis.IDENTITY), "%s is never turned" % piece)
+
+
 func test_door_leaves_a_gap_framed_by_pillars() -> void:
 	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [{"side": "N", "offset": 0}])
 	var per_edge: int = int(inst.ROOM_SIZE / inst.KIT_STEP)
