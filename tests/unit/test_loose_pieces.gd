@@ -79,6 +79,23 @@ func test_the_pieces_trail_and_stay_within_reach() -> void:
 			assert_lt(_get_offset(piece, true), 1.0, "%s holds together" % piece.mesh.name)
 
 
+func test_the_shader_knows_where_the_body_is() -> void:
+	var model: Node3D = _hero("rogue")
+	(model.find_child("Head", true, false) as Node3D).rotation.x = 0.4
+	_swing(model, 2)
+	for piece in _pieces(model)._pieces:
+		var sent: Array = (piece.mesh.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter("wall_from")
+		for i in range(piece.walls.size()):
+			var wanted := Projection(piece.walls[i].global_transform.affine_inverse() * piece.mesh.global_transform)
+			assert_true((sent[i] as Projection).w.is_equal_approx(wanted.w), String(piece.walls[i].name))
+
+
+func test_the_weaver_has_her_hair() -> void:
+	var model: Node3D = autofree(VoxelGenModel.instantiate("res://assets/voxelgen/village/keeper_weaver.glb"))
+	assert_eq(_pieces(model)._pieces.size(), 1)
+	assert_gt(_pieces(model)._pieces[0].walls.size(), 0)
+
+
 func test_the_top_of_a_piece_never_leaves_the_body() -> void:
 	var model: Node3D = _hero("warrior")
 	_swing(model, 40, Vector3(0.05, 0.0, 0.05))
@@ -93,6 +110,7 @@ func test_a_character_put_elsewhere_does_not_drag_its_hair() -> void:
 	var piece: LoosePieces.Piece = _pieces(model)._pieces[0]
 	var still: float = _get_offset(piece)
 	_swing(model, 1, Vector3(20.0, 0.0, 0.0))
+	_swing(model, 2)
 	assert_lte(_get_offset(piece), still + 0.005)
 
 
@@ -118,11 +136,11 @@ func test_a_character_that_shrinks_and_grows_keeps_its_clothes() -> void:
 	var model: Node3D = _hero("mage")
 	model.position = Vector3(12.0, 0.0, 7.0)
 	_swing(model, 30)
-	for size: float in [0.7, 0.3, 0.0, 0.01, 0.4, 1.0]:
+	for size: float in [0.98, 0.96, 0.94, 0.92, 0.9, 0.0, 0.9, 0.93, 0.96, 1.0]:
 		model.scale = Vector3.ONE * size
 		_swing(model, 1)
 		for piece in _pieces(model)._pieces:
-			assert_lt(_get_offset(piece, true), 1.2, "%s at size %s" % [piece.mesh.name, size])
+			assert_lt(_get_offset(piece, true), 0.3, "%s at size %s" % [piece.mesh.name, size])
 
 
 func test_the_wind_pushes() -> void:

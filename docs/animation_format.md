@@ -32,6 +32,48 @@ checked with the preview tool (`tools/anim_preview/`).
   the hips of the model. Without it, `root` is used as written.
 - `events`: named times. The player emits `event_fired(name)`; the preview marks them.
 
+## Animation maker
+
+`tools/anim_maker/` makes a clip from a sketch (`tools/anim_maker/sketches/*.json`): where the
+fists, the feet and the eyes are, at a few moments. It bends the elbows and the knees, and
+physics fills in between:
+
+- each point follows its goal with a spring of its own weight (`SPRINGS`): the trunk gathers
+  itself before a move, the arms overshoot and settle;
+- the hips go where the weight of the body falls between the feet as asked (`weight`: 0 on the
+  right foot, 1 on the left one), and on the foot that stays when the other one steps;
+- a foot on the ground does not slide; two feet that get a new place in the same key go one after the other;
+- `kicks` push a point at a moment, in metres or degrees per second (the recoil of a shot); not the feet.
+
+```
+godot --headless --path . -s res://tools/anim_maker/anim_maker.gd -- --sketch=bow_shot
+```
+
+It writes the clip and says what is wrong with it: a goal too far for a limb, a weight off the
+feet. An arm two centimetres short for an instant does not show. Then look at the contact sheet ([preview](#preview)), change the sketch, and start again.
+
+A sketch has a `name`, a `body` (its `.glb`), a `length`, `events`, `keys`, and if need be
+`kicks` and `string` (`from` and `to`, two events; `hand`; `brace`, metres from the fist on the
+bow to the string at rest). A key has a time `t`, an `ease` as in a clip, and gives only what
+changes; between two keys that give it, a point goes from one to the other. A foot leaves at the
+key just before the one that gives its new place; when both feet get one in the same key, the
+right one goes first, the left one after. Points are in metres in front of the body (x to its left, z forward), for the body named
+in the sketch.
+
+| In a key | |
+|---|---|
+| `LeftFist`, `RightFist` | centre of the fist |
+| `LeftAim`, `RightAim` | the way the knuckles point; `null`: along the forearm |
+| `LeftElbow`, `RightElbow` | the way the elbow points; `null`: down and back |
+| `LeftFoot`, `RightFoot` | `[x, z, turn]` on the ground; `null`: its place at rest |
+| `hips_turn`, `chest_turn` | lean forward, turn to the left, tilt, in degrees; the chest's come on top |
+| `crouch`, `weight`, `look` | how low the hips are, which foot carries, the point looked at |
+| `draw` | how far a string is drawn; `string` says which hand holds it, between two events |
+
+`bow_shot` is the first clip made this way. It is not used in the battles yet. `BowString`
+(`scripts/utils/bow_string.gd`) bends the bow: its limbs and the halves of its string are parts
+of their own in `bow.glb` and `longbow.glb`.
+
 ## Clips of the library
 
 Most humanoid clips come from the Universal Animation Library 1 and 2 (Standard) by
@@ -56,7 +98,7 @@ godot --headless --path . -s res://tools/convert_animations.gd -- \
 | `death`, `stand_up` | falling, and getting up when healed |
 | `stance_melee`, `stance_spell`, `stance_guard` | ready poses in the menu |
 
-`stance_bow` and the four-legged clips are hand-made: the library has no bow and no creature.
+`stance_bow` and the four-legged clips are hand-made: the library has no bow and no creature. `bow_shot` comes from the [animation maker](#animation-maker).
 
 ## Parts
 
@@ -112,6 +154,9 @@ godot --path . res://tools/anim_preview/anim_preview.tscn -- --anim=attack_slash
     --model=../VoxelGen/godot/assets/innkeeper.glb --sword --out=build/anim
 ```
 
+A bow with its string and an arrow: `--bow` (or `--bow=longbow`), for a clip with the events
+`grab`, `nock` and `release`.
+
 A creature: `--anim=quadruped_bite --model=res://assets/voxelgen/enemies/wolf.glb`.
 
 Writes `<anim>_sheet.png`: side view (top) and three-quarter view (bottom), one column per
@@ -143,6 +188,7 @@ and shake on the hit, then it follows the attacker back.
 
 ## Changelog
 
+- **2026-12-31** — animation maker, `bow_shot`, bows that bend.
 - **2026-12-24** — clips of the Universal Animation Library, `hold`, `hip_height`, `tools/convert_animations.gd`.
 - **2026-12-24** — enemies and models without clips also run to their target.
 - **2026-12-20** — four-legged rigs: quadruped part names, `rig` meta, `rig_clip` and the wolf clips (`quadruped_run`, `quadruped_bite`, `quadruped_stance`).

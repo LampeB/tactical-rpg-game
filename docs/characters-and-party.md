@@ -153,15 +153,15 @@ inventory, the departure map, the hub, the dungeon and the fights
   `off_grip`; on a bow the second one is the string. `TwoHandGrip` bends the arms just
   before each picture, over whatever the animation does, and gives the animation its pose
   back in the same breath: outside of a picture, the arms are those of the animation. A second big weapon goes to the two plant arms, posed once.
-- **Models**: 23 in `assets/voxelgen/weapons/`. The item id without its rarity
+- **Models**: 23 weapons and an arrow in `assets/voxelgen/weapons/`. The item id without its rarity
   picks one, else the weapon's category does. A new weapon family needs a line in
   `_FAMILY_MODELS` only when the category's model does not fit.
 - Rings and amulets are not shown.
 - **Surfaces**: `VoxelSurfaces` gives heroes, keepers, enemies and gear the shine and the grain of
   what each voxel is made of ([architecture.md](architecture.md#current-direction-2026-12-19)).
 
-- **Hair, clothes**: the crest and the cape of Kael, the hair and the skirt of Lyra and the
-  hair of Vex are pieces of their own in the `.glb` (`loose_*`). `LoosePieces` swings a small
+- **Hair, clothes**: the crest and the cape of Kael, the hair and the skirt of Lyra, the
+  hair of Vex and the hair of the weaver are pieces of their own in the `.glb` (`loose_*`). `LoosePieces` swings a small
   cage of points for each one, 30 times a second, and only near the camera; the shader
   `voxel_loose.gdshader` bends the voxels with the cage and pushes them out of the body, whose
   shape is in the `.glb` too. The leg armour takes the place of the skirt

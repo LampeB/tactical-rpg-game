@@ -24,6 +24,8 @@ starting with the square. It is an addition to the alpha, whose scope was frozen
 
 ## Consequences
 
+- Beards are part of the head: they follow it and do not swing (choice of the implementation,
+  short beards; still open to Thomas). Enemies stay as they were.
 - Heroes and keepers are drawn at full detail (128 voxels a metre): their files are heavier,
   4 to 15 MB each.
 - The square and the fires move in shaders. A script only makes the light of a fire flicker.
