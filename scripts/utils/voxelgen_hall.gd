@@ -29,7 +29,7 @@ static func build() -> Node3D:
 	var top: float = 2.0 * WALL_H
 	for x in xs:
 		for z in zs:
-			_spawn(scenes, hall, "floor_tile", Vector3(x, -0.25, z))
+			_spawn(scenes, hall, "floor_tile", Vector3(x, -0.25 + StonePattern.RELIEF, z))
 			_spawn(scenes, hall, "ceiling_tile", Vector3(x, top, z))
 	var wx: float = HALF_X + 0.25
 	var wz: float = HALF_Z + 0.25

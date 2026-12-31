@@ -440,7 +440,8 @@ func _build_ground() -> void:
 			var z: float = -HALF_SIZE + TILE * (iz + 0.5)
 			var kind: String = _get_ground_kind(x, z)
 			if kind != "":
-				(by_kind[kind] as Array).append(Transform3D(Basis(), Vector3(x, -0.25, z)))
+				var y: float = -0.25 + (StonePattern.RELIEF if kind == "cobble_tile" else 0.0)
+				(by_kind[kind] as Array).append(Transform3D(Basis(), Vector3(x, y, z)))
 	for kind in by_kind:
 		var by_file: Dictionary = StonePattern.split(str(kind), by_kind[kind])
 		for file in by_file:

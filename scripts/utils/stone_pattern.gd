@@ -8,6 +8,9 @@ extends RefCounted
 ## never turned, or the stones would not meet.
 
 const STEP := 2.0
+## A stone of the ground may stick out by this much: the pieces are laid that much higher, so
+## that the party walks at the height of the level stones.
+const RELIEF := 1.0 / 32.0
 ## Pieces along each side before the pattern loops.
 const GROUND_LOOP := 3
 const WALL_LOOP := 4
