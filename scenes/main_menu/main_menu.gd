@@ -26,8 +26,8 @@ const _SQUAD: Array[String] = ["warrior", "mage", "rogue"]
 const _LIST_TOP := 356.0
 const _PAGE_SIDE := 80.0
 ## Width of the panels under the list and under the options (CampPanel).
-const _HOME_PANEL := 720.0
-const _OPTIONS_PANELS := Vector2(960.0, 660.0)
+const _HOME_PANEL := 690.0
+const _OPTIONS_PANELS := Vector2(925.0, 640.0)
 const _CAMERA_TIME := 0.75
 const _BURN_TIME := 0.7
 const _READING_MSEC := 500

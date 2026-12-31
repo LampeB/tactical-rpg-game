@@ -11,8 +11,8 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   squad around the fire and the camera: `go(shot, time)` moves to `WIDE`, `FAR`
   or a hero, `strike(id)` makes a hero move, `flare()` makes the fire jump.
 - **Panels** (`CampPanel`): every zone of a menu lies on a sheet of night coming from
-  one side of the screen. Its inner edge goes down in steps of cubes along the curve,
-  lit by the fire. The panels never cover the whole scene: the camp, the hero or the
+  one side of the screen. Its inner edge follows the curve and breaks up into cubes,
+  some of them glowing, that drift slowly towards the scene. The panels never cover the whole scene: the camp, the hero or the
   map stays in full light beside them. They slide from one page to the next
   (`slide_to(width)`). The fight menu and the dungeon rooms still use a side shade.
 - **Selected** is a brush stroke of orange cubes (`CubeBrush`; `BrushButton` for

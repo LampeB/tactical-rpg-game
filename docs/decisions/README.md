@@ -51,3 +51,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-26 | [A lost fight in a dungeon brings back the game from before the departure](2026-12-26-defeat-undoes-the-dungeon.md) |
 | 2026-12-27 | [A second town, and teleporting between towns](2026-12-27-second-town-and-teleport.md) |
 | 2026-12-30 | [The texts of the menus follow a soft curve](2026-12-30-texts-on-a-curve.md) |
+| 2026-12-31 | [Panels under the menus, breaking up into cubes](2026-12-31-panels-breaking-into-cubes.md) |

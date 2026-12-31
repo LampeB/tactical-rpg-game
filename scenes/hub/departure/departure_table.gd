@@ -68,10 +68,11 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var night := ColorRect.new()
 	night.color = DesignTokens.INK
-	for layer in [night, _stage, _tag_layer]:
-		_add_layer(layer)
+	_add_layer(night)
+	_add_layer(_stage)
 	_add_panel(true, _LIST_PANEL)
 	_add_panel(false, _BRIEF_PANEL)
+	_add_layer(_tag_layer)
 	var heading: Label = CampKit.title("Where to?", 84)
 	heading.position = Vector2(CampKit.SCREEN_MARGIN, 30)
 	add_child(heading)

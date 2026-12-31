@@ -2,33 +2,32 @@ extends GutTest
 ## The zones of the camp menus (docs/ui-style.md, "Panels").
 
 const Menu = preload("res://scenes/menus/game_menu.gd")
-const _SCREEN := Vector2(2160, 1215)
 
 
-func _make_panel(from_left: bool) -> CampPanel:
-	var panel := CampPanel.new(from_left)
+func test_a_panel_begins_shut_and_out_of_the_screen() -> void:
+	var panel := CampPanel.new(true)
 	add_child_autofree(panel)
+	assert_eq(panel.width, CampPanel.SHUT)
+	assert_lt(panel.width + CampKit.CURVE, 0.0)
+
+
+func test_the_shader_knows_the_side_the_width_and_the_screen() -> void:
+	var panel := CampPanel.new(false)
+	add_child_autofree(panel)
+	panel.width = 700.0
 	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	panel.size = _SCREEN
-	return panel
-
-
-func test_the_edge_follows_the_curve_of_the_texts() -> void:
-	for from_left: bool in [true, false]:
-		var panel: CampPanel = _make_panel(from_left)
-		panel.width = 700.0
-		var straight: float = 700.0 if from_left else _SCREEN.x - 700.0
-		assert_almost_eq(panel.edge_at(0.0), straight, 0.01)
-		assert_almost_eq(panel.edge_at(_SCREEN.y / 2.0), straight + CampKit.CURVE, 9.0)
-
-
-func test_a_shut_panel_is_out_of_the_screen() -> void:
-	assert_lt(_make_panel(true).edge_at(_SCREEN.y / 2.0), 0.0)
-	assert_gt(_make_panel(false).edge_at(0.0), _SCREEN.x)
+	panel.size = Vector2(1000, 500)
+	var shader := panel.material as ShaderMaterial
+	assert_false(shader.get_shader_parameter("from_left"))
+	assert_eq(shader.get_shader_parameter("width"), 700.0)
+	assert_eq(shader.get_shader_parameter("area"), Vector2(1000, 500))
+	assert_eq(shader.get_shader_parameter("curve"), CampKit.CURVE)
 
 
 func test_the_mouse_goes_through_a_panel() -> void:
-	assert_eq(_make_panel(true).mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	var panel := CampPanel.new()
+	assert_eq(panel.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	panel.free()
 
 
 func test_the_panels_change_with_the_page_of_the_game_menu() -> void:

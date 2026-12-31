@@ -55,15 +55,15 @@ const _HERO_PAGE_LEFT := 660.0
 const _WIDE_PAGE_SIDE := 80.0
 const _TITLE_AT := 100.0
 ## Width of the panels under a page, on the left and on the right (CampPanel).
-const _HERO_PANELS := Vector2(CampPanel.SHUT, 1560.0)
+const _HERO_PANELS := Vector2(CampPanel.SHUT, 1510.0)
 const _PANELS := {
-	HOME: Vector2(720.0, CampPanel.SHUT),
+	HOME: Vector2(690.0, CampPanel.SHUT),
 	Tab.INVENTORY: Vector2(CampPanel.SHUT, 780.0),
 	Tab.SPELLS: _HERO_PANELS,
 	Tab.PASSIVES: _HERO_PANELS,
 	Tab.STATS: _HERO_PANELS,
 	Tab.QUESTS: Vector2(735.0, 870.0),
-	Tab.OPTIONS: Vector2(960.0, 660.0),
+	Tab.OPTIONS: Vector2(925.0, 640.0),
 	Tab.GLOSSARY: Vector2(735.0, CampPanel.SHUT),
 }
 const _CAMERA_TIME := 0.75
