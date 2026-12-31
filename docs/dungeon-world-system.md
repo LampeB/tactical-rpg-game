@@ -99,8 +99,9 @@ pattern (VoxelGen `library/stonework.py`), into 3 x 3 files on the ground
 (`floor_tile_<a>_<b>`) and 4 along a wall (`wall_segment_<a>`). `StonePattern`
 (`scripts/utils/stone_pattern.gd`) picks the file from the place of the piece in the
 dungeon, so stones run on from a piece to the next: never turn a floor or ceiling piece.
-On the floor and the lower walls, a stone sticks out by one voxel, is level or is sunk by one,
-and wears by one voxel in places (edge, middle, slope, crack). The party walks at the height of
+The surface of the floor and the lower walls swells by one voxel up or down over several stones:
+neighbours stand at nearly the same height and have related colours. A few stones are worn by
+one voxel (edge, middle, crack). The party walks at the height of
 the level stones (`StonePattern.RELIEF`); the colours are in a texture,
 which keeps the meshes small. To change them, rebuild in VoxelGen and copy all the files of the pattern together.
 
@@ -485,3 +486,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-31** — Dressing: furniture along the walls of the rooms, in three themes.
 - **2026-12-31** — The fires burn (`VoxelFlame`) and their lights flicker (`FireLight`) ([decision](decisions/2026-12-31-a-world-that-moves.md)).
 - **2026-12-31** — Stones on three levels, worn by one voxel in places ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
+- **2026-12-31** — The stones swell gently, neighbours alike in height and colour, less wear ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).

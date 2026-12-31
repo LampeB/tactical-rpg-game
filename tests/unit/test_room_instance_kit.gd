@@ -80,7 +80,9 @@ func test_stones_follow_the_place_of_the_room() -> void:
 func test_level_stones_are_at_the_walking_height() -> void:
 	var inst: Node3D = _room(Enums.RoomType.JUNCTION, Vector2i.ONE, [])
 	var at: Transform3D = inst.kit_transforms("floor_tile")[0]
-	var top: float = at.origin.y + RoomInstance.kit_mesh("floor_tile_0_0").get_aabb().end.y
+	var top: float = -INF    # some pieces have no stone that sticks out
+	for file in StonePattern.files("floor_tile"):
+		top = maxf(top, at.origin.y + RoomInstance.kit_mesh(file).get_aabb().end.y)
 	assert_almost_eq(top - StonePattern.RELIEF, DungeonCombatBridge.FLOOR_TOP, 0.001)
 
 
