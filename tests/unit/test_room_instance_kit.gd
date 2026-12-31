@@ -26,9 +26,10 @@ func _room(room_type: int, footprint: Vector2i, doors: Array) -> Node3D:
 func _count(inst: Node3D, piece: String) -> int:
 	var drawn: int = 0
 	for holder in inst.get_children():
-		var mmi: Node = holder.get_node_or_null(piece)
-		if mmi is MultiMeshInstance3D:
-			drawn += (mmi as MultiMeshInstance3D).multimesh.instance_count
+		for file in StonePattern.files(piece):
+			var mmi: Node = holder.get_node_or_null(file)
+			if mmi is MultiMeshInstance3D:
+				drawn += (mmi as MultiMeshInstance3D).multimesh.instance_count
 	assert_gt(drawn, 0, "%s should be drawn" % piece)
 	return drawn
 
@@ -48,7 +49,7 @@ func test_closed_room_has_full_floor_and_walls() -> void:
 	for child in inst.get_children():
 		if child is OmniLight3D:
 			lights += 1
-	assert_eq(lights, 4 + 1, "one torch light per edge plus the chandelier")
+	assert_eq(lights, 8 + 1, "one light per torch plus the chandelier")
 
 
 func test_door_leaves_a_gap_framed_by_pillars() -> void:

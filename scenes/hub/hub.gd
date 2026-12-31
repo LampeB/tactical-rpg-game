@@ -444,7 +444,11 @@ func _build_ground() -> void:
 	for kind in by_kind:
 		var xforms: Array[Transform3D] = []
 		xforms.assign(by_kind[kind])
-		_multimesh(str(kind), xforms)
+		var by_file: Dictionary = StonePattern.split(str(kind), xforms)
+		for file in by_file:
+			var places: Array[Transform3D] = []
+			places.assign(by_file[file])
+			_multimesh(str(file), places)
 	_add_box(Vector3(0.0, -0.5, 0.0), Vector3(HALF_SIZE * 2.0, 1.0, HALF_SIZE * 2.0), 0.0)
 
 

@@ -75,9 +75,10 @@ func test_village_assets_are_all_loaded() -> void:
 	for it in HubScript.SCENERY:
 		assets.append(it["asset"])
 	assets.append_array(_HouseBuilder.INTERIOR_PROPS)
-	assets.append_array(["path_tile", "cobble_tile", "hk_wall", "hk_wall_window",
+	assets.append_array(["path_tile", "hk_wall", "hk_wall_window",
 		"hk_wall_door", "hk_wall_up", "hk_wall_up_window", "hk_floor", "hk_roof_d6",
 		"hk_gable_d6"])
+	assets.append_array(StonePattern.files("cobble_tile"))
 	for a in assets:
 		assert_not_null(_hub._scene(str(a)), "asset %s must load" % a)
 

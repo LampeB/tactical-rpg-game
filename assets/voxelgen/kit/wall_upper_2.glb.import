@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c42tvxefo31ua"
-path="res://.godot/imported/cobble_tile.glb-f52017b818b9a272f6230c589b833c2c.scn"
+uid="uid://dmb4w8q4jmv41"
+path="res://.godot/imported/wall_upper_2.glb-f12eaee34daafa6a647235aab9d52de9.scn"
 
 [deps]
 
-source_file="res://assets/voxelgen/village/cobble_tile.glb"
-dest_files=["res://.godot/imported/cobble_tile.glb-f52017b818b9a272f6230c589b833c2c.scn"]
+source_file="res://assets/voxelgen/kit/wall_upper_2.glb"
+dest_files=["res://.godot/imported/wall_upper_2.glb-f12eaee34daafa6a647235aab9d52de9.scn"]
 
 [params]
 

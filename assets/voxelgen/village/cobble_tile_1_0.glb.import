@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://f86c0jhgx3qv"
-path="res://.godot/imported/floor_tile.glb-12ff8163916c80f8d6ba31872a405cad.scn"
+uid="uid://bka2weeo8vkmh"
+path="res://.godot/imported/cobble_tile_1_0.glb-f1594c8e92dcbc03a98ea6d4b29f68e1.scn"
 
 [deps]
 
-source_file="res://assets/voxelgen/kit/floor_tile.glb"
-dest_files=["res://.godot/imported/floor_tile.glb-12ff8163916c80f8d6ba31872a405cad.scn"]
+source_file="res://assets/voxelgen/village/cobble_tile_1_0.glb"
+dest_files=["res://.godot/imported/cobble_tile_1_0.glb-f1594c8e92dcbc03a98ea6d4b29f68e1.scn"]
 
 [params]
 
