@@ -20,11 +20,9 @@ func _init(label_text: String = "", font_size: int = 20) -> void:
 	UIThemes.style_button(self, font_size, DesignTokens.BONE_DIM)
 	add_theme_color_override("font_hover_color", DesignTokens.act_soft)
 	brush = CubeBrush.new()
-	var lettering: Color = DesignTokens.on_brush(brush.color)
-	if lettering == DesignTokens.INK:
+	if DesignTokens.on_brush(brush.color) == DesignTokens.INK:
 		brush.ragged = _NEAT
-	add_theme_color_override("font_pressed_color", lettering)
-	add_theme_color_override("font_hover_pressed_color", lettering)
+	_color_words(false)
 	brush.show_behind_parent = true
 	add_child(brush)
 	toggled.connect(_on_toggled)
@@ -53,9 +51,17 @@ func _fit_brush() -> void:
 
 
 func _on_toggled(on: bool) -> void:
-	add_theme_color_override("font_outline_color",
-		DesignTokens.edge_on_brush(brush.color) if on else DesignTokens.INK)
+	_color_words(on)
 	if on:
 		brush.paint()
 	else:
 		brush.wipe()
+
+
+## The mouse button held down also shows the pressed colour, without a brush.
+func _color_words(on_brush: bool) -> void:
+	var lettering: Color = DesignTokens.on_brush(brush.color) if on_brush else DesignTokens.BONE
+	add_theme_color_override("font_pressed_color", lettering)
+	add_theme_color_override("font_hover_pressed_color", lettering)
+	add_theme_color_override("font_outline_color",
+		DesignTokens.edge_on_brush(brush.color) if on_brush else DesignTokens.INK)

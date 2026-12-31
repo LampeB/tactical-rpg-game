@@ -49,6 +49,7 @@ func before_each() -> void:
 func after_each() -> void:
 	_orch.free()
 	_hud.free()
+	DesignTokens.set_act(1)
 
 
 ## Whoever is the fastest, the tests need a hero to play.
@@ -279,7 +280,6 @@ func test_the_name_of_a_target_reads_on_the_brush_of_each_act() -> void:
 	assert_eq(plate._title.get_theme_color("font_color"), DesignTokens.INK)
 	plate.set_highlight(FighterPlate.HighlightType.NONE)
 	assert_eq(plate._title.get_theme_color("font_color"), DesignTokens.BONE)
-	DesignTokens.set_act(1)
 
 
 func test_what_was_lit_before_the_aim_goes_out() -> void:

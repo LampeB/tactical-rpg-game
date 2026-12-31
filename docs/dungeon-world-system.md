@@ -88,9 +88,18 @@ sharing an edge put their walls back to back (the doorway, 4 m wide and
 3 m high, is framed by two `pillar`s; the upper storey runs over it), a `pillar` and its
 `pillar_top` at each outer corner, a `ceiling_tile` ceiling with a `chandelier` and its
 light in each cell, and two
-`torch`es with one warm light on the inner face of each edge. Each piece type is one
+`torch`es, each with its warm light, on the inner face of each edge. Each kit file is one
 `MultiMeshInstance3D` per group: the floor, each wall side, each corner and the ceiling,
-so that a fight can hide a side ([cutaway](#cutaway)). A room costs about thirty draw calls.
+so that a fight can hide a side ([cutaway](#cutaway)). A room costs about seventy draw calls.
+
+The stones are irregular ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)):
+`floor_tile`, `ceiling_tile`, `wall_segment` and `wall_upper` are cut from one seamless
+pattern (VoxelGen `library/stonework.py`), into 3 x 3 files on the ground
+(`floor_tile_<a>_<b>`) and 4 along a wall (`wall_segment_<a>`). `StonePattern`
+(`scripts/utils/stone_pattern.gd`) picks the file from the place of the piece in the
+dungeon, so stones run on from a piece to the next: never turn a floor or ceiling piece.
+To change them, rebuild in VoxelGen and copy all the files of the pattern together.
+
 Collision stays as plain boxes under the room's `StaticBody3D`; each wall box
 runs from the edge to `WALL_COLLISION_DEPTH` (0.7 m) inside, deeper than the
 deepest kit piece (torch tip, about 0.64 m), so the camera, pulled in front of the
@@ -141,9 +150,10 @@ puts it on the map.
 
 ### Lighting
 
-Each cell of a room has the light of its chandelier, and each wall edge the light of its
-torches (warm `OmniLight3D`s). Low global ambient (`WorldEnvironment.ambient_light_energy`) so room
-lights dominate.
+The torches light a room: each has a warm `OmniLight3D` (`TORCH_ENERGY`), without shadows. The
+chandelier of each cell is weaker than their sum (`CHANDELIER_ENERGY`) and keeps the middle of the
+room readable. The ambient light is low (`ambient_energy` of each entry of `DUNGEON_THEMES`,
+0.75 to 1.25) ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 
 ## Player & movement
 
@@ -430,3 +440,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-22** — Third-person navigation: follow camera behind the party leader, pulled in front of walls; party models shown, followers spread sideways.
 - **2026-12-23** — `follow_camera.gd` `sync()` takes an optional `max_distance` (the hub brings the camera to 2.5 m inside a house).
 - **2026-12-24** — A dungeon is heard: ambience, distant sounds, very low music, echoing steps; they stop for a fight and come back after it, won, lost or fled ([decision](decisions/2026-12-24-steps-and-ambience.md)).
+- **2026-12-31** — Irregular stones cut from one pattern (`StonePattern`); darker rooms, one light per torch ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).

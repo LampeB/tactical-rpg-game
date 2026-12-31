@@ -1,8 +1,8 @@
 class_name CampPanel
 extends ColorRect
 ## A zone of the camp menus: a sheet of night coming from one side of the screen. Its
-## other side follows the curve of the texts and breaks up into cubes, lit by the fire,
-## that drift towards the scene. Covers its parent; slide_to() opens and shuts it.
+## other side follows the curve of the texts and breaks up into cubes, some in
+## the colour of the act, that drift towards the scene. Covers its parent; slide_to() opens and shuts it.
 
 const SHUT := -600.0  ## the curve and the loose cubes are out of the screen too
 const SLIDE_TIME := 0.45

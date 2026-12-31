@@ -63,7 +63,8 @@ service stall has its keeper standing behind it. Everything is laid out in
   doors), and the street blockers. The only stalls on the square are the
   service stalls, so every stall has a keeper and a prompt. No prompt is
   offered while the leader is inside a house (no station through a wall).
-- Ground: 2 m tiles in one MultiMesh per kind over one flat collision slab;
+- Ground: 2 m tiles in one MultiMesh per file over one flat collision slab (the cobbles are
+  nine files cut from one pattern, placed by `StonePattern`);
   `ground_kind(x, z)` puts cobbles on the square and dirt in the streets
   (the spawn, `SPAWN`, is in the west street); houses have their own floor.
 - Daylight: a warm sun with shadows and a sky-blue background.
@@ -133,7 +134,7 @@ seeing where it is and leaving are one gesture.
   once; **Contracts**, the repeatable ones (`is_repeatable`); **[Towns](#towns)**. In progress comes
   first. The screen opens on the first group with something left to do.
 - **Middle**: the relief map, made of cubes (`map_model.gd`). The camera goes to
-  the selected place, a road of embers leads there and the enemies of the fight
+  the selected place, a road of glowing cubes leads there and the enemies of the fight
   drop in as pawns. A name on the map selects its line.
 - **Right** (`departure_brief.gd`): the text, the goals with their count and a box
   painted once reached, who to go back to, the enemies, the difficulty and the pay. A locked mission says what it needs.
@@ -423,3 +424,4 @@ hall.
 - **2026-12-23** — Goals have a box; the Quests page of the game menu uses the lines and the brief of the departure table.
 - **2026-12-24** — The village is heard: ambience, distant sounds, very low music, steps by floor (cobbles, dirt, planks) ([decision](decisions/2026-12-24-steps-and-ambience.md)).
 - **2026-12-25** — Missions have `reward_items`; each gives a Spatial Rune once.
+- **2026-12-31** — Irregular cobbles in the towns ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).

@@ -21,7 +21,8 @@ func before_each() -> void:
 func after_each() -> void:
 	SaveManager.delete_slot(0)
 	SaveManager.delete_slot(1)
-	DirAccess.remove_absolute(_DIR + "auto/meta.json")
+	for file in DirAccess.get_files_at(_DIR + "auto"):
+		DirAccess.remove_absolute(_DIR + "auto/" + file)
 	SaveManager.saves_dir = _saves_dir
 	GameManager.new_game()
 
@@ -105,8 +106,9 @@ func test_a_small_choice_stays_on_a_bright_brush() -> void:
 	var button := BrushButton.new("All")
 	add_child_autofree(button)
 	assert_lt(button.brush.ragged, 1.0)
-	assert_eq(button.get_theme_color("font_pressed_color"), DesignTokens.INK)
+	assert_eq(button.get_theme_color("font_pressed_color"), DesignTokens.BONE, "held down, no brush")
 	button.light(true)
+	assert_eq(button.get_theme_color("font_pressed_color"), DesignTokens.INK)
 	assert_eq(button.get_theme_color("font_outline_color"), DesignTokens.act_brush)
 	button.light(false)
 	assert_eq(button.get_theme_color("font_outline_color"), DesignTokens.INK)

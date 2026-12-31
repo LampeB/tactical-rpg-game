@@ -3,7 +3,7 @@ extends RefCounted
 ## The battle background built from VoxelGen kit pieces: a pillared stone hall
 ## with arches, torches, chandeliers, chests and barrels. Replaces the former
 ## forest clearing (decision 2026-12-20: only VoxelGen art in the game).
-## Pieces are 2 m kit modules (density 16 vox/m) in assets/voxelgen/kit/.
+## Pieces are 2 m kit modules in assets/voxelgen/kit/.
 
 const KIT_DIR := "res://assets/voxelgen/kit/"
 const HALF_X := 12.0
@@ -30,7 +30,7 @@ static func build() -> Node3D:
 	for x in xs:
 		for z in zs:
 			_spawn(scenes, hall, "floor_tile", Vector3(x, -0.25, z))
-			_spawn(scenes, hall, "ceiling_tile", Vector3(x, top + 0.25, z), 0.0, PI)
+			_spawn(scenes, hall, "ceiling_tile", Vector3(x, top, z))
 	var wx: float = HALF_X + 0.25
 	var wz: float = HALF_Z + 0.25
 	for row in 2:
@@ -104,12 +104,12 @@ static func instance(scenes: Dictionary, piece: String) -> Node3D:
 
 
 static func _spawn(scenes: Dictionary, parent: Node3D, piece: String, pos: Vector3,
-		rot_y: float = 0.0, rot_x: float = 0.0) -> Node3D:
-	var node: Node3D = instance(scenes, piece)
+		rot_y: float = 0.0) -> Node3D:
+	var at := Transform3D(Basis(Vector3.UP, rot_y), pos)
+	var node: Node3D = instance(scenes, StonePattern.piece_at(piece, at))
 	if node == null:
 		return null
-	node.position = pos
-	node.rotation = Vector3(rot_x, rot_y, 0.0)
+	node.transform = at
 	parent.add_child(node)
 	return node
 
