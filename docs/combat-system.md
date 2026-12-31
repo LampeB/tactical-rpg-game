@@ -629,6 +629,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-31** — A blow is heard in layers, with the voice of the one hit, for heroes and enemies ([decision](decisions/2026-12-31-layered-fight-sounds.md)).
 - **2026-12-31** — Dungeon fights are seen through an 85 mm lens with blur, tipped 15° further down ([decision](decisions/2026-12-31-long-lens-in-fights.md)).
 - **2026-12-26** — A defeat in a dungeon brings back the game from before the departure ([decision](decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
 - **2026-12-25** — Gentle difficulty that rises from one mission to the next, and a simulator to measure it ([decision](decisions/2026-12-25-gentle-difficulty.md)).

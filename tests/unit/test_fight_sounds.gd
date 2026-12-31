@@ -2,12 +2,20 @@ extends GutTest
 ## The layers of a blow (docs/decisions/2026-12-31-layered-fight-sounds.md).
 
 const ENEMY_DIR := "res://data/enemies/"
-const HEROES: Array[String] = ["warrior", "mage", "rogue"]
 
 
 func after_each() -> void:
-	for player in AudioManager._blows._players:
-		player.stop()
+	_forget()
+
+
+## Nothing is playing, nor about to.
+func _forget() -> void:
+	var blows: BlowSounds = AudioManager._blows
+	for i in range(BlowSounds.POOL_SIZE):
+		if blows._envelopes[i]:
+			blows._envelopes[i].kill()
+		blows._players[i].stop()
+		blows._players[i].stream = null
 
 
 func _enemy(id: String) -> CombatEntity:
@@ -41,7 +49,7 @@ func test_every_recording_exists_and_ends_soon() -> void:
 			BlowSounds.SLIME, BlowSounds.SPIRIT]:
 		for i in range(BlowSounds.LAYER_VERSIONS):
 			paths.append(BlowSounds.layer_path("body", target, i))
-	for voice in FighterSounds.ENEMIES.keys() + HEROES:
+	for voice in FighterSounds.ENEMIES.keys() + FighterSounds.HEROES:
 		paths.append_array(BlowSounds.voice_paths(StringName(voice)))
 	for path in paths:
 		assert_true(ResourceLoader.exists(path), path)
@@ -90,3 +98,47 @@ func test_two_blows_in_a_row_differ() -> void:
 
 func test_the_layers_never_saturate() -> void:
 	assert_true(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter)
+
+
+func _hero(item_ids: Array[String] = []) -> CombatEntity:
+	var data: CharacterData = load("res://data/characters/warrior.tres")
+	var pack := GridInventory.new(data.grid_template)
+	for id in item_ids:
+		var placed := GridInventory.PlacedItem.new()
+		placed.item_data = ItemDatabase.get_item(id)
+		assert_not_null(placed.item_data, id)
+		pack.placed_items.append(placed)
+	return CombatEntity.from_character(data, pack)
+
+
+func test_the_gear_of_a_hero_is_heard() -> void:
+	assert_eq(FighterSounds.blow_of(_hero()), [BlowSounds.BODY, BlowSounds.CRUSH], "bare hands")
+	assert_eq(FighterSounds.made_of(_hero()), BlowSounds.FLESH)
+	assert_eq(FighterSounds.blow_of(_hero(["mace_common"])), [BlowSounds.HEAVY, BlowSounds.CRUSH])
+	for armor: String in ["plate_chestplate_rare", "chain_chestplate_rare"]:
+		assert_eq(FighterSounds.made_of(_hero([armor])), BlowSounds.METAL, armor)
+	assert_eq(FighterSounds.made_of(_hero(["leather_chestplate_rare"])), BlowSounds.FLESH)
+
+
+func _hear_skill(skill: SkillData, damage: int) -> Array[String]:
+	var orchestrator: Node = autofree(preload("res://scripts/systems/combat/combat_orchestrator.gd").new())
+	var results: Array = []
+	for id in ["goblin", "skeleton"]:
+		results.append({"target": _enemy(id), "actual_damage": damage})
+	_forget()
+	orchestrator._play_skill_hit_sounds(_hero(), skill, {"target_results": results})
+	var used: Array[String] = []
+	for player in AudioManager._blows._players:
+		if player.stream:
+			used.append(player.stream.resource_path.get_file().get_slice("_", 0))
+	used.sort()
+	return used
+
+
+func test_a_skill_on_two_targets_is_one_blow_and_two_voices() -> void:
+	var skill := SkillData.new()
+	skill.physical_scaling = 1.0
+	assert_eq(_hear_skill(skill, 5), ["body", "edge", "goblin", "skeleton"] as Array[String])
+	skill.magical_scaling = 2.0
+	assert_eq(_hear_skill(skill, 5), ["goblin", "skeleton"] as Array[String], "magic: no blow")
+	assert_eq(_hear_skill(skill, 0), [] as Array[String], "a heal hurts no one")

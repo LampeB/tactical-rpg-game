@@ -19,6 +19,8 @@ const ENEMIES: Dictionary[String, Dictionary] = {
 	"wolf": {"swing": BlowSounds.BODY, "edge": BlowSounds.BITE, "made_of": BlowSounds.FLESH, "steps": true},
 	"wraith": {"swing": BlowSounds.BODY, "edge": BlowSounds.CUT, "made_of": BlowSounds.SPIRIT, "steps": false},
 }
+## Heroes with a voice, by id of CharacterData.
+const HEROES: Array[String] = ["warrior", "mage", "rogue"]
 ## An enemy made since.
 const _UNKNOWN := {"swing": BlowSounds.BLADE, "edge": BlowSounds.CUT, "made_of": BlowSounds.FLESH, "steps": true}
 
@@ -69,7 +71,9 @@ static func made_of(fighter: CombatEntity) -> StringName:
 static func voice_of(fighter: CombatEntity) -> StringName:
 	if fighter.enemy_data:
 		return StringName(fighter.enemy_data.id) if ENEMIES.has(fighter.enemy_data.id) else &""
-	return StringName(fighter.character_data.id) if fighter.character_data else &""
+	if fighter.character_data and fighter.character_data.id in HEROES:
+		return StringName(fighter.character_data.id)
+	return &""
 
 
 static func has_steps(fighter: CombatEntity) -> bool:

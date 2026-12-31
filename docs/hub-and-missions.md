@@ -415,6 +415,7 @@ hall.
 
 ### Changelog
 
+- **2026-12-31** — The fountain, the great tree, the tavern, the fires and the sea are heard where they stand ([decision](decisions/2026-12-31-layered-fight-sounds.md)).
 - **2026-12-27** — A second town, Tarvil, and teleporting between towns ([decision](decisions/2026-12-27-second-town-and-teleport.md)).
 - **2026-12-26** — A lost fight in a dungeon brings the party back to the village as it was before it left.
 - **2026-12-25** — The wolves and the bandits have a boss fight of their own, bigger than the fights before it.

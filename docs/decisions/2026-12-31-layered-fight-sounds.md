@@ -34,11 +34,13 @@ silent too, and a rug sounded like stone.
      enemies has its own.
 - A critical hit keeps its sound over the layers, and a dodge its own. A **skill** keeps its sound too; a
   physical one adds layers 2 and 3, and every one that hurts adds the voices.
+- The dark mage, the forest elemental and the wraith strike from afar: their basic attack keeps the
+  sounds of a projectile, with the voice of the one hit.
 - An enemy that defends is heard, and so are the steps of a fighter that runs to its target (not
   those of the bat, the slime, the spider and the wraith).
 - **Steps**: a rug muffles them. The quay of Tarvil is paved: it sounds like stone.
 - **Heard where they stand**, louder as one comes close: the fountain, the leaves of the great tree,
-  the tavern's terrace, the campfires, the forge, and the sea along the quay of Tarvil.
+  the tavern's terrace, the campfires, the forge, and the sea along the quay of Tarvil. Those of a hidden dungeon room are silent.
 - **Distant sounds** are added to those of the place: gulls and moored boats in Tarvil; pages and books in the
   study rooms, metal in the armouries, breath, bones and drops in the crypts.
 - Everything together stops at -0.5 dB instead of saturating.

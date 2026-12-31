@@ -462,6 +462,7 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 
 ## Changelog
 
+- **2026-12-31** — Each theme of room has its distant sounds, a campfire is heard, a rug muffles the steps ([decision](decisions/2026-12-31-layered-fight-sounds.md)).
 - **2026-12-26** — A lost fight brings the party back to the village as it was before it left ([decision](decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
 - **2026-12-24** — The stash is closed; what the party leaves stays in its room, in a sack; deals are paid from the backpacks.
 - **2026-12-24** — Rooms of 16 m with 6 m walls and a ceiling; doors the party opens; walls hidden in front of the fight's camera; a way out offered once all is explored.

@@ -68,3 +68,18 @@ func test_a_crypt_is_bare_stone() -> void:
 	add_child_autofree(room)
 	room.setup(data)
 	assert_eq(room.floor_kind_at(room.global_position), Footsteps.STONE)
+
+
+func test_a_hidden_room_is_silent() -> void:
+	var room: Node3D = Node3D.new()
+	room.visible = false
+	room.add_child(SoundSpot.make("campfire"))
+	add_child_autofree(room)
+	await wait_physics_frames(2)
+	var spot: SoundSpot = room.get_child(0)
+	assert_false(spot.playing)
+	room.visible = true
+	await wait_physics_frames(2)
+	assert_true(spot.playing)
+	room.visible = false
+	assert_false(spot.playing)

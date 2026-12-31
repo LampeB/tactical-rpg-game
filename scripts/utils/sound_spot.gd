@@ -45,8 +45,18 @@ func _enter_tree() -> void:
 	_begin.call_deferred()
 
 
+## A dungeon room not found yet, or left out of a fight, is hidden: it is not heard either.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_VISIBILITY_CHANGED:
+		return
+	if is_visible_in_tree():
+		_begin.call_deferred()
+	else:
+		stop()
+
+
 func _begin() -> void:
-	if not is_inside_tree():
+	if playing or not is_visible_in_tree():
 		return
 	play(randf_range(0.0, stream.get_length()))
 	var volume: float = db_to_linear(_level_db)

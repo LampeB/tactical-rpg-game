@@ -386,8 +386,10 @@ func test_an_enemy_goes_to_the_hero_it_strikes() -> void:
 
 func test_the_blow_of_an_enemy_is_heard() -> void:
 	_start_with_models()
-	for player in AudioManager._blows._players:
-		player.stream = null
+	for i in range(BlowSounds.POOL_SIZE):  # of the tests before
+		if AudioManager._blows._envelopes[i]:
+			AudioManager._blows._envelopes[i].kill()
+		AudioManager._blows._players[i].stream = null
 	var enemy: CombatEntity = _orch._combat_manager.enemy_entities[0]
 	_orch._combat_manager.current_entity = enemy
 	_orch._execute_enemy_turn(enemy)

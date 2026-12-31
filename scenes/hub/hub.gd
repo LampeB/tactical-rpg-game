@@ -407,8 +407,6 @@ func _build_village() -> void:
 		_place(str(st["asset"]), st["pos"], float(st["yaw"]), st["box"])
 		if st.has("keeper"):
 			_place(str(st["keeper"]), keeper_position(st), float(st["yaw"]), KEEPER_BOX)
-
-
 	_add_sounds()
 
 

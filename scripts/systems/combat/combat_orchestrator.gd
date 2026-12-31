@@ -1001,6 +1001,7 @@ func _execute_player_action(targets: Array) -> void:
 				for s_r in splash_results:
 					var splash_result: Dictionary = {"actual_damage": s_r.damage, "is_crit": s_r.is_crit}
 					_spawn_damage_popup(s_r.target, splash_result)
+					_play_hurt_voice(s_r.target)
 				_spawn_vfx_on_targets(targets, Enums.SkillVFX.SLASH, Color.WHITE, result.get("is_crit", false))
 				_play_blow_sounds(source, _pending_weapon, targets[0], result)
 				await _play_target_reactions(targets, result)

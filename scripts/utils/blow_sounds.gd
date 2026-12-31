@@ -49,6 +49,7 @@ const VOICE_DELAY_MAX := 0.11
 const FALL_PART_MIN := 0.1
 const FALL_PART_MAX := 0.5
 
+var _recordings: Dictionary[String, AudioStream] = {}  ## By path, kept once heard
 var _players: Array[AudioStreamPlayer] = []
 var _envelopes: Array[Tween] = []
 var _next: int = 0
@@ -110,7 +111,9 @@ func _play(path: String, volume_db: float, spread: float, delay: float = 0.0,
 		_envelopes[slot].kill()
 	var player: AudioStreamPlayer = _players[slot]
 	player.stop()
-	player.stream = load(path)
+	if not _recordings.has(path):
+		_recordings[path] = load(path)
+	player.stream = _recordings[path]
 	player.pitch_scale = randf_range(1.0 - spread, 1.0 + spread)
 	var volume: float = volume_db - randf_range(0.0, VOLUME_DROP_DB)
 	if delay <= 0.0:

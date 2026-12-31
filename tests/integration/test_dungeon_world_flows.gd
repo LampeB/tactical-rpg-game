@@ -407,3 +407,24 @@ func test_the_prompt_names_the_room() -> void:
 	_dw._current_room_id = ""
 	_dw._set_prompt_visible(true)
 	assert_string_ends_with(_dw._world_hud.get_prompt(), "Interact")
+
+
+func test_the_dungeon_tells_what_the_party_hears() -> void:
+	var study: RoomData = null
+	for room: RoomData in _dw._dungeon_data.rooms:
+		if RoomDressing.theme_of(room) == "study" and room.room_type != Enums.RoomType.NPC:
+			study = room
+	assert_not_null(study, "a room with books and a rug")
+	_dw._current_room_id = study.id
+	assert_eq(AudioManager._surroundings, "study")
+	var footprint: Vector2i = study.footprint
+	var middle := Vector3((footprint.x - 1) * 8.0, 0.0, (footprint.y - 1) * 8.0)
+	_dw._player.global_position = _dw._room_world_pos(study.id) + middle + Vector3(0.0, 1.0, 0.0)
+	_dw.set("_room_panel", Node.new())  # no event starts
+	_dw._process(0.0)
+	assert_eq(_dw._player.floor_kind, Footsteps.RUG)
+	_dw._player.global_position += Vector3(5.0, 0.0, 5.0)
+	_dw._process(0.0)
+	assert_eq(_dw._player.floor_kind, Footsteps.STONE)
+	(_dw.get("_room_panel") as Node).free()
+	_dw.set("_room_panel", null)
