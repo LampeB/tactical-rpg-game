@@ -14,6 +14,11 @@ const GRAVITY  := 20.0
 const CAP_H    := 1.8
 const CAP_R    := 0.3
 
+## How much thinner the body is that looks for a way out of a corner, in metres, and the
+## turns of the step it tries, in radians.
+const SLIP_MARGIN := 0.03
+const SLIP_TURNS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.4, -1.4]
+
 ## Radians of look per pixel of mouse movement.
 const MOUSE_SENS:  float = 0.0022
 ## View pitch range, in radians: down to PITCH_MIN (camera high above the
@@ -47,6 +52,8 @@ var _follower_animators:  Array        = []
 ## from turning.
 var _follower_trail:      Array[Vector3] = []
 var _accum_time:          float        = 0.0
+## Reused by _slip_out_of_corner.
+var _slim_query:          PhysicsShapeQueryParameters3D = null
 ## Reused by _step_short_of_wall for every follower and tick.
 var _wall_ray:            PhysicsRayQueryParameters3D = null
 var _history_times:       Array[float]   = []
@@ -99,7 +106,10 @@ func _physics_process(delta: float) -> void:
 
 	velocity.x = dir.x * SPEED
 	velocity.z = dir.z * SPEED
+	var before: Vector3 = global_position
 	move_and_slide()
+	if dir != Vector3.ZERO:
+		_slip_out_of_corner(before, dir * SPEED * delta)
 
 	# Record position history for follower tracking.
 	_accum_time += delta
@@ -116,6 +126,31 @@ func _physics_process(delta: float) -> void:
 		_lead_animator.set_walking(is_moving)
 
 	_update_followers()
+
+
+## move_and_slide() can hold the body still between two boxes that touch (a wall and the side
+## of a piece of furniture), whatever way the player pushes. When it does, the leader takes the
+## step if a slightly thinner body has room for it, or the same step turned to one side.
+func _slip_out_of_corner(before: Vector3, step: Vector3) -> void:
+	var moved: Vector3 = global_position - before
+	moved.y = 0.0
+	if moved.length() > step.length() * 0.1:
+		return
+	if _slim_query == null:
+		var slim := CapsuleShape3D.new()
+		slim.radius = CAP_R - SLIP_MARGIN
+		slim.height = CAP_H - SLIP_MARGIN * 4.0
+		_slim_query = PhysicsShapeQueryParameters3D.new()
+		_slim_query.shape = slim
+		_slim_query.collision_mask = collision_mask
+		_slim_query.exclude = [get_rid()]
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	for turn: float in SLIP_TURNS:
+		var way: Vector3 = step.rotated(Vector3.UP, turn) * cos(turn)
+		_slim_query.transform = Transform3D(Basis(), global_position + way + Vector3(0.0, CAP_H / 2.0 + SLIP_MARGIN, 0.0))
+		if space.intersect_shape(_slim_query, 1).is_empty():
+			global_position += way
+			return
 
 
 ## A step from a point of the trail, shortened in front of a wall so a follower

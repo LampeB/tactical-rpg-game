@@ -207,6 +207,8 @@ so BattleSprites spawn where each member stood and walk to their slots.
 | Parenting | **Sibling** of the player, not a child |
 | Smoothing | None: the leader stays at the same place on screen |
 
+- The leader slides along walls with `move_and_slide()`. It can hold the body still in the corner of a wall and a
+  piece of furniture: `_slip_out_of_corner()` (`dungeon_player.gd`) then takes the step if a slightly thinner body has room.
 - The camera is a sibling because `dungeon_combat_bridge.gd` holds it and tweens it for the combat transition.
 - `follow_camera.gd` `offset(yaw, pitch, distance)` (static) gives the camera's offset from the pivot.
 - Walls: a ray from the pivot to the camera (layer 1 "world", the player

@@ -89,7 +89,9 @@ static func grow(tones: PackedColorArray) -> Array[Transform3D]:
 			if holes.get_noise_2d(at.x - at.y * SUN_SLANT.x, at.z - at.y * SUN_SLANT.y) < HOLES:
 				continue
 			var size: Vector3 = SIZES[rng.randi() % SIZES.size()]
-			places.append(Transform3D(Basis.from_scale(size), at.snappedf(VOXEL)))
+			# a few millimetres apart in height: two leaves that cross would flicker
+			var nudge := Vector3(0.0, (places.size() % 8) * 0.003, 0.0)
+			places.append(Transform3D(Basis.from_scale(size), at.snappedf(VOXEL) + nudge))
 			var high: float = (at.y - LOWEST) / (HIGHEST - LOWEST)
 			var shade: int = clampi(roundi(high * 2.4 + 0.8 + tone + rng.randf_range(-0.9, 0.9)), 0, TONES.size() - 1)
 			tones.append(TONES[shade])
