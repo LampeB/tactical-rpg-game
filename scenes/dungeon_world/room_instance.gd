@@ -387,9 +387,9 @@ func _prop_rune_disc() -> void:
 func _prop_campfire() -> void:
 	# VoxelGen campfire (stone ring, logs, flames) with a warm light — NPC room.
 	_add_kit_prop("campfire", Vector3.ZERO, 0.0)
-	var light := OmniLight3D.new()
+	var light := FireLight.new()
 	light.light_color = Color(1.0, 0.6, 0.3)
-	light.light_energy = 1.6
+	light.strength = 1.6
 	light.omni_range = 5.0
 	light.position = Vector3(0.0, 0.6, 0.0) + _prop_origin
 	add_child(light)
@@ -413,6 +413,7 @@ func _build_dressing(data: RoomData) -> void:
 			continue
 		var node: Node3D = packed.instantiate() as Node3D
 		node.transform = it["at"]
+		VoxelFlame.light_piece(str(it["piece"]), node)
 		(_kit_groups[it["side"]] as Node3D).add_child(node)
 		var box: Vector3 = it["box"]
 		if box == Vector3.ZERO:
@@ -553,10 +554,10 @@ func _add_wall_edge(center: Vector3, along_x: bool, has_door: bool, facing: floa
 	for end in [-1.0, 1.0]:
 		var foot: Vector3 = face + axis * (end * ROOM_SIZE / 4.0)
 		_kit_at(side, "torch", foot + inward * 0.11, facing)
-		var light := OmniLight3D.new()
+		var light := FireLight.new()
 		light.position = foot + inward * 0.5 + Vector3(0, 0.5, 0)
 		light.light_color = Color(1.0, 0.62, 0.32)
-		light.light_energy = TORCH_ENERGY
+		light.strength = TORCH_ENERGY
 		# short range: the light must not reach far into the next room through the wall
 		light.omni_range = 7.0
 		add_child(light)
@@ -614,6 +615,7 @@ func _add_kit_prop(piece: String, pos: Vector3, rot_y: float) -> void:
 	var node: Node3D = packed.instantiate() as Node3D
 	node.position = pos + _prop_origin
 	node.rotation.y = rot_y
+	VoxelFlame.light_piece(piece, node)
 	add_child(node)
 
 
@@ -656,7 +658,7 @@ static func kit_mesh(piece: String) -> Mesh:
 		var node: Node = packed.instantiate()
 		var found: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
 		if not found.is_empty():
-			mesh = (found[0] as MeshInstance3D).mesh
+			mesh = VoxelFlame.light_mesh(piece, (found[0] as MeshInstance3D).mesh)
 		node.free()
 	_kit_meshes[piece] = mesh
 	return mesh

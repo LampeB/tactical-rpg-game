@@ -110,6 +110,7 @@ static func _spawn(scenes: Dictionary, parent: Node3D, piece: String, pos: Vecto
 	if node == null:
 		return null
 	node.transform = at
+	VoxelFlame.light_piece(piece, node)
 	parent.add_child(node)
 	return node
 
@@ -117,10 +118,10 @@ static func _spawn(scenes: Dictionary, parent: Node3D, piece: String, pos: Vecto
 static func _torch(scenes: Dictionary, parent: Node3D, wall_point: Vector3, rot_y: float, shadows: bool) -> void:
 	var forward := Vector3(sin(rot_y), 0, cos(rot_y))
 	_spawn(scenes, parent, "torch", wall_point + forward * 0.11, rot_y)
-	var light := OmniLight3D.new()
+	var light := FireLight.new()
 	light.position = wall_point + forward * 0.2 + Vector3(0, 0.5, 0)
 	light.light_color = Color(1.0, 0.62, 0.32)
-	light.light_energy = 1.1
+	light.strength = 1.1
 	light.omni_range = 7.0
 	light.shadow_enabled = shadows
 	parent.add_child(light)

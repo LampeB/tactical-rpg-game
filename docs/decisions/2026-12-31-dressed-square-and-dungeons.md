@@ -27,7 +27,7 @@ Chosen by Thomas on before/after captures: the whole dressing goes into the game
 ## Consequences
 
 - What moves is a node of its own in the models (`water`, `flame`, `cloth`), and so are the leaves.
-  Nothing moves yet: the jets, the wind and the moving shadow come in a change of their own.
+  They started moving the same day ([decision](2026-12-31-a-world-that-moves.md)).
 - The great tree is the heaviest piece of the square: about 30,000 triangles for the wood and
   200,000 for the leaves. The frame
   rate on a real graphics card is not measured yet.

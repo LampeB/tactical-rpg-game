@@ -167,6 +167,7 @@ locale/translations=PackedStringArray("res://translations/game_strings.en.transl
 [layer_names]
 
 3d_render/layer_11="bodies"
+3d_render/layer_12="fountain"
 2d_physics/layer_1="world"
 3d_physics/layer_1="world"
 2d_physics/layer_2="player"

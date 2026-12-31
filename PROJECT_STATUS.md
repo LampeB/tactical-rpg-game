@@ -77,8 +77,9 @@ started on 2026-12-21 with the mission loop.
 - Walkable 3D hub: a market square closed by 32 houses built from a VoxelGen
   house kit (the 16 opening on the square can be entered), streets blocked
   by carts, walked in third person; a fountain, a great tree over a tavern terrace, lamps and
-  flowers dress it, still without movement
-  ([decision](docs/decisions/2026-12-31-dressed-square-and-dungeons.md)); stations for
+  flowers dress it ([decision](docs/decisions/2026-12-31-dressed-square-and-dungeons.md)); the water,
+  the leaves and the fires move, the hair and the clothes come next
+  ([decision](docs/decisions/2026-12-31-a-world-that-moves.md)); stations for
   the departure table, merchant, weaver, doctor,
   blacksmith and party camp, a keeper behind each service stall
   ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).
@@ -147,7 +148,7 @@ started on 2026-12-21 with the mission loop.
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1126 tests, all passing (2026-12-31).
+- GUT: the runner reports 1136 tests, all passing (2026-12-31).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
