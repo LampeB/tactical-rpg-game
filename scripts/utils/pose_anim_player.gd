@@ -252,6 +252,9 @@ func play(clip_name: String, blend: float = 0.0, from: float = 0.0) -> bool:
 	_set_clip(clip)
 	_time = from
 	_fired.clear()
+	var face: FaceMotion = FaceMotion.of(_model)
+	if face:
+		face.follow_clip(clip_name, _length)
 	_playing = true
 	set_process(true)
 	apply_at(from)

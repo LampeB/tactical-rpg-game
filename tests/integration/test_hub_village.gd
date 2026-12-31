@@ -235,6 +235,21 @@ func test_stalls_have_their_keeper_behind_them() -> void:
 			assert_false(_HouseBuilder.inside(h, k), "%s's keeper is not inside a house" % st["id"])
 
 
+func test_keepers_are_alive_and_greet_the_leader() -> void:
+	for st in _hub.STATIONS:
+		if not st.has("keeper"):
+			continue
+		var face: FaceMotion = FaceMotion.of(_hub._keepers[st["keeper"]])
+		assert_not_null(face, "%s has a living face" % st["keeper"])
+		_hub._greet(st["keeper"])
+		assert_gt(face._speech_left, 0.0, "%s speaks" % st["keeper"])
+	_hub._greet("")
+	assert_ne(LoosePieces.wind, Vector3.ZERO, "a breeze in the streets")
+	get_tree().root.remove_child(_hub)
+	assert_eq(LoosePieces.wind, Vector3.ZERO, "that stays there")
+	get_tree().root.add_child(_hub)
+
+
 func test_entering_a_house_keeps_its_roof_and_brings_the_camera_in() -> void:
 	var house: Dictionary = {}
 	for h in _hub._houses:

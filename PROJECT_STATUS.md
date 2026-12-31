@@ -78,7 +78,7 @@ started on 2026-12-21 with the mission loop.
   house kit (the 16 opening on the square can be entered), streets blocked
   by carts, walked in third person; a fountain, a great tree over a tavern terrace, lamps and
   flowers dress it ([decision](docs/decisions/2026-12-31-dressed-square-and-dungeons.md)); the water,
-  the leaves and the fires move, the hair and the clothes come next
+  the leaves and the fires move, and so do the hair, clothes and faces of heroes and keepers
   ([decision](docs/decisions/2026-12-31-a-world-that-moves.md)); stations for
   the departure table, merchant, weaver, doctor,
   blacksmith and party camp, a keeper behind each service stall
@@ -109,7 +109,7 @@ started on 2026-12-21 with the mission loop.
   attacks; heroes take a ready stance for the hovered action
   ([combat-system.md](docs/combat-system.md)). Exploration keeps its camera. Dungeon
   fights and the camp of the menus are seen through an 85 mm lens with blur, like a model on a table (2026-12-31;
-  its cost on a real graphics card is not measured yet).
+  on Thomas's computer, about 850 fps in a fight with the blur, 970 without, before the furniture).
 - Interfaces ([ui-style.md](docs/ui-style.md)): the Esc menu is the party's
   camp, with a new inventory page, a spells page, the passives, the quests and every stat with what it is made of; the inventory shows the
   hero's slots, taken and free; the departure table, the merchant,
@@ -153,7 +153,7 @@ started on 2026-12-21 with the mission loop.
   chosen and levelled by measure, to judge by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1157 tests, all passing (2026-12-31).
+- GUT: the runner reports 1177 tests, all passing (2026-12-31).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -214,8 +214,8 @@ Order agreed on 2026-12-21
   slime have no clips yet (no wing, eight-leg or blob rig): they go to their target
   with the plain walk cycle and throw their body forward; the humanoid enemies use
   the hero clips.
-- Metal, leather and cloth have their own shine and grain on heroes, enemies and gear
-  only; scenery (rooms, village and its keepers, camp) is still plain.
+- Metal, leather and cloth have their own shine and grain on heroes, keepers, enemies
+  and gear only; scenery (rooms, village, camp) is still plain.
 - The "Developer tools" setting, which lists the editors in the main menu, outlines the fighters in a fight and gives gold and items with F1, is open to every player.
 
 ## Open questions

@@ -8,6 +8,8 @@ extends RefCounted
 
 const _SHADER: Shader = preload("res://assets/shaders/voxel_surface.gdshader")
 const _FADE_SHADER: Shader = preload("res://assets/shaders/voxel_surface_fade.gdshader")
+const _LOOSE_SHADER: Shader = preload("res://assets/shaders/voxel_loose.gdshader")
+const _LOOSE_FADE_SHADER: Shader = preload("res://assets/shaders/voxel_loose_fade.gdshader")
 const _TABLE: JSON = preload("res://assets/voxelgen/surfaces.json")
 const _MAX_SURFACES := 32
 ## Same numbers as GRAIN_* in the shader.
@@ -43,6 +45,13 @@ static func get_material(imported: Material) -> Material:
 	return imported.get_meta(_SURFACED)
 
 
+## A material of its own for a piece that swings (LoosePieces): its shape is in it.
+static func make_loose_material() -> ShaderMaterial:
+	var material: ShaderMaterial = _make_material(null)
+	material.shader = _LOOSE_SHADER
+	return material
+
+
 ## Light added over the whole surface (outline, hit flash); energy 0 puts it out.
 static func set_glow(material: Material, color: Color, energy: float) -> void:
 	if material is ShaderMaterial:
@@ -60,8 +69,10 @@ static func set_glow(material: Material, color: Color, energy: float) -> void:
 ## as a transparent one.
 static func set_fade(material: Material, gone: float) -> void:
 	if material is ShaderMaterial:
-		if material.shader != _FADE_SHADER:
+		if material.shader == _SHADER:
 			material.shader = _FADE_SHADER
+		elif material.shader == _LOOSE_SHADER:
+			material.shader = _LOOSE_FADE_SHADER
 		material.set_shader_parameter("fade", gone)
 	elif material is BaseMaterial3D:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

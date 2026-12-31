@@ -305,6 +305,15 @@ func test_armour_goes_on_the_limbs_it_covers() -> void:
 	assert_eq(_worn_on("LeftThigh", "legs").size(), 1)
 
 
+func test_leg_armour_takes_the_place_of_the_skirt() -> void:
+	_model = autofree(CSGCharacterFactory.create_from_character(GameManager.party.roster["mage"]))
+	var skirt: Node3D = _model.find_child("loose_skirt", true, false)
+	HeroGear.show_items(_model, _pack(["cloth_legs_common"]))
+	assert_false(skirt.visible)
+	HeroGear.show_items(_model, _pack(["plate_helmet_uncommon"]))
+	assert_true(skirt.visible, "back with the other pieces of armour")
+
+
 func test_only_vex_commands_plants_for_now() -> void:
 	for id in HEROES:
 		assert_eq(GameManager.party.grid_inventories[id].commands_plants, id == "rogue", id)

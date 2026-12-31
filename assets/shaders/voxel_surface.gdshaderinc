@@ -51,7 +51,14 @@ float noise(vec3 p) {
 			mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 
+#ifdef LOOSE
+#include "loose_piece.gdshaderinc"
+#endif
+
 void vertex() {
+#ifdef LOOSE
+	bend(VERTEX, NORMAL, UV2);
+#endif
 	part_pos = VERTEX * VOXELS;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
