@@ -18,12 +18,20 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var model: Node3D = VoxelGenModel.instantiate(sketch["body"])
+	if model == null:
+		push_error("[AnimMaker] no body %s" % sketch["body"])
+		quit(1)
+		return
 	root.add_child(model)
 	# loaded here: the script needs the autoloads of the game
 	var maker: RefCounted = load("res://tools/anim_maker/clip_maker.gd").new()
 	var clip: Dictionary = maker.make(sketch, model)
 	var out: String = options.get("out", PoseAnimPlayer.ANIM_DIR + str(sketch["name"]) + ".json")
 	var file := FileAccess.open(out, FileAccess.WRITE)
+	if file == null:
+		push_error("[AnimMaker] cannot write " + out)
+		quit(1)
+		return
 	file.store_string(_write(clip))
 	print("[AnimMaker] wrote %s: %d pictures" % [out, clip["keys"].size()])
 	for line: String in maker.report:

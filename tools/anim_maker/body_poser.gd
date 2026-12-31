@@ -126,7 +126,9 @@ func _put_fist(side: String, goal: Vector3, aim: Vector3, elbow: Vector3) -> voi
 ## turns it a part of the way.
 func _aim_hand(arm: Array[Node3D], aim: Vector3) -> void:
 	var down: Vector3 = -aim.normalized()
-	var up: Vector3 = (Vector3.UP - down * down.dot(Vector3.UP)).normalized()
+	# thumb up; a hand that points up or down has it to the front
+	var above: Vector3 = Vector3.UP if absf(down.y) < 0.98 else Vector3.BACK
+	var up: Vector3 = (above - down * down.dot(above)).normalized()
 	var wanted := Basis(down.cross(up), down, up)
 	var forearm: Quaternion = arm[1].global_basis.get_rotation_quaternion()
 	var turn: Quaternion = forearm.inverse() * wanted.get_rotation_quaternion()

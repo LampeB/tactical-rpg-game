@@ -65,6 +65,10 @@ func _ready() -> void:
 		push_error("[AnimPreview] no clip " + anim)
 		get_tree().quit(1)
 		return
+	if _string and not (clip.get("events", {}) as Dictionary).has_all(["grab", "nock", "release"]):
+		push_error("[AnimPreview] --bow needs a clip with the events grab, nock and release")
+		get_tree().quit(1)
+		return
 	_player.set_clip_data(clip)
 	if _args.has("play"):
 		_play_loop(anim)
@@ -140,7 +144,11 @@ func _attach_sword() -> void:
 
 func _attach_bow(bow: String) -> void:
 	_bow = HeroGear.make_weapon(bow)
-	PoseAnimPlayer.add_hand_attach(_model, "Left").add_child(_bow)
+	var hand: Node3D = PoseAnimPlayer.add_hand_attach(_model, "Left")
+	if _bow == null or hand == null:
+		push_error("[AnimPreview] cannot attach the bow " + bow)
+		return
+	hand.add_child(_bow)
 	PoseAnimPlayer.add_hand_attach(_model)
 	_string = BowString.add_to(_bow)
 	_arrow = HeroGear.make_weapon("arrow")

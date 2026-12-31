@@ -29,11 +29,34 @@ func test_the_clip_is_the_one_of_its_sketch() -> void:
 	var clip: Dictionary = maker.make(JSON.parse_string(FileAccess.get_file_as_string(SKETCH)), _model)
 	var keys: Array = PoseAnimPlayer.load_clip("bow_shot")["keys"]
 	assert_eq(clip["keys"].size(), keys.size())
-	for i in [0, 20, 46, 75]:
-		var made: Vector3 = PoseAnimPlayer._vec(clip["keys"][i]["root"])
-		assert_lt(made.distance_to(PoseAnimPlayer._vec(keys[i]["root"])), 0.002, "make the clip again (picture %d)" % i)
+	assert_eq(clip["length"], _player.get_length())
+	for event: String in clip["events"]:
+		assert_almost_eq(float(clip["events"][event]), float(_player._clip["events"][event]), 0.0001, event)
+	var root_off: float = 0.0
+	var turn_off: float = 0.0
+	for i in range(keys.size()):
+		root_off = maxf(root_off, PoseAnimPlayer._vec(clip["keys"][i]["root"]).distance_to(PoseAnimPlayer._vec(keys[i]["root"])))
+		for part: String in keys[i]["pose"]:
+			turn_off = maxf(turn_off, _player._key_quat(clip["keys"][i]["pose"][part]).angle_to(_player._key_quat(keys[i]["pose"][part])))
+	assert_lt(root_off, 0.002, "make the clip again")
+	assert_lt(rad_to_deg(turn_off), 0.5, "make the clip again")
 	assert_lt(float(maker.report["LeftLeg too short (mm)"][0]), 1.0)
 	assert_lt(float(maker.report["RightLeg too short (mm)"][0]), 1.0)
+
+
+func test_a_kick_at_the_release_is_felt_on_any_picture() -> void:
+	var made: Array[Array] = []
+	for kicked: bool in [true, false]:
+		# a release at 1.6 s falls right on a picture
+		var text: String = FileAccess.get_file_as_string(SKETCH).replace("1.55", "1.6")
+		var sketch: Dictionary = JSON.parse_string(text)
+		if not kicked:
+			(sketch["kicks"][0] as Dictionary).erase("RightFist")
+		made.append((_ClipMaker.new() as RefCounted).make(sketch, _model)["keys"])
+	var turn: float = 0.0
+	for i in range(48, 52):
+		turn = maxf(turn, _player._key_quat(made[0][i]["pose"]["RightForearm"]).angle_to(_player._key_quat(made[1][i]["pose"]["RightForearm"])))
+	assert_gt(rad_to_deg(turn), 1.0)
 
 
 func test_the_feet_do_not_slide_while_shooting() -> void:
@@ -61,7 +84,10 @@ func test_no_limb_jumps() -> void:
 	for part: String in keys[0]["pose"]:
 		for i in range(1, keys.size()):
 			var turn: float = _player._key_quat(keys[i]["pose"][part]).angle_to(_player._key_quat(keys[i - 1]["pose"][part]))
-			assert_lt(rad_to_deg(turn), 65.0, "%s at %.2f s" % [part, keys[i]["t"]])
+			var time: float = keys[i]["t"]
+			# the hand flies off the string
+			var most: float = 65.0 if time > 1.5 and time < 1.65 else 45.0
+			assert_lt(rad_to_deg(turn), most, "%s at %.2f s" % [part, time])
 
 
 func test_it_ends_as_it_starts() -> void:

@@ -181,18 +181,19 @@ func _make(model: Node3D) -> Dictionary:
 			for channel: String in SPRINGS:
 				var spring: Spring = _springs[channel]
 				spring.step(_get_goal(channel, time + spring.lead), delta)
-			while not kicks.is_empty() and time >= float(kicks[0]["t"]):
-				_kick(kicks.pop_front())
 		if i % STEPS == 0:
 			hips = _pose(time, hips)
 			_note(time)
 			frames.append({"t": snappedf(time, 0.0001), "ease": "linear", "root": _to_list(model.position), "pose": _get_angles()})
+		# after the picture: a hand still on the string at that moment would lose its kick
+		while not kicks.is_empty() and time >= float(kicks[0]["t"]):
+			_kick(kicks.pop_front())
 	return {"name": _sketch["name"], "comment": "Made by tools/anim_maker from its sketch: edit the sketch.",
 		"length": length, "hip_height": snappedf(_poser.hip_height, 0.001), "events": _sketch["events"], "keys": frames}
 
 
 ## Goal of a point, with what a body does by itself: the weight goes to the foot that stays
-## when the other one moves, the arms tremble at full draw.
+## when the other one moves.
 func _get_goal(channel: String, time: float) -> Vector3:
 	var goal: Vector3 = _read(channel, time)
 	if channel == "weight":
