@@ -8,13 +8,13 @@ const ALL_DOORS: Array = [{"side": "N", "offset": 0}, {"side": "S", "offset": 0}
 const TYPES: Array = [Enums.RoomType.JUNCTION, Enums.RoomType.EVENT, Enums.RoomType.BOSS, Enums.RoomType.VAULT]
 
 
-func _layouts(doors: Array) -> Array:
+func _layouts(doors: Array, footprint := Vector2i.ONE) -> Array:
 	var out: Array = []
 	for n in range(24):
 		var data := RoomData.new()
 		data.id = "room_%d" % n
 		data.room_type = TYPES[n % TYPES.size()]
-		out.append(RoomDressing.layout(data, Vector2i.ONE, doors))
+		out.append(RoomDressing.layout(data, footprint, doors))
 	return out
 
 
@@ -58,11 +58,42 @@ func test_doors_stay_clear() -> void:
 					assert_gt(_gap(it, at), _Room.DOOR_WIDTH / 2.0, "%s in front of a door" % it["piece"])
 
 
-func test_pieces_do_not_overlap() -> void:
+## How deep two solid pieces run into each other on the ground, 0 or less when apart
+## (the smallest overlap of the two boxes along their own axes).
+func _overlap(a: Dictionary, b: Dictionary) -> float:
+	var least: float = INF
+	var apart: Vector3 = (b["at"] as Transform3D).origin - (a["at"] as Transform3D).origin
+	for it in [a, b]:
+		for axis: Vector3 in [(it["at"] as Transform3D).basis.x, (it["at"] as Transform3D).basis.z]:
+			var reach: float = 0.0
+			for piece in [a, b]:
+				var turned: Basis = (piece["at"] as Transform3D).basis
+				var box: Vector3 = piece["box"]
+				reach += absf(turned.x.dot(axis)) * box.x / 2.0 + absf(turned.z.dot(axis)) * box.z / 2.0
+			least = minf(least, reach - absf(apart.dot(axis)))
+	return least
+
+
+func test_pieces_do_not_overlap_in_rooms_of_any_size() -> void:
+	for footprint: Vector2i in [Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2)]:
+		var worst: float = -INF
+		var where: String = ""
+		for layout in _layouts([], footprint):
+			var solid: Array = layout.filter(func(it: Dictionary) -> bool: return it["box"] != Vector3.ZERO)
+			for i in range(solid.size()):
+				for j in range(i):
+					var deep: float = _overlap(solid[i], solid[j])
+					if deep > worst:
+						worst = deep
+						where = "%s and %s" % [solid[i]["piece"], solid[j]["piece"]]
+		assert_lt(worst, 0.05, "%s in a room of %s cells" % [where, footprint])
+
+
+func test_pieces_stay_along_the_walls() -> void:
 	for layout in _layouts([]):
-		var solid: Array = layout.filter(func(it: Dictionary) -> bool: return it["box"] != Vector3.ZERO)
-		for i in range(solid.size()):
-			for j in range(solid.size()):
-				if i != j:
-					assert_gt(_gap(solid[i], (solid[j]["at"] as Transform3D).origin), 0.0,
-						"%s in %s" % [solid[j]["piece"], solid[i]["piece"]])
+		for it in layout:
+			if it["side"] == "":
+				continue
+			var at: Vector3 = (it["at"] as Transform3D).origin
+			var to_edge: float = RoomDressing.ROOM / 2.0 - maxf(absf(at.x), absf(at.z))
+			assert_lt(to_edge + (RoomDressing.SIZES[it["piece"]] as Vector3).z / 2.0, RoomDressing.DEPTH, it["piece"])

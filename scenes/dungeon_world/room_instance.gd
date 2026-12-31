@@ -6,6 +6,7 @@ extends Node3D
 ## Visuals are VoxelGen kit pieces (assets/voxelgen/kit/, 2 m modules), drawn
 ## with one MultiMesh per group and file; collision stays as plain boxes under a
 ## single StaticBody3D (decision 2026-12-20: only VoxelGen art in the game).
+## The furniture (RoomDressing) is one scene per piece, its boxes under a second body.
 ## When the room library is implemented, setup() will instance an authored .tscn instead.
 
 const ROOM_SIZE   := 16.0
@@ -48,6 +49,8 @@ const WALL_COLLISION_DEPTH := 0.7
 
 ## Mesh of each kit piece, loaded once and shared by every room.
 static var _kit_meshes: Dictionary = {}
+## Scenes of the pieces, kept so that the next room does not read them again.
+static var _kit_scenes: Dictionary = {}
 
 ## Exposed so dungeon_world can read it for minimap / interaction.
 var room_id: String = ""
@@ -660,10 +663,13 @@ static func kit_mesh(piece: String) -> Mesh:
 
 
 static func _kit_scene(piece: String) -> PackedScene:
+	if _kit_scenes.has(piece):
+		return _kit_scenes[piece]
 	var path: String = KIT_DIR + piece + ".glb"
 	if piece == "crates":  # shared with the village
 		path = "res://assets/voxelgen/village/crates.glb"
 	if not ResourceLoader.exists(path):
 		DebugLogger.log_warn("missing kit piece: %s" % path, "RoomInstance")
 		return null
-	return load(path) as PackedScene
+	_kit_scenes[piece] = load(path) as PackedScene
+	return _kit_scenes[piece]

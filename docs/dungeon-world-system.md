@@ -90,7 +90,8 @@ sharing an edge put their walls back to back (the doorway, 4 m wide and
 light in each cell, and two
 `torch`es, each with its warm light, on the inner face of each edge. Each kit file is one
 `MultiMeshInstance3D` per group: the floor, each wall side, each corner and the ceiling,
-so that a fight can hide a side ([cutaway](#cutaway)). A room costs about seventy draw calls.
+so that a fight can hide a side ([cutaway](#cutaway)). A room costs about ninety draw calls, twenty to
+thirty of them for its furniture, where each piece is drawn on its own.
 
 The stones are irregular ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)):
 `floor_tile`, `ceiling_tile`, `wall_segment` and `wall_upper` are cut from one seamless

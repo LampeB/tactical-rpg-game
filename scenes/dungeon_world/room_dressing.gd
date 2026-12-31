@@ -19,7 +19,7 @@ const DEPTH := 1.9
 ## Places along an edge. The torches hang at 4 m, above the low ones.
 const MIDDLE: Array[float] = [-1.5, 1.5]
 const SIDES: Array[float] = [-5.4, 5.4]
-const UNDER_TORCH: Array[float] = [-3.6, 3.6]
+const UNDER_TORCH: Array[float] = [-3.4, 3.4]
 ## Height of a banner's lowest point.
 const BANNER_Y := 2.35
 
@@ -90,7 +90,9 @@ static func _dress_edge(out: Array[Dictionary], rng: RandomNumberGenerator, them
 			_add(out, rng, frame, side, _deal(rng, theme, decks, "wall"), t)
 	for t in SIDES:
 		# a corner is shared by two edges: only the N and S ones fill it
-		var at_corner: bool = (t < 0.0 and offset == 0) or (t > 0.0 and offset == edges - 1)
+		# (the W edge runs backwards: its +X points to the N wall)
+		var along: float = -t if side == "W" else t
+		var at_corner: bool = (along < 0.0 and offset == 0) or (along > 0.0 and offset == edges - 1)
 		if at_corner and side in ["W", "E"]:
 			continue
 		_add(out, rng, frame, side, _deal(rng, theme, decks, "side"), t)
@@ -122,7 +124,7 @@ static func _add(out: Array[Dictionary], rng: RandomNumberGenerator, frame: Tran
 	var against_wall: bool = piece in ["bookshelf", "weapon_rack", "statue", "wall_banner"]
 	var gap: float = 0.0 if against_wall else rng.randf_range(0.02, 0.12)
 	var turn: float = 0.0 if against_wall else rng.randf_range(-0.12, 0.12)
-	var shift: float = 0.0 if piece == "wall_banner" else rng.randf_range(-0.1, 0.1)
+	var shift: float = 0.0 if piece == "wall_banner" or t in UNDER_TORCH else rng.randf_range(-0.1, 0.1)
 	var y: float = BANNER_Y if piece == "wall_banner" else FLOOR_TOP
 	var local := Transform3D(Basis(Vector3.UP, turn), Vector3(t + shift, y, WALL_FACE + size.z / 2.0 + gap))
 	out.append({"piece": piece, "at": frame * local, "side": side,

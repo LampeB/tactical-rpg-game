@@ -112,8 +112,8 @@ const TERRACE_TABLES: Array = [
 	{"pos": Vector3(6.2, 0.0, -2.1), "yaw": 0.2, "seat": "bench"},
 ]
 ## Collision that keeps the follow camera under the lowest leaves of the great tree.
-const FOLIAGE_POS := Vector3(5.4, 4.7, -5.2)
-const FOLIAGE_BOX := Vector3(9.0, 0.2, 9.0)
+const FOLIAGE_POS := Vector3(5.25, 4.7, -5.1)
+const FOLIAGE_BOX := Vector3(11.4, 0.2, 12.0)
 
 @onready var _camera: Camera3D = $Camera3D
 @onready var _player: CharacterBody3D = $HubPlayer
@@ -604,6 +604,7 @@ func _setup_environment() -> void:
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
+	# GreatTreeLeaves.SUN_SLANT follows this angle
 	sun.rotation = Vector3(deg_to_rad(-50.0), deg_to_rad(35.0), 0.0)
 	sun.light_color = Color(1.0, 0.9, 0.75)
 	sun.light_energy = 1.3
