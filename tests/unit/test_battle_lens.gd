@@ -107,11 +107,35 @@ func test_without_a_fighter_in_front_it_keeps_its_focus() -> void:
 	assert_almost_eq(_lens._focus, before, 0.001)
 
 
+func test_the_focus_follows_a_cut_at_once_and_a_move_slowly() -> void:
+	_start()
+	_source.global_position += Vector3(0.0, 0.0, 0.5)
+	_lens._process(0.01)
+	assert_gt(_lens._find_focus(_fighters) - _lens._focus, 0.3)
+	_source.global_position += Vector3(0.0, 0.0, 4.0)
+	_lens._process(0.01)
+	assert_almost_eq(_lens._focus, _lens._find_focus(_fighters), 0.001)
+
+
 func test_it_gives_the_picture_back() -> void:
 	_start()
 	_lens.finish(false)
 	assert_true(_source.current)
 	assert_true(_lens.is_queued_for_deletion())
+
+
+func test_the_dungeon_out_of_the_tree_comes_back_with_its_own_camera() -> void:
+	var dungeon := Node3D.new()
+	add_child_autofree(dungeon)
+	_source.reparent(dungeon)
+	_lens.reparent(dungeon)
+	_start()
+	_lens.finish(true)
+	remove_child(dungeon)  # the loot screen takes its place
+	EventBus.loot_screen_shown.emit()
+	await get_tree().process_frame
+	add_child(dungeon)
+	assert_eq(get_viewport().get_camera_3d(), _source)
 
 
 func test_after_a_victory_it_waits_for_the_loot_screen() -> void:

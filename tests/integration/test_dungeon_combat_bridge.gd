@@ -171,6 +171,12 @@ func test_the_fight_is_seen_through_the_long_lens() -> void:
 	assert_true(lens.current)
 	assert_eq(_bridge._orchestrator.view_camera, lens, "damage numbers follow the lens")
 	assert_signal_emitted(_bridge, "view_moved", "the walls in front of the lens can be hidden")
+	var foe: CombatEntity = _bridge._orchestrator._combat_manager.enemy_entities[0]
+	var model: Node3D = _bridge._orchestrator.get_entity_sprite(foe)
+	assert_has(_bridge._orchestrator.get_fighter_models(), model)
+	foe.is_dead = true
+	assert_does_not_have(_bridge._orchestrator.get_fighter_models(), model, "it fades away")
+	foe.is_dead = false
 	_force_victory()
 	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
 	assert_true(lens.current, "the last picture stays until the loot screen")

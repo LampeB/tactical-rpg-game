@@ -16,9 +16,11 @@ const TILT := deg_to_rad(15.0)
 const LOWEST := deg_to_rad(8.0)
 const HIGHEST := deg_to_rad(70.0)
 const BLUR := 0.1
+## After the nodes that move the source; what is placed on the picture comes later still.
+const PROCESS_ORDER := 100
 
 const _HALF_FILM_MM := 10.125  ## a 16:9 picture on a 36 mm wide film
-const _PROCESS_LAST := 100  ## after everything that moves the source
+const _CUT := 2.0  ## metres: a source that moves more in one frame has cut to another shot
 const _FOCUS_SPEED := 7.0
 const _NEAREST_FOCUS := 0.8  ## metres
 const _FIGHTER_MIDDLE := 1.0  ## metres above their feet
@@ -38,13 +40,14 @@ const _WIDE_STEP_BACK := 0.12
 var _source: Camera3D = null
 var _get_fighters: Callable
 var _focus: float = 0.0  ## metres from the source, along its view
+var _seen_from: Vector3 = Vector3.ZERO  ## where the source was in the last frame
 var _share: float = 0.0  ## from the source's own lens (0) to the long one (1)
 var _blend_time: float = 0.0
 var _blur := CameraAttributesPractical.new()
 
 
 func _init() -> void:
-	process_priority = _PROCESS_LAST
+	process_priority = PROCESS_ORDER
 	_blur.dof_blur_far_enabled = true
 	_blur.dof_blur_near_enabled = true
 	_blur.dof_blur_near_transition = _NEAR_FADE
@@ -57,10 +60,11 @@ func start(source: Camera3D, get_fighters: Callable, blend_time: float) -> void:
 	_source = source
 	_get_fighters = get_fighters
 	_blend_time = blend_time
-	_focus = _find_focus()
+	var fighters: Array[Node3D] = _get_fighters.call()
+	_focus = _find_focus(fighters)
 	near = source.near
 	far = source.far
-	_place()
+	_place(fighters)
 	make_current()
 
 
@@ -84,11 +88,15 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_source):
 		return
 	_share = 1.0 if _blend_time <= 0.0 else minf(_share + delta / _blend_time, 1.0)
-	_focus = lerpf(_focus, _find_focus(), 1.0 - exp(-_FOCUS_SPEED * delta))
-	_place()
+	var fighters: Array[Node3D] = _get_fighters.call()
+	var is_cut: bool = _source.global_position.distance_to(_seen_from) > _CUT
+	_focus = lerpf(_focus, _find_focus(fighters),
+		1.0 if is_cut else 1.0 - exp(-_FOCUS_SPEED * delta))
+	_place(fighters)
 
 
-func _place() -> void:
+func _place(fighters: Array[Node3D]) -> void:
+	_seen_from = _source.global_position
 	var share: float = smoothstep(0.0, 1.0, _share)
 	var zoom: float = tan(deg_to_rad(_source.fov) / 2.0)
 	# in proportions, so that the steps back look even
@@ -101,7 +109,7 @@ func _place() -> void:
 	global_transform = get_pose(_source.global_transform.orthonormalized(), _focus, distance,
 		share)
 	var sharp: float = clampf(_focus * _SHARP_SHARE, _SHARP.x, _SHARP.y)
-	var last: float = maxf(sharp, _find_last_depth() - distance + _SHARP.x)
+	var last: float = maxf(sharp, _find_last_depth(fighters) - distance + _SHARP.x)
 	_blur.dof_blur_far_distance = distance + lerpf(sharp, last, wide)
 	_blur.dof_blur_far_transition = clampf(_focus, _FAR_FADE.x, _FAR_FADE.y)
 	_blur.dof_blur_near_distance = maxf(distance - sharp, near)
@@ -120,9 +128,8 @@ static func get_pose(from: Transform3D, focus: float, distance: float, share: fl
 
 
 ## Distance of the furthest fighter from the lens, along its view.
-func _find_last_depth() -> float:
+func _find_last_depth(fighters: Array[Node3D]) -> float:
 	var last: float = 0.0
-	var fighters: Array[Node3D] = _get_fighters.call()
 	for fighter in fighters:
 		if is_instance_valid(fighter):
 			last = maxf(last, -(fighter.global_position * global_transform).z)
@@ -131,12 +138,11 @@ func _find_last_depth() -> float:
 
 ## Distance of the fighters nearest to the middle of the source's picture. Stays as it is
 ## when nobody is in front of it.
-func _find_focus() -> float:
+func _find_focus(fighters: Array[Node3D]) -> float:
 	var from: Transform3D = _source.global_transform.orthonormalized()
 	var zoom: float = tan(deg_to_rad(_source.fov) / 2.0)
 	var sum: float = 0.0
 	var weights: float = 0.0
-	var fighters: Array[Node3D] = _get_fighters.call()
 	for fighter in fighters:
 		if not is_instance_valid(fighter) or not fighter.is_visible_in_tree():
 			continue

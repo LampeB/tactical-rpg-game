@@ -104,10 +104,14 @@ func get_entity_sprite(entity: CombatEntity) -> Node3D:
 	return _entity_sprites.get(entity)
 
 
-## The models of the fighters still in the arena.
+## The models that can be seen: a dead enemy fades away, a fallen hero stays on the ground.
 func get_fighter_models() -> Array[Node3D]:
 	var models: Array[Node3D] = []
-	models.assign(_entity_sprites.values().filter(is_instance_valid))
+	var fighters: Array = _entity_sprites.keys()
+	for i in range(fighters.size()):
+		var entity: CombatEntity = fighters[i]
+		if is_instance_valid(_entity_sprites[entity]) and (entity.is_player or not entity.is_dead):
+			models.append(_entity_sprites[entity])
 	return models
 
 

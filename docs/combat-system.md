@@ -524,13 +524,15 @@ A dungeon fight is not drawn from the camera above but through `BattleLens`
 ([decision](decisions/2026-12-31-long-lens-in-fights.md)). The presets keep their own
 `fov`: it tells how big the fighters are on the screen. Every frame the lens:
 
-- finds how far the fighters in the middle of the picture are, and moves its focus there;
+- finds how far the fighters in the middle of the picture are, and moves its focus there
+  (at once after a cut). The hero of a menu shot may shift a little on the screen, by a
+  few hundredths of its height, when others stand near;
 - steps back along the view until they have the same size (from 3.4 to about 12 m for a
   menu shot, from 12 to about 75 m for the battlefield);
 - tips `TILT` further down around them, between `LOWEST` (it would pass under the floor)
   and `HIGHEST`;
-- blurs what is nearer and further. In a shot of the whole battlefield every fighter stays
-  sharp and the lens stands a little further back.
+- blurs what is nearer and further. In a shot of the whole battlefield behind the party every
+  fighter stays sharp and the lens stands a little further back.
 
 The exploration lens turns into the long one during the walk-in. After a victory the last
 picture stays until the loot screen hides the change. `CombatOrchestrator.view_camera` is

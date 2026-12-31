@@ -20,7 +20,7 @@ everything sharp.
 ## Decision
 
 - Option 2. The shots, their moves and their timing do not change: only the lens does.
-- When a target is chosen every fighter is sharp, the enemies too.
+- When a target is chosen every fighter who can be aimed at is sharp.
 - Exploration keeps its camera: the mouse already sets its angle, and from further back
   the walls and houses would stand in front of the party.
 
