@@ -39,6 +39,8 @@ const SPAWN := Vector3(-15.0, 0.0, 0.0)
 ## Late sun from behind the great tree: its shade and its spots of light fall on the
 ## square, and the leaves are lit through. GreatTreeLeaves.SUN_SLANT follows this angle.
 const SUN_ANGLES := Vector3(deg_to_rad(-52.0), deg_to_rad(142.0), 0.0)
+## A breeze in the streets, on hair and clothes, the way the leaves go.
+const WIND := Vector3(2.2, 0.0, 0.6)
 ## Metres in front of the camera with shadows: past the square's far side, no further, so
 ## that the spots of light stay sharp.
 const SHADOW_REACH := 38.0
@@ -136,6 +138,7 @@ var _in_house: bool = false
 var _game_menu: CanvasLayer = null
 var _world_hud: WorldHud = null
 var _gold_label: Label = null
+var _keepers: Dictionary = {}  ## asset -> the keeper of a stall
 ## Station id the leader stands at, "" when none.
 var _near_station: String = ""
 var _prompt_station: String = ""  ## the one the prompt tells; "" to write it again
@@ -222,6 +225,14 @@ func _ensure_party_initialized() -> void:
 		DebugLogger.log_info("Auto-initialized new game (no party found)", "Hub")
 
 
+func _enter_tree() -> void:
+	LoosePieces.wind = WIND
+
+
+func _exit_tree() -> void:
+	LoosePieces.wind = Vector3.ZERO
+
+
 ## Back from a pushed screen (shop, board, dungeon...): refresh and resume.
 func receive_data(data: Dictionary) -> void:
 	_refresh_gold()
@@ -272,6 +283,14 @@ func _show_prompt(station: String) -> void:
 	elif _prompt_station != station or not _world_hud.is_prompting():
 		_prompt_station = station
 		_world_hud.show_prompt(station_label(station))
+		_greet(str(_station(station).get("keeper", "")))
+
+
+## The keeper of a stall welcomes the leader.
+func _greet(keeper: String) -> void:
+	var face: FaceMotion = FaceMotion.of(_keepers.get(keeper))
+	if face:
+		face.greet()
 
 
 ## The hub holds the cursor only while it is the current scene and no
@@ -542,6 +561,9 @@ func _place(asset: String, pos: Vector3, yaw: float, box: Vector3) -> void:
 		VoxelFlame.light_piece(asset, node)
 		if asset == "fountain":
 			FountainWater.fill(node)
+		if asset.begins_with("keeper_"):
+			VoxelGenModel.bring_to_life(node)
+			_keepers[asset] = node
 		add_child(node)
 	if box != Vector3.ZERO:
 		_add_box(pos + Vector3(0.0, box.y / 2.0, 0.0), box, yaw)

@@ -94,7 +94,7 @@ class VoxelGenBattleDriver:
 		if scene == null:
 			return Node3D.new()
 		var node: Node3D = scene.instantiate()
-		VoxelSurfaces.apply(node)
+		VoxelGenModel.bring_to_life(node)
 		return node
 
 	func _set_owner_recursive(node: Node, owner_node: Node) -> void:

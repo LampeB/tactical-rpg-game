@@ -1,7 +1,7 @@
 # Water, leaves, fire, hair and clothes move
 
 - **Decided by**: Thomas, 2026-12-31; how each thing moves by Claude
-- **Status**: applies; the square and the fires are in the game, the characters come next
+- **Status**: applies; the square and the fires are in the game, and so are the hair, clothes and faces of the heroes and of the keepers
 
 ## Context
 
@@ -24,5 +24,7 @@ starting with the square. It is an addition to the alpha, whose scope was frozen
 
 ## Consequences
 
+- Heroes and keepers are drawn at full detail (128 voxels a metre): their files are heavier,
+  4 to 15 MB each.
 - The square and the fires move in shaders. A script only makes the light of a fire flicker.
 - The scope of the alpha grows by this work and nothing else.

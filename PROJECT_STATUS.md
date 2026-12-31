@@ -78,7 +78,7 @@ started on 2026-12-21 with the mission loop.
   house kit (the 16 opening on the square can be entered), streets blocked
   by carts, walked in third person; a fountain, a great tree over a tavern terrace, lamps and
   flowers dress it ([decision](docs/decisions/2026-12-31-dressed-square-and-dungeons.md)); the water,
-  the leaves and the fires move, the hair and the clothes come next
+  the leaves and the fires move, and so do the hair, clothes and faces of heroes and keepers
   ([decision](docs/decisions/2026-12-31-a-world-that-moves.md)); stations for
   the departure table, merchant, weaver, doctor,
   blacksmith and party camp, a keeper behind each service stall
@@ -148,7 +148,7 @@ started on 2026-12-21 with the mission loop.
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1136 tests, all passing (2026-12-31).
+- GUT: the runner reports 1156 tests, all passing (2026-12-31).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 
@@ -209,8 +209,8 @@ Order agreed on 2026-12-21
   slime have no clips yet (no wing, eight-leg or blob rig): they go to their target
   with the plain walk cycle and throw their body forward; the humanoid enemies use
   the hero clips.
-- Metal, leather and cloth have their own shine and grain on heroes, enemies and gear
-  only; scenery (rooms, village and its keepers, camp) is still plain.
+- Metal, leather and cloth have their own shine and grain on heroes, keepers, enemies
+  and gear only; scenery (rooms, village, camp) is still plain.
 - The "Developer tools" setting, which lists the editors in the main menu, outlines the fighters in a fight and gives gold and items with F1, is open to every player.
 
 ## Open questions
