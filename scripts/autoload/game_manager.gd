@@ -2,6 +2,9 @@ extends Node
 ## Global game state: party, gold, story flags.
 ## Persists across scene changes.
 
+## The flag that holds the act of the story, from 1. The menus take its colours.
+const ACT_FLAG := "act"
+
 var party: Party
 var gold: int = 0
 var story_flags: Dictionary = {}
@@ -61,6 +64,7 @@ func new_game() -> void:
 	gold = Constants.STARTING_GOLD
 	story_flags.clear()
 	completed_missions.clear()
+	DesignTokens.set_act(get_act())
 	is_game_started = true
 
 	# Add starter characters
@@ -208,6 +212,7 @@ func restore_game_state(new_party: Party, new_gold: int, new_flags: Dictionary, 
 	party = new_party
 	gold = new_gold
 	story_flags = new_flags
+	DesignTokens.set_act(get_act())
 	current_location_name = location
 	current_map_id = map_id
 	is_game_started = true
@@ -227,10 +232,15 @@ func spend_gold(amount: int) -> bool:
 
 func set_flag(flag: String, value: Variant = true) -> void:
 	story_flags[flag] = value
+	if flag == ACT_FLAG:
+		DesignTokens.set_act(get_act())
 	EventBus.story_flag_set.emit(flag, str(value))
 
 func get_flag(flag: String, default: Variant = false) -> Variant:
 	return story_flags.get(flag, default)
+
+func get_act() -> int:
+	return int(get_flag(ACT_FLAG, 1))
 
 func has_flag(flag: String) -> bool:
 	return story_flags.has(flag)

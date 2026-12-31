@@ -49,4 +49,4 @@ func _draw() -> void:
 	for spark in _sparks:
 		var side: float = spark.side * minf(1.0, spark.left * 1.6)
 		draw_rect(Rect2(spark.at - Vector2(side, side) / 2.0, Vector2(side, side)),
-			DesignTokens.FLAME_PALE.lerp(DesignTokens.FLAME, 1.0 - spark.left))
+			DesignTokens.act_pale.lerp(DesignTokens.act_brush, 1.0 - spark.left))

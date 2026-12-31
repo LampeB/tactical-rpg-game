@@ -42,12 +42,12 @@ func show_departure(departure: Departures.Departure) -> void:
 	custom_minimum_size.x = width
 	if departure.town == null:  # a town is its own place
 		var where: String = departure.place.display_name if departure.place else "Place unknown"
-		add_child(CampKit.label(where, _TEXT_SIZE, DesignTokens.FLAME_PALE))
+		add_child(CampKit.label(where, _TEXT_SIZE, DesignTokens.act_pale))
 	var title: Label = _wrapped(CampKit.title(departure.title, _TITLE_SIZE))
 	title.add_theme_constant_override("line_spacing", _TITLE_LEADING)
 	add_child(title)
 	if not departure.part.is_empty():
-		add_child(_wrapped(CampKit.title(departure.part, 25, DesignTokens.FLAME_PALE)))
+		add_child(_wrapped(CampKit.title(departure.part, 25, DesignTokens.act_pale)))
 	add_child(_wrapped(CampKit.label(departure.text, _TEXT_SIZE)))
 	if departure.state == Departures.State.LOCKED:
 		_add_section("Locked", departure.lock_reason)
@@ -106,7 +106,7 @@ func _add_goals(departure: Departures.Departure) -> void:
 	var keeper: NpcData = null if keeper_id.is_empty() else NpcDatabase.get_npc(keeper_id)
 	if keeper and departure.state != Departures.State.DONE:
 		add_child(_wrapped(CampKit.label("Then go back to: %s" % keeper.display_name, _TEXT_SIZE,
-			DesignTokens.FLAME_PALE)))
+			DesignTokens.act_pale)))
 
 
 func _add_reward(departure: Departures.Departure) -> void:
@@ -118,8 +118,8 @@ func _add_reward(departure: Departures.Departure) -> void:
 	_add_caption("Reward")
 	if departure.gold > 0:
 		var pay: HBoxContainer = UiKit.hbox(DesignTokens.GAP_M)
-		pay.add_child(CampKit.label(str(departure.gold), _GOLD_SIZE, DesignTokens.FLAME_PALE))
-		var unit: Label = CampKit.title("gold", 30, DesignTokens.FLAME_PALE)
+		pay.add_child(CampKit.label(str(departure.gold), _GOLD_SIZE, DesignTokens.act_pale))
+		var unit: Label = CampKit.title("gold", 30, DesignTokens.act_pale)
 		unit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pay.add_child(unit)
 		add_child(pay)
@@ -145,7 +145,7 @@ func _add_caption(text: String) -> void:
 
 func _add_heading(text: String) -> void:
 	_add_gap()
-	add_child(CampKit.title(text, 25, DesignTokens.FLAME_PALE))
+	add_child(CampKit.title(text, 25, DesignTokens.act_pale))
 
 
 func _add_gap() -> void:
@@ -164,7 +164,7 @@ func _wrapped(label: Label) -> Label:
 func _make_pips(value: int) -> HBoxContainer:
 	var row: HBoxContainer = UiKit.hbox(DesignTokens.GAP_S)
 	for i in range(maxi(value, _MAX_DIFFICULTY)):
-		row.add_child(_make_pip(DesignTokens.FLAME if i < value else Color(DesignTokens.BONE, 0.2)))
+		row.add_child(_make_pip(DesignTokens.act_brush if i < value else Color(DesignTokens.BONE, 0.2)))
 	return row
 
 

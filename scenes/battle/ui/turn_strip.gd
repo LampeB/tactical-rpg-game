@@ -63,6 +63,6 @@ func highlight_entity(entity: CombatEntity, active: bool) -> void:
 
 
 func _light(tile: FighterTile, on: bool) -> void:
-	tile.rim = DesignTokens.FLAME_SOFT if on else Color.TRANSPARENT
+	tile.rim = DesignTokens.act_soft if on else Color.TRANSPARENT
 	tile.scale = Vector2.ONE * (_GROWTH if on else 1.0)
 	tile.z_index = 1 if on else 0

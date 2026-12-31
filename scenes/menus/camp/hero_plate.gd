@@ -37,7 +37,7 @@ func _ready() -> void:
 	_name = CampKit.title("", _NAME_SIZE)
 	_name.position = Vector2(34, -26)
 	add_child(_name)
-	_pack = CampKit.label("", 21, DesignTokens.FLAME_PALE)
+	_pack = CampKit.label("", 21, DesignTokens.act_pale)
 	_pack.position = Vector2(8, 120)
 	add_child(_pack)
 	_hp = _add_gauge(Vector2(8, 154), DesignTokens.MOSS)
@@ -57,6 +57,7 @@ func setup(character_id: String, entrance: bool = false) -> void:
 	_name.text = hero.display_name
 	_name.reset_size()
 	_brush.color = DesignTokens.hero_accent(character_id)
+	_name.add_theme_color_override("font_color", DesignTokens.on_brush(_brush.color))
 	_brush.size = Vector2(_name.size.x + 76, 96)
 	if entrance:
 		_brush.painted = 0.0

@@ -54,7 +54,7 @@ func _draw() -> void:
 	var tile := Rect2(Vector2.ZERO, size)
 	var inside: Rect2 = tile
 	if _upgradeable or _is_returnable:
-		ItemArt.draw_tile(self, tile, DesignTokens.GAIN if _upgradeable else DesignTokens.FLAME_PALE)
+		ItemArt.draw_tile(self, tile, DesignTokens.GAIN if _upgradeable else DesignTokens.act_pale)
 		inside = tile.grow(-_MARKED_EDGE)
 	if _upgradeable:
 		ItemArt.draw_tile(self, inside, DesignTokens.CELL_VALID)
@@ -69,7 +69,7 @@ func _draw() -> void:
 	if _stays:
 		_draw_strip("left", DesignTokens.BONE)
 	else:
-		_draw_strip(str(_price), DesignTokens.FLAME_PALE if _affordable else DesignTokens.LOSS)
+		_draw_strip(str(_price), DesignTokens.act_pale if _affordable else DesignTokens.LOSS)
 
 
 func _draw_strip(text: String, color: Color) -> void:

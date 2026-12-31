@@ -63,36 +63,37 @@ func load_auto_save(history_index: int = -1) -> bool:
 ## Load the most recently saved file across all slots and the auto slot.
 ## Tries candidates in descending timestamp order, skipping any whose file is missing.
 func load_most_recent() -> bool:
-	var candidates: Array = []
-
-	for i in range(MAX_SLOTS):
-		var meta := _read_meta(_slot_dir(i))
-		if meta.is_empty() or meta.get("history_count", 0) == 0:
-			continue
-		var entries: Array = meta.get("entries", [])
-		if entries.is_empty():
-			continue
-		var ts: String = entries[0].get("timestamp", "")
-		candidates.append([ts, _slot_dir(i)])
-
-	var auto_meta := _read_meta(_auto_dir())
-	if not auto_meta.is_empty() and auto_meta.get("history_count", 0) > 0:
-		var entries: Array = auto_meta.get("entries", [])
-		if not entries.is_empty():
-			var ts: String = entries[0].get("timestamp", "")
-			candidates.append([ts, _auto_dir()])
-
+	var candidates: Array = _list_latest_saves()
 	if candidates.is_empty():
 		DebugLogger.log_warn("No saves found for load_most_recent", "SaveManager")
 		return false
 
-	candidates.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	for candidate in candidates:
 		if _load_from_dir(candidate[1], -1):
 			return true
 
 	DebugLogger.log_warn("All save candidates failed to load in load_most_recent", "SaveManager")
 	return false
+
+
+## The act of the most recent save, 1 without any.
+func get_last_act() -> int:
+	var latest: Array = _list_latest_saves()
+	return 1 if latest.is_empty() else int(latest[0][2])
+
+
+## [timestamp, folder, act] of the last save of each slot and of the auto slot, the most
+## recent first.
+func _list_latest_saves() -> Array:
+	var latest: Array = []
+	var dirs: Array = range(MAX_SLOTS).map(_slot_dir)
+	dirs.append(_auto_dir())
+	for dir in dirs:
+		var entries: Array = _read_meta(dir).get("entries", [])
+		if not entries.is_empty():
+			latest.append([entries[0].get("timestamp", ""), dir, entries[0].get("act", 1)])
+	latest.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	return latest
 
 
 ## Returns true if any save data exists (any slot or auto).
@@ -224,6 +225,7 @@ func _save_to_dir(dir: String, max_history: int) -> bool:
 		"playtime_seconds": _playtime_accumulator,
 		"gold": GameManager.gold,
 		"location": _describe_place(data["dungeon_run"]),
+		"act": GameManager.get_act(),
 		"squad_names": squad_names,
 	}
 

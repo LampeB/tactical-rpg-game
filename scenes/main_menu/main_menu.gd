@@ -29,6 +29,8 @@ const _BURN_TIME := 0.7
 const _READING_MSEC := 500
 const _HINTS := "Up / Down  choose     Enter  open"
 
+## Never read: it sets the colours before the pieces below, which take them as they are made.
+var _act: int = _wear_last_act()
 var _stage := CampStage.new()
 var _left_panel := CampPanel.new(true)
 var _right_panel := CampPanel.new(false)
@@ -74,6 +76,13 @@ func receive_data(data: Dictionary) -> void:
 		_open_options(_OptionsPage.Section.LOAD)
 
 
+## The colours of the act of the last save.
+static func _wear_last_act() -> int:
+	var act: int = SaveManager.get_last_act()
+	DesignTokens.set_act(act)
+	return act
+
+
 func _add_layer(layer: Control, parent: Control = self) -> void:
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(layer)
@@ -81,7 +90,7 @@ func _add_layer(layer: Control, parent: Control = self) -> void:
 
 
 func _add_title() -> void:
-	var above: Label = CampKit.title("Legend of the", 50, DesignTokens.FLAME_PALE)
+	var above: Label = CampKit.title("Legend of the", 50, DesignTokens.act_pale)
 	above.position = Vector2(CampKit.SCREEN_MARGIN + 6.0, 66)
 	_front.add_child(above)
 	var title: Label = CampKit.title("Valley's End", 132)

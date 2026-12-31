@@ -65,7 +65,7 @@ func _add_words(bottom: Control) -> void:
 	_name_brush.step = 11.0
 	_name_brush.position = Vector2(-60, _WORDS_TOP - _NAME_ROOM.y - 4)
 	bottom.add_child(_name_brush)
-	_name = CampKit.title("", 52)
+	_name = CampKit.title("", 52, DesignTokens.on_brush(_name_brush.color))
 	_name.position = Vector2(_LEFT, _WORDS_TOP - _NAME_ROOM.y - 16)
 	bottom.add_child(_name)
 	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -113,7 +113,7 @@ func receive_data(data: Dictionary) -> void:
 		return
 	_name.text = _npc.display_name
 	_name.reset_size()
-	_name_brush.size = Vector2(_name.size.x + 170.0, _NAME_ROOM.y - 6)
+	_name_brush.size = Vector2(_name.size.x + 200.0, _NAME_ROOM.y - 6)
 	_name_brush.paint()
 	_set_stage(npc_id)
 	_burn.reveal(_BURN_TIME)

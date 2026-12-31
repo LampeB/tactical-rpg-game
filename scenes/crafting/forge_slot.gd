@@ -29,7 +29,7 @@ func light(on: bool) -> void:
 
 func _draw() -> void:
 	if _lit:
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-_RING / 2.0), DesignTokens.FLAME_SOFT, false, _RING)
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-_RING / 2.0), DesignTokens.act_soft, false, _RING)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -138,7 +138,7 @@ seeing where it is and leaving are one gesture.
   once; **Contracts**, the repeatable ones (`is_repeatable`); **[Towns](#towns)**. In progress comes
   first. The screen opens on the first group with something left to do.
 - **Middle**: the relief map, made of cubes (`map_model.gd`). The camera goes to
-  the selected place, a road of embers leads there and the enemies of the fight
+  the selected place, a road of glowing cubes leads there and the enemies of the fight
   drop in as pawns. A name on the map selects its line.
 - **Right** (`departure_brief.gd`): the text, the goals with their count and a box
   painted once reached, who to go back to, the enemies, the difficulty and the pay. A locked mission says what it needs.

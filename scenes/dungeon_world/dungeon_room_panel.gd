@@ -202,6 +202,7 @@ func _tell(title: String, text: String) -> void:
 	if _title:
 		_title.queue_free()
 	_title = CampKit.fitted_title(title, _TITLE_ROOM, 74)
+	_title.add_theme_color_override("font_color", DesignTokens.on_brush(_brush.color))
 	_title.position = Vector2(_LEFT, _TITLE_TOP)
 	add_child(_title)
 	var font_size: int = _title.get_theme_font_size("font_size")

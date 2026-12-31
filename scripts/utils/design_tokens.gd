@@ -42,12 +42,13 @@ const MODAL_DIM := Color(0.05, 0.03, 0.02, 0.7)
 const INK := Color("0a0c14")            ## Night behind the menus
 const BONE := Color("f6ead0")           ## Text over the camp
 const BONE_DIM := Color("f6ead0bf")
-const FLAME := Color("e8691f")          ## Brush under what is selected
-const FLAME_SOFT := Color("ffb163")     ## Keys, links, selected names
-const FLAME_PALE := Color("ffc98a")     ## Secondary text lit by the fire
+## Fire, and what is urgent in a fight: low health, a heavy blow, the end of the fight.
+const FLAME := Color("e8691f")
+const FLAME_SOFT := Color("ffb163")
+const FLAME_PALE := Color("ffc98a")
 const GAIN := Color("a8e07a")           ## A stat about to go up
 const LOSS := Color("ff8f73")
-## Brush colour of each hero; FLAME for the others.
+## Brush colour of each hero; FLAME for the others: their words stay light.
 const HERO_ACCENTS := {
 	"warrior": Color("d9541a"),
 	"mage": Color("2f5be0"),
@@ -60,6 +61,21 @@ const STATUS_COLORS := {                ## Ailments put by gems
 	Enums.StatusEffectType.CHILLED: Color("2f6fc4"),
 	Enums.StatusEffectType.SHOCKED: Color("a8851a"),
 }
+
+## The colour of the menus in each act, after the element of its story: the brush, then
+## a light and a pale one that go with it.
+const ACT_COLORS: Array[Array] = [
+	[Color("3d7a35"), Color("b6d98a"), Color("dccf9c")],  # 1, the griffon's city: earth
+	[Color("1b7a80"), Color("7fd6cc"), Color("c9dfd2")],  # 2, Mulseom: water
+	[Color("6b3fa6"), Color("c9a6f5"), Color("dccbe8")],  # 3, the desert and the Eye: shadow
+	[Color("f4e3b0"), Color("ffe9a8"), Color("e0cf9f")],  # 4, Albe: light
+]
+const _BRIGHT_BRUSH := 0.6  ## luminance
+
+## The colours of the act the party is in (set_act).
+static var act_brush: Color = ACT_COLORS[0][0]  ## Brush under what is selected
+static var act_soft: Color = ACT_COLORS[0][1]   ## Keys, links, selected names
+static var act_pale: Color = ACT_COLORS[0][2]   ## Secondary text
 
 ## What is left to absorb hits, on a plate in a fight.
 const BLOCK_ARMOR := Color("4d5d79")
@@ -112,3 +128,21 @@ static func on_dark(color: Color) -> Color:
 
 static func hero_accent(character_id: String) -> Color:
 	return HERO_ACCENTS.get(character_id, FLAME)
+
+
+## A screen takes the colours of the act as it is built: change act between two screens.
+static func set_act(act: int) -> void:
+	var colors: Array = ACT_COLORS[clampi(act, 1, ACT_COLORS.size()) - 1]
+	act_brush = colors[0]
+	act_soft = colors[1]
+	act_pale = colors[2]
+
+
+## The lettering that reads well on a brush stroke of this colour.
+static func on_brush(brush: Color) -> Color:
+	return INK if brush.get_luminance() > _BRIGHT_BRUSH else BONE
+
+
+## The outline of that lettering.
+static func edge_on_brush(brush: Color) -> Color:
+	return Color(brush, 1.0) if on_brush(brush) == INK else INK

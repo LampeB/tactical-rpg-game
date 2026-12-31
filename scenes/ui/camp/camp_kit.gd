@@ -72,7 +72,7 @@ static func curve_of(node: Control) -> float:
 static func list_heading(text: String, axis: float) -> CurveBox:
 	var box := CurveBox.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var heading: Label = title(text, 26, DesignTokens.FLAME_PALE)
+	var heading: Label = title(text, 26, DesignTokens.act_pale)
 	heading.custom_minimum_size.x = axis
 	heading.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -119,7 +119,7 @@ static func hints_line(text: String = "") -> Label:
 
 ## The party's gold, in the bottom right corner.
 static func gold_label() -> Label:
-	var gold: Label = label("", 24, DesignTokens.FLAME_PALE)
+	var gold: Label = label("", 24, DesignTokens.act_pale)
 	gold.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	gold.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	gold.offset_right = -40.0
