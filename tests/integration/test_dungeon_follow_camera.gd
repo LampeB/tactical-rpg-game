@@ -81,6 +81,9 @@ func test_wall_pulls_the_camera_in_and_hides_the_leader() -> void:
 	_dw._player.look_pitch = -0.2
 	# Back near the room's +Z wall, off the door column (x = 0): the camera
 	# behind would be outside.
+	# The furniture that may stand there is taken away: only the wall is tested.
+	for body in _dw.find_children("Dressing", "StaticBody3D", true, false):
+		body.free()
 	_dw._player.global_position = centre + Vector3(-5.0, 0.1, _wall_face() - 0.8)
 	await get_tree().physics_frame
 	_dw._sync_follow_camera()

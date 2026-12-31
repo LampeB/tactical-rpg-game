@@ -113,6 +113,24 @@ centre: event `lectern`, shop `counter`, rest `bedroll`, cure `basin`, shrine
 (with a warm `OmniLight3D`). No room mesh is code-built any more. The old `.vox` kit is in
 [history](history/voxel-kit-and-mesh-pipeline.md).
 
+### Dressing
+
+`room_dressing.gd` (`RoomDressing.layout()`) puts furniture along the walls so that a room looks
+lived in. The layout is drawn from the room's id: the same room each time, nothing to save.
+
+| Theme | Rooms | Pieces |
+| --- | --- | --- |
+| Study | event, NPC, shop, rest, item deal | bookshelves, crates, urns, a rug |
+| Armoury | challenge, vault, cache, half of the others | weapon racks, crates, barrels, statues, a rug |
+| Crypt | shrine, cure, passage, boss, the other half | tombs, statues, rubble, bones, urns, candles |
+
+- Places on a wall: two in its middle (none when it has a door), one towards each corner, small
+  things under the torches, a banner above. In the middle of a wall only flat pieces stand: the back row of
+  a fight is 1.8 m from the edge there. `test_room_dressing.gd` checks the slots and the doors.
+- Each piece is a scene under its wall's group, so the [cutaway](#cutaway) hides it with the wall. The
+  big ones are solid (`Dressing` body), for the party and the follow camera.
+- What moves is a node of its own in the file: `cloth` (wall banner), `flame` (candles).
+
 ### Doors
 
 `dungeon_door.gd`: one wooden double door (`door_leaf`, two leaves of 2 m) per pair of
@@ -453,3 +471,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-31** — Fights are drawn through a long lens; the cutaway follows it ([decision](decisions/2026-12-31-long-lens-in-fights.md)).
 - **2026-12-31** — Irregular stones cut from one pattern (`StonePattern`); darker rooms, one light per torch ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 - **2026-12-31** — Stones with one voxel of relief, painted in a texture; halo of the flames, darker corners and an edge of light around the bodies ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
+- **2026-12-31** — Dressing: furniture along the walls of the rooms, in three themes.

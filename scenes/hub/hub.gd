@@ -72,12 +72,26 @@ const KEEPER_BOX := Vector3(0.6, 1.8, 0.6)
 const SCENERY: Array = [
 	{"asset": "notice_board", "pos": Vector3(-7.0, 0.0, -10.7), "yaw": 0.0, "box": Vector3(2.1, 2.4, 0.4)},
 	{"asset": "signpost", "pos": Vector3(-10.0, 0.0, -3.0), "yaw": PI / 2.0, "box": Vector3(0.6, 2.4, 0.6)},
-	{"asset": "crates", "pos": Vector3(7.0, 0.0, -10.9), "yaw": 0.0, "box": Vector3(1.8, 1.3, 1.2)},
-	{"asset": "well", "pos": Vector3(0.0, 0.0, 0.0), "yaw": 0.0, "box": Vector3(1.8, 1.0, 1.8)},
+	{"asset": "fountain", "pos": Vector3(0.0, 0.0, 0.0), "yaw": 0.0, "box": Vector3(3.9, 1.0, 3.9)},
+	{"asset": "well", "pos": Vector3(-3.1, 0.0, 10.2), "yaw": 0.0, "box": Vector3(1.8, 1.0, 1.8)},
 	{"asset": "crates", "pos": Vector3(-10.9, 0.0, -10.9), "yaw": 0.0, "box": Vector3(1.8, 1.3, 1.2)},
 	{"asset": "crates", "pos": Vector3(11.0, 0.0, 11.0), "yaw": 0.0, "box": Vector3(1.8, 1.3, 1.2)},
-	{"asset": "barrel", "pos": Vector3(-11.3, 0.0, 6.5), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
-	{"asset": "cart", "pos": Vector3(4.0, 0.0, -4.5), "yaw": 0.4, "box": Vector3(3.0, 1.4, 1.6)},
+	{"asset": "cart", "pos": Vector3(-10.2, 0.0, 6.0), "yaw": PI / 2.0, "box": Vector3(3.0, 1.4, 1.6)},
+	# the tavern, its terrace under the great tree (tables: TERRACE_TABLES)
+	{"asset": "great_tree", "pos": Vector3(5.4, 0.0, -5.2), "yaw": 0.0, "box": Vector3(1.3, 4.0, 1.3)},
+	{"asset": "tavern_sign", "pos": Vector3(6.3, 2.2, -11.4), "yaw": 0.0, "box": Vector3.ZERO},
+	{"asset": "barrel", "pos": Vector3(8.3, 0.0, -11.3), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
+	{"asset": "barrel", "pos": Vector3(9.0, 0.0, -11.5), "yaw": 1.0, "box": Vector3(0.6, 0.9, 0.6)},
+	# lamps where the streets meet the square, flowers beside the doors
+	{"asset": "lamp_post", "pos": Vector3(-2.7, 0.0, -11.3), "yaw": 0.0, "box": Vector3(0.5, 3.0, 0.5)},
+	{"asset": "lamp_post", "pos": Vector3(2.7, 0.0, 11.3), "yaw": 0.0, "box": Vector3(0.5, 3.0, 0.5)},
+	{"asset": "lamp_post", "pos": Vector3(11.3, 0.0, 2.6), "yaw": 0.0, "box": Vector3(0.5, 3.0, 0.5)},
+	{"asset": "lamp_post", "pos": Vector3(-11.3, 0.0, -2.6), "yaw": 0.0, "box": Vector3(0.5, 3.0, 0.5)},
+	{"asset": "flower_box", "pos": Vector3(3.5, 0.0, -11.7), "yaw": 0.0, "box": Vector3(1.2, 0.5, 0.4)},
+	{"asset": "flower_box", "pos": Vector3(6.6, 0.0, -11.7), "yaw": 0.0, "box": Vector3(1.2, 0.5, 0.4)},
+	{"asset": "flower_box", "pos": Vector3(3.6, 0.0, 11.7), "yaw": PI, "box": Vector3(1.2, 0.5, 0.4)},
+	{"asset": "flower_box", "pos": Vector3(-11.7, 0.0, 1.6), "yaw": PI / 2.0, "box": Vector3(1.2, 0.5, 0.4)},
+	{"asset": "flower_box", "pos": Vector3(11.7, 0.0, 3.8), "yaw": -PI / 2.0, "box": Vector3(1.2, 0.5, 0.4)},
 	{"asset": "barrel", "pos": Vector3(11.0, 0.0, 1.0), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
 	{"asset": "tree", "pos": Vector3(-8.5, 0.0, -7.0), "yaw": 1.2, "box": Vector3(0.7, 3.0, 0.7)},
 	# street blockers
@@ -88,6 +102,18 @@ const SCENERY: Array = [
 	{"asset": "crates", "pos": Vector3(-21.5, 0.0, -0.6), "yaw": PI / 2.0, "box": Vector3(1.8, 1.3, 1.2)},
 	{"asset": "barrel", "pos": Vector3(-21.2, 0.0, 1.3), "yaw": 0.0, "box": Vector3(0.6, 0.9, 0.6)},
 ]
+
+## Tables of the tavern's terrace: position, yaw and seats ("bench" on the two long
+## sides, "chair" at the four corners of them).
+const TERRACE_TABLES: Array = [
+	{"pos": Vector3(3.0, 0.0, -8.6), "yaw": 0.12, "seat": "bench"},
+	{"pos": Vector3(7.6, 0.0, -8.7), "yaw": -0.1, "seat": "chair"},
+	{"pos": Vector3(2.7, 0.0, -5.4), "yaw": PI / 2.0 + 0.1, "seat": "chair"},
+	{"pos": Vector3(6.2, 0.0, -2.1), "yaw": 0.2, "seat": "bench"},
+]
+## Collision that keeps the follow camera under the lowest leaves of the great tree.
+const FOLIAGE_POS := Vector3(5.4, 4.7, -5.2)
+const FOLIAGE_BOX := Vector3(9.0, 0.2, 9.0)
 
 @onready var _camera: Camera3D = $Camera3D
 @onready var _player: CharacterBody3D = $HubPlayer
@@ -154,7 +180,7 @@ func _get_stations() -> Array:
 
 
 func _get_scenery() -> Array:
-	return SCENERY
+	return SCENERY + terrace()
 
 
 func _get_house_specs() -> Array[Dictionary]:
@@ -359,12 +385,37 @@ func _build_village() -> void:
 	for i in range(scenery.size()):
 		var it: Dictionary = scenery[i]
 		_place(str(it["asset"]), it["pos"], float(it["yaw"]), it["box"])
+		if it["asset"] == "great_tree":
+			_add_box(FOLIAGE_POS, FOLIAGE_BOX, 0.0)
 	var stations: Array = _get_stations()
 	for i in range(stations.size()):
 		var st: Dictionary = stations[i]
 		_place(str(st["asset"]), st["pos"], float(st["yaw"]), st["box"])
 		if st.has("keeper"):
 			_place(str(st["keeper"]), keeper_position(st), float(st["yaw"]), KEEPER_BOX)
+
+
+## The terrace as scenery: each table of TERRACE_TABLES and its seats.
+static func terrace() -> Array:
+	var out: Array = []
+	for i in range(TERRACE_TABLES.size()):
+		var table: Dictionary = TERRACE_TABLES[i]
+		var pos: Vector3 = table["pos"]
+		var yaw: float = table["yaw"]
+		out.append({"asset": "tavern_table", "pos": pos, "yaw": yaw, "box": Vector3(1.85, 0.8, 0.85)})
+		for side: float in [-1.0, 1.0]:
+			# a seat faces the table: its front is +Z
+			var turn: float = yaw + (0.0 if side < 0.0 else PI)
+			if table["seat"] == "bench":
+				out.append({"asset": "tavern_bench", "pos": pos + Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, side * 0.72),
+					"yaw": turn, "box": Vector3(1.7, 0.5, 0.3)})
+				continue
+			for end: float in [-0.45, 0.45]:
+				# pushed back and turned a little, as if someone had just stood up
+				var at := Vector3(end, 0.0, side * (0.72 + 0.12 * absf(end + side * 0.45)))
+				out.append({"asset": "tavern_chair", "pos": pos + Basis(Vector3.UP, yaw) * at,
+					"yaw": turn + end * 0.5, "box": Vector3(0.45, 0.9, 0.45)})
+	return out
 
 
 ## Where a stall's keeper stands: behind the stall, facing the same way.
@@ -470,7 +521,7 @@ static func ground_kind(x: float, z: float) -> String:
 	return ""
 
 
-## One instance of a village (or kit) asset, with a collision box.
+## One instance of a village (or kit) asset, with a collision box (none when ZERO).
 func _place(asset: String, pos: Vector3, yaw: float, box: Vector3) -> void:
 	var packed: PackedScene = _scene(asset)
 	if packed:
@@ -478,7 +529,8 @@ func _place(asset: String, pos: Vector3, yaw: float, box: Vector3) -> void:
 		node.position = pos
 		node.rotation.y = yaw
 		add_child(node)
-	_add_box(pos + Vector3(0.0, box.y / 2.0, 0.0), box, yaw)
+	if box != Vector3.ZERO:
+		_add_box(pos + Vector3(0.0, box.y / 2.0, 0.0), box, yaw)
 
 
 func _add_box(pos: Vector3, size: Vector3, yaw: float) -> void:

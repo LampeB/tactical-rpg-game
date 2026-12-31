@@ -174,6 +174,8 @@ func test_cache_uses_voxelgen_chests_and_barrels() -> void:
 	var barrels: int = 0
 	var chests: int = 0
 	for child in inst.get_children():
+		if str(child.name).begins_with("Kit_"):
+			continue  # the walls and what stands along them (RoomDressing)
 		if child.find_child("barrel", true, false) != null:
 			barrels += 1
 		if child.find_child("lid", true, false) != null:
