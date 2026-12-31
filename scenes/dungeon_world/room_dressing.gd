@@ -70,9 +70,9 @@ static func layout(data: RoomData, footprint: Vector2i, door_specs: Array) -> Ar
 	rng.seed = data.id.hash()
 	var theme: Dictionary = THEMES[theme_of(data)]
 	var decks: Dictionary = {}  # list of the theme -> pieces left to deal
-	if theme["rug"]:
-		# 1 cm up: its fringe is as thin as the stones that stick out, and would flicker with them
-		var middle := Vector3((footprint.x - 1) * ROOM / 2.0, FLOOR_TOP + 0.01, (footprint.y - 1) * ROOM / 2.0)
+	if theme["rug"] and data.room_type != Enums.RoomType.NPC:  # a campfire burns there
+		# 2 cm into the floor: feet do not sink in it, and no face of it is level with a stone
+		var middle := Vector3((footprint.x - 1) * ROOM / 2.0, FLOOR_TOP - 0.02, (footprint.y - 1) * ROOM / 2.0)
 		out.append({"piece": "rug", "at": Transform3D(Basis(Vector3.UP, PI / 2.0 * (rng.randi() % 2)), middle),
 			"side": "", "box": Vector3.ZERO})
 	for side: String in ["N", "S", "W", "E"]:
