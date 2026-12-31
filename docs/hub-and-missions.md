@@ -68,7 +68,7 @@ service stall has its keeper standing behind it. Everything is laid out in
   The wind moves them in `tree_leaves.gdshader`, the shadow with them, and a few fall.
   `FountainWater` replaces the still `water` of `fountain.glb`: basins in voxel columns, jets and
   splashes, all in shaders, and a `ReflectionProbe` that takes one picture of the square for the
-  water alone. The lamps and the campfire burn (`VoxelFlame`, see
+  fountain alone. The lamps and the campfire burn (`VoxelFlame`, see
   [dungeon-world-system.md](dungeon-world-system.md#lighting)). The only stalls on the square are the
   service stalls, so every stall has a keeper and a prompt. No prompt is
   offered while the leader is inside a house (no station through a wall).

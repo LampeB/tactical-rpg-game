@@ -18,7 +18,7 @@ starting with the square. It is an addition to the alpha, whose scope was frozen
 - **Then**: hair, beards, faces, a cape and a skirt. They must not go into the body: Thomas
   saw hair pass through a head in the first trial.
 - Everything keeps the voxel look: cubes on a grid, a dozen drawings a second for the fire
-  and the water, never a smooth or transparent effect.
+  and the surface of the water, never a smooth or transparent effect.
 - **Sun**: in the towns it comes from behind the great tree, as in the trial, so that the shade
   and the light through the leaves fall on the square.
 

@@ -29,7 +29,9 @@ void vertex() {
 	mat2 spin = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn)));
 	VERTEX.xy = spin * VERTEX.xy;
 	NORMAL.xy = spin * NORMAL.xy;
-	VERTEX += (inverse(MODEL_MATRIX) * vec4(move, 0.0)).xyz;
+	// from the world to the leaf: its axes stay square, only their lengths differ
+	mat3 axes = mat3(MODEL_MATRIX);
+	VERTEX += move * axes / vec3(dot(axes[0], axes[0]), dot(axes[1], axes[1]), dot(axes[2], axes[2]));
 	tone = COLOR.rgb;
 }
 

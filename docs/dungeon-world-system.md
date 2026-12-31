@@ -180,7 +180,8 @@ room readable. The ambient light is low (`ambient_energy` of each entry of `DUNG
 `VoxelFlame` makes the torches, chandeliers, candles, lamps and campfires burn, here, in the hall
 of the other battles and in the towns: it replaces the glowing surface of the model by a grid of
 cubes, which `voxel_flame.gdshader` lights and puts out twelve times a second. The pieces stay in
-their MultiMeshes and no script runs per flame. Other glows (orb, runes, embers) stay still.
+their MultiMeshes and no script runs per flame. Other glows (orb, runes, embers) and the candles of the
+lectern and the altar stay still.
 
 Three effects on top, in the dungeons only: corners and joints darken (SSAO), what shines by
 itself (flames, crystals, spells) has a halo (glow), and `body_rim_light.gd` draws a warm edge

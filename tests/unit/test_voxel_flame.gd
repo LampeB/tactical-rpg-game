@@ -12,12 +12,12 @@ func test_every_fire_piece_burns() -> void:
 	for piece in VoxelFlame.PIECES:
 		var node: Node3D = _piece(piece)
 		VoxelFlame.light_piece(piece, node)
-		var flames: Array = _surfaces(node, true)
+		var flames: Array[Array] = _surfaces(node, true)
 		assert_eq(flames.size(), 1, "%s has one surface of flames" % piece)
 		assert_eq(_glowing(node), 0, "the still flame of %s is gone" % piece)
 		var triangles: int = 0
-		for arrays: Array in flames:
-			triangles += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		for i in range(flames.size()):
+			triangles += (flames[i][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		assert_between(triangles, 100, int(MOST_TRIANGLES[piece]), "%s: %d triangles" % [piece, triangles])
 
 
@@ -25,8 +25,9 @@ func test_a_chandelier_has_a_flame_per_candle() -> void:
 	var node: Node3D = _piece("chandelier")
 	VoxelFlame.light_piece("chandelier", node)
 	var seeds: Dictionary = {}
-	for arrays: Array in _surfaces(node, true):
-		for uv in (arrays[Mesh.ARRAY_TEX_UV2] as PackedVector2Array):
+	var flames: Array[Array] = _surfaces(node, true)
+	for i in range(flames.size()):
+		for uv in (flames[i][Mesh.ARRAY_TEX_UV2] as PackedVector2Array):
 			seeds[uv.y] = true
 	assert_eq(seeds.size(), 8)
 
@@ -78,8 +79,8 @@ func _meshes(node: Node3D) -> Array[Node]:
 	return out
 
 
-func _surfaces(node: Node3D, burning: bool) -> Array:
-	var out: Array = []
+func _surfaces(node: Node3D, burning: bool) -> Array[Array]:
+	var out: Array[Array] = []
 	for inst: MeshInstance3D in _meshes(node):
 		for i in range(inst.mesh.get_surface_count()):
 			if (inst.mesh.surface_get_material(i) is ShaderMaterial) == burning:

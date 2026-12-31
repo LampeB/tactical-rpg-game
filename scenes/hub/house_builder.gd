@@ -31,11 +31,11 @@ const OVER := 0.5
 const FLOOR_TOP := 0.08
 ## Doorway half width and lintel height (hk_wall_door).
 const DOOR_HALF := 0.6
+const LINTEL_Y := 2.25
 ## The pieces that meet a wall's outside face from behind (the ends of the
 ## crossing walls, the edges of the floors) stop this short of it: on the same
 ## plane, the two textures would flicker through each other.
 const TUCK := 0.01
-const LINTEL_Y := 2.25
 ## Thickness of an open house's ceiling collision, under the upper floor.
 const CEILING_T := 0.2
 ## Collision box of an interior prop.

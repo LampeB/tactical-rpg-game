@@ -1,7 +1,7 @@
 class_name FireLight
 extends OmniLight3D
-## The light of a flame: it flickers around the energy it is given. It does not move, so the
-## shadows of a fire are not drawn again at each frame.
+## The light of a flame: it flickers around the energy it is given. It does not
+## move: a light that moves draws its shadows again.
 
 const DEPTH := 0.22
 

@@ -4,7 +4,8 @@ extends RefCounted
 ## the model) are replaced by a grid of cubes that the shader lights and puts out. All in the
 ## shader: no script runs per flame, and a piece can still be drawn in a MultiMesh.
 
-## The pieces whose glow is a flame (elsewhere it is an orb, a rune, an ember).
+## The pieces whose glow is a flame (elsewhere it is an orb, a rune, an ember; the candles of
+## the lectern and the altar stay still).
 const PIECES: Array[String] = ["torch", "chandelier", "campfire", "candles", "lamp_post"]
 ## Glowing voxels closer than this belong to the same flame, seen from above.
 const SAME_FLAME := 0.12
@@ -56,19 +57,23 @@ static func light_mesh(piece: String, mesh: Mesh) -> Mesh:
 	return _lit[mesh]
 
 
+static func _glows(mesh: Mesh, surface: int) -> bool:
+	var standard: StandardMaterial3D = mesh.surface_get_material(surface) as StandardMaterial3D
+	return standard != null and standard.emission_enabled
+
+
 static func _replace_glow(mesh: Mesh, same: float) -> Mesh:
+	if not range(mesh.get_surface_count()).any(func(i: int) -> bool: return _glows(mesh, i)):
+		return mesh
 	var out := ArrayMesh.new()
 	var flames: Array[AABB] = []
 	for i in range(mesh.get_surface_count()):
 		var arrays: Array = mesh.surface_get_arrays(i)
-		var standard: StandardMaterial3D = mesh.surface_get_material(i) as StandardMaterial3D
-		if standard != null and standard.emission_enabled:
+		if _glows(mesh, i):
 			flames.append_array(_clusters(arrays[Mesh.ARRAY_VERTEX], same))
 			continue
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(i))
-	if flames.is_empty():
-		return mesh
 	_add_flames(out, flames)
 	return out
 

@@ -27,8 +27,11 @@ const CLEAR := Color("6a9ca3")
 const FOAM := Color("f2fbfa")
 const SPRAY: Array[Color] = [Color("8fc3c8"), Color("c3e2e4"), Color("f2fbfa")]
 
-## Render layer of the water: the only thing the reflection probe acts on, and with the
-## fountain what it leaves out of its picture.
+## As in fountain_water.gdshader.
+const MAX_HITS := 24
+
+## Render layer of the whole fountain, water and stone: the only thing the reflection probe
+## acts on, and what it leaves out of its picture.
 const WATER_LAYER := 1 << 11
 ## Around the square, up to the house fronts: the mirrored houses stand where they are.
 const PROBE_SIZE := Vector3(24.0, 18.0, 24.0)
@@ -133,7 +136,8 @@ func _make_basin(level: float, columns: PackedVector2Array, hits: Array[Vector4]
 	var mat := ShaderMaterial.new()
 	mat.shader = _WATER_SHADER
 	var places := PackedVector4Array(hits)
-	places.resize(24)
+	assert(hits.size() <= MAX_HITS, "[FountainWater] a basin has at most %d hits" % MAX_HITS)
+	places.resize(MAX_HITS)
 	mat.set_shader_parameter("hits", places)
 	mat.set_shader_parameter("hit_count", hits.size())
 	mat.set_shader_parameter("voxel", COLUMN)
