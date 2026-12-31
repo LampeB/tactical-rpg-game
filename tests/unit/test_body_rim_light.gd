@@ -20,7 +20,7 @@ func test_it_shines_from_behind_the_bodies_and_above() -> void:
 		assert_lt(shines.y, 0.0, "from above")
 
 
-func test_a_camera_looking_straight_down_keeps_it_in_place() -> void:
+func test_a_camera_looking_straight_down_still_has_a_heading() -> void:
 	var light: DirectionalLight3D = _light()
 	light.follow(Basis.from_euler(Vector3(-PI / 2.0, 0.5, 0.0)))
 	assert_true(light.global_basis.is_finite())

@@ -98,8 +98,8 @@ pattern (VoxelGen `library/stonework.py`), into 3 x 3 files on the ground
 (`floor_tile_<a>_<b>`) and 4 along a wall (`wall_segment_<a>`). `StonePattern`
 (`scripts/utils/stone_pattern.gd`) picks the file from the place of the piece in the
 dungeon, so stones run on from a piece to the next: never turn a floor or ceiling piece.
-Only their joints are dug, by one voxel: the rest is painted in a texture, which keeps the
-meshes small. To change them, rebuild in VoxelGen and copy all the files of the pattern together.
+Only the joints are dug, by one voxel, on the floor and the lower walls: the rest is painted
+in a texture, which keeps the meshes small. To change them, rebuild in VoxelGen and copy all the files of the pattern together.
 
 Collision stays as plain boxes under the room's `StaticBody3D`; each wall box
 runs from the edge to `WALL_COLLISION_DEPTH` (0.7 m) inside, deeper than the
@@ -156,10 +156,11 @@ chandelier of each cell is weaker than their sum (`CHANDELIER_ENERGY`) and keeps
 room readable. The ambient light is low (`ambient_energy` of each entry of `DUNGEON_THEMES`,
 0.75 to 1.25) ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 
-Three effects on top, in the dungeons only: corners and joints darken (SSAO), flames and crystals
-have a halo (glow), and `body_rim_light.gd` draws a warm edge around the heroes and the monsters. It
-is a light that stays behind them as seen from the camera, in navigation and in a fight, and
-touches only `VoxelSurfaces.BODY_LAYER`, which `VoxelSurfaces.apply()` and `HeroGear` put on the bodies.
+Three effects on top, in the dungeons only: corners and joints darken (SSAO), what shines by
+itself (flames, crystals, spells) has a halo (glow), and `body_rim_light.gd` draws a warm edge
+around the heroes and the monsters. It is a light that stays behind them as seen from the
+camera, in navigation and in a fight, and touches only `VoxelSurfaces.BODY_LAYER`, which
+`VoxelSurfaces.apply()` and `HeroGear` put on the bodies.
 
 ## Player & movement
 
@@ -275,7 +276,9 @@ The bridge hands the dungeon camera to a `BattleCameraDirector`, the same
 one as the classic battle scene
 ([combat-system.md](combat-system.md#dynamic-combat-camera)): orbit from the
 follow camera to the home shot during the walk-in, then the menu, target and
-action shots, all rotated with the room's entry side. When the fight ends the
+action shots, all rotated with the room's entry side. The fight is drawn through
+an 85 mm lens that follows this camera from further back
+([the long lens](combat-system.md#the-long-lens)). When the fight ends the
 bridge gives back the exploration fov and clears the shake offsets;
 `dungeon_world` puts the camera back behind the party. The cinematic
 melee rush ([combat-system.md](combat-system.md#cinematic-melee-rush)) uses
@@ -283,9 +286,10 @@ the same camera when the model supports it.
 
 ### Cutaway
 
-The shots orbit further out and higher than a 16 m room. During a fight
-`dungeon_world` draws only the room of the fight, its doors shut, and each frame
-`RoomInstance.update_cutaway()` hides the walls and the ceiling the camera is past or
+The lens stands further out and higher than a 16 m room. During a fight
+`dungeon_world` draws only the room of the fight, its doors shut, and each time the lens
+moves (`view_moved` of the bridge)
+`RoomInstance.update_cutaway()` hides the walls and the ceiling it is past or
 within `CUTAWAY_MARGIN` of. All is shown again when the fight ends.
 
 ## Enemy behavior
@@ -446,5 +450,6 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-22** — Third-person navigation: follow camera behind the party leader, pulled in front of walls; party models shown, followers spread sideways.
 - **2026-12-23** — `follow_camera.gd` `sync()` takes an optional `max_distance` (the hub brings the camera to 2.5 m inside a house).
 - **2026-12-24** — A dungeon is heard: ambience, distant sounds, very low music, echoing steps; they stop for a fight and come back after it, won, lost or fled ([decision](decisions/2026-12-24-steps-and-ambience.md)).
+- **2026-12-31** — Fights are drawn through a long lens; the cutaway follows it ([decision](decisions/2026-12-31-long-lens-in-fights.md)).
 - **2026-12-31** — Irregular stones cut from one pattern (`StonePattern`); darker rooms, one light per torch ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 - **2026-12-31** — Stones with one voxel of relief, painted in a texture; halo of the flames, darker corners and an edge of light around the bodies ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).

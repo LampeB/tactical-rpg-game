@@ -224,8 +224,6 @@ func _process(delta: float) -> void:
 	if not _combat_bridge and not _in_loot_transition and not _room_panel:
 		# Snapped to the pivot: the leader stays at the same place on screen.
 		_sync_follow_camera()
-	elif _combat_bridge and _room_nodes.has(_fight_room_id):
-		_update_combat_cutaway()
 	_check_room_entry()
 	_check_exit_offer()
 	_check_interact_prompt()
@@ -695,6 +693,7 @@ func _start_dungeon_combat(rd: RoomData, encounter_override: String = "",
 			arena_cell.x * ROOM_SIZE, 0.0, arena_cell.y * ROOM_SIZE)
 	var key: String = clear_key if not clear_key.is_empty() else rd.id
 	_combat_bridge.combat_ended.connect(_on_combat_ended.bind(key))
+	_combat_bridge.view_moved.connect(_update_combat_cutaway)
 	_begin_combat_view(rd.id)
 	_combat_bridge.start(encounter_id)
 
@@ -715,12 +714,15 @@ func _begin_combat_view(room_id: String) -> void:
 	for i in range(doors.size()):
 		var door: _DungeonDoor = doors[i]["door"]
 		door.show_shut(true)
-	_update_combat_cutaway()
+	_update_combat_cutaway(_camera.global_position)
 
 
-func _update_combat_cutaway() -> void:
+## `seen_from`: where the fight is drawn from.
+func _update_combat_cutaway(seen_from: Vector3) -> void:
+	if not _room_nodes.has(_fight_room_id):
+		return
 	var room_node: Node3D = _room_nodes[_fight_room_id]
-	room_node.update_cutaway(_camera.global_position)
+	room_node.update_cutaway(seen_from)
 	var doors: Array = _room_doors.get(_fight_room_id, [])
 	for i in range(doors.size()):
 		(doors[i]["door"] as Node3D).visible = room_node.is_side_shown(doors[i]["side"])

@@ -18,7 +18,7 @@ func _init() -> void:
 	light_specular = 0.3
 	light_cull_mask = VoxelSurfaces.BODY_LAYER
 	sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
-	process_priority = 100  # after what moves the camera
+	process_priority = BattleLens.PROCESS_ORDER + 1  # after what moves the camera
 
 
 func _process(_delta: float) -> void:

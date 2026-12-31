@@ -2,7 +2,8 @@ extends Node
 ## DungeonCombatBridge — wires a dungeon room into CombatOrchestrator.
 ## Created and owned by dungeon_world.gd on COMBAT/BOSS room entry.
 ## Handles: encounter loading, HUD lifecycle, the combat camera (a
-##          BattleCameraDirector driving the dungeon camera), player input
+##          BattleCameraDirector driving the dungeon camera, seen through a
+##          BattleLens), player input
 ##          disable/restore, minimap hide/show.
 
 const _CombatOrchestrator = preload("res://scripts/systems/combat/combat_orchestrator.gd")
@@ -25,6 +26,8 @@ const CHAR_WALK_DURATION: float = 2.4
 
 ## Emitted once combat resolves (victory, flee, or defeat). Caller destroys the bridge.
 signal combat_ended(result: Dictionary)
+## The fight is drawn from this point: dungeon_world hides the walls in front of it.
+signal view_moved(at: Vector3)
 
 # --- Injected by dungeon_world (set before start()) ---
 ## The room node whose world space is used as the arena.
@@ -67,6 +70,7 @@ var _orchestrator:       Node        = null
 var _saved_cam_rotation: Vector3     = Vector3.ZERO
 var _saved_cam_fov:      float       = 75.0
 var _cam_director:       BattleCameraDirector = null
+var _lens:               BattleLens  = null
 
 
 # =============================================================
@@ -154,6 +158,8 @@ func start(encounter_id: String) -> void:
 	_cam_director.intro_orbit(WALK_IN_DURATION, true)
 	_orchestrator.start(encounter_data, grid_invs, CHAR_WALK_DURATION, dungeon_modifiers)
 
+	_start_lens()
+
 	# BattleSprites are now spawned at the party's dungeon positions.
 	# Hide DungeonPlayer so there is no visual overlap.
 	if dungeon_player:
@@ -198,6 +204,10 @@ func _on_combat_finished(result: Dictionary) -> void:
 		if not result.get("victory", false):
 			dungeon_camera.size             = NAV_CAM_SIZE
 			dungeon_camera.rotation_degrees = _saved_cam_rotation
+	if is_instance_valid(_lens):
+		_lens.placed.disconnect(view_moved.emit)
+		_lens.finish(result.get("victory", false))
+	_lens = null
 
 	# Always pass the target nav values so dungeon_world can restore them later.
 	result["_nav_cam_size"]     = NAV_CAM_SIZE
@@ -221,6 +231,17 @@ func _on_combat_finished(result: Dictionary) -> void:
 # =============================================================
 # Camera
 # =============================================================
+
+## The lens outlives this node after a victory: it belongs to the dungeon.
+func _start_lens() -> void:
+	if not dungeon_camera or not is_instance_valid(dungeon_camera):
+		return
+	_lens = BattleLens.new()
+	dungeon_camera.add_sibling(_lens)
+	_lens.placed.connect(view_moved.emit)
+	_lens.start(dungeon_camera, _orchestrator.get_fighter_models, WALK_IN_DURATION)
+	_orchestrator.view_camera = _lens
+
 
 func _make_camera_config() -> Resource:
 	## The battle camera config with the home shot retuned for

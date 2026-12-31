@@ -26,7 +26,8 @@ the rest of a stone only painted.
 - **Stones**: the second one, for the floors, walls, ceilings, pillars and arches of the
   dungeon and the cobbles of the towns. They are drawn on one seamless pattern that loops
   after 6 m on the ground and 8 m along a wall, cut into 2 m pieces. Only the joints
-  are dug, by one voxel; shades and cracks are painted.
+  are dug, by one voxel; shades and cracks are painted. The ceilings and the upper walls,
+  far away, are only painted.
 - **Light**: the ambient light of the dungeons is divided by about 2.3, the chandeliers go
   from 4.0 to 2.6, and each torch has its own light (2.4) where one light (1.6) stood
   between two torches.

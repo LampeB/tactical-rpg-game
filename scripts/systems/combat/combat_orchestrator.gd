@@ -73,8 +73,11 @@ var hud: CombatHud = null
 # ---------- Injected 3D / camera refs ----------
 
 var battle_world:          Node3D   = null
-## Camera used to project 3D positions to 2D popup coordinates.
+## Camera the melee rush moves, and the one that places the damage numbers unless
+## view_camera is set.
 var popup_camera:          Camera3D = null
+## Camera the fight is drawn from when it is not popup_camera (BattleLens).
+var view_camera:           Camera3D = null
 ## Added to popup_camera.unproject_position() to convert SubViewport→screen coords.
 ## Use Vector2.ZERO when the camera renders to the main viewport (dungeon mode).
 var popup_viewport_offset: Vector2  = Vector2.ZERO
@@ -99,6 +102,17 @@ var enemy_positions: Array[Vector3] = [
 ## the leader's final battle position when combat ends).
 func get_entity_sprite(entity: CombatEntity) -> Node3D:
 	return _entity_sprites.get(entity)
+
+
+## The models that can be seen: a dead enemy fades away, a fallen hero stays on the ground.
+func get_fighter_models() -> Array[Node3D]:
+	var models: Array[Node3D] = []
+	var fighters: Array = _entity_sprites.keys()
+	for i in range(fighters.size()):
+		var entity: CombatEntity = fighters[i]
+		if is_instance_valid(_entity_sprites[entity]) and (entity.is_player or not entity.is_dead):
+			models.append(_entity_sprites[entity])
+	return models
 
 
 ## Where the fighters still in the arena stand, without `entity`.
@@ -1420,8 +1434,9 @@ func _spawn_popup_at_entity(entity: CombatEntity, amount: int,
 	hud.popup_layer.add_child(popup)
 
 	var sprite: Node3D = _entity_sprites.get(entity)
-	if sprite and is_instance_valid(sprite) and popup_camera:
-		popup.pin_to(popup_camera, sprite.global_position + Vector3(0, 1.0, 0),
+	var seen_from: Camera3D = view_camera if view_camera else popup_camera
+	if sprite and is_instance_valid(sprite) and seen_from:
+		popup.pin_to(seen_from, sprite.global_position + Vector3(0, 1.0, 0),
 			popup_viewport_offset + Vector2(randf_range(-20, 20), -40))
 	elif _entity_bars.has(entity):
 		var plate: FighterPlate = _entity_bars[entity]
