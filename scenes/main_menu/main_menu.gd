@@ -24,10 +24,6 @@ const _TOOLS: Array[Array] = [
 ]
 const _SQUAD: Array[String] = ["warrior", "mage", "rogue"]
 const _LIST_TOP := 356.0
-const _PAGE_SIDE := 80.0
-## Width of the panels under the list and under the options (CampPanel).
-const _HOME_PANEL := 690.0
-const _OPTIONS_PANELS := Vector2(925.0, 640.0)
 const _CAMERA_TIME := 0.75
 const _BURN_TIME := 0.7
 const _READING_MSEC := 500
@@ -99,9 +95,9 @@ func _add_options() -> void:
 	_options.setup(sections)
 	add_child(_options)
 	_options.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_options.offset_left = _PAGE_SIDE
+	_options.offset_left = _OptionsPage.SIDE
 	_options.offset_top = 110.0
-	_options.offset_right = -_PAGE_SIDE
+	_options.offset_right = -_OptionsPage.SIDE
 	_options.offset_bottom = -76.0
 	_options.hints_changed.connect(func(text: String) -> void: _hints.text = text + "     Esc  back")
 	_options.message_requested.connect(_toast.say)
@@ -117,7 +113,7 @@ func _show_home(entry: Entry) -> void:
 	_front.visible = true
 	_options.visible = false
 	_hints.text = _HINTS
-	_left_panel.slide_to(_HOME_PANEL)
+	_left_panel.slide_to(_CampHome.PANEL)
 	_right_panel.slide_to(CampPanel.SHUT)
 	var entries: Array = []
 	for id in _TITLES:
@@ -152,8 +148,8 @@ func _open_options(section: int) -> void:
 	_front.visible = false
 	_options.visible = true
 	_options.open(section)
-	_left_panel.slide_to(_OPTIONS_PANELS.x)
-	_right_panel.slide_to(_OPTIONS_PANELS.y)
+	_left_panel.slide_to(_OptionsPage.PANELS.x)
+	_right_panel.slide_to(_OptionsPage.PANELS.y)
 	_stage.go(CampStage.BETWEEN_WIDE, _CAMERA_TIME)
 
 

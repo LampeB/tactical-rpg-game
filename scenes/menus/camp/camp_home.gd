@@ -7,6 +7,7 @@ signal chosen(entry: int)
 ## The cursor or the arrows reached another entry.
 signal selection_changed(at: Vector2)
 
+const PANEL := 690.0  ## width of the panel under the list (CampPanel)
 const _LIST_X := 84.0
 const _NAME_ROOM := 560.0  ## the entries end on the curve
 const _ROW_HEIGHT := 104.0

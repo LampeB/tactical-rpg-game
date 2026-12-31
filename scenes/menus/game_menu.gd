@@ -52,18 +52,15 @@ const _OptionsPage := preload("res://scenes/menus/camp/options/options_page.gd")
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
 ## Room left on the sides of a page: beside the hero, or around the fire.
 const _HERO_PAGE_LEFT := 660.0
-const _WIDE_PAGE_SIDE := 80.0
 const _TITLE_AT := 100.0
-## Width of the panels under a page, on the left and on the right (CampPanel).
-const _HERO_PANELS := Vector2(CampPanel.SHUT, 1510.0)
+## The panel of a page beside the hero goes from here to the right of the screen.
+const _HERO_PANEL_LEFT := 650.0
+## Width of the panels under the other pages, on the left and on the right (CampPanel).
 const _PANELS := {
-	HOME: Vector2(690.0, CampPanel.SHUT),
+	HOME: Vector2(_CampHome.PANEL, CampPanel.SHUT),
 	Tab.INVENTORY: Vector2(CampPanel.SHUT, 780.0),
-	Tab.SPELLS: _HERO_PANELS,
-	Tab.PASSIVES: _HERO_PANELS,
-	Tab.STATS: _HERO_PANELS,
 	Tab.QUESTS: Vector2(735.0, 870.0),
-	Tab.OPTIONS: Vector2(925.0, 640.0),
+	Tab.OPTIONS: _OptionsPage.PANELS,
 	Tab.GLOSSARY: Vector2(735.0, CampPanel.SHUT),
 }
 const _CAMERA_TIME := 0.75
@@ -139,6 +136,7 @@ func _build_ui() -> void:
 	add_child(_root)
 	_root.add_child(_left_panel)
 	_root.add_child(_right_panel)
+	_root.resized.connect(func() -> void: _slide_panels(_current_tab))
 	_home = _full_rect(_CampHome.new())
 	_root.add_child(_home)
 	_home.chosen.connect(_on_entry_chosen)
@@ -342,7 +340,7 @@ func _lay_out_page(tab: int) -> void:
 	_hints.text = _HINTS.get(tab, _HINT_BACK)
 	_page_title.text = "" if tab == Tab.INVENTORY else "All stats" if tab == Tab.STATS \
 		else str(_ENTRIES[_entry_index(tab)][1])
-	var left: float = _HERO_PAGE_LEFT if hero_page else _WIDE_PAGE_SIDE
+	var left: float = _HERO_PAGE_LEFT if hero_page else _OptionsPage.SIDE
 	_page_title.position.x = left if hero_page else _TITLE_AT
 	_slide_panels(tab)
 	if tab == Tab.INVENTORY:  # lays itself out on the whole screen
@@ -350,14 +348,18 @@ func _lay_out_page(tab: int) -> void:
 		return
 	_content_area.offset_left = left
 	_content_area.offset_top = 124.0
-	_content_area.offset_right = -40.0 if hero_page else -_WIDE_PAGE_SIDE
+	_content_area.offset_right = -40.0 if hero_page else -_OptionsPage.SIDE
 	_content_area.offset_bottom = -76.0
 
 
 func _slide_panels(page: int) -> void:
-	var widths: Vector2 = _PANELS[page]
+	var widths: Vector2 = _get_panels(page)
 	_left_panel.slide_to(widths.x)
 	_right_panel.slide_to(widths.y)
+
+
+func _get_panels(page: int) -> Vector2:
+	return _PANELS.get(page, Vector2(CampPanel.SHUT, _root.size.x - _HERO_PANEL_LEFT))
 
 
 ## Shows the current hero in a view that comes back on screen.

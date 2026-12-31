@@ -13,6 +13,7 @@ const _NIGHT_ALPHA := 0.88
 var width: float = SHUT:
 	set(value):
 		width = value
+		visible = value > SHUT
 		_material.set_shader_parameter("width", value)
 
 var _material := ShaderMaterial.new()

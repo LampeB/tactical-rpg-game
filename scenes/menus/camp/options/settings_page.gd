@@ -9,7 +9,7 @@ const _Setting := preload("res://scenes/menus/camp/options/game_setting.gd")
 const _Row := preload("res://scenes/menus/camp/options/setting_row.gd")
 const _LIST_WIDTH := 860.0
 const _BRUSH_ROOM := 34  ## on the left of the lines, for their brush
-const _BRIEF_AT := 1470.0
+const _BRIEF_AT := -530.0  ## from the right
 const _BRIEF_WIDTH := 430.0
 
 enum Section { SCREEN, SOUND, KEYS }
@@ -47,8 +47,10 @@ func _add_brief() -> void:
 	var brief := CurveBox.new()
 	brief.add_theme_constant_override("separation", DesignTokens.GAP_M)
 	brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	brief.position = Vector2(_BRIEF_AT, 0)
 	add_child(brief)
+	brief.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	brief.offset_left = _BRIEF_AT
+	brief.offset_right = _BRIEF_AT + _BRIEF_WIDTH
 	brief.add_child(_name)
 	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_about.custom_minimum_size.x = _BRIEF_WIDTH

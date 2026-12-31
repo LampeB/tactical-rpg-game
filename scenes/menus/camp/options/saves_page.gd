@@ -10,7 +10,7 @@ signal loaded()
 
 const _LIST_WIDTH := 640.0
 const _NAME_ROOM := 210.0
-const _BRIEF_AT := 1470.0
+const _BRIEF_AT := -530.0  ## from the right
 const _BRIEF_WIDTH := 430.0
 const _TEXT_SIZE := 25
 const _READING_MSEC := 500
@@ -43,20 +43,23 @@ func _ready() -> void:
 	_list.custom_minimum_size.x = _LIST_WIDTH
 	_brief.add_theme_constant_override("separation", DesignTokens.GAP_S)
 	_brief.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_brief.position = Vector2(_BRIEF_AT, 0)
-	_brief.custom_minimum_size.x = _BRIEF_WIDTH
 	add_child(_brief)
+	_brief.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_brief.offset_left = _BRIEF_AT
+	_brief.offset_right = _BRIEF_AT + _BRIEF_WIDTH
 	add_child(_action)
-	_action.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_action.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_action.offset_left = _BRIEF_AT
+	_action.offset_right = _BRIEF_AT + _action.custom_minimum_size.x
 	_action.offset_top = -_ACTION_HEIGHT
 	_action.pressed.connect(_act)
 	add_child(_erase)
 	_erase.toggle_mode = false
-	_erase.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_erase.offset_left = _BRIEF_AT + 470.0
-	_erase.offset_top = -66.0
-	_erase.offset_bottom = -26.0
+	_erase.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_erase.offset_left = _BRIEF_AT
+	_erase.offset_right = _BRIEF_AT
+	_erase.offset_top = -_ACTION_HEIGHT - 60.0
+	_erase.offset_bottom = -_ACTION_HEIGHT - 20.0
 	_erase.pressed.connect(_erase_slot)
 
 
@@ -160,8 +163,11 @@ func _show_brief() -> void:
 func _add_versions(entries: Array) -> void:
 	if _writing:
 		var kept: int = SaveManager.AUTO_HISTORY if _selected == 0 else SaveManager.MAX_HISTORY
-		_brief.add_child(CampKit.label("The last %d saves made here are kept." % kept,
-			_TEXT_SIZE, DesignTokens.BONE_DIM))
+		var note: Label = CampKit.label("The last %d saves made here are kept." % kept,
+			_TEXT_SIZE, DesignTokens.BONE_DIM)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size.x = _BRIEF_WIDTH
+		_brief.add_child(note)
 		return
 	_brief.add_child(CampKit.title("Earlier saves", 30, DesignTokens.FLAME_PALE))
 	for i in range(entries.size()):

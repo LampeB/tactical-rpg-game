@@ -26,6 +26,6 @@ only more so.
 
 ## Consequences
 
-- This replaces the "no window" rule of the camp ([2026-12-23](2026-12-23-camp-ui.md)) for
-  the menus: a zone now has a visible limit, still without a frame.
+- This completes [the camp](2026-12-23-camp-ui.md), whose texts lay on the scene with
+  only a side shade: a zone now has a visible limit, still without a frame.
 - The fight menu, the dungeon rooms and the dialogues do not change.

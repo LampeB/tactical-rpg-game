@@ -8,13 +8,15 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
 ## The camp
 
 - **One place**: `CampStage` (`scenes/ui/camp/camp_stage.gd`) draws the camp, the
-  squad around the fire and the camera: `go(shot, time)` moves to `WIDE`, `FAR`
-  or a hero, `strike(id)` makes a hero move, `flare()` makes the fire jump.
-- **Panels** (`CampPanel`): every zone of a menu lies on a sheet of night coming from
+  squad around the fire and the camera: `go(shot, time)` moves to `WIDE`, `FAR`,
+  `BETWEEN` or `BETWEEN_WIDE` (the squad in the gap of two panels) or a hero, `strike(id)` makes a hero move, `flare()` makes the fire jump.
+- **Panels** (`CampPanel`): every list, sheet and stash of a menu lies on a sheet of night coming from
   one side of the screen. Its inner edge follows the curve and breaks up into cubes,
-  some of them glowing, that drift slowly towards the scene. The panels never cover the whole scene: the camp, the hero or the
-  map stays in full light beside them. They slide from one page to the next
-  (`slide_to(width)`). The fight menu and the dungeon rooms still use a side shade.
+  some of them glowing, that drift slowly towards the scene.
+  The panels never cover the whole scene: the camp, the hero or the map stays in full
+  light beside them. What belongs to the hero (backpack, slots, name, tabs) has none.
+  The panels slide from one page to the next (`slide_to(width)`). A panel and what lies
+  on it are placed from the same side: the screen can be wider than 16:9. The fight menu and the dungeon rooms still use a side shade.
 - **Selected** is a brush stroke of orange cubes (`CubeBrush`; `BrushButton` for
   a filter or a small choice), in the hero's colour for what is theirs (name,
   spells). Nothing else is orange, except weapons.

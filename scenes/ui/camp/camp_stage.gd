@@ -213,7 +213,7 @@ func _place(id: String) -> Array:
 # Camera and fire
 # ---------------------------------------------------------------------------
 
-## Puts the camera on a shot at once: WIDE, FAR, BETWEEN, COUNTER, SPOILS or a character id.
+## Puts the camera on a shot at once: WIDE, FAR, BETWEEN, BETWEEN_WIDE, COUNTER, SPOILS or a character id.
 func cut(shot: String) -> void:
 	if _camera_tween:
 		_camera_tween.kill()
