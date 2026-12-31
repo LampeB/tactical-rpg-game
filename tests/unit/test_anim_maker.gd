@@ -42,6 +42,8 @@ func test_the_clip_is_the_one_of_its_sketch() -> void:
 	assert_lt(rad_to_deg(turn_off), 0.5, "make the clip again")
 	assert_lt(float(maker.report["LeftLeg too short (mm)"][0]), 1.0)
 	assert_lt(float(maker.report["RightLeg too short (mm)"][0]), 1.0)
+	for arm: String in ["LeftArm", "RightArm"]:
+		assert_lt(float(maker.report.get(arm + " too short (mm)", [0.0])[0]), 25.0, arm)
 
 
 func test_a_kick_at_the_release_is_felt_on_any_picture() -> void:
@@ -104,13 +106,19 @@ func test_the_string_follows_the_fist() -> void:
 		var string: BowString = BowString.add_to(weapon)
 		assert_not_null(string, bow)
 		var rest: Vector3 = string.get_notch()
+		assert_false(string.is_processing(), "nobody has touched it")
 		var fist: Vector3 = rest + Vector3(0.0, 0.02, -0.5)
 		string.pull_to(fist)
 		assert_almost_eq(string.get_notch().distance_to(fist), 0.0, 0.001)
 		for i in range(2):
 			var end: Vector3 = string._halves[i].global_transform * Vector3(0.0, -string._length if i == 0 else string._length, 0.0)
 			assert_almost_eq(end.distance_to(fist), 0.0, 0.01, "both halves meet in the fist")
+		assert_lt(string._limbs[0].rotation.x, -0.1, "the limbs bend")
+		assert_gt(string._limbs[1].rotation.x, 0.1, "the limbs bend")
 		string.release()
+		assert_true(string.is_processing())
+		string._process(0.04)
+		assert_gt(string.get_notch().distance_to(rest), 0.005, "it hums")
 		string._process(2.0)
 		assert_almost_eq(string.get_notch().distance_to(rest), 0.0, 0.001, "it comes back")
 

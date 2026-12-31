@@ -25,5 +25,6 @@ and asked to take up the general idea in our own tool.
 ## Consequences
 
 - No paid tool, and no new clip format: the game plays these clips like the others.
+- It is a tool of ours, not a system of the game: the scope of the alpha does not change.
 - The library stays for what it has.
 - The bows are models with parts of their own, so that the string can be drawn.

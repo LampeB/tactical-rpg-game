@@ -18,10 +18,10 @@ const SIDES: Array[String] = ["Left", "Right"]
 const STRETCH := 0.992
 ## The furthest a wrist and a neck may turn from the part before them, in radians.
 const WRIST := deg_to_rad(62.0)
+const NECK := deg_to_rad(68.0)
 ## The furthest an elbow or a knee may go around its limb from a picture to the next, in radians:
 ## when a fist passes in line with the way of its elbow, that way means nothing for a moment.
 const SWIVEL := deg_to_rad(14.0)
-const NECK := deg_to_rad(68.0)
 
 var model: Node3D
 var parts: Dictionary = {}  ## name -> Node3D

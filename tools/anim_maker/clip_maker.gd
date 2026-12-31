@@ -52,7 +52,7 @@ var _keys: Array
 var _tracks: Dictionary = {}  ## channel -> Array of [time, Vector3, ease]
 var _steps: Dictionary = {}  ## side -> Array of [from time, to time, from place, to place]; a place is (x, z, turn)
 var _poser: _BodyPoser
-var _player := PoseAnimPlayer.new()  ## Only for its reading of the angles.
+var _player: PoseAnimPlayer  ## Only for its reading of the angles.
 ## What is wrong with the clip -> [how much at worst, when].
 var report: Dictionary = {}
 var _springs: Dictionary = {}
@@ -64,6 +64,7 @@ func make(sketch: Dictionary, model: Node3D) -> Dictionary:
 	_keys = sketch["keys"]
 	PoseAnimPlayer.add_hand_attach(model)
 	PoseAnimPlayer.add_hand_attach(model, "Left")
+	_player = PoseAnimPlayer.new()
 	_player.bind(model)
 	_poser = _BodyPoser.new(model)
 	_read_tracks()
@@ -173,6 +174,7 @@ func _make(model: Node3D) -> Dictionary:
 	var length: float = _sketch["length"]
 	var delta: float = 1.0 / (RATE * STEPS)
 	var kicks: Array = (_sketch.get("kicks", []) as Array).duplicate()
+	kicks.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["t"]) < float(b["t"]))
 	var hips := Vector3.ZERO
 	var frames: Array = []
 	for i in range(int(round(length * RATE)) * STEPS + 1):
@@ -222,7 +224,9 @@ func _pose(time: float, hips: Vector3) -> Vector3:
 	# breathing, and the shake of an arm that holds the bow drawn
 	var strain: float = clampf(_springs["draw"].at.x / 0.5, 0.0, 1.0) if _is_drawing(time) else 0.0
 	pose["chest_turn"] += Vector3(0.7 * sin(time * 3.1), 0, 0)
-	pose["LeftFist"] += Vector3(sin(time * 41.0), sin(time * 53.0 + 1.0), 0) * 0.0012 * strain
+	if strain > 0.0:
+		var bow_hand: String = "Left" if _sketch["string"]["hand"] == "Right" else "Right"
+		pose[bow_hand + "Fist"] += Vector3(sin(time * 41.0), sin(time * 53.0 + 1.0), 0) * 0.0012 * strain
 	# the hips go where the weight of the body falls between the feet as asked
 	var over: float = _springs["weight"].at.x
 	var spot: Vector3 = _get_middle(pose["RightFoot"]).lerp(_get_middle(pose["LeftFoot"]), over)

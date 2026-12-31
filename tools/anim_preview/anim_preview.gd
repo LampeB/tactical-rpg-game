@@ -31,6 +31,7 @@ var _left_at: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
+	process_priority = 1  # after the player: the string goes where the fist is now
 	for a in OS.get_cmdline_user_args():
 		var s: String = a.trim_prefix("--")
 		var eq: int = s.find("=")
@@ -123,7 +124,11 @@ func _load_model(path: String) -> Node3D:
 	if path.is_empty() or path == "csg":
 		return CSGCharacterFactory.create_humanoid(Color(0.6, 0.55, 0.5))
 	if path.begins_with("res://"):
-		return VoxelGenModel.instantiate(path)
+		var model: Node3D = VoxelGenModel.instantiate(path)
+		if model:
+			return model
+		push_error("[AnimPreview] cannot load " + path)
+		return CSGCharacterFactory.create_humanoid(Color(0.6, 0.55, 0.5))
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if doc.append_from_file(path, state) != OK:
@@ -151,6 +156,9 @@ func _attach_bow(bow: String) -> void:
 	hand.add_child(_bow)
 	PoseAnimPlayer.add_hand_attach(_model)
 	_string = BowString.add_to(_bow)
+	if _string == null:
+		push_error("[AnimPreview] no string on " + bow)
+		return
 	_arrow = HeroGear.make_weapon("arrow")
 	_vp.add_child(_arrow)
 

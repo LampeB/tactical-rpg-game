@@ -17,6 +17,10 @@ func _initialize() -> void:
 		push_error("[AnimMaker] no sketch " + path)
 		quit(1)
 		return
+	if not (sketch as Dictionary).has_all(["name", "body", "length", "events", "keys"]):
+		push_error("[AnimMaker] a sketch needs a name, a body, a length, events and keys: " + path)
+		quit(1)
+		return
 	var model: Node3D = VoxelGenModel.instantiate(sketch["body"])
 	if model == null:
 		push_error("[AnimMaker] no body %s" % sketch["body"])

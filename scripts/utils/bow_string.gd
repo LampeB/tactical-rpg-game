@@ -36,9 +36,13 @@ static func add_to(weapon: Node3D) -> BowString:
 	var foot: Vector3 = string._limbs[1].transform * string._halves[1].position
 	string._middle = (tip + foot) * 0.5
 	string._length = tip.distance_to(foot) * 0.5
-	string.set_process(false)
 	weapon.add_child(string)
 	return string
+
+
+## Here and not before: a node with a _process starts it when it becomes ready.
+func _ready() -> void:
+	set_process(false)
 
 
 ## The place of the notch, in the world.

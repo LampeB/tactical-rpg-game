@@ -43,20 +43,21 @@ physics fills in between:
 - the hips go where the weight of the body falls between the feet as asked (`weight`: 0 on the
   right foot, 1 on the left one), and on the foot that stays when the other one steps;
 - a foot on the ground does not slide; one foot moves at a time;
-- `kicks` push a point at a moment, in units per second (the recoil of a shot).
+- `kicks` push a point at a moment, in units per second (the recoil of a shot); not the feet.
 
 ```
 godot --headless --path . -s res://tools/anim_maker/anim_maker.gd -- --sketch=bow_shot
 ```
 
 It writes the clip and says what is wrong with it: a goal too far for a limb, a weight off the
-feet. Then look at the contact sheet ([preview](#preview)), change the sketch, and start again.
+feet. An arm two centimetres short for an instant does not show. Then look at the contact sheet ([preview](#preview)), change the sketch, and start again.
 
 A sketch has a `name`, a `body` (its `.glb`), a `length`, `events`, `keys`, and if need be
 `kicks` and `string` (`from` and `to`, two events; `hand`; `brace`, metres from the fist on the
 bow to the string at rest). A key has a time `t`, an `ease` as in a clip, and gives only what
 changes; between two keys that give it, a point goes from one to the other. A foot leaves at the
-key just before the one that gives its new place. Points are in metres in front of the body (x to its left, z forward), for the body named
+key just before the one that gives its new place; when both feet get one in the same key, the
+right one goes first, the left one after. Points are in metres in front of the body (x to its left, z forward), for the body named
 in the sketch.
 
 | In a key | |
