@@ -23,10 +23,13 @@ func _room(room_type: int, footprint: Vector2i, doors: Array) -> Node3D:
 	return inst
 
 
-func _count(inst: Node3D, piece: String) -> int:
+## Instances drawn of a piece, or of one of its files only.
+func _count(inst: Node3D, piece: String, only: String = "") -> int:
 	var drawn: int = 0
 	for holder in inst.get_children():
 		for file in StonePattern.files(piece):
+			if only != "" and file != only:
+				continue
 			var mmi: Node = holder.get_node_or_null(file)
 			if mmi is MultiMeshInstance3D:
 				drawn += (mmi as MultiMeshInstance3D).multimesh.instance_count
@@ -62,16 +65,15 @@ func test_stones_follow_the_place_of_the_room() -> void:
 	inst.position = Vector3(inst.ROOM_SIZE, 0.0, 0.0)
 	add_child_autofree(inst)
 	inst.setup(rd, [])
+	# instance places cannot be read back headless, so compare how many each file draws
 	for piece in ["floor_tile", "ceiling_tile"]:
+		var expected: Dictionary = {}
+		for at: Transform3D in inst.kit_transforms(piece):
+			assert_true(at.basis.is_equal_approx(Basis.IDENTITY), "%s is never turned" % piece)
+			var file: String = StonePattern.piece_at(piece, at.translated(inst.position))
+			expected[file] = int(expected.get(file, 0)) + 1
 		for file in StonePattern.files(piece):
-			for holder in inst.get_children():
-				var mmi := holder.get_node_or_null(file) as MultiMeshInstance3D
-				if mmi == null:
-					continue
-				for i in range(mmi.multimesh.instance_count):
-					var at: Transform3D = mmi.multimesh.get_instance_transform(i)
-					assert_eq(StonePattern.piece_at(piece, at.translated(inst.position)), file)
-					assert_true(at.basis.is_equal_approx(Basis.IDENTITY), "%s is never turned" % piece)
+			assert_eq(_count(inst, piece, file), expected[file], file)
 
 
 func test_door_leaves_a_gap_framed_by_pillars() -> void:
