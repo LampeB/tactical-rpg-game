@@ -26,13 +26,15 @@ The second one:
 | 4, Albe | light | golden ivory, with dark letters |
 
 The main menu has the colour of the last save. The heroes keep their own colours. Fire
-orange stays for the fire, and in a fight for low health and the words at its end.
+orange stays for the fire, and in a fight for low health, critical hits and the words at
+its end.
 
 ## Consequences
 
 - The act is a story flag (`GameManager.ACT_FLAG`), saved with the others. Nothing sets it
   yet: the game only has act 1, so the menus are green.
 - A screen takes its colours when it is built. The step of the story that opens an act
-  must set the flag before the next town is loaded.
+  must set the flag before the next town is loaded. The F1 window of the developer tools
+  is built once: it keeps the colours of the act it was first opened in.
 - The story is not settled: that the griffon is the primordial of earth, and shadow for the
   desert, may still change. The colours are in one table (`DesignTokens.ACT_COLORS`).

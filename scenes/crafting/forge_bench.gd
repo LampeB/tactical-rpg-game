@@ -134,8 +134,12 @@ func can_forge() -> bool:
 func _show_selected() -> void:
 	for i in range(_rows.size()):
 		_rows[i].light(_recipes[i] == recipe)
-		_states[i].add_theme_color_override("font_color", DesignTokens.on_brush(_rows[i].brush.color) if _recipes[i] == recipe
-			else DesignTokens.act_pale if _states[i].text == _READY else DesignTokens.BONE_DIM)
+		var color: Color = DesignTokens.BONE_DIM
+		if _recipes[i] == recipe:
+			color = DesignTokens.on_brush(_rows[i].brush.color)
+		elif _states[i].text == _READY:
+			color = DesignTokens.act_pale
+		_states[i].add_theme_color_override("font_color", color)
 	picks = CraftingSystem.pick_ingredients(recipe, GameManager.party, _character_id, _wanted)
 	_ingredients = CraftingSystem.list_slots(recipe)
 	if _result == null or _slots.size() != _ingredients.size():

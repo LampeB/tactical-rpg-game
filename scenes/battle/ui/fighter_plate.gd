@@ -24,6 +24,7 @@ var _entity: CombatEntity
 var _body := Control.new()  ## everything drawn: it moves, the plate does not
 var _brush := CubeBrush.new()
 var _tile: FighterTile
+var _title: Label
 var _hp: SlantGauge
 var _hp_text: Label
 var _mp: SlantGauge
@@ -51,10 +52,10 @@ func setup(entity: CombatEntity, face: Texture2D) -> void:
 	_tile = FighterTile.new(entity, face, side)
 	_tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body.add_child(_tile)
-	var title: Label = CampKit.fitted_title(entity.entity_name, Vector2(width, 40), 32)
-	title.position = Vector2(left, -4)
-	_outline(title)
-	_body.add_child(title)
+	_title = CampKit.fitted_title(entity.entity_name, Vector2(width, 40), 32)
+	_title.position = Vector2(left, -4)
+	_outline(_title)
+	_body.add_child(_title)
 	_hp = _add_gauge(Vector2(left, 42), width - _NUMBER_WIDTH, DesignTokens.MOSS)
 	_hp_text = _add_number(Vector2(left, 31), width, 25)
 	if entity.is_player:
@@ -123,6 +124,8 @@ func _refresh_brush() -> void:
 			_brush.color = Color(DesignTokens.INK, 0.8)
 		_:
 			_brush.color = FighterTile.color_of(_entity)
+	_title.add_theme_color_override("font_color", DesignTokens.on_brush(_brush.color))
+	_title.add_theme_color_override("font_outline_color", DesignTokens.edge_on_brush(_brush.color))
 	if _is_active or _highlight != HighlightType.NONE:
 		_brush.paint(0.2)
 	else:

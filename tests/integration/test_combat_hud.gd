@@ -271,6 +271,17 @@ func test_a_model_sliding_under_a_still_cursor_does_not_take_the_aim() -> void:
 	assert_eq(_orch._aimed, _hero, "the mouse takes over where it is")
 
 
+func test_the_name_of_a_target_reads_on_the_brush_of_each_act() -> void:
+	var plate: FighterPlate = _orch._entity_bars[_enemies[0]]
+	DesignTokens.set_act(4)
+	plate.set_highlight(FighterPlate.HighlightType.PRIMARY)
+	assert_eq(plate._brush.color, DesignTokens.act_brush)
+	assert_eq(plate._title.get_theme_color("font_color"), DesignTokens.INK)
+	plate.set_highlight(FighterPlate.HighlightType.NONE)
+	assert_eq(plate._title.get_theme_color("font_color"), DesignTokens.BONE)
+	DesignTokens.set_act(1)
+
+
 func test_what_was_lit_before_the_aim_goes_out() -> void:
 	_orch._on_entity_bar_mouse_entered(_enemies[1])
 	_hud.menu._activate(_ATTACK)

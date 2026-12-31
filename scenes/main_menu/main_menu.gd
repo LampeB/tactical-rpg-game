@@ -29,7 +29,7 @@ const _BURN_TIME := 0.7
 const _READING_MSEC := 500
 const _HINTS := "Up / Down  choose     Enter  open"
 
-## First: the pieces below take the colours as they are made.
+## Never read: it sets the colours before the pieces below, which take them as they are made.
 var _act: int = _wear_last_act()
 var _stage := CampStage.new()
 var _left_panel := CampPanel.new(true)

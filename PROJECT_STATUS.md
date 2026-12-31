@@ -137,7 +137,7 @@ started on 2026-12-21 with the mission loop.
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1074 tests, all passing (2026-12-31).
+- GUT: the runner reports 1077 tests, all passing (2026-12-31).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

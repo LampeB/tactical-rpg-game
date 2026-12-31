@@ -21,6 +21,7 @@ func before_each() -> void:
 func after_each() -> void:
 	SaveManager.delete_slot(0)
 	SaveManager.delete_slot(1)
+	DirAccess.remove_absolute(_DIR + "auto/meta.json")
 	SaveManager.saves_dir = _saves_dir
 	GameManager.new_game()
 
@@ -79,6 +80,36 @@ func test_the_last_act_is_the_one_of_the_most_recent_save() -> void:
 	meta["entries"][0]["timestamp"] = "2999-01-01T00:00:00"
 	SaveManager._write_meta(SaveManager._slot_dir(0), meta)
 	assert_eq(SaveManager.get_last_act(), 2)
+
+
+func test_the_auto_save_counts_among_the_last_saves() -> void:
+	SaveManager.save_to_slot(0)
+	GameManager.set_flag(GameManager.ACT_FLAG, 3)
+	GameManager.add_gold(7)
+	var gold: int = GameManager.gold
+	SaveManager.auto_save()
+	var meta: Dictionary = SaveManager.get_auto_save_meta()
+	meta["entries"][0]["timestamp"] = "2999-01-01T00:00:00"
+	SaveManager._write_meta(SaveManager._auto_dir(), meta)
+	assert_eq(SaveManager.get_last_act(), 3)
+	GameManager.new_game()
+	assert_true(SaveManager.load_most_recent())
+	assert_eq(GameManager.gold, gold)
+	meta["entries"][0].erase("act")
+	SaveManager._write_meta(SaveManager._auto_dir(), meta)
+	assert_eq(SaveManager.get_last_act(), 1, "a save made before the acts")
+
+
+func test_a_small_choice_stays_on_a_bright_brush() -> void:
+	DesignTokens.set_act(_LIGHT)
+	var button := BrushButton.new("All")
+	add_child_autofree(button)
+	assert_lt(button.brush.ragged, 1.0)
+	assert_eq(button.get_theme_color("font_pressed_color"), DesignTokens.INK)
+	button.light(true)
+	assert_eq(button.get_theme_color("font_outline_color"), DesignTokens.act_brush)
+	button.light(false)
+	assert_eq(button.get_theme_color("font_outline_color"), DesignTokens.INK)
 
 
 func test_words_are_dark_on_a_bright_brush_and_light_again_after() -> void:
