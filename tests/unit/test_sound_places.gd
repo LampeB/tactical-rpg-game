@@ -33,8 +33,9 @@ func test_each_room_theme_has_its_sounds() -> void:
 	for theme: String in RoomDressing.THEMES:
 		assert_true(AudioManager.SURROUNDINGS.has(theme), theme)
 	for key: String in AudioManager.SURROUNDINGS:
-		for sound: String in AudioManager.SURROUNDINGS[key]:
-			assert_true(ResourceLoader.exists(AudioManager._DETAIL % sound), sound)
+		var sounds: Array = AudioManager.SURROUNDINGS[key]
+		for i in range(sounds.size()):
+			assert_true(ResourceLoader.exists(AudioManager._DETAIL % sounds[i]), sounds[i])
 
 
 func test_surroundings_stay_with_the_place() -> void:
@@ -83,3 +84,13 @@ func test_a_hidden_room_is_silent() -> void:
 	assert_true(spot.playing)
 	room.visible = false
 	assert_false(spot.playing)
+
+
+func test_the_campfire_of_a_room_is_heard() -> void:
+	var data := RoomData.new()
+	data.id = "camp"
+	data.room_type = Enums.RoomType.NPC
+	var room: Node3D = _RoomScene.instantiate()
+	add_child_autofree(room)
+	room.setup(data)
+	assert_eq(room.find_children("*", "AudioStreamPlayer3D", true, false).size(), 1)

@@ -401,3 +401,27 @@ func test_the_blow_of_an_enemy_is_heard() -> void:
 	for layer in ["swing", "edge", "body"]:
 		assert_has(heard, layer)
 	assert_eq(heard.size(), 4, "and the voice of the hero: %s" % str(heard))
+
+
+func test_a_cancelled_attack_leaves_no_weapon_to_the_next_skill() -> void:
+	_start_with_models()
+	var hero: CombatEntity = _orch._combat_manager.player_entities[0]
+	_orch._combat_manager.current_entity = hero
+	_orch._pending_weapon = ItemDatabase.get_item("mace_common")  # attack chosen, then cancelled
+	_orch._pending_action_type = Enums.CombatAction.SKILL
+	var skill := SkillData.new()
+	skill.target_type = Enums.TargetType.SINGLE_ENEMY
+	skill.physical_scaling = 1.0
+	_orch._pending_skill = skill
+	_orch._execute_player_action([_orch._combat_manager.enemy_entities[0]])
+	assert_eq(_orch._strike_weapons, [])
+	await wait_for_signal(_orch._action_played, 8.0)
+
+
+func test_only_fighters_with_feet_are_heard_running() -> void:
+	_start_with_models()
+	var feet: int = AudioManager._footsteps._next
+	_orch._on_fighter_stepped(_orch._combat_manager.enemy_entities[0])  # a slime
+	assert_eq(AudioManager._footsteps._next, feet)
+	_orch._on_fighter_stepped(_orch._combat_manager.player_entities[0])
+	assert_ne(AudioManager._footsteps._next, feet)

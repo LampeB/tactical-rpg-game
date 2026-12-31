@@ -56,3 +56,4 @@ silent too, and a rug sounded like stone.
   that stand, -24 for the distant sounds, -27 for the rug.
 - The SFX volume sets the blows and voices, the Ambient volume the places.
 - Damage, timing and camera of the fights do not change.
+- A counter-attack is still silent: it takes life without being seen either.

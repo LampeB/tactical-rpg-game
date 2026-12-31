@@ -983,7 +983,11 @@ func _execute_player_action(targets: Array) -> void:
 	var strikes: int = 1
 	if _pending_skill and _pending_skill.has_meta("multi_strike_count"):
 		strikes = mini(_pending_skill.get_meta("multi_strike_count"), source.get_equipped_weapons().size())
-	_strike_weapons = source.get_equipped_weapons().slice(0, strikes) if strikes > 1 else [_pending_weapon]
+	_strike_weapons = []  # a skill swings the first weapon carried
+	if strikes > 1:
+		_strike_weapons = source.get_equipped_weapons().slice(0, strikes)
+	elif _pending_action_type == Enums.CombatAction.ATTACK:
+		_strike_weapons = [_pending_weapon]
 	var attacker_sprite: Node3D = _entity_sprites.get(source)
 	var cinematic: AttackCinematic = _start_rush(source, targets, _pending_action_type, _pending_skill, strikes)
 	if cinematic:
@@ -1414,15 +1418,15 @@ func _play_blow_sounds(source: CombatEntity, weapon: ItemData, target: CombatEnt
 ## A skill has its own sound: over it, what the targets are made of when it is a physical
 ## blow (the first one: all are hit at once), and their voices.
 func _play_skill_hit_sounds(source: CombatEntity, skill: SkillData, result: Dictionary) -> void:
-	var is_blow_heard: bool = skill.physical_scaling <= skill.magical_scaling
+	var needs_blow: bool = skill.physical_scaling > skill.magical_scaling
 	var target_results: Array = result.get("target_results", [])
 	for i in range(target_results.size()):
 		if target_results[i].get("damage", target_results[i].get("actual_damage", 0)) <= 0:
 			continue
 		var target: CombatEntity = target_results[i].target
-		if not is_blow_heard:
+		if needs_blow:
 			AudioManager.play_blow(source, null, target)
-			is_blow_heard = true
+			needs_blow = false
 		_play_hurt_voice(target)
 
 

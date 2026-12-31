@@ -440,7 +440,9 @@ skills give all their blows in one rush.
    (6.5 m/s, stops 1.55 m away), plays the clip of the first weapon of its backpack, emits `attack_hit` on
    the clip's `hit` event, then turns, runs back and emits `animation_finished`.
    Creatures without clips (bat, spider, slime) use their walk cycle and throw their
-   body forward.
+   body forward. For the sounds, it also emits `stepped` at each foot down and
+   `strike_started(lead)`, `lead` seconds before the blow lands
+   ([decision](decisions/2026-12-31-layered-fight-sounds.md)).
 2. The orchestrator applies damage, popups, VFX and the hurt reaction on
    `attack_hit` (when the blade lands), not after the animation.
 3. `scenes/battle/attack_cinematic.gd` — `AttackCinematic` drives the camera:

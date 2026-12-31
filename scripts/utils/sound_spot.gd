@@ -56,7 +56,7 @@ func _notification(what: int) -> void:
 
 
 func _begin() -> void:
-	if playing or not is_visible_in_tree():
+	if playing or not is_inside_tree() or not is_visible_in_tree():
 		return
 	play(randf_range(0.0, stream.get_length()))
 	var volume: float = db_to_linear(_level_db)
