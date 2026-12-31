@@ -83,6 +83,9 @@ var _current_room_id:   String      = "":
 		_current_room_id = value
 		if not value.is_empty():
 			_ground.enter(value, GameManager.party)
+			var room: RoomData = _find_room(value)
+			if room:
+				AudioManager.set_surroundings(RoomDressing.theme_of(room))
 var _current_cell:      Vector2i    = Vector2i(-1, -1)  # local cell within the current room
 var _prev_room_id:      String      = ""
 var _room_nodes:        Dictionary  = {}
@@ -225,6 +228,9 @@ func _process(delta: float) -> void:
 		# Snapped to the pivot: the leader stays at the same place on screen.
 		_sync_follow_camera()
 	_check_room_entry()
+	var room_node: Node3D = _room_nodes.get(_current_room_id)
+	if room_node:
+		_player.floor_kind = room_node.floor_kind_at(_player.global_position)
 	_check_exit_offer()
 	_check_interact_prompt()
 	# No material reads this since the kit walls (PR 7); it stays for the

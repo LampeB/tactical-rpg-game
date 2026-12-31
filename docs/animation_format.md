@@ -42,8 +42,8 @@ physics fills in between:
   itself before a move, the arms overshoot and settle;
 - the hips go where the weight of the body falls between the feet as asked (`weight`: 0 on the
   right foot, 1 on the left one), and on the foot that stays when the other one steps;
-- a foot on the ground does not slide; one foot moves at a time;
-- `kicks` push a point at a moment, in units per second (the recoil of a shot); not the feet.
+- a foot on the ground does not slide; two feet that get a new place in the same key go one after the other;
+- `kicks` push a point at a moment, in metres or degrees per second (the recoil of a shot); not the feet.
 
 ```
 godot --headless --path . -s res://tools/anim_maker/anim_maker.gd -- --sketch=bow_shot
@@ -98,7 +98,7 @@ godot --headless --path . -s res://tools/convert_animations.gd -- \
 | `death`, `stand_up` | falling, and getting up when healed |
 | `stance_melee`, `stance_spell`, `stance_guard` | ready poses in the menu |
 
-`stance_bow` and the four-legged clips are hand-made: the library has no bow and no creature.
+`stance_bow` and the four-legged clips are hand-made: the library has no bow and no creature. `bow_shot` comes from the [animation maker](#animation-maker).
 
 ## Parts
 

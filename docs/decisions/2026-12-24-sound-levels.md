@@ -1,7 +1,8 @@
 # The sounds stay, at even volumes and on time
 
 - **Decided by**: Thomas, 2026-12-24; levels proposed by Claude
-- **Status**: applies
+- **Status**: applies, except to the basic attacks, made of new files since
+  [2026-12-31](2026-12-31-layered-fight-sounds.md)
 
 ## Context
 

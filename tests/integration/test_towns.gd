@@ -222,3 +222,24 @@ func test_tarvil_is_closed_by_the_sea_and_the_streets() -> void:
 			assert_true(_is_blocked(town, Vector3(side * _Tarvil.QUAY_HALF, 0.0, z)), "end of the quay")
 	for street in town._get_streets():
 		assert_true(_is_blocked(town, street * _Tarvil.BLOCK_AT))
+
+
+func _count_spots(town: Node3D, file: String) -> int:
+	var count: int = 0
+	for node in town.find_children("*", "AudioStreamPlayer3D", true, false):
+		if (node as SoundSpot).stream.resource_path.get_file() == file:
+			count += 1
+	return count
+
+
+func test_each_town_has_its_own_sounds() -> void:
+	var town: Node3D = _show(TarvilScene)
+	assert_eq(AudioManager._surroundings, "harbour")
+	assert_eq(_count_spots(town, "waves.ogg"), 2, "the sea")
+	assert_eq(_count_spots(town, "fountain.ogg"), 0)
+	town = _show(HubScene)
+	assert_eq(AudioManager._surroundings, "", "no gulls on the first square")
+	assert_eq(_count_spots(town, "waves.ogg"), 0)
+	for file in ["fountain.ogg", "leaves.ogg", "tavern.ogg"]:
+		assert_eq(_count_spots(town, file), 1, file)
+	assert_eq(_count_spots(town, "fire.ogg"), 2, "the campfire and the forge")

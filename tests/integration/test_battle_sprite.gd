@@ -255,3 +255,21 @@ func test_the_number_stays_on_the_fighter_when_the_camera_moves() -> void:
 	popup._process(0.0)
 	assert_almost_eq(popup.position - camera.unproject_position(point), gap, Vector2.ONE * 0.01)
 	popup.modulate.a = 0.0
+
+
+func test_a_blow_is_announced_in_time_for_its_sound() -> void:
+	for id in ["goblin", "bat"]:  # with a clip, and throwing its body
+		var attacker: Node3D = _spawn(id, Vector3(-2, 0, 0))
+		var target: Node3D = _spawn("goblin", Vector3(2, 0, 0))
+		var leads: Array[float] = []
+		var steps: Array[int] = [0]
+		var clocks: Array[SceneTreeTimer] = []  # the time of the game
+		attacker.strike_started.connect(func(lead: float) -> void:
+			leads.append(lead)
+			clocks.append(get_tree().create_timer(10.0)))
+		attacker.stepped.connect(func() -> void: steps[0] += 1)
+		attacker.rush_attack(target)
+		await wait_for_signal(attacker.attack_hit, _TIMEOUT)
+		assert_eq(leads.size(), 1, id)
+		assert_almost_eq(10.0 - clocks[0].time_left, leads[0], 0.15, id)
+		assert_gt(steps[0], 0, "%s runs" % id)

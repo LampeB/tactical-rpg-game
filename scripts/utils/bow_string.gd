@@ -61,6 +61,8 @@ func release() -> void:
 	if _held:
 		_held = false
 		_since = 0.0
+		_pull = Vector3.ZERO
+		_shape()
 		set_process(true)
 
 

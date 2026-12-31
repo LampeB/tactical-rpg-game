@@ -7,9 +7,10 @@ extends Node
 const STONE := &"stone"
 const DIRT := &"dirt"
 const WOOD := &"wood"
+const RUG := &"rug"
 
 const _DIR := "res://assets/audio/sfx/steps/%s_%d.ogg"
-const COUNTS: Dictionary[StringName, int] = {STONE: 10, DIRT: 5, WOOD: 5}
+const COUNTS: Dictionary[StringName, int] = {STONE: 10, DIRT: 5, WOOD: 5, RUG: 5}
 ## Three heroes, two or three steps a second each, a quarter of a second long.
 const POOL_SIZE := 6
 

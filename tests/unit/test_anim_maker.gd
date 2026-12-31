@@ -44,6 +44,7 @@ func test_the_clip_is_the_one_of_its_sketch() -> void:
 	assert_lt(float(maker.report["RightLeg too short (mm)"][0]), 1.0)
 	for arm: String in ["LeftArm", "RightArm"]:
 		assert_lt(float(maker.report.get(arm + " too short (mm)", [0.0])[0]), 25.0, arm)
+	assert_lt(float(maker.report["weight off the feet (mm)"][0]), 150.0)
 
 
 func test_a_kick_at_the_release_is_felt_on_any_picture() -> void:
@@ -78,6 +79,8 @@ func test_the_draw_opens_the_arms() -> void:
 	var drawn: float = _at("LeftHandAttach").distance_to(_at("RightHandAttach"))
 	assert_almost_eq(nocked, 0.15, 0.03, "the fist is on the string")
 	assert_almost_eq(drawn, 0.69, 0.03)
+	_player.apply_at(1.5333)
+	assert_gt(_at("LeftHandAttach").distance_to(_at("RightHandAttach")), drawn - 0.005, "it does not let go before the release")
 	assert_gt(_at("LeftHandAttach").z, 0.6, "the bow is in front")
 
 
@@ -87,8 +90,8 @@ func test_no_limb_jumps() -> void:
 		for i in range(1, keys.size()):
 			var turn: float = _player._key_quat(keys[i]["pose"][part]).angle_to(_player._key_quat(keys[i - 1]["pose"][part]))
 			var time: float = keys[i]["t"]
-			# the hand flies off the string
-			var most: float = 65.0 if time > 1.5 and time < 1.65 else 45.0
+			# the hand flies off the string, all of it in one picture
+			var most: float = 70.0 if time > 1.5 and time < 1.65 else 45.0
 			assert_lt(rad_to_deg(turn), most, "%s at %.2f s" % [part, time])
 
 
@@ -116,6 +119,7 @@ func test_the_string_follows_the_fist() -> void:
 		assert_lt(string._limbs[0].rotation.x, -0.1, "the limbs bend")
 		assert_gt(string._limbs[1].rotation.x, 0.1, "the limbs bend")
 		string.release()
+		assert_almost_eq(string.get_notch().distance_to(rest), 0.0, 0.001, "the arrow has left")
 		assert_true(string.is_processing())
 		string._process(0.04)
 		assert_gt(string.get_notch().distance_to(rest), 0.005, "it hums")

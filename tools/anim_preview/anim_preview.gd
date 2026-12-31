@@ -156,10 +156,11 @@ func _attach_bow(bow: String) -> void:
 	hand.add_child(_bow)
 	PoseAnimPlayer.add_hand_attach(_model)
 	_string = BowString.add_to(_bow)
-	if _string == null:
-		push_error("[AnimPreview] no string on " + bow)
-		return
 	_arrow = HeroGear.make_weapon("arrow")
+	if _string == null or _arrow == null:
+		push_error("[AnimPreview] no string on %s, or no arrow" % bow)
+		_string = null
+		return
 	_vp.add_child(_arrow)
 
 

@@ -61,7 +61,8 @@ var _springs: Dictionary = {}
 ## `model` is the body of the sketch, in the tree, at rest.
 func make(sketch: Dictionary, model: Node3D) -> Dictionary:
 	_sketch = sketch
-	_keys = sketch["keys"]
+	_keys = (sketch["keys"] as Array).duplicate()
+	_keys.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["t"]) < float(b["t"]))
 	PoseAnimPlayer.add_hand_attach(model)
 	PoseAnimPlayer.add_hand_attach(model, "Left")
 	_player = PoseAnimPlayer.new()
@@ -182,7 +183,10 @@ func _make(model: Node3D) -> Dictionary:
 		if i > 0:
 			for channel: String in SPRINGS:
 				var spring: Spring = _springs[channel]
-				spring.step(_get_goal(channel, time + spring.lead), delta)
+				var ahead: float = time + spring.lead
+				if channel == "draw" and _is_drawing(time):
+					ahead = minf(ahead, _get_event(_sketch["string"]["to"]))  # no letting go before the release
+				spring.step(_get_goal(channel, ahead), delta)
 		if i % STEPS == 0:
 			hips = _pose(time, hips)
 			_note(time)
@@ -208,7 +212,9 @@ func _get_goal(channel: String, time: float) -> Vector3:
 
 func _kick(kick: Dictionary) -> void:
 	for channel: String in kick:
-		if channel != "t":
+		if channel != "t" and not _springs.has(channel):
+			push_error("[AnimMaker] no point named %s to kick" % channel)
+		elif channel != "t":
 			_springs[channel].speed += _to_vector("", kick[channel])
 
 
