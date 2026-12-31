@@ -361,8 +361,8 @@ static func _get_node_material(node: Node) -> Material:
 
 # === Awaitable Animations ===
 
-func play_attack_animation() -> void:
-	## Weapon-type-specific attack animation.
+func play_attack_animation(is_weapon_swung: bool = true) -> void:
+	## Weapon-type-specific attack animation, silent when no weapon is swung.
 	_stance = Stance.NEUTRAL
 	## Animated 3D models use skeletal animations; CSG/voxel use tween-based limb animations.
 	if _model.has_method("play"):
@@ -394,7 +394,7 @@ func play_attack_animation() -> void:
 	var anim_type: AttackAnimType = _determine_attack_anim()
 	var clip: String = _pose_clip_for(anim_type)
 	if _play_action_clip(clip, "release" if clip == "cast" else ""):
-		if clip != "cast":
+		if clip != "cast" and is_weapon_swung:
 			strike_started.emit(_hit_time(_rig_clip(clip)))
 		return
 	var lunge_dir: float = 1.0 if _entity.is_player else -1.0

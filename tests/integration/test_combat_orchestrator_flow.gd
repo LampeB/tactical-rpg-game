@@ -425,3 +425,101 @@ func test_only_fighters_with_feet_are_heard_running() -> void:
 	assert_eq(AudioManager._footsteps._next, feet)
 	_orch._on_fighter_stepped(_orch._combat_manager.player_entities[0])
 	assert_ne(AudioManager._footsteps._next, feet)
+
+
+func _forget_blows() -> void:
+	for i in range(BlowSounds.POOL_SIZE):
+		if AudioManager._blows._envelopes[i]:
+			AudioManager._blows._envelopes[i].kill()
+		AudioManager._blows._players[i].stream = null
+
+
+func _get_blows() -> Array[String]:
+	var used: Array[String] = []
+	for player in AudioManager._blows._players:
+		if player.stream:
+			used.append(player.stream.resource_path.get_file())
+	return used
+
+
+func test_a_counter_attack_is_heard_then_the_fall_of_the_attacker() -> void:
+	_start_with_models()
+	var hero: CombatEntity = _orch._combat_manager.player_entities[0]
+	var slime: CombatEntity = _orch._combat_manager.enemy_entities[0]
+	hero.passive_special_effects.append(PassiveEffects.COUNTER_ATTACK)
+	hero.max_hp = 99999
+	hero.current_hp = 99999
+	slime.current_hp = 1
+	watch_signals(_orch._combat_manager)
+	for i in range(500):  # it answers one blow in seven
+		_forget_blows()
+		_orch._combat_manager.execute_attack(slime, hero)
+		if slime.is_dead:
+			break
+	assert_signal_emit_count(_orch._combat_manager, "counter_attacked", 1)
+	assert_false(_get_blows().has("slime_death.ogg"), "not before the counter-attack")
+	await wait_seconds(_orch.COUNTER_DELAY + 0.1)
+	var heard: Array[String] = _get_blows()
+	for layer in ["swing_", "edge_", "body_slime_", "slime_death"]:
+		assert_true(heard.any(func(file: String) -> bool: return file.begins_with(layer)), "%s in %s" % [layer, heard])
+	assert_null(_orch._countered)
+
+
+func test_a_war_cry_swings_no_weapon() -> void:
+	_start_with_models()
+	var sprite: Node3D = _orch.get_entity_sprite(_orch._combat_manager.player_entities[0])
+	watch_signals(sprite)
+	var warcry: SkillData = load("res://data/skills/warcry.tres")
+	var hero: CombatEntity = _orch._combat_manager.player_entities[0]
+	await _orch._play_from_place(hero, [hero], Enums.CombatAction.SKILL, warcry)
+	await get_tree().process_frame  # out of the signal of the sprite, which the end of the test frees
+	assert_signal_emitted(sprite, "animation_finished")
+	assert_signal_not_emitted(sprite, "strike_started")
+	assert_true(_orch._is_weapon_swung(Enums.CombatAction.ATTACK, null))
+	var blow := SkillData.new()
+	blow.physical_scaling = 1.0
+	assert_true(_orch._is_weapon_swung(Enums.CombatAction.SKILL, blow))
+
+
+func test_a_blow_in_place_swings_its_weapon() -> void:
+	_start_with_models()
+	var sprite: Node3D = _orch.get_entity_sprite(_orch._combat_manager.player_entities[0])
+	watch_signals(sprite)
+	sprite.play_attack_animation()
+	await wait_for_signal(sprite.animation_finished, 4.0)
+	assert_signal_emitted(sprite, "strike_started")
+
+
+func test_an_attacker_that_survives_a_counter_attack_is_hurt() -> void:
+	_start_with_models()
+	_forget_blows()
+	var hero: CombatEntity = _orch._combat_manager.player_entities[0]
+	var slime: CombatEntity = _orch._combat_manager.enemy_entities[0]
+	_orch._on_counter_attacked(hero, slime, {"actual_damage": 3})
+	await wait_seconds(_orch.COUNTER_DELAY + 0.1)
+	var heard: Array[String] = _get_blows()
+	assert_true(heard.any(func(file: String) -> bool: return file.begins_with("slime_hurt")), str(heard))
+	assert_false(heard.has("slime_death.ogg"))
+
+
+func test_a_splash_that_does_not_hurt_draws_no_cry() -> void:
+	_start_with_models()
+	var hero: CombatEntity = _orch._combat_manager.player_entities[0]
+	var splash := ToolModifierState.new()
+	splash.force_aoe = true
+	hero.tool_modifier_states["test"] = splash
+	var slime: CombatEntity = _orch._combat_manager.enemy_entities[0]
+	var goblin: CombatEntity = CombatEntity.from_enemy(load("res://data/enemies/goblin.tres"))
+	_orch._combat_manager.enemy_entities.append(goblin)
+	for enemy: CombatEntity in [slime, goblin] as Array[CombatEntity]:
+		enemy.max_hp = 9999
+		enemy.current_hp = 9999
+	for shield: int in [9999, 0] as Array[int]:
+		goblin.shield_hp = shield
+		_forget_blows()
+		_orch._combat_manager.current_entity = hero
+		_orch._pending_action_type = Enums.CombatAction.ATTACK
+		_orch._execute_player_action([slime])
+		await wait_for_signal(_orch._action_played, 8.0)
+		var is_heard: bool = _get_blows().any(func(file: String) -> bool: return file.begins_with("goblin_hurt"))
+		assert_eq(is_heard, shield == 0, str(_get_blows()))
