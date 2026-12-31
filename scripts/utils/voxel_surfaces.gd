@@ -13,17 +13,22 @@ const _MAX_SURFACES := 32
 ## Same numbers as GRAIN_* in the shader.
 const _GRAINS: Dictionary = {"brushed": 1, "woven": 2, "hide": 3, "fibre": 4, "pitted": 5}
 
+## Render layer of the bodies (heroes, monsters, what they wear and hold), on top of the
+## usual one: a light can then touch them alone (body_rim_light.gd).
+const BODY_LAYER := 1 << 10
+
 ## Meta of an imported material: the surface material made from it, shared by every model
 ## that uses it, and forgotten with it.
 const _SURFACED := &"surfaced"
 
 
-## Puts the surface shader on every mesh of a VoxelGen model.
+## Puts the surface shader and the layer of the bodies on every mesh of a VoxelGen model.
 static func apply(model: Node) -> void:
 	var meshes: Array[Node] = model.find_children("*", "MeshInstance3D", true, false)
 	if model is MeshInstance3D:
 		meshes.append(model)
 	for mesh: MeshInstance3D in meshes:
+		mesh.layers |= BODY_LAYER
 		for i in range(mesh.mesh.get_surface_count()):
 			mesh.set_surface_override_material(i, get_material(mesh.mesh.surface_get_material(i)))
 

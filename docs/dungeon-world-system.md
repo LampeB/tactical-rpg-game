@@ -156,6 +156,11 @@ chandelier of each cell is weaker than their sum (`CHANDELIER_ENERGY`) and keeps
 room readable. The ambient light is low (`ambient_energy` of each entry of `DUNGEON_THEMES`,
 0.75 to 1.25) ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 
+Three effects on top, in the dungeons only: corners and joints darken (SSAO), flames and crystals
+have a halo (glow), and `body_rim_light.gd` draws a warm edge around the heroes and the monsters. It
+is a light that stays behind them as seen from the camera, in navigation and in a fight, and
+touches only `VoxelSurfaces.BODY_LAYER`, which `VoxelSurfaces.apply()` and `HeroGear` put on the bodies.
+
 ## Player & movement
 
 ### Party
@@ -442,3 +447,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-23** — `follow_camera.gd` `sync()` takes an optional `max_distance` (the hub brings the camera to 2.5 m inside a house).
 - **2026-12-24** — A dungeon is heard: ambience, distant sounds, very low music, echoing steps; they stop for a fight and come back after it, won, lost or fled ([decision](decisions/2026-12-24-steps-and-ambience.md)).
 - **2026-12-31** — Irregular stones cut from one pattern (`StonePattern`); darker rooms, one light per torch ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
+- **2026-12-31** — Stones with one voxel of relief, painted in a texture; halo of the flames, darker corners and an edge of light around the bodies ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).

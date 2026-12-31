@@ -31,6 +31,11 @@ the rest of a stone only painted.
   from 4.0 to 2.6, and each torch has its own light (2.4) where one light (1.6) stood
   between two torches.
 
+- **Effects**, chosen by Thomas on captures of the darker rooms: a halo around the flames,
+  darker corners and joints, and an edge of light around the heroes and the monsters.
+  In the dungeons only. Left out: volumetric fog (it hazes the rooms), ACES (it whitens the
+  flames), noise, gloss and bumps on the stones (nothing gained).
+
 ## Consequences
 
 - A piece is chosen by its place (`StonePattern`), and a floor piece is never turned.
