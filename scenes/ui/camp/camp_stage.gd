@@ -6,7 +6,8 @@ extends SubViewportContainer
 const _Hero := preload("res://scenes/ui/camp/camp_hero.gd")
 const _MODELS := "res://assets/voxelgen/%s.glb"
 
-## Camera shots: [position, point looked at, field of view].
+## Camera shots: [position, point looked at, field of view]. They say what the picture
+## shows; the long lens takes them from further back and higher (`_place_camera`).
 const WIDE := "wide"
 const FAR := "far"
 const BETWEEN := "between"  ## the whole squad, in the gap between two panels
@@ -77,7 +78,20 @@ const _TREES: Array[Vector2] = [Vector2(-5.2, -3.2), Vector2(-3.4, -5.6), Vector
 const _GROUND_CELLS := 72
 const _GROUND_CUBE := 0.25
 const _FIRE_ENERGY := 3.6
+const _FOG := 0.055
 const _SEED := 4
+## The camp looks like a model on a table: a long lens (85 mm), tipped down, with blur.
+const _LENS_FOV := 13.6
+const _DOWN := deg_to_rad(25.0)  ## below the horizon, at least
+const _COUNTER_DOWN := deg_to_rad(3.0)  ## from higher the roof of a stall hides its keeper
+## What is closer than this share of the shot's distance is not drawn: it was behind the
+## camera of the shot, or out of its picture.
+const _CLEAR_SHARE := 0.55
+const _BLUR := 0.1
+## Sharp on each side of the point looked at: a share of its distance in the shot.
+const _SHARP_SHARE := 0.32
+const _FAR_FADE := 7.0  ## metres
+const _NEAR_FADE := 3.0
 
 var _viewport := SubViewport.new()
 var _world := Node3D.new()
@@ -88,7 +102,13 @@ var _key_tween: Tween = null
 var _sword: Node3D = null
 var _cart: Node3D = null
 var _heroes: Dictionary = {}  ## character id -> camp hero
+var _env := Environment.new()
+var _blur := CameraAttributesPractical.new()
+## The shot, before the long lens.
+var _from: Vector3 = Vector3.ZERO
 var _look: Vector3 = Vector3.ZERO
+var _fov: float = 40.0
+var _down: float = _DOWN
 var _clock: float = 0.0
 var _flare: float = 0.0
 var _camera_tween: Tween = null
@@ -100,7 +120,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_viewport.own_world_3d = true
 	_viewport.handle_input_locally = false
-	_viewport.msaa_3d = Viewport.MSAA_2X
+	# With MSAA the depth of field blurs the whole picture.
+	_viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 	add_child(_viewport)
 	_viewport.add_child(_world)
 
@@ -121,6 +142,13 @@ func _ready() -> void:
 	_key_light.spot_range = 6.0
 	_key_light.spot_angle = 26.0
 	_world.add_child(_key_light)
+	_camera.fov = _LENS_FOV
+	_blur.dof_blur_far_enabled = true
+	_blur.dof_blur_far_transition = _FAR_FADE
+	_blur.dof_blur_near_enabled = true
+	_blur.dof_blur_near_transition = _NEAR_FADE
+	_blur.dof_blur_amount = _BLUR
+	_camera.attributes = _blur
 	_world.add_child(_camera)
 	_camera.current = true
 	cut(FAR)
@@ -218,9 +246,11 @@ func cut(shot: String) -> void:
 	if _camera_tween:
 		_camera_tween.kill()
 	var to: Array = _shot(shot)
-	_camera.position = to[0]
+	_from = to[0]
 	_look = to[1]
-	_camera.fov = to[2]
+	_fov = to[2]
+	_down = _angle(shot)
+	_place_camera(_look)
 	_focus(shot)
 	_light_hero(shot)
 
@@ -235,9 +265,10 @@ func go(shot: String, time: float) -> void:
 	_focus(shot)
 	_camera_tween = create_tween().set_parallel()
 	_camera_tween.set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN_OUT)
-	_camera_tween.tween_property(_camera, "position", to[0], time)
+	_camera_tween.tween_property(self, "_from", to[0], time)
 	_camera_tween.tween_property(self, "_look", to[1], time)
-	_camera_tween.tween_property(_camera, "fov", to[2], time)
+	_camera_tween.tween_property(self, "_fov", to[2], time)
+	_camera_tween.tween_property(self, "_down", _angle(shot), time)
 	_camera_tween.tween_property(_key_light, "light_energy", 0.0, time * 0.4)
 	_camera_tween.tween_callback(_light_hero.bind(shot)).set_delay(time * 0.5)
 
@@ -245,6 +276,14 @@ func go(shot: String, time: float) -> void:
 ## Makes the fire jump, from 0 (nothing) to 1.
 func flare(strength: float = 1.0) -> void:
 	_flare = maxf(_flare, strength)
+
+
+## How far below the horizon the lens looks.
+func _angle(shot: String) -> float:
+	if shot == COUNTER:
+		return _COUNTER_DOWN
+	var to: Array = _shot(shot)
+	return maxf(asin((to[0] - to[1]).normalized().y), _DOWN)
 
 
 func _shot(shot: String) -> Array:
@@ -260,12 +299,12 @@ func _focus(shot: String) -> void:
 
 
 ## The key light on the hero of a close shot. Seen from the mage's seat, the
-## rogue stands in front of the lens: hide them.
+## rogue stands in front of the lens: hide them. So does the squad, seen from the counter.
 func _light_hero(shot: String) -> void:
 	if _key_tween:
 		_key_tween.kill()
-	if _heroes.has("rogue"):
-		_heroes["rogue"].visible = shot != "mage"
+	for id in _heroes:
+		_heroes[id].visible = shot not in [COUNTER, SPOILS] and not (id == "rogue" and shot == "mage")
 	if not _heroes.has(shot):
 		_key_light.light_energy = 0.0
 		return
@@ -283,7 +322,23 @@ func _process(delta: float) -> void:
 		+ 0.35 * sin(_clock * 23.0) + _flare * 3.0
 	_fire_light.position.x = 0.03 * sin(_clock * 13.0)
 	var sway := Vector3(sin(_clock * 0.5) * 0.02, sin(_clock * 0.7) * 0.015, 0)
-	_camera.look_at_from_position(_camera.position, _look + sway)
+	_place_camera(_look + sway)
+
+
+## The shot through the long lens: from further back, so that what is looked at keeps its
+## size, and from higher.
+func _place_camera(look: Vector3) -> void:
+	var back: Vector3 = _from - _look
+	var near_by: float = back.length()
+	var distance: float = near_by * tan(deg_to_rad(_fov) / 2.0) / tan(deg_to_rad(_LENS_FOV) / 2.0)
+	var level: Vector3 = Vector3(back.x, 0, back.z).normalized()
+	var way: Vector3 = level * cos(_down) + Vector3.UP * sin(_down)
+	_camera.look_at_from_position(_look + way * distance, look)
+	_camera.near = distance - near_by * _CLEAR_SHARE
+	_env.fog_density = _FOG * near_by / distance
+	var sharp: float = near_by * _SHARP_SHARE
+	_blur.dof_blur_far_distance = distance + sharp
+	_blur.dof_blur_near_distance = distance - sharp
 
 
 # ---------------------------------------------------------------------------
@@ -291,24 +346,22 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _add_sky() -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("1a2a55")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("3b4f86")
-	env.ambient_light_energy = 0.32
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.1
-	env.glow_enabled = true
-	env.glow_intensity = 0.45
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 1.35
-	env.fog_enabled = true
-	env.fog_light_color = Color("15203c")
-	env.fog_density = 0.055
-	env.fog_sky_affect = 0.0
+	_env.background_mode = Environment.BG_COLOR
+	_env.background_color = Color("1a2a55")
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.ambient_light_color = Color("3b4f86")
+	_env.ambient_light_energy = 0.32
+	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_env.tonemap_exposure = 1.1
+	_env.glow_enabled = true
+	_env.glow_intensity = 0.45
+	_env.glow_bloom = 0.04
+	_env.glow_hdr_threshold = 1.35
+	_env.fog_enabled = true
+	_env.fog_light_color = Color("15203c")
+	_env.fog_sky_affect = 0.0
 	var world_env := WorldEnvironment.new()
-	world_env.environment = env
+	world_env.environment = _env
 	_world.add_child(world_env)
 	var moon := DirectionalLight3D.new()
 	moon.light_color = Color("7f9ce8")
