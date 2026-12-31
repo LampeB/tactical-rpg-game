@@ -4,7 +4,7 @@ extends Node3D
 ## room-type prop for interactable rooms. Starts invisible (fog of war).
 ## The doors themselves are dungeon_door.gd, owned by dungeon_world.
 ## Visuals are VoxelGen kit pieces (assets/voxelgen/kit/, 2 m modules), drawn
-## with one MultiMesh per group and piece; collision stays as plain boxes under a
+## with one MultiMesh per group and file; collision stays as plain boxes under a
 ## single StaticBody3D (decision 2026-12-20: only VoxelGen art in the game).
 ## When the room library is implemented, setup() will instance an authored .tscn instead.
 
@@ -588,7 +588,7 @@ func _add_kit_prop(piece: String, pos: Vector3, rot_y: float) -> void:
 	add_child(node)
 
 
-## One MultiMeshInstance3D per queued kit piece, under one node per group.
+## One MultiMeshInstance3D per file of the queued kit pieces, under one node per group.
 func _flush_kit() -> void:
 	for group in _kit_batches:
 		var holder := Node3D.new()

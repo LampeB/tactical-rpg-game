@@ -31,6 +31,19 @@ func _count_carried(type: Enums.ItemType) -> int:
 		func(item: ItemData) -> bool: return item.item_type == type).size()
 
 
+func test_light_effects_are_on_and_the_edge_light_follows_the_camera() -> void:
+	assert_true(_dw._environment.ssao_enabled)
+	assert_true(_dw._environment.glow_enabled)
+	var light := _dw.get_node("BodyRimLight") as DirectionalLight3D
+	# an earlier test may have left its own camera as the current one
+	_dw._camera.make_current()
+	light._process(0.0)
+	var before: Basis = light.global_basis
+	_dw._camera.global_rotation.y += PI / 2.0
+	light._process(0.0)
+	assert_false(light.global_basis.is_equal_approx(before), "it turns with the view")
+
+
 # =============================================================
 # Deviled Bargain (ITEM_DEAL) — real purchase flows
 # =============================================================

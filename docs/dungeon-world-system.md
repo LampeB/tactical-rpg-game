@@ -98,7 +98,8 @@ pattern (VoxelGen `library/stonework.py`), into 3 x 3 files on the ground
 (`floor_tile_<a>_<b>`) and 4 along a wall (`wall_segment_<a>`). `StonePattern`
 (`scripts/utils/stone_pattern.gd`) picks the file from the place of the piece in the
 dungeon, so stones run on from a piece to the next: never turn a floor or ceiling piece.
-To change them, rebuild in VoxelGen and copy all the files of the pattern together.
+Only the joints are dug, by one voxel, on the floor and the lower walls: the rest is painted
+in a texture, which keeps the meshes small. To change them, rebuild in VoxelGen and copy all the files of the pattern together.
 
 Collision stays as plain boxes under the room's `StaticBody3D`; each wall box
 runs from the edge to `WALL_COLLISION_DEPTH` (0.7 m) inside, deeper than the
@@ -154,6 +155,12 @@ The torches light a room: each has a warm `OmniLight3D` (`TORCH_ENERGY`), withou
 chandelier of each cell is weaker than their sum (`CHANDELIER_ENERGY`) and keeps the middle of the
 room readable. The ambient light is low (`ambient_energy` of each entry of `DUNGEON_THEMES`,
 0.75 to 1.25) ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
+
+Three effects on top, in the dungeons only: corners and joints darken (SSAO), what shines by
+itself (flames, crystals, spells) has a halo (glow), and `body_rim_light.gd` draws a warm edge
+around the heroes and the monsters. It is a light that stays behind them as seen from the
+camera, in navigation and in a fight, and touches only `VoxelSurfaces.BODY_LAYER`, which
+`VoxelSurfaces.apply()` and `HeroGear` put on the bodies.
 
 ## Player & movement
 
@@ -445,3 +452,4 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-24** — A dungeon is heard: ambience, distant sounds, very low music, echoing steps; they stop for a fight and come back after it, won, lost or fled ([decision](decisions/2026-12-24-steps-and-ambience.md)).
 - **2026-12-31** — Fights are drawn through a long lens; the cutaway follows it ([decision](decisions/2026-12-31-long-lens-in-fights.md)).
 - **2026-12-31** — Irregular stones cut from one pattern (`StonePattern`); darker rooms, one light per torch ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
+- **2026-12-31** — Stones with one voxel of relief, painted in a texture; halo of the flames, darker corners and an edge of light around the bodies ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).

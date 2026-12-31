@@ -164,6 +164,7 @@ static func make_weapon(model_name: String) -> Node3D:
 static func _own_materials(gear: Node3D) -> void:
 	var copies: Dictionary[Material, Material] = {}
 	for mesh: MeshInstance3D in gear.find_children("*", "MeshInstance3D", true, false):
+		mesh.layers |= VoxelSurfaces.BODY_LAYER
 		for i in range(mesh.mesh.get_surface_count()):
 			var shared: Material = mesh.mesh.surface_get_material(i)
 			if not copies.has(shared):
