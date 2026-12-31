@@ -62,3 +62,55 @@ func test_no_corner_holds_the_leader() -> void:
 	assert_gt(walked / WALKS.size(), 30.0, "metres walked by a leader: the test does walk")
 	assert_eq(held, [] as Array[String], "held in a corner")
 	assert_eq(outside, 0, "nobody went through a wall")
+
+
+func _wall(size: Vector3, at: Vector3) -> void:
+	var body := StaticBody3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	body.add_child(col)
+	body.position = at
+	add_child_autofree(body)
+
+
+## Pushes a leader against walls for a second, then tells how far it strays in the next one.
+func _strays(yaw: float) -> float:
+	var leader: CharacterBody3D = _Player.new()
+	leader.collision_layer = 0
+	leader.position = Vector3(0.0, 0.1, 0.0)
+	leader.rotation.y = yaw
+	add_child_autofree(leader)
+	leader.set_physics_process(false)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_press("move_up")
+	for tick in range(60):
+		leader._physics_process(1.0 / 60.0)
+	var held_at: Vector3 = leader.position
+	var most: float = 0.0
+	for tick in range(60):
+		leader._physics_process(1.0 / 60.0)
+		most = maxf(most, leader.position.distance_to(held_at))
+	Input.action_release("move_up")
+	return most
+
+
+func test_pushing_into_a_flat_wall_leaves_the_leader_still() -> void:
+	GameManager.new_game()
+	GameManager.party.squad.clear()
+	_wall(Vector3(40.0, 0.2, 40.0), Vector3(0.0, -0.1, 0.0))
+	_wall(Vector3(40.0, 4.0, 0.7), Vector3(0.0, 2.0, -1.0))
+	for degrees in [0.0, 1.0, -3.0, 5.0, -5.0, 8.0, 10.0, -10.0, 14.0, -14.0]:
+		assert_lt(await _strays(deg_to_rad(degrees)), 0.01, "%d degrees from head-on" % degrees)
+
+
+func test_pushing_into_a_plain_corner_leaves_the_leader_still() -> void:
+	GameManager.new_game()
+	GameManager.party.squad.clear()
+	_wall(Vector3(40.0, 0.2, 40.0), Vector3(0.0, -0.1, 0.0))
+	_wall(Vector3(40.0, 4.0, 0.7), Vector3(0.0, 2.0, -1.0))
+	_wall(Vector3(0.7, 4.0, 40.0), Vector3(-1.0, 2.0, 0.0))
+	for degrees in [20.0, 30.0, 45.0, 60.0, 70.0]:
+		assert_lt(await _strays(deg_to_rad(degrees)), 0.01, "%d degrees into the corner" % degrees)

@@ -15,9 +15,11 @@ const CAP_H    := 1.8
 const CAP_R    := 0.3
 
 ## How much thinner the body is that looks for a way out of a corner, in metres, and the
-## turns of the step it tries, in radians.
+## turns of the step it tries, in radians. The way must be free for several steps: one step
+## at a slant goes less far into a wall than the margin, and would pass for a way out.
 const SLIP_MARGIN := 0.03
-const SLIP_TURNS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.4, -1.4]
+const SLIP_TURNS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0]
+const SLIP_STEPS_AHEAD := 4.0
 
 ## Radians of look per pixel of mouse movement.
 const MOUSE_SENS:  float = 0.0022
@@ -130,7 +132,8 @@ func _physics_process(delta: float) -> void:
 
 ## move_and_slide() can hold the body still between two boxes that touch (a wall and the side
 ## of a piece of furniture), whatever way the player pushes. When it does, the leader takes the
-## step if a slightly thinner body has room for it, or the same step turned to one side.
+## step if a slightly thinner body has room ahead, or the same step turned to one side.
+## Pushing into a wall leaves no room ahead: the leader stands still.
 func _slip_out_of_corner(before: Vector3, step: Vector3) -> void:
 	var moved: Vector3 = global_position - before
 	moved.y = 0.0
@@ -147,7 +150,7 @@ func _slip_out_of_corner(before: Vector3, step: Vector3) -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	for turn: float in SLIP_TURNS:
 		var way: Vector3 = step.rotated(Vector3.UP, turn) * cos(turn)
-		_slim_query.transform = Transform3D(Basis(), global_position + way + Vector3(0.0, CAP_H / 2.0 + SLIP_MARGIN, 0.0))
+		_slim_query.transform = Transform3D(Basis(), global_position + way * SLIP_STEPS_AHEAD + Vector3(0.0, CAP_H / 2.0 + SLIP_MARGIN, 0.0))
 		if space.intersect_shape(_slim_query, 1).is_empty():
 			global_position += way
 			return
