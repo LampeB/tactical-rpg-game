@@ -43,6 +43,11 @@ physics fills in between:
 - the hips go where the weight of the body falls between the feet as asked (`weight`: 0 on the
   right foot, 1 on the left one), and on the foot that stays when the other one steps;
 - a foot on the ground does not slide; two feet that get a new place in the same key go one after the other;
+- the weight leaves a foot before that foot lifts;
+- nothing goes through the body: at each picture, `body_check.gd` compares the arms, the bow
+  string and the arrow with the head, the neck, the trunk and the thighs (boxes with round
+  corners), and the arms and the string with each other; what enters is pushed out, and the
+  push comes and goes softly;
 - `kicks` push a point at a moment, in metres or degrees per second (the recoil of a shot); not the feet.
 
 ```
@@ -50,11 +55,12 @@ godot --headless --path . -s res://tools/anim_maker/anim_maker.gd -- --sketch=bo
 ```
 
 It writes the clip and says what is wrong with it: a goal too far for a limb, a weight off the
-feet. An arm two centimetres short for an instant does not show. Then look at the contact sheet ([preview](#preview)), change the sketch, and start again.
+feet, a part still inside another one, a bow that is not upright. A test of the clip refuses
+what is deeper than 6 mm, or 35 mm for the upper arm that lies on the chest. An arm two centimetres short for an instant does not show. Then look at the contact sheet ([preview](#preview)), change the sketch, and start again.
 
 A sketch has a `name`, a `body` (its `.glb`), a `length`, `events`, `keys`, and if need be
 `kicks` and `string` (`from` and `to`, two events; `hand`; `brace`, metres from the fist on the
-bow to the string at rest). A key has a time `t`, an `ease` as in a clip, and gives only what
+bow to the string at rest; `rest`, how far over the fist the arrow lies). A key has a time `t`, an `ease` as in a clip, and gives only what
 changes; between two keys that give it, a point goes from one to the other. A foot leaves at the
 key just before the one that gives its new place; when both feet get one in the same key, the
 right one goes first, the left one after. Points are in metres in front of the body (x to its left, z forward), for the body named
@@ -72,7 +78,11 @@ in the sketch.
 
 `bow_shot` is the first clip made this way. It is not used in the battles yet. `BowString`
 (`scripts/utils/bow_string.gd`) bends the bow: its limbs and the halves of its string are parts
-of their own in `bow.glb` and `longbow.glb`.
+of their own in `bow.glb` and `longbow.glb`. The bow is a little turned in the hand, so that its
+string stays on the inner side of the forearm. `BowShot` (`scripts/utils/bow_shot.gd`) plays what
+goes with the clip: the string, the arrow from the quiver to its flight, and the hand that draws,
+two fingers on the string (`StringHand`, node `hook_r` of the heroes, hidden otherwise). The
+quiver is on the right hip, where the hand reaches it without passing by the head.
 
 ## Clips of the library
 
@@ -188,7 +198,7 @@ and shake on the hit, then it follows the attacker back.
 
 ## Changelog
 
-- **2026-12-31** — animation maker, `bow_shot`, bows that bend.
+- **2026-12-31** — animation maker, `bow_shot`, bows that bend; nothing goes through the body, `BowShot`, the string hand and the quiver.
 - **2026-12-24** — clips of the Universal Animation Library, `hold`, `hip_height`, `tools/convert_animations.gd`.
 - **2026-12-24** — enemies and models without clips also run to their target.
 - **2026-12-20** — four-legged rigs: quadruped part names, `rig` meta, `rig_clip` and the wolf clips (`quadruped_run`, `quadruped_bite`, `quadruped_stance`).

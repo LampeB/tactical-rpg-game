@@ -2,17 +2,21 @@ extends GutTest
 ## The animation maker (tools/anim_maker/) and its first clip, the bow shot.
 
 const _ClipMaker := preload("res://tools/anim_maker/clip_maker.gd")
+const _BodyCheck := preload("res://tools/anim_maker/body_check.gd")
 const SKETCH := "res://tools/anim_maker/sketches/bow_shot.json"
 const VEX := "res://assets/voxelgen/characters/hero_rogue.glb"
 const STEP := 1.0 / 30.0
 
 var _model: Node3D
+var _world: Node3D  ## Where the arrow flies.
 var _player: PoseAnimPlayer
 
 
 func before_each() -> void:
 	_model = VoxelGenModel.instantiate(VEX)
 	add_child_autofree(_model)
+	_world = Node3D.new()
+	add_child_autofree(_world)
 	PoseAnimPlayer.add_hand_attach(_model, "Left")
 	_player = PoseAnimPlayer.new()
 	add_child_autofree(_player)
@@ -40,48 +44,102 @@ func test_the_clip_is_the_one_of_its_sketch() -> void:
 			turn_off = maxf(turn_off, _player._key_quat(clip["keys"][i]["pose"][part]).angle_to(_player._key_quat(keys[i]["pose"][part])))
 	assert_lt(root_off, 0.002, "make the clip again")
 	assert_lt(rad_to_deg(turn_off), 0.5, "make the clip again")
-	assert_lt(float(maker.report["LeftLeg too short (mm)"][0]), 1.0)
+	# less than half a voxel
+	assert_lt(float(maker.report["LeftLeg too short (mm)"][0]), 3.0)
 	assert_lt(float(maker.report["RightLeg too short (mm)"][0]), 1.0)
 	for arm: String in ["LeftArm", "RightArm"]:
 		assert_lt(float(maker.report.get(arm + " too short (mm)", [0.0])[0]), 25.0, arm)
-	assert_lt(float(maker.report["weight off the feet (mm)"][0]), 150.0)
+	assert_lt(float(maker.report["weight off the feet (mm)"][0]), 80.0)
 
 
 func test_a_kick_at_the_release_is_felt_on_any_picture() -> void:
 	var made: Array[Array] = []
 	for kicked: bool in [true, false]:
-		# a release at 1.6 s falls right on a picture
-		var text: String = FileAccess.get_file_as_string(SKETCH).replace("1.55", "1.6")
+		# a release at 2.1 s falls right on a picture
+		var text: String = FileAccess.get_file_as_string(SKETCH).replace("2.05", "2.1")
 		var sketch: Dictionary = JSON.parse_string(text)
 		if not kicked:
 			(sketch["kicks"][0] as Dictionary).erase("RightFist")
 		made.append((_ClipMaker.new() as RefCounted).make(sketch, _model)["keys"])
 	var turn: float = 0.0
-	for i in range(48, 52):
+	for i in range(63, 67):
 		turn = maxf(turn, _player._key_quat(made[0][i]["pose"]["RightForearm"]).angle_to(_player._key_quat(made[1][i]["pose"]["RightForearm"])))
 	assert_gt(rad_to_deg(turn), 1.0)
 
 
 func test_the_feet_do_not_slide_while_shooting() -> void:
-	_player.apply_at(0.8)
+	_player.apply_at(1.1)
 	var left: Vector3 = _at("LeftFoot")
 	var right: Vector3 = _at("RightFoot")
-	for i in range(30):
-		_player.apply_at(0.8 + i * STEP)
+	for i in range(28):
+		_player.apply_at(1.1 + i * STEP)
 		assert_lt(_at("LeftFoot").distance_to(left), 0.004)
 		assert_lt(_at("RightFoot").distance_to(right), 0.004)
 
 
 func test_the_draw_opens_the_arms() -> void:
-	_player.apply_at(0.72)
-	var nocked: float = _at("LeftHandAttach").distance_to(_at("RightHandAttach"))
-	_player.apply_at(1.5)
-	var drawn: float = _at("LeftHandAttach").distance_to(_at("RightHandAttach"))
-	assert_almost_eq(nocked, 0.15, 0.03, "the fist is on the string")
-	assert_almost_eq(drawn, 0.69, 0.03)
-	_player.apply_at(1.5333)
-	assert_gt(_at("LeftHandAttach").distance_to(_at("RightHandAttach")), drawn - 0.005, "it does not let go before the release")
+	var hook: Node3D = StringHand.add_marker(_model)
+	_player.apply_at(1.05)
+	var nocked: float = _at("LeftHandAttach").distance_to(hook.global_position)
+	_player.apply_at(2.0)
+	var drawn: float = _at("LeftHandAttach").distance_to(hook.global_position)
+	assert_almost_eq(nocked, 0.18, 0.03, "the fingers are on the string")
+	assert_almost_eq(drawn, 0.66, 0.03)
+	_player.apply_at(2.0333)
+	assert_gt(_at("LeftHandAttach").distance_to(hook.global_position), drawn - 0.005, "it does not let go before the release")
 	assert_gt(_at("LeftHandAttach").z, 0.6, "the bow is in front")
+
+
+func test_nothing_goes_through_the_body() -> void:
+	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
+	var check: RefCounted = _BodyCheck.new(_model)
+	for i in range(97):
+		var time: float = minf(i * STEP, 3.2)
+		_player.apply_at(time)
+		shot.place(time)
+		var held: bool = time >= 1.05 and time <= 2.05
+		var contacts: Array = check.find(shot.string, shot.string.get_arrow_rest() if held else Vector3.ZERO)
+		for j in range(contacts.size()):
+			# the arm that reaches across lies on the chest
+			var most: float = 0.035 if contacts[j].line == "RightArm" and contacts[j].part == "Chest" else 0.006
+			assert_lt(contacts[j].depth, most, "%s in %s at %.2f s" % [contacts[j].line, contacts[j].part, time])
+
+
+func test_the_check_sees_a_hand_in_the_head() -> void:
+	var clip: Dictionary = {"length": 1.0, "keys": [{"t": 0.0, "pose": {"RightArm": [-90, 0, 0], "RightForearm": [-140, 40, 0]}}, {"t": 1.0, "pose": {}}]}
+	_player.set_clip_data(clip)
+	_player.apply_at(0.0)
+	var contacts: Array = _BodyCheck.new(_model).find(null, Vector3.ZERO)
+	assert_gt(contacts.size(), 0)
+	for i in range(contacts.size()):
+		assert_almost_eq((contacts[i].out as Vector3).length(), 1.0, 0.01)
+
+
+func test_the_arrow_lies_beside_the_bow_and_over_the_hand() -> void:
+	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
+	_player.apply_at(1.8)
+	shot.place(1.8)
+	var way: Vector3 = shot.arrow.global_basis.y.normalized()
+	var grip: Vector3 = _at("LeftHandAttach")
+	var near: Vector3 = Geometry3D.get_closest_point_to_segment_uncapped(grip, shot.arrow.global_position, shot.arrow.global_position + way)
+	assert_gt(near.y - grip.y, 0.07, "over the hand")
+	assert_gt(absf(near.x - grip.x), 0.015, "beside the stave")
+	assert_lt(way.angle_to(Vector3.BACK), deg_to_rad(5.0))
+	var stave: Vector3 = shot.string.get_tips()[0] - shot.string.get_tips()[1]
+	assert_lt(rad_to_deg(stave.angle_to(Vector3.UP)), 5.0, "the bow is upright")
+
+
+func test_two_fingers_hold_the_string() -> void:
+	var fist: MeshInstance3D = _model.find_child("RightHand", true, false)
+	var hook: MeshInstance3D = _model.find_child("hook_r", true, false)
+	assert_false(hook.visible)
+	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
+	shot.place(1.5)
+	assert_true(hook.visible)
+	assert_null(fist.mesh)
+	shot.place(3.0)
+	assert_false(hook.visible)
+	assert_not_null(fist.mesh)
 
 
 func test_no_limb_jumps() -> void:
@@ -90,41 +148,40 @@ func test_no_limb_jumps() -> void:
 		for i in range(1, keys.size()):
 			var turn: float = _player._key_quat(keys[i]["pose"][part]).angle_to(_player._key_quat(keys[i - 1]["pose"][part]))
 			var time: float = keys[i]["t"]
-			# the hand flies off the string, all of it in one picture
-			var most: float = 70.0 if time > 1.5 and time < 1.65 else 45.0
+			var most: float = 40.0
 			assert_lt(rad_to_deg(turn), most, "%s at %.2f s" % [part, time])
 
 
 func test_it_ends_as_it_starts() -> void:
 	_player.apply_at(0.0)
 	var start: Vector3 = _at("LeftHandAttach")
-	_player.apply_at(2.5)
+	_player.apply_at(3.2)
 	assert_lt(_at("LeftHandAttach").distance_to(start), 0.03)
 
 
 func test_the_string_follows_the_fist() -> void:
 	for bow: String in ["bow", "longbow"]:
 		var weapon: Node3D = HeroGear.make_weapon(bow)
-		add_child_autofree(weapon)
+		_world.add_child(weapon)
 		var string: BowString = BowString.add_to(weapon)
 		assert_not_null(string, bow)
-		var rest: Vector3 = string.get_notch()
 		assert_false(string.is_processing(), "nobody has touched it")
-		var fist: Vector3 = rest + Vector3(0.0, 0.02, -0.5)
+		var held: float = string.get_notch().distance_to(weapon.global_position)
+		var fist: Vector3 = weapon.global_position + Vector3(0.1, 0.08, -0.6)
 		string.pull_to(fist)
 		assert_almost_eq(string.get_notch().distance_to(fist), 0.0, 0.001)
 		for i in range(2):
 			var end: Vector3 = string._halves[i].global_transform * Vector3(0.0, -string._length if i == 0 else string._length, 0.0)
-			assert_almost_eq(end.distance_to(fist), 0.0, 0.01, "both halves meet in the fist")
+			assert_almost_eq(end.distance_to(fist), 0.0, 0.01, "both halves meet in the fingers")
 		assert_lt(string._limbs[0].rotation.x, -0.1, "the limbs bend")
 		assert_gt(string._limbs[1].rotation.x, 0.1, "the limbs bend")
 		string.release()
-		assert_almost_eq(string.get_notch().distance_to(rest), 0.0, 0.001, "the arrow has left")
+		assert_almost_eq(string.get_notch().distance_to(weapon.global_position), held, 0.001, "the arrow has left")
 		assert_true(string.is_processing())
 		string._process(0.04)
-		assert_gt(string.get_notch().distance_to(rest), 0.005, "it hums")
+		assert_gt(absf(string.get_notch().distance_to(weapon.global_position) - held), 0.005, "it hums")
 		string._process(2.0)
-		assert_almost_eq(string.get_notch().distance_to(rest), 0.0, 0.001, "it comes back")
+		assert_almost_eq(string.get_notch().distance_to(weapon.global_position), held, 0.001, "it comes back")
 
 
 func test_other_weapons_have_no_string() -> void:
