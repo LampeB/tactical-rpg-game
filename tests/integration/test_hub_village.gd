@@ -72,7 +72,7 @@ func test_village_assets_are_all_loaded() -> void:
 		assets.append(st["asset"])
 		if st.has("keeper"):
 			assets.append(st["keeper"])
-	for it in HubScript.SCENERY:
+	for it in _hub._get_scenery():
 		assets.append(it["asset"])
 	assets.append_array(_HouseBuilder.INTERIOR_PROPS)
 	assets.append_array(["path_tile", "hk_wall", "hk_wall_window",

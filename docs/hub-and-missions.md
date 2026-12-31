@@ -59,8 +59,13 @@ service stall has its keeper standing behind it. Everything is laid out in
   asset's front is +Z, turned by `yaw`) with a collision box. The merchant,
   weaver, doctor and blacksmith have a keeper (`keeper_*`, VoxelGen
   `library/keepers.py`) `KEEPER_BACK` metres behind the stall.
-- `SCENERY`: the notice board and the signpost beside the departure table, the well, a cart, crates, barrels and a tree (kept clear of the
-  doors), and the street blockers. The only stalls on the square are the
+- `SCENERY`: a fountain in the middle; a great tree, taller than the roofs, in the north-east, with a
+  tavern's terrace under it (`TERRACE_TABLES`, turned into tables, benches and chairs by `terrace()`) and
+  the tavern's sign on the house behind; lamps, flower boxes, the notice board and the signpost, the well, a cart, crates, barrels
+  and a small tree (kept clear of the doors), and the street blockers. `FOLIAGE_BOX` keeps the follow
+  camera under the leaves. `great_tree.glb` is bare: `GreatTreeLeaves` grows about
+  16,000 separate leaves at the ends of its twigs, in one MultiMesh, with holes along the sun's rays.
+  What will move is a node of its own: these leaves, `water` in `fountain.glb`, `flame` in `lamp_post.glb`. The only stalls on the square are the
   service stalls, so every stall has a keeper and a prompt. No prompt is
   offered while the leader is inside a house (no station through a wall).
 - Ground: 2 m tiles in one MultiMesh per file over one flat collision slab (the cobbles are
@@ -425,3 +430,4 @@ hall.
 - **2026-12-24** — The village is heard: ambience, distant sounds, very low music, steps by floor (cobbles, dirt, planks) ([decision](decisions/2026-12-24-steps-and-ambience.md)).
 - **2026-12-25** — Missions have `reward_items`; each gives a Spatial Rune once.
 - **2026-12-31** — Irregular cobbles in the towns ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
+- **2026-12-31** — The square is dressed: fountain, great tree, tavern terrace, lamps and flowers; the tree's leaves let the sky and the sun through ([decision](decisions/2026-12-31-dressed-square-and-dungeons.md)).

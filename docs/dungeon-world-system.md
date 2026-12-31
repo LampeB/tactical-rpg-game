@@ -90,7 +90,8 @@ sharing an edge put their walls back to back (the doorway, 4 m wide and
 light in each cell, and two
 `torch`es, each with its warm light, on the inner face of each edge. Each kit file is one
 `MultiMeshInstance3D` per group: the floor, each wall side, each corner and the ceiling,
-so that a fight can hide a side ([cutaway](#cutaway)). A room costs about seventy draw calls.
+so that a fight can hide a side ([cutaway](#cutaway)). A room costs about ninety draw calls, twenty to
+thirty of them for its furniture, where each piece is drawn on its own.
 
 The stones are irregular ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)):
 `floor_tile`, `ceiling_tile`, `wall_segment` and `wall_upper` are cut from one seamless
@@ -114,6 +115,24 @@ centre: event `lectern`, shop `counter`, rest `bedroll`, cure `basin`, shrine
 `chest_open` + `chest_v2` + two `barrel`s, passage `rune_disc`, NPC `campfire`
 (with a warm `OmniLight3D`). No room mesh is code-built any more. The old `.vox` kit is in
 [history](history/voxel-kit-and-mesh-pipeline.md).
+
+### Dressing
+
+`room_dressing.gd` (`RoomDressing.layout()`) puts furniture along the walls so that a room looks
+lived in. The layout is drawn from the room's id: the same room each time, nothing to save.
+
+| Theme | Rooms | Pieces |
+| --- | --- | --- |
+| Study | event, NPC, shop, rest, item deal | bookshelves, crates, urns, a rug |
+| Armoury | challenge, vault, cache, half of the others | weapon racks, crates, barrels, statues, a rug |
+| Crypt | shrine, cure, passage, boss, the other half | tombs, statues, rubble, bones, urns, candles |
+
+- Places on a wall: two in its middle (none when it has a door), one towards each corner, small
+  things under the torches, a banner above. In the middle of a wall only flat pieces stand: the back row of
+  a fight is 1.8 m from the edge there. `test_room_dressing.gd` checks the slots and the doors.
+- Each piece is a scene under its wall's group, so the [cutaway](#cutaway) hides it with the wall. The
+  big ones are solid (`Dressing` body), for the party and the follow camera.
+- What moves is a node of its own in the file: `cloth` (wall banner), `flame` (candles).
 
 ### Doors
 
@@ -188,6 +207,8 @@ so BattleSprites spawn where each member stood and walk to their slots.
 | Parenting | **Sibling** of the player, not a child |
 | Smoothing | None: the leader stays at the same place on screen |
 
+- The leader slides along walls with `move_and_slide()`. It can hold the body still in the corner of a wall and a
+  piece of furniture: `_slip_out_of_corner()` (`dungeon_player.gd`) then takes the step if a slightly thinner body has room ahead.
 - The camera is a sibling because `dungeon_combat_bridge.gd` holds it and tweens it for the combat transition.
 - `follow_camera.gd` `offset(yaw, pitch, distance)` (static) gives the camera's offset from the pivot.
 - Walls: a ray from the pivot to the camera (layer 1 "world", the player
@@ -455,4 +476,5 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-31** — Fights are drawn through a long lens; the cutaway follows it ([decision](decisions/2026-12-31-long-lens-in-fights.md)).
 - **2026-12-31** — Irregular stones cut from one pattern (`StonePattern`); darker rooms, one light per torch ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 - **2026-12-31** — Stones with one voxel of relief, painted in a texture; halo of the flames, darker corners and an edge of light around the bodies ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
+- **2026-12-31** — Dressing: furniture along the walls of the rooms, in three themes.
 - **2026-12-31** — Stones on three levels, worn by one voxel in places ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).

@@ -51,7 +51,7 @@ started on 2026-12-21 with the mission loop.
       torches, chests, barrels) (2026-12-20). Irregular stones on the floors, walls and
       town cobbles, darker rooms lit by their torches, halo of the flames, darker corners and an
       edge of light around the bodies (2026-12-31,
-      [decision](docs/decisions/2026-12-31-stones-and-darker-rooms.md)); about 850 fps in a fight on
+      [decision](docs/decisions/2026-12-31-stones-and-darker-rooms.md)); about 850 fps (before the furniture) in a fight on
       Thomas's computer in 1920x1080.
 - [x] Every enemy in VoxelGen (13: wolf, bandit, goblin, skeleton, orc, dark
       mage, slime, bat, spider, wraith, forest elemental, troll, minotaur) and
@@ -76,7 +76,9 @@ started on 2026-12-21 with the mission loop.
   at the same place.
 - Walkable 3D hub: a market square closed by 32 houses built from a VoxelGen
   house kit (the 16 opening on the square can be entered), streets blocked
-  by carts, walked in third person; stations for
+  by carts, walked in third person; a fountain, a great tree over a tavern terrace, lamps and
+  flowers dress it, still without movement
+  ([decision](docs/decisions/2026-12-31-dressed-square-and-dungeons.md)); stations for
   the departure table, merchant, weaver, doctor,
   blacksmith and party camp, a keeper behind each service stall
   ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).
@@ -98,6 +100,8 @@ started on 2026-12-21 with the mission loop.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for heroes, enemies and
   creatures; enemies have mana and cast their spells.
+- Dungeon rooms are furnished as a study, an armoury or a crypt, along the walls
+  ([dungeon-world-system.md](docs/dungeon-world-system.md)).
 - Dynamic combat camera in both the classic battle scene and the dungeon
   combat: on a hero's turn the menu stands beside them and the camera turns around
   them with the menu, then goes behind the party to choose a target; it follows the
@@ -143,7 +147,7 @@ started on 2026-12-21 with the mission loop.
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1113 tests, all passing (2026-12-31).
+- GUT: the runner reports 1126 tests, all passing (2026-12-31).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

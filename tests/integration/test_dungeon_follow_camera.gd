@@ -70,6 +70,12 @@ func test_camera_follows_behind_the_leader_in_open_space() -> void:
 	assert_gt(Vector2(cam_fwd.x, cam_fwd.z).normalized().dot(Vector2(body_fwd.x, body_fwd.z)), 0.99)
 
 
+## Takes away the furniture that may stand where a test drops the party: only the wall is tested.
+func _clear_furniture() -> void:
+	for body in _dw.find_children("Dressing", "StaticBody3D", true, false):
+		body.free()
+
+
 ## Room-side face of the wall collision along +Z / +X from the room centre.
 func _wall_face() -> float:
 	return RoomInstance.ROOM_SIZE / 2.0 - RoomInstance.WALL_COLLISION_DEPTH
@@ -81,6 +87,7 @@ func test_wall_pulls_the_camera_in_and_hides_the_leader() -> void:
 	_dw._player.look_pitch = -0.2
 	# Back near the room's +Z wall, off the door column (x = 0): the camera
 	# behind would be outside.
+	_clear_furniture()
 	_dw._player.global_position = centre + Vector3(-5.0, 0.1, _wall_face() - 0.8)
 	await get_tree().physics_frame
 	_dw._sync_follow_camera()
@@ -93,6 +100,7 @@ func test_wall_pulls_the_camera_in_and_hides_the_leader() -> void:
 func test_camera_stays_out_of_the_wall_with_the_party_flat_against_it() -> void:
 	var centre: Vector3 = _dw._room_world_pos(_dw._current_room_id)
 	var cap_r: float = _dw._player.CAP_R
+	_clear_furniture()
 	for pitch in [0.2, -0.35, -1.2]:
 		_dw._player.rotation.y = 0.0
 		_dw._player.look_pitch = pitch
@@ -104,9 +112,28 @@ func test_camera_stays_out_of_the_wall_with_the_party_flat_against_it() -> void:
 			"pitch %.2f: camera at %s is not inside the wall" % [pitch, cam])
 
 
+func test_furniture_behind_the_leader_pulls_the_camera_in() -> void:
+	_clear_furniture()
+	var p: CharacterBody3D = _dw._player
+	p.rotation.y = 0.0
+	p.look_pitch = 0.0
+	var shelf := StaticBody3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = RoomDressing.SIZES["bookshelf"]
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	shelf.add_child(col)
+	_dw.add_child(shelf)
+	shelf.global_position = p.global_position + Vector3(0.0, shape.size.y / 2.0, 2.0)
+	await get_tree().physics_frame
+	_dw._sync_follow_camera()
+	assert_lt(_dw._camera.global_position.z, shelf.global_position.z - shape.size.z / 2.0, "in front of the shelf")
+
+
 func test_followers_do_not_step_into_a_side_wall() -> void:
 	var centre: Vector3 = _dw._room_world_pos(_dw._current_room_id)
 	var p: CharacterBody3D = _dw._player
+	_clear_furniture()
 	p.rotation.y = 0.0  # basis.x = +X: follower 1 steps toward the +X wall
 	# Away from the door gap in the middle of the wall (DOOR_WIDTH 4 m).
 	var pos: Vector3 = centre + Vector3(_wall_face() - p.CAP_R, 0.1, -5.0)

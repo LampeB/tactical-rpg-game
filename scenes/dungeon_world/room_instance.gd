@@ -6,6 +6,7 @@ extends Node3D
 ## Visuals are VoxelGen kit pieces (assets/voxelgen/kit/, 2 m modules), drawn
 ## with one MultiMesh per group and file; collision stays as plain boxes under a
 ## single StaticBody3D (decision 2026-12-20: only VoxelGen art in the game).
+## The furniture (RoomDressing) is one scene per piece, its boxes under a second body.
 ## When the room library is implemented, setup() will instance an authored .tscn instead.
 
 const ROOM_SIZE   := 16.0
@@ -48,6 +49,8 @@ const WALL_COLLISION_DEPTH := 0.7
 
 ## Mesh of each kit piece, loaded once and shared by every room.
 static var _kit_meshes: Dictionary = {}
+## Scenes of the pieces, kept so that the next room does not read them again.
+static var _kit_scenes: Dictionary = {}
 
 ## Exposed so dungeon_world can read it for minimap / interaction.
 var room_id: String = ""
@@ -102,6 +105,7 @@ func setup(data: RoomData, door_specs: Array = [],
 	_build_prop(data.room_type)
 	_build_combat_cell_markers(data.combat_cells)
 	_flush_kit()
+	_build_dressing(data)
 	visible = false
 
 
@@ -396,6 +400,31 @@ func _prop_campfire() -> void:
 # Geometry helpers
 # =============================================================
 
+## Furniture along the walls (RoomDressing): a scene per piece, hidden with its wall by a
+## fight, and solid.
+func _build_dressing(data: RoomData) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Dressing"
+	body.input_ray_pickable = false
+	add_child(body)
+	for it in RoomDressing.layout(data, _footprint, _door_specs):
+		var packed: PackedScene = _kit_scene(it["piece"])
+		if packed == null:
+			continue
+		var node: Node3D = packed.instantiate() as Node3D
+		node.transform = it["at"]
+		(_kit_groups[it["side"]] as Node3D).add_child(node)
+		var box: Vector3 = it["box"]
+		if box == Vector3.ZERO:
+			continue
+		var shape := BoxShape3D.new()
+		shape.size = box
+		var col := CollisionShape3D.new()
+		col.shape = shape
+		col.transform = (it["at"] as Transform3D).translated_local(Vector3(0.0, box.y / 2.0, 0.0))
+		body.add_child(col)
+
+
 func _build_floor() -> void:
 	# collision: one thin box under the whole footprint
 	_add_collision(_prop_origin,
@@ -634,8 +663,13 @@ static func kit_mesh(piece: String) -> Mesh:
 
 
 static func _kit_scene(piece: String) -> PackedScene:
+	if _kit_scenes.has(piece):
+		return _kit_scenes[piece]
 	var path: String = KIT_DIR + piece + ".glb"
+	if piece == "crates":  # shared with the village
+		path = "res://assets/voxelgen/village/crates.glb"
 	if not ResourceLoader.exists(path):
 		DebugLogger.log_warn("missing kit piece: %s" % path, "RoomInstance")
 		return null
-	return load(path) as PackedScene
+	_kit_scenes[piece] = load(path) as PackedScene
+	return _kit_scenes[piece]
