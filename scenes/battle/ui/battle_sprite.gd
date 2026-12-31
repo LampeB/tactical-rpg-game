@@ -4,6 +4,8 @@ extends Node3D
 
 signal animation_finished
 signal attack_hit  ## Melee rush: the blade reaches the target (apply damage now).
+signal strike_started(lead: float)  ## The weapon moves; the blow lands `lead` seconds later.
+signal stepped  ## A foot down, running to or from the target.
 signal rush_arrived  ## Melee rush: in striking distance, the slash starts.
 signal rush_returning  ## Melee rush: the slash is over, running back.
 signal clicked(entity: CombatEntity)
@@ -53,6 +55,9 @@ var _own_copies: Array[Material] = []  ## Every material of the model, the glowi
 const RUSH_SPEED: float = 6.5        ## m/s running to and from the target
 const RUSH_STOP_DISTANCE: float = 1.55  ## stop this far from the target (the slash lunges ~0.4 m)
 const RUSH_TURN_TIME: float = 0.18
+const RUN_STEP_TIME: float = 0.333   ## between two feet down, in the run clip (two steps in 0.667 s)
+const DRAW_BACK_TIME: float = 0.25   ## a body without an attack clip draws back,
+const THROW_TIME: float = 0.12       ## then throws itself
 const LUNGE_REACH: float = 0.7       ## how far a body without an attack clip throws itself
 
 # Cached limb references for attack animations (humanoid models only)
@@ -389,6 +394,8 @@ func play_attack_animation() -> void:
 	var anim_type: AttackAnimType = _determine_attack_anim()
 	var clip: String = _pose_clip_for(anim_type)
 	if _play_action_clip(clip, "release" if clip == "cast" else ""):
+		if clip != "cast":
+			strike_started.emit(_hit_time(_rig_clip(clip)))
 		return
 	var lunge_dir: float = 1.0 if _entity.is_player else -1.0
 	match anim_type:
@@ -533,6 +540,8 @@ func _run_to(destination: Vector3, yaw: float, ease_type: Tween.EaseType) -> voi
 	tween.tween_property(_model, "rotation:y", _closest_angle(_model.rotation.y, yaw), RUSH_TURN_TIME)
 	tween.parallel().tween_property(self, "global_position", destination, run_time) \
 		.set_trans(Tween.TRANS_SINE).set_ease(ease_type)
+	for i in range(int(run_time / RUN_STEP_TIME)):
+		tween.parallel().tween_callback(stepped.emit).set_delay((i + 0.5) * RUN_STEP_TIME)
 	await tween.finished
 
 
@@ -551,17 +560,25 @@ func _strike(strike: int) -> void:
 		await _strike_with_body()
 		return
 	_pose_player.play(clip, ACTION_BLEND)
+	strike_started.emit(_hit_time(clip))
 	await _pose_player.finished
+
+
+## Seconds from the start of a clip to its blow.
+static func _hit_time(clip: String) -> float:
+	var events: Dictionary = PoseAnimPlayer.load_clip(clip).get("events", {})
+	return float(events.get("hit", 0.0))
 
 
 func _strike_with_body() -> void:
 	## Creatures without an attack clip draw back, then throw themselves at the target.
 	_pause_animator()
+	strike_started.emit(DRAW_BACK_TIME + THROW_TIME)
 	var rest: Vector3 = _model.position
 	var forward: Vector3 = _model.basis.z.normalized()
 	var tween := create_tween().set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(_model, "position", rest - forward * 0.25, 0.25).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_model, "position", rest + forward * LUNGE_REACH, 0.12).set_ease(Tween.EASE_IN)
+	tween.tween_property(_model, "position", rest - forward * 0.25, DRAW_BACK_TIME).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_model, "position", rest + forward * LUNGE_REACH, THROW_TIME).set_ease(Tween.EASE_IN)
 	tween.tween_callback(attack_hit.emit)
 	tween.tween_interval(0.12)
 	tween.tween_property(_model, "position", rest, 0.3).set_ease(Tween.EASE_OUT)

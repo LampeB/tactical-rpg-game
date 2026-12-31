@@ -146,9 +146,14 @@ started on 2026-12-21 with the mission loop.
 - Exploring is heard: steps that change with the floor and are never twice the same, an ambience in
   the village and in the dungeons, music very low with pauses
   ([decision](docs/decisions/2026-12-24-steps-and-ambience.md)); levels to adjust by ear.
+- A blow is heard in layers, for heroes and enemies: the weapon in the air, what it lands on and
+  the voice of the one hit. Fighters are heard running. The fountain, the great tree, the tavern, the fires and
+  the sea are heard where they stand, a rug muffles the steps, and each kind of dungeon room has its
+  own distant sounds. All CC0 ([decision](docs/decisions/2026-12-31-layered-fight-sounds.md));
+  chosen and levelled by measure, to judge by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1136 tests, all passing (2026-12-31).
+- GUT: the runner reports 1153 tests, all passing (2026-12-31).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

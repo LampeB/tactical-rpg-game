@@ -151,6 +151,7 @@ var _pending_skill:        SkillData = null
 var _pending_target_type:  int       = -1
 var _pending_item:         ItemData  = null
 var _pending_weapon:       ItemData  = null
+var _strike_weapons:       Array     = []    ## Of the blows to come, for the sound of each swing
 var _aimed:                CombatEntity = null  ## under the cursor, or reached with the arrows
 ## The camera leaves the hero while the target is already being chosen, which makes the
 ## models slide under the cursor, and they move in place: the aim holds
@@ -443,6 +444,8 @@ func _add_entity_sprite(entity: CombatEntity, slot_index: int, is_player: bool,
 	sprite.mouse_entered_sprite.connect(_on_entity_bar_mouse_entered)
 	sprite.mouse_exited_sprite.connect(_on_entity_bar_mouse_exited)
 
+	sprite.strike_started.connect(_on_strike_started.bind(entity))
+	sprite.stepped.connect(_on_fighter_stepped.bind(entity))
 	_entity_sprites[entity] = sprite
 	_entity_slots[entity]   = slot_index
 
@@ -583,6 +586,7 @@ func _show_outcome(word: String, color: Color, delay: float) -> void:
 
 func _on_entity_died(entity: CombatEntity) -> void:
 	AudioManager.play_sfx("death_ko")
+	AudioManager.play_voice(entity, true)
 	var sprite: Node3D = _entity_sprites.get(entity)
 	if sprite:
 		if entity.is_player and sprite.has_method("show_ko_pose"):
@@ -979,6 +983,7 @@ func _execute_player_action(targets: Array) -> void:
 	var strikes: int = 1
 	if _pending_skill and _pending_skill.has_meta("multi_strike_count"):
 		strikes = mini(_pending_skill.get_meta("multi_strike_count"), source.get_equipped_weapons().size())
+	_strike_weapons = source.get_equipped_weapons().slice(0, strikes) if strikes > 1 else [_pending_weapon]
 	var attacker_sprite: Node3D = _entity_sprites.get(source)
 	var cinematic: AttackCinematic = _start_rush(source, targets, _pending_action_type, _pending_skill, strikes)
 	if cinematic:
@@ -997,12 +1002,7 @@ func _execute_player_action(targets: Array) -> void:
 					var splash_result: Dictionary = {"actual_damage": s_r.damage, "is_crit": s_r.is_crit}
 					_spawn_damage_popup(s_r.target, splash_result)
 				_spawn_vfx_on_targets(targets, Enums.SkillVFX.SLASH, Color.WHITE, result.get("is_crit", false))
-				if result.get("is_crit", false):
-					AudioManager.play_sfx("critical_hit")
-				elif result.get("actual_damage", 0) > 0:
-					AudioManager.play_sfx("slash")
-				else:
-					AudioManager.play_sfx("miss_dodge")
+				_play_blow_sounds(source, _pending_weapon, targets[0], result)
 				await _play_target_reactions(targets, result)
 				_pending_weapon = null
 
@@ -1015,12 +1015,7 @@ func _execute_player_action(targets: Array) -> void:
 						result = _combat_manager.execute_attack(source, targets[0], weapon)
 						_spawn_damage_popup(targets[0], result)
 						_spawn_vfx_on_targets(targets, Enums.SkillVFX.SLASH, Color.WHITE, result.get("is_crit", false))
-						if result.get("is_crit", false):
-							AudioManager.play_sfx("critical_hit")
-						elif result.get("actual_damage", 0) > 0:
-							AudioManager.play_sfx("slash")
-						else:
-							AudioManager.play_sfx("miss_dodge")
+						_play_blow_sounds(source, weapon, targets[0], result)
 						await _play_target_reactions(targets, result)
 						if targets[0].is_dead:
 							if cinematic:
@@ -1035,6 +1030,7 @@ func _execute_player_action(targets: Array) -> void:
 					result = _combat_manager.execute_skill(source, _pending_skill, targets)
 					_spawn_popups_for_results(result)
 					_spawn_skill_vfx(targets, _pending_skill, result)
+					_play_skill_hit_sounds(source, _pending_skill, result)
 					await _play_target_reactions_from_results(result)
 
 		Enums.CombatAction.ITEM:
@@ -1042,6 +1038,7 @@ func _execute_player_action(targets: Array) -> void:
 				result = _combat_manager.execute_skill(source, _pending_skill, targets)
 				_spawn_popups_for_results(result)
 				_spawn_skill_vfx(targets, _pending_skill, result)
+				_play_skill_hit_sounds(source, _pending_skill, result)
 				await _play_target_reactions_from_results(result)
 				if _pending_item and source.grid_inventory and source.character_data:
 					var char_id: String = source.character_data.id
@@ -1095,6 +1092,7 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 				var hit_vfx: int = Enums.SkillVFX.SLASH if _is_melee(entity, action_type, skill) \
 						else Enums.SkillVFX.DARK
 				_spawn_vfx_on_targets(targets, hit_vfx, Color.WHITE, result.get("is_crit", false))
+				_play_blow_sounds(entity, null, targets[0], result)
 				await _play_target_reactions(targets, result)
 
 		Enums.CombatAction.SKILL:
@@ -1102,9 +1100,11 @@ func _execute_enemy_turn(entity: CombatEntity) -> void:
 				result = _combat_manager.execute_skill(entity, skill, targets)
 				_spawn_popups_for_results(result)
 				_spawn_skill_vfx(targets, skill, result)
+				_play_skill_hit_sounds(entity, skill, result)
 				await _play_target_reactions_from_results(result)
 
 		Enums.CombatAction.DEFEND:
+			AudioManager.play_sfx("defend_stance")
 			if enemy_sprite:
 				enemy_sprite.play_defend_animation()
 				await enemy_sprite.animation_finished
@@ -1375,6 +1375,60 @@ func _spawn_skill_vfx(targets: Array, skill: SkillData, result: Dictionary) -> v
 			break
 	if skill.screen_shake or has_crit:
 		camera_shake_requested.emit(0.2 if skill.screen_shake else 0.15, 0.3)
+
+
+# =============================================================
+# Sounds of the blows (BlowSounds, FighterSounds)
+# =============================================================
+
+func _on_strike_started(lead: float, attacker: CombatEntity) -> void:
+	var weapon: ItemData = _strike_weapons.pop_front() if attacker.is_player and not _strike_weapons.is_empty() else null
+	AudioManager.play_swing(attacker, weapon, lead)
+
+
+func _on_fighter_stepped(entity: CombatEntity) -> void:
+	if not FighterSounds.has_steps(entity):
+		return
+	var floor_kind: StringName = Footsteps.STONE
+	if battle_world and battle_world.has_method("floor_kind_at"):
+		floor_kind = battle_world.floor_kind_at((_entity_sprites[entity] as Node3D).global_position)
+	AudioManager.play_step(floor_kind, true)
+
+
+## A basic attack or one strike lands: the weapon, what it hits, and the voice of the target.
+func _play_blow_sounds(source: CombatEntity, weapon: ItemData, target: CombatEntity,
+		result: Dictionary) -> void:
+	if result.get("actual_damage", 0) <= 0:
+		AudioManager.play_sfx("miss_dodge")
+		return
+	if result.get("is_crit", false):
+		AudioManager.play_sfx("critical_hit")
+	if _is_melee(source, Enums.CombatAction.ATTACK, null):
+		AudioManager.play_blow(source, weapon, target)
+	else:
+		AudioManager.play_sfx("projectile_impact")
+	_play_hurt_voice(target)
+
+
+## A skill has its own sound: over it, what the targets are made of when it is a physical
+## blow (the first one: all are hit at once), and their voices.
+func _play_skill_hit_sounds(source: CombatEntity, skill: SkillData, result: Dictionary) -> void:
+	var is_blow_heard: bool = skill.physical_scaling <= skill.magical_scaling
+	var target_results: Array = result.get("target_results", [])
+	for i in range(target_results.size()):
+		if target_results[i].get("damage", target_results[i].get("actual_damage", 0)) <= 0:
+			continue
+		var target: CombatEntity = target_results[i].target
+		if not is_blow_heard:
+			AudioManager.play_blow(source, null, target)
+			is_blow_heard = true
+		_play_hurt_voice(target)
+
+
+## The one that falls has cried already (_on_entity_died).
+func _play_hurt_voice(target: CombatEntity) -> void:
+	if not target.is_dead:
+		AudioManager.play_voice(target)
 
 
 func _fire_projectiles(source: CombatEntity, targets: Array, vfx_type: int, color: Color) -> void:

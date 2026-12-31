@@ -382,3 +382,20 @@ func test_an_enemy_goes_to_the_hero_it_strikes() -> void:
 	await wait_for_signal(_orch._action_played, 8.0)
 	assert_signal_emitted(_orch, "_action_played")
 	assert_false(sprite.is_rushing())
+
+
+func test_the_blow_of_an_enemy_is_heard() -> void:
+	_start_with_models()
+	for player in AudioManager._blows._players:
+		player.stream = null
+	var enemy: CombatEntity = _orch._combat_manager.enemy_entities[0]
+	_orch._combat_manager.current_entity = enemy
+	_orch._execute_enemy_turn(enemy)
+	await wait_for_signal(_orch._action_played, 8.0)
+	var heard: Array[String] = []
+	for player in AudioManager._blows._players:
+		if player.stream:
+			heard.append(player.stream.resource_path.get_file().get_slice("_", 0))
+	for layer in ["swing", "edge", "body"]:
+		assert_has(heard, layer)
+	assert_eq(heard.size(), 4, "and the voice of the hero: %s" % str(heard))

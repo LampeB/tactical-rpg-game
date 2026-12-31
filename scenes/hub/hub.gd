@@ -39,6 +39,8 @@ const SPAWN := Vector3(-15.0, 0.0, 0.0)
 ## Late sun from behind the great tree: its shade and its spots of light fall on the
 ## square, and the leaves are lit through. GreatTreeLeaves.SUN_SLANT follows this angle.
 const SUN_ANGLES := Vector3(deg_to_rad(-52.0), deg_to_rad(142.0), 0.0)
+## Heard from the middle of the terrace.
+const TAVERN_SOUND_AT := Vector3(5.0, 0.0, -7.5)
 ## Metres in front of the camera with shadows: past the square's far side, no further, so
 ## that the spots of light stay sharp.
 const SHADOW_REACH := 38.0
@@ -162,6 +164,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_refresh_gold()
 	AudioManager.enter_place("town")
+	AudioManager.set_surroundings(_get_surroundings())
 	_resume_saved_dungeon()
 
 
@@ -226,6 +229,7 @@ func _ensure_party_initialized() -> void:
 func receive_data(data: Dictionary) -> void:
 	_refresh_gold()
 	AudioManager.enter_place("town")
+	AudioManager.set_surroundings(_get_surroundings())
 	if data.has("mission_done"):
 		var mission: MissionData = MissionDatabase.get_mission(data["mission_done"])
 		var pay: String = "%d gold" % int(data.get("gold", 0))
@@ -405,6 +409,25 @@ func _build_village() -> void:
 			_place(str(st["keeper"]), keeper_position(st), float(st["yaw"]), KEEPER_BOX)
 
 
+	_add_sounds()
+
+
+## What is heard from a place where nothing stands: the voices of the terrace.
+func _add_sounds() -> void:
+	_add_sound("tavern", TAVERN_SOUND_AT)
+
+
+func _add_sound(kind: String, at: Vector3) -> void:
+	var spot: SoundSpot = SoundSpot.make(kind)
+	spot.position += at
+	add_child(spot)
+
+
+## Distant sounds of the town, a key of AudioManager.SURROUNDINGS ("" for none).
+func _get_surroundings() -> String:
+	return ""
+
+
 ## The terrace as scenery: each table of TERRACE_TABLES and its seats.
 static func terrace() -> Array:
 	var out: Array = []
@@ -542,6 +565,7 @@ func _place(asset: String, pos: Vector3, yaw: float, box: Vector3) -> void:
 		VoxelFlame.light_piece(asset, node)
 		if asset == "fountain":
 			FountainWater.fill(node)
+		SoundSpot.give_sound(asset, node)
 		add_child(node)
 	if box != Vector3.ZERO:
 		_add_box(pos + Vector3(0.0, box.y / 2.0, 0.0), box, yaw)

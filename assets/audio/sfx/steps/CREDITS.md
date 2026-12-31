@@ -8,3 +8,6 @@ Made from two packs by Kenney (kenney.nl), both CC0 1.0 (public domain):
 
 Changed for the game: mono, one loudness per kind (highest momentary loudness -25.5 LUFS for
 the steps, -24 LUFS for the distant sounds); the distant ones are muffled, with an echo.
+
+`rug_*.ogg` (carpet steps, two of them over cloth) come from the same two packs, at -27 LUFS. The
+other sounds of `assets/audio/ambient/` are in [blows/CREDITS.md](../blows/CREDITS.md).

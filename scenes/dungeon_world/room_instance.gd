@@ -56,6 +56,7 @@ static var _kit_scenes: Dictionary = {}
 var room_id: String = ""
 
 var _body:               StaticBody3D = null
+var _rug:                Node3D       = null  ## null when the room has none
 var _has_interactable:   bool         = false
 var _interactable_local: Vector3      = Vector3.ZERO
 ## Footprint in grid cells (east/south extension from the origin cell).
@@ -414,6 +415,8 @@ func _build_dressing(data: RoomData) -> void:
 		var node: Node3D = packed.instantiate() as Node3D
 		node.transform = it["at"]
 		VoxelFlame.light_piece(str(it["piece"]), node)
+		if it["piece"] == "rug":
+			_rug = node
 		(_kit_groups[it["side"]] as Node3D).add_child(node)
 		var box: Vector3 = it["box"]
 		if box == Vector3.ZERO:
@@ -424,6 +427,15 @@ func _build_dressing(data: RoomData) -> void:
 		col.shape = shape
 		col.transform = (it["at"] as Transform3D).translated_local(Vector3(0.0, box.y / 2.0, 0.0))
 		body.add_child(col)
+
+
+## What one walks on at a place of the world, for the sound of the steps.
+func floor_kind_at(at: Vector3) -> StringName:
+	if _rug == null:
+		return Footsteps.STONE
+	var on_rug: Vector3 = _rug.to_local(at).abs()
+	var size: Vector3 = RoomDressing.SIZES["rug"]
+	return Footsteps.RUG if on_rug.x < size.x / 2.0 and on_rug.z < size.z / 2.0 else Footsteps.STONE
 
 
 func _build_floor() -> void:
@@ -616,6 +628,7 @@ func _add_kit_prop(piece: String, pos: Vector3, rot_y: float) -> void:
 	node.position = pos + _prop_origin
 	node.rotation.y = rot_y
 	VoxelFlame.light_piece(piece, node)
+	SoundSpot.give_sound(piece, node)
 	add_child(node)
 
 
