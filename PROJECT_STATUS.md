@@ -75,7 +75,9 @@ started on 2026-12-21 with the mission loop.
   at the same place.
 - Walkable 3D hub: a market square closed by 32 houses built from a VoxelGen
   house kit (the 16 opening on the square can be entered), streets blocked
-  by carts, walked in third person; stations for
+  by carts, walked in third person; a fountain, a great tree over a tavern terrace, lamps and
+  flowers dress it, still without movement
+  ([decision](docs/decisions/2026-12-31-dressed-square-and-dungeons.md)); stations for
   the departure table, merchant, weaver, doctor,
   blacksmith and party camp, a keeper behind each service stall
   ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).
@@ -97,6 +99,8 @@ started on 2026-12-21 with the mission loop.
 - Turn-based combat, 4 heroes against N, with the cinematic melee rush
   (attacker runs to the target, the camera follows) for heroes, enemies and
   creatures; enemies have mana and cast their spells.
+- Dungeon rooms are furnished as a study, an armoury or a crypt, along the walls
+  ([dungeon-world-system.md](docs/dungeon-world-system.md)).
 - Dynamic combat camera in both the classic battle scene and the dungeon
   combat: on a hero's turn the menu stands beside them and the camera turns around
   them with the menu, then goes behind the party to choose a target; it follows the

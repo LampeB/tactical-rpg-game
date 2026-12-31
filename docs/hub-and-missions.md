@@ -63,8 +63,9 @@ service stall has its keeper standing behind it. Everything is laid out in
   tavern's terrace under it (`TERRACE_TABLES`, turned into tables, benches and chairs by `terrace()`) and
   the tavern's sign on the house behind; lamps, flower boxes, the notice board and the signpost, the well, a cart, crates, barrels
   and a small tree (kept clear of the doors), and the street blockers. `FOLIAGE_BOX` keeps the follow
-  camera under the leaves. What moves is a node of its own: `water` in `fountain.glb`, `foliage` in
-  `great_tree.glb`, `flame` in `lamp_post.glb`. The only stalls on the square are the
+  camera under the leaves. `great_tree.glb` is bare: `GreatTreeLeaves` grows about
+  16,000 separate leaves at the ends of its twigs, in one MultiMesh, with holes along the sun's rays.
+  What will move is a node of its own: these leaves, `water` in `fountain.glb`, `flame` in `lamp_post.glb`. The only stalls on the square are the
   service stalls, so every stall has a keeper and a prompt. No prompt is
   offered while the leader is inside a house (no station through a wall).
 - Ground: 2 m tiles in one MultiMesh per file over one flat collision slab (the cobbles are

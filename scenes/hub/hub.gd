@@ -387,6 +387,10 @@ func _build_village() -> void:
 		_place(str(it["asset"]), it["pos"], float(it["yaw"]), it["box"])
 		if it["asset"] == "great_tree":
 			_add_box(FOLIAGE_POS, FOLIAGE_BOX, 0.0)
+			var leaves := GreatTreeLeaves.new()
+			leaves.position = it["pos"]
+			leaves.rotation.y = it["yaw"]
+			add_child(leaves)
 	var stations: Array = _get_stations()
 	for i in range(stations.size()):
 		var st: Dictionary = stations[i]

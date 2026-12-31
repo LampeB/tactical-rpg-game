@@ -19,13 +19,16 @@ Chosen by Thomas on before/after captures: the whole dressing goes into the game
 - **Dungeon rooms**: each room is a study, an armoury or a crypt, drawn from its id, so it
   is the same at each visit. The furniture stays along the walls, out of the doors and of
   the places of the fighters, and hides with its wall in a fight.
-- **Foliage**: Thomas found the first tree too solid. Its leaves are now thin sprays with
-  holes: the sky shows through them and the sun makes spots on the ground.
+- **Foliage**: Thomas found the first tree too solid, a block of flat colours where he wanted
+  a mesh with holes. Its leaves are now about 16,000 small separate boxes, each with its own
+  green: the sky and the boughs show through them and the sun makes spots on the ground.
+  They are placed by the game and not drawn in the model, so that the wind can move each one.
 
 ## Consequences
 
-- What moves is a node of its own in the models (`water`, `foliage`, `flame`, `cloth`).
+- What moves is a node of its own in the models (`water`, `flame`, `cloth`), and so are the leaves.
   Nothing moves yet: the jets, the wind and the moving shadow come in a change of their own.
-- The great tree is the heaviest model of the square (about 70,000 triangles). The frame
+- The great tree is the heaviest piece of the square: about 30,000 triangles for the wood and
+  200,000 for the leaves. The frame
   rate on a real graphics card is not measured yet.
 - Nobody sits at the terrace yet.
