@@ -132,7 +132,7 @@ lived in. The layout is drawn from the room's id: the same room each time, nothi
   a fight is 1.8 m from the edge there. `test_room_dressing.gd` checks the slots and the doors.
 - Each piece is a scene under its wall's group, so the [cutaway](#cutaway) hides it with the wall. The
   big ones are solid (`Dressing` body), for the party and the follow camera.
-- What moves is a node of its own in the file: `cloth` (wall banner), `flame` (candles).
+- What moves is a node of its own in the file: `cloth` (wall banner), `flame` (candles, which burn).
 
 ### Doors
 
@@ -172,10 +172,15 @@ puts it on the map.
 
 ### Lighting
 
-The torches light a room: each has a warm `OmniLight3D` (`TORCH_ENERGY`), without shadows. The
+The torches light a room: each has a warm `FireLight`, an `OmniLight3D` that flickers (`TORCH_ENERGY`), without shadows. The
 chandelier of each cell is weaker than their sum (`CHANDELIER_ENERGY`) and keeps the middle of the
 room readable. The ambient light is low (`ambient_energy` of each entry of `DUNGEON_THEMES`,
 0.75 to 1.25) ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
+
+`VoxelFlame` makes the torches, chandeliers, candles, lamps and campfires burn, here, in the hall
+of the other battles and in the towns: it replaces the glowing surface of the model by a grid of
+cubes, which `voxel_flame.gdshader` lights and puts out twelve times a second. The pieces stay in
+their MultiMeshes and no script runs per flame. Other glows (orb, runes, embers) stay still.
 
 Three effects on top, in the dungeons only: corners and joints darken (SSAO), what shines by
 itself (flames, crystals, spells) has a halo (glow), and `body_rim_light.gd` draws a warm edge
@@ -475,4 +480,5 @@ own model (the grey silhouette stays as a fallback for a future enemy).
 - **2026-12-31** — Irregular stones cut from one pattern (`StonePattern`); darker rooms, one light per torch ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 - **2026-12-31** — Stones with one voxel of relief, painted in a texture; halo of the flames, darker corners and an edge of light around the bodies ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 - **2026-12-31** — Dressing: furniture along the walls of the rooms, in three themes.
+- **2026-12-31** — The fires burn (`VoxelFlame`) and their lights flicker (`FireLight`) ([decision](decisions/2026-12-31-a-world-that-moves.md)).
 - **2026-12-31** — Stones on three levels, worn by one voxel in places ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).

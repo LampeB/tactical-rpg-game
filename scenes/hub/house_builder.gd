@@ -31,6 +31,10 @@ const OVER := 0.5
 const FLOOR_TOP := 0.08
 ## Doorway half width and lintel height (hk_wall_door).
 const DOOR_HALF := 0.6
+## The pieces that meet a wall's outside face from behind (the ends of the
+## crossing walls, the edges of the floors) stop this short of it: on the same
+## plane, the two textures would flicker through each other.
+const TUCK := 0.01
 const LINTEL_Y := 2.25
 ## Thickness of an open house's ceiling collision, under the upper floor.
 const CEILING_T := 0.2
@@ -73,32 +77,36 @@ static func build(parent: Node3D, body: StaticBody3D, spec: Dictionary) -> Dicti
 	var door_cell: int = (cells.x >> 1) if has_door else -1
 	var lower: Dictionary = {}
 	var up: Dictionary = {}
+	# see TUCK: a whole row is drawn in a little, so its pieces still touch
+	var in_x: float = 1.0 - TUCK / hw
+	var in_z: float = 1.0 - TUCK / hd
 
 	for f in range(floors):
 		var y: float = f * STOREY
 		var into: Dictionary = lower if f == 0 else up
 		# front (+Z) and back (-Z) walls, one piece per cell
 		for i in range(cells.x):
-			var x: float = -hw + CELL * (i + 0.5)
+			var x: float = (-hw + CELL * (i + 0.5)) * in_x
 			var front: String = _wall_piece(f, i == door_cell and f == 0, (i + f) % 2 == 0)
-			_add(into, front, Transform3D(Basis(), Vector3(x, y, hd - THICK / 2.0)))
+			_add(into, front, Transform3D(Basis().scaled(Vector3(in_x, 1.0, 1.0)), Vector3(x, y, hd - THICK / 2.0)))
 			var back: String = _wall_piece(f, false, rng.randf() < 0.4)
-			_add(into, back, Transform3D(Basis(Vector3.UP, PI), Vector3(x, y, -hd + THICK / 2.0)))
+			_add(into, back, Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(in_x, 1.0, 1.0)), Vector3(x, y, -hd + THICK / 2.0)))
 		# side walls, outside faces towards +X and -X
 		for j in range(cells.y):
-			var z: float = -hd + CELL * (j + 0.5)
+			var z: float = (-hd + CELL * (j + 0.5)) * in_z
 			var window: bool = (j % 2) == (f % 2)
 			_add(into, _wall_piece(f, false, window),
-				Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(hw - THICK / 2.0, y, z)))
+				Transform3D(Basis(Vector3.UP, PI / 2.0).scaled(Vector3(1.0, 1.0, in_z)), Vector3(hw - THICK / 2.0, y, z)))
 			_add(into, _wall_piece(f, false, not window),
-				Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(-hw + THICK / 2.0, y, z)))
+				Transform3D(Basis(Vector3.UP, -PI / 2.0).scaled(Vector3(1.0, 1.0, in_z)), Vector3(-hw + THICK / 2.0, y, z)))
 
 	# floors: planks on the ground storey, a ceiling (the next floor) above it
 	for i in range(cells.x):
 		for j in range(cells.y):
-			var at := Vector3(-hw + CELL * (i + 0.5), FLOOR_TOP - 0.2, -hd + CELL * (j + 0.5))
-			_add(lower, "hk_floor", Transform3D(Basis(), at))
-			_add(up, "hk_floor", Transform3D(Basis(), at + Vector3(0.0, STOREY - FLOOR_TOP, 0.0)))
+			var at := Vector3((-hw + CELL * (i + 0.5)) * in_x, FLOOR_TOP - 0.2, (-hd + CELL * (j + 0.5)) * in_z)
+			var tucked := Basis.from_scale(Vector3(in_x, 1.0, in_z))
+			_add(lower, "hk_floor", Transform3D(tucked, at))
+			_add(up, "hk_floor", Transform3D(tucked, at + Vector3(0.0, STOREY - FLOOR_TOP, 0.0)))
 
 	# roof: one slope piece per cell on each side, gables on the two ends
 	var top: float = floors * STOREY

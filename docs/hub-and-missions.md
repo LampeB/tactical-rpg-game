@@ -65,14 +65,20 @@ service stall has its keeper standing behind it. Everything is laid out in
   and a small tree (kept clear of the doors), and the street blockers. `FOLIAGE_BOX` keeps the follow
   camera under the leaves. `great_tree.glb` is bare: `GreatTreeLeaves` grows about
   16,000 separate leaves at the ends of its twigs, in one MultiMesh, with holes along the sun's rays.
-  What will move is a node of its own: these leaves, `water` in `fountain.glb`, `flame` in `lamp_post.glb`. The only stalls on the square are the
+  The wind moves them in `tree_leaves.gdshader`, the shadow with them, and a few fall.
+  `FountainWater` replaces the still `water` of `fountain.glb`: basins in voxel columns, jets and
+  splashes, all in shaders, and a `ReflectionProbe` that takes one picture of the square for the
+  water alone. The lamps and the campfire burn (`VoxelFlame`, see
+  [dungeon-world-system.md](dungeon-world-system.md#lighting)). The only stalls on the square are the
   service stalls, so every stall has a keeper and a prompt. No prompt is
   offered while the leader is inside a house (no station through a wall).
 - Ground: 2 m tiles in one MultiMesh per file over one flat collision slab (the cobbles are
   nine files cut from one pattern, placed by `StonePattern`);
   `ground_kind(x, z)` puts cobbles on the square and dirt in the streets
   (the spawn, `SPAWN`, is in the west street); houses have their own floor.
-- Daylight: a warm sun with shadows and a sky-blue background.
+- Daylight: a warm sun with shadows and a sky-blue background. It comes from behind the great tree
+  (`SUN_ANGLES`): the shade and the spots of light fall on the square, and the holes between the
+  leaves follow its rays (`GreatTreeLeaves.SUN_SLANT`: change both together).
 
 Walk up to a station: within `INTERACT_RADIUS` (2.6 m, ground plane) the
 prompt `[key] <label>` shows, and the Interact key (E) calls `use_station(id)`. Esc opens the game
@@ -431,3 +437,4 @@ hall.
 - **2026-12-25** — Missions have `reward_items`; each gives a Spatial Rune once.
 - **2026-12-31** — Irregular cobbles in the towns ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
 - **2026-12-31** — The square is dressed: fountain, great tree, tavern terrace, lamps and flowers; the tree's leaves let the sky and the sun through ([decision](decisions/2026-12-31-dressed-square-and-dungeons.md)).
+- **2026-12-31** — The fountain, the leaves and the fires move; the sun comes from behind the great tree; floors and crossing walls no longer flicker through the house fronts (`HouseBuilder.TUCK`) ([decision](decisions/2026-12-31-a-world-that-moves.md)).

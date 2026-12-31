@@ -77,8 +77,9 @@ started on 2026-12-21 with the mission loop.
 - Walkable 3D hub: a market square closed by 32 houses built from a VoxelGen
   house kit (the 16 opening on the square can be entered), streets blocked
   by carts, walked in third person; a fountain, a great tree over a tavern terrace, lamps and
-  flowers dress it, still without movement
-  ([decision](docs/decisions/2026-12-31-dressed-square-and-dungeons.md)); stations for
+  flowers dress it ([decision](docs/decisions/2026-12-31-dressed-square-and-dungeons.md)); the water,
+  the leaves and the fires move, the hair and the clothes come next
+  ([decision](docs/decisions/2026-12-31-a-world-that-moves.md)); stations for
   the departure table, merchant, weaver, doctor,
   blacksmith and party camp, a keeper behind each service stall
   ([hub-and-missions.md](docs/hub-and-missions.md#3d-hub)).

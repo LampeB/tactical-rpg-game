@@ -36,6 +36,12 @@ const HALF_SIZE := 32.0
 const TILE := 2.0
 ## Where the party starts: in the west street, facing the square (+X).
 const SPAWN := Vector3(-15.0, 0.0, 0.0)
+## Late sun from behind the great tree: its shade and its spots of light fall on the
+## square, and the leaves are lit through. GreatTreeLeaves.SUN_SLANT follows this angle.
+const SUN_ANGLES := Vector3(deg_to_rad(-52.0), deg_to_rad(142.0), 0.0)
+## Metres in front of the camera with shadows: past the square's far side, no further, so
+## that the spots of light stay sharp.
+const SHADOW_REACH := 38.0
 ## Follow camera distance while the leader is inside a house (rooms are
 ## about 5.5 m deep, the outdoor distance is 5 m).
 const INDOOR_CAMERA_DISTANCE := 2.5
@@ -533,6 +539,9 @@ func _place(asset: String, pos: Vector3, yaw: float, box: Vector3) -> void:
 		var node: Node3D = packed.instantiate() as Node3D
 		node.position = pos
 		node.rotation.y = yaw
+		VoxelFlame.light_piece(asset, node)
+		if asset == "fountain":
+			FountainWater.fill(node)
 		add_child(node)
 	if box != Vector3.ZERO:
 		_add_box(pos + Vector3(0.0, box.y / 2.0, 0.0), box, yaw)
@@ -604,11 +613,12 @@ func _setup_environment() -> void:
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
-	# GreatTreeLeaves.SUN_SLANT follows this angle
-	sun.rotation = Vector3(deg_to_rad(-50.0), deg_to_rad(35.0), 0.0)
+	sun.rotation = SUN_ANGLES
 	sun.light_color = Color(1.0, 0.9, 0.75)
-	sun.light_energy = 1.3
+	sun.light_energy = 1.9
 	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = SHADOW_REACH
+	sun.shadow_blur = 0.7
 	add_child(sun)
 
 

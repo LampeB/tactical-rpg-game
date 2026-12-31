@@ -43,11 +43,17 @@ const VOXEL := 0.0625
 const SIZES: Array[Vector3] = [Vector3(3, 1, 2), Vector3(2, 1, 3), Vector3(2, 1, 2), Vector3(2, 1, 1), Vector3(1, 1, 2), Vector3(1, 2, 2)]
 ## From the shade of the crown to the leaves in the sun.
 const TONES: Array[Color] = [Color("2f5226"), Color("3f6b2b"), Color("55852f"), Color("74a03a"), Color("98b94c")]
-## The sun of `hub.gd` (`_setup_environment`): how far a ray moves (x, z) for one metre of height.
-const SUN_SLANT := Vector2(0.481, 0.687)
+## The sun of `hub.gd` (`SUN_ANGLES`): how far a ray moves (x, z) for one metre of height.
+const SUN_SLANT := Vector2(0.481, -0.616)
+## Leaves in the air at once.
+const FALLING := 45
+## How far the wind may carry a leaf out of the still crown, in metres.
+const WIND_REACH := 0.6
 ## Lowest leaves, above the follow camera.
 const LOWEST := 4.9
 const HIGHEST := 12.5
+
+const _SHADER: Shader = preload("res://assets/shaders/tree_leaves.gdshader")
 
 
 func _init() -> void:
@@ -64,7 +70,10 @@ func _init() -> void:
 	multimesh.instance_count = places.size()
 	for i in range(places.size()):
 		multimesh.set_instance_transform(i, places[i])
-		multimesh.set_instance_color(i, tones[i])
+		# a shader reads the colour as it is: linear
+		multimesh.set_instance_color(i, tones[i].srgb_to_linear())
+	extra_cull_margin = WIND_REACH
+	add_child(_falling())
 
 
 ## Where each leaf is (its scale is its size in voxels); fills `tones` with their colours.
@@ -96,12 +105,39 @@ static func grow(tones: PackedColorArray) -> Array[Transform3D]:
 	return places
 
 
-## Light goes through a leaf: seen from below it is pale green instead of black.
-static func _material() -> StandardMaterial3D:
+## The wind, and the light that goes through a leaf: from below it is pale green, not black.
+static func _material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = _SHADER
+	return mat
+
+
+## A few leaves let go and drift down over the terrace.
+static func _falling() -> CPUParticles3D:
+	var leaf := BoxMesh.new()
+	leaf.size = Vector3(0.07, 0.025, 0.07)
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.8
-	mat.backlight_enabled = true
-	mat.backlight = Color(0.25, 0.32, 0.08)
-	return mat
+	leaf.material = mat
+	var greens := Gradient.new()
+	greens.set_color(0, TONES[2])
+	greens.set_color(1, TONES[4])
+	var falling := CPUParticles3D.new()
+	falling.name = "FallingLeaves"
+	falling.mesh = leaf
+	falling.amount = FALLING
+	falling.lifetime = 8.0
+	falling.preprocess = 8.0
+	falling.position.y = 6.0
+	falling.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	falling.emission_box_extents = Vector3(3.6, 0.8, 3.6)
+	falling.direction = Vector3(1.0, -0.6, 0.3)
+	falling.spread = 40.0
+	falling.gravity = Vector3(0.12, -0.12, 0.05)
+	falling.initial_velocity_min = 0.4
+	falling.initial_velocity_max = 1.0
+	falling.angular_velocity_min = -160.0
+	falling.angular_velocity_max = 160.0
+	falling.color_initial_ramp = greens
+	return falling
