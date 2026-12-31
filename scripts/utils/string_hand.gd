@@ -11,12 +11,13 @@ static func set_shown(model: Node3D, shown: bool) -> void:
 		return
 	var fist: MeshInstance3D = hook.get_parent() as MeshInstance3D
 	hook.visible = shown
-	# the fist carries the hook and the weapon: only its own voxels go
-	if shown and fist.mesh:
-		fist.set_meta("fist", fist.mesh)
-		fist.mesh = null
-	elif not shown and fist.has_meta("fist"):
-		fist.mesh = fist.get_meta("fist")
+	# The fist carries the hook and the weapon: only its own voxels go. Without its mesh it would
+	# lose its materials.
+	if shown and fist.layers != 0:
+		fist.set_meta("layers", fist.layers)
+		fist.layers = 0
+	elif not shown and fist.has_meta("layers"):
+		fist.layers = fist.get_meta("layers")
 
 
 ## Where the string goes in that hand, in the space of the hand; null without that hand.

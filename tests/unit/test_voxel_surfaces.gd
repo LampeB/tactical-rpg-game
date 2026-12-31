@@ -8,8 +8,8 @@ const GOBLIN := "res://assets/voxelgen/enemies/goblin.glb"
 func _get_materials(model: Node3D) -> Array[Material]:
 	var materials: Array[Material] = []
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		# hair, clothes and faces have their colours in their vertices
-		if mesh.name.begins_with("loose_") or mesh.name.begins_with("face_"):
+		# hair, clothes, faces and the string hand have their colours in their vertices
+		if mesh.name.begins_with("loose_") or mesh.name.begins_with("face_") or mesh.name == "hook_r":
 			continue
 		for i in range(mesh.mesh.get_surface_count()):
 			materials.append(mesh.get_active_material(i))

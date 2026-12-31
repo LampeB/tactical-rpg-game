@@ -133,13 +133,15 @@ func test_two_fingers_hold_the_string() -> void:
 	var fist: MeshInstance3D = _model.find_child("RightHand", true, false)
 	var hook: MeshInstance3D = _model.find_child("hook_r", true, false)
 	assert_false(hook.visible)
+	var layers: int = fist.layers
 	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
 	shot.place(1.5)
 	assert_true(hook.visible)
-	assert_null(fist.mesh)
+	assert_eq(fist.layers, 0, "no camera sees the fist")
 	shot.place(3.0)
 	assert_false(hook.visible)
-	assert_not_null(fist.mesh)
+	assert_eq(fist.layers, layers)
+	assert_is(fist.get_active_material(0), ShaderMaterial, "it keeps its surface")
 
 
 func test_no_limb_jumps() -> void:
