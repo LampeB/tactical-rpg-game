@@ -190,4 +190,5 @@ read by `ModelAnimator`).
 
 - **2026-12-31** — Hair, cape and skirt swing without entering the body; faces blink, speak and show moods.
 - **2026-12-26** — `starting_passive_nodes` is gone: the entrances of the passive tree are the same for every hero.
+- **2026-12-31** — The three heroes have smaller hands and lower shoulder joints; their armour is made again to fit.
 - **2026-12-24** — Two-handed weapons are held with both hands; the Plant Arm on the back is longer and stands apart; metal, leather and cloth look like what they are.

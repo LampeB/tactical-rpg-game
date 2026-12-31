@@ -97,6 +97,8 @@ func test_nothing_goes_through_the_body() -> void:
 		var time: float = minf(i * STEP, 3.2)
 		_player.apply_at(time)
 		shot.place(time)
+		if time > 2.05:
+			shot.string._process(STEP)  # it turns back with time
 		var held: bool = time >= 1.05 and time <= 2.05
 		var contacts: Array = check.find(shot.string, shot.string.get_arrow_rest() if held else Vector3.ZERO)
 		for j in range(contacts.size()):
