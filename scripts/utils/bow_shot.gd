@@ -6,6 +6,7 @@ extends RefCounted
 
 const SPEED := 22.0  ## Of the arrow, metres per second.
 const GRAVITY := 9.8
+const FLIGHT := 0.5  ## Seconds until it is out of sight; later it would be under the ground.
 const HOOK_BEFORE := 0.15  ## Seconds from the open fingers to the grab.
 const HOOK_AFTER := 0.45
 const TURN := 0.3  ## Seconds the bow takes to turn to the string hand, before the notch.
@@ -16,6 +17,7 @@ var arrow: Node3D
 var _model: Node3D
 var _events: Dictionary
 var _quiver: Node3D
+var _bow: Node3D
 var _hand: Node3D
 var _way := Vector3.BACK
 var _left_from: Vector3
@@ -23,7 +25,7 @@ var _left_from: Vector3
 
 ## Puts the bow in the left hand, the quiver on the hip and an arrow in `world`. Null when the
 ## clip has not the three events of a shot, or a model is missing.
-static func make(model: Node3D, world: Node3D, clip: Dictionary, bow: String = "bow") -> BowShot:
+static func make(model: Node3D, world: Node, clip: Dictionary, bow: String = "bow") -> BowShot:
 	var events: Dictionary = clip.get("events", {})
 	var hand: Node3D = PoseAnimPlayer.add_hand_attach(model, "Left")
 	var held: Node3D = HeroGear.make_weapon(bow)
@@ -38,12 +40,24 @@ static func make(model: Node3D, world: Node3D, clip: Dictionary, bow: String = "
 		held.free()
 		return null
 	shot._model = model
+	shot._bow = held
 	shot._events = events
 	shot._hand = StringHand.add_marker(model)
 	shot._quiver = StringHand.add_quiver(model)
 	shot.arrow = HeroGear.make_weapon("arrow")
+	if shot._hand == null or shot._quiver == null or shot.arrow == null:
+		shot.clear()
+		return null
 	world.add_child(shot.arrow)
 	return shot
+
+
+## Takes the bow, the quiver and the arrow away, and gives the fist back.
+func clear() -> void:
+	StringHand.set_shown(_model, false)
+	for node: Node3D in [_bow, _quiver, arrow]:
+		if is_instance_valid(node):
+			node.free()
 
 
 ## The string, the hand and the arrow at `time` of the clip.
@@ -52,9 +66,10 @@ func place(time: float) -> void:
 	var nock: float = _events["nock"]
 	var release: float = _events["release"]
 	StringHand.set_shown(_model, time >= grab - HOOK_BEFORE and time < release + HOOK_AFTER)
-	arrow.visible = time >= grab
+	arrow.visible = time >= grab and time < release + FLIGHT
 	var at: Vector3 = _hand.global_position
 	if time < nock:
+		string.rest()  # a clip may have been cut while it was drawn
 		string.turn_to(at, smoothstep(nock - TURN, nock, time))
 		_way = _get_way_to_bow(at, inverse_lerp(grab, nock, time))
 	elif time <= release:

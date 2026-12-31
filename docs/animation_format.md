@@ -84,6 +84,10 @@ goes with the clip: the string, the arrow from the quiver to its flight, and the
 two fingers on the string (`StringHand`, node `hook_r` of the heroes, hidden otherwise). The
 quiver is on the right hip, where the hand reaches it without passing by the head.
 
+Before the battles use it: the check holds for the `body` of the sketch, Vex, with the short bow.
+On Lyra the hand enters the head, on Kael the arm enters the chest, and the string of the longbow
+enters a thigh, so each needs its own clip or its own push; and the string hand has no gloves.
+
 ## Clips of the library
 
 Most humanoid clips come from the Universal Animation Library 1 and 2 (Standard) by
@@ -164,7 +168,7 @@ godot --path . res://tools/anim_preview/anim_preview.tscn -- --anim=attack_slash
     --model=../VoxelGen/godot/assets/innkeeper.glb --sword --out=build/anim
 ```
 
-A bow with its string and an arrow: `--bow` (or `--bow=longbow`), for a clip with the events
+A bow with its string, the quiver, an arrow and the string hand: `--bow` (or `--bow=longbow`), for a clip with the events
 `grab`, `nock` and `release`.
 
 A creature: `--anim=quadruped_bite --model=res://assets/voxelgen/enemies/wolf.glb`.

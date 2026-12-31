@@ -110,7 +110,7 @@ func test_the_check_sees_a_hand_in_the_head() -> void:
 	_player.set_clip_data(clip)
 	_player.apply_at(0.0)
 	var contacts: Array = _BodyCheck.new(_model).find(null, Vector3.ZERO)
-	assert_gt(contacts.size(), 0)
+	assert_true(contacts.any(func(c: RefCounted) -> bool: return c.line == "RightHand" and c.part == "Head"))
 	for i in range(contacts.size()):
 		assert_almost_eq((contacts[i].out as Vector3).length(), 1.0, 0.01)
 
@@ -127,6 +127,41 @@ func test_the_arrow_lies_beside_the_bow_and_over_the_hand() -> void:
 	assert_lt(way.angle_to(Vector3.BACK), deg_to_rad(5.0))
 	var stave: Vector3 = shot.string.get_tips()[0] - shot.string.get_tips()[1]
 	assert_lt(rad_to_deg(stave.angle_to(Vector3.UP)), 5.0, "the bow is upright")
+
+
+func test_the_arrow_comes_from_the_quiver_and_falls_on_its_way() -> void:
+	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
+	var at: Array[Vector3] = []
+	var way: Array[Vector3] = []
+	for time: float in [0.5, 2.05, 2.25, 2.45]:
+		_player.apply_at(time)
+		shot.place(time)
+		assert_true(shot.arrow.visible)
+		at.append(shot.arrow.global_position)
+		way.append(shot.arrow.global_basis.y.normalized())
+	assert_lt(at[0].distance_to(shot._quiver.global_position), 0.45, "in the quiver")
+	assert_lt(way[0].y, -0.8, "its point is down there")
+	assert_gt(at[2].z, at[1].z + 4.0)
+	assert_gt(at[3].z, at[2].z + 4.0)
+	assert_lt(at[3].y - at[2].y, at[2].y - at[1].y - 0.2, "it falls faster and faster")
+	assert_lt(way[3].y, way[1].y - 0.1, "its point goes down")
+	shot.place(3.2)
+	assert_false(shot.arrow.visible)
+
+
+func test_a_shot_leaves_nothing_behind() -> void:
+	var hand: Node3D = _model.find_child("LeftHandAttach", true, false)
+	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
+	shot.place(1.5)
+	shot.clear()
+	assert_eq(hand.get_child_count() + _world.get_child_count(), 0)
+	assert_null(_model.find_child("Quiver", true, false))
+	assert_false((_model.find_child("hook_r", true, false) as Node3D).visible)
+
+
+func test_the_tools_load() -> void:
+	for tool: String in ["anim_preview/anim_preview", "anim_maker/anim_maker"]:
+		assert_true((load("res://tools/%s.gd" % tool) as GDScript).can_instantiate(), tool)
 
 
 func test_two_fingers_hold_the_string() -> void:

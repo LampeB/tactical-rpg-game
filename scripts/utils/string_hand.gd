@@ -7,7 +7,7 @@ class_name StringHand
 ## Shows the hand on a string, or the fist again. Nothing on a model without that hand.
 static func set_shown(model: Node3D, shown: bool) -> void:
 	var hook: MeshInstance3D = _find(model)
-	if hook == null:
+	if hook == null or hook.visible == shown:
 		return
 	var fist: MeshInstance3D = hook.get_parent() as MeshInstance3D
 	hook.visible = shown
