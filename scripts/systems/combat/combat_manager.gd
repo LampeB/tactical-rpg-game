@@ -10,6 +10,7 @@ signal action_resolved(results: Dictionary)
 signal combat_finished(victory: bool)
 signal status_ticked(entity: CombatEntity, damage: int, status_name: String)
 signal entity_died(entity: CombatEntity)
+signal counter_attacked(defender: CombatEntity, attacker: CombatEntity, result: Dictionary)  ## Before entity_died
 signal log_message(text: String, color: Color)
 
 var encounter: EncounterData
@@ -270,6 +271,8 @@ func execute_attack(source: CombatEntity, target: CombatEntity, weapon: ItemData
 			var counter_result: Dictionary = DamageCalculator.calculate_basic_attack(target, source)
 			var counter_type: int = counter_result.get("damage_type", Enums.DamageType.PHYSICAL)
 			var counter_dmg: int = source.take_damage(counter_result.amount, counter_type as Enums.DamageType)
+			counter_result["actual_damage"] = counter_dmg
+			counter_attacked.emit(target, source, counter_result)
 			log_message.emit("%s counter-attacks for %d damage!" % [target.entity_name, counter_dmg], Color(1.0, 0.7, 0.3))
 			if source.is_dead:
 				log_message.emit("%s has been defeated by counter-attack!" % source.entity_name, Color(1.0, 0.5, 0.5))

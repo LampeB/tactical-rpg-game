@@ -98,6 +98,7 @@ get_effective_stat(stat) =
 - `action_resolved(results)` — action completed
 - `combat_finished(victory)` — battle over
 - `entity_died(entity)` — death event
+- `counter_attacked(defender, attacker, result)` — counter-attack, before the `entity_died` it may cause
 - `status_ticked(entity, damage, status_name)` — DoT tick
 - `log_message(text, color)` — battle log entry
 
@@ -276,7 +277,7 @@ IDs in `CombatEntity.passive_special_effects`.
 
 | Effect | Value |
 | --- | --- |
-| COUNTER_ATTACK | 15% chance to counter when hit |
+| COUNTER_ATTACK | 15% chance to counter when hit (`counter_attacked`, heard 0.4 s after the blow) |
 | LIFESTEAL_5 / LIFESTEAL_10 | Heal 5% or 10% of damage dealt |
 | START_SHIELD | 15 HP shield at battle start |
 | THORNS | Reflect 5 damage when hit |
@@ -631,6 +632,7 @@ by room type" (Phase 3).
 
 ## Changelog
 
+- **2026-12-31** — A counter-attack is heard; a skill that strikes nothing no longer swings a weapon ([decision](decisions/2026-12-31-layered-fight-sounds.md)).
 - **2026-12-31** — A blow is heard in layers, with the voice of the one hit, for heroes and enemies ([decision](decisions/2026-12-31-layered-fight-sounds.md)).
 - **2026-12-31** — Dungeon fights are seen through an 85 mm lens with blur, tipped 15° further down ([decision](decisions/2026-12-31-long-lens-in-fights.md)).
 - **2026-12-26** — A defeat in a dungeon brings back the game from before the departure ([decision](decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
