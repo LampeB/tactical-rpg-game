@@ -135,10 +135,11 @@ func test_hall_builds_every_kit_piece() -> void:
 	assert_gt(hall.get_child_count(), 200, "hall should hold the floor, walls, pillars and props")
 	for piece in ["floor_tile", "ceiling_tile", "wall_segment", "wall_upper", "wall_arch",
 			"pillar", "pillar_top", "torch", "chandelier", "chest_open", "chest_v2", "barrel"]:
-		var scene: Node3D = VoxelGenHall.instance({}, piece)
-		assert_not_null(scene, "kit piece %s should load" % piece)
-		if scene:
-			scene.free()
+		for file in StonePattern.files(piece):
+			var scene: Node3D = VoxelGenHall.instance({}, file)
+			assert_not_null(scene, "kit piece %s should load" % file)
+			if scene:
+				scene.free()
 
 
 const WOLF_GLB := "res://assets/voxelgen/enemies/wolf.glb"

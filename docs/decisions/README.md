@@ -54,3 +54,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-31 | [Panels under the menus, breaking up into cubes](2026-12-31-panels-breaking-into-cubes.md) |
 | 2026-12-31 | [Smaller texts in the menus](2026-12-31-smaller-menu-texts.md) |
 | 2026-12-31 | [Fights are seen through a long lens, like a model on a table](2026-12-31-long-lens-in-fights.md) |
+| 2026-12-31 | [Irregular stones, and darker dungeon rooms lit by their torches](2026-12-31-stones-and-darker-rooms.md) |

@@ -1,6 +1,7 @@
 extends GutTest
 ## BattleLens: the long lens takes the shots of the fight's camera from further back.
 
+const _ORCHESTRATOR := preload("res://scripts/systems/combat/combat_orchestrator.gd")
 const _FAR_OFF := Vector3(0.0, 0.0, -30.0)
 
 var _source: Camera3D
@@ -50,6 +51,30 @@ func test_the_fighter_keeps_its_size_through_the_long_lens() -> void:
 	assert_lt(_lens.fov, 14.0)
 	assert_gt(_lens.global_position.distance_to(_fighter.global_position), 10.0)
 	assert_almost_eq(_measure(_lens) / _measure(_source), 1.0, 0.1)
+
+
+func test_the_fighter_keeps_its_size_while_the_lens_changes() -> void:
+	_lens.start(_source, _get_fighters, 2.0)
+	_lens._process(1.0)
+	assert_between(_lens.fov, 20.0, 35.0)
+	assert_almost_eq(_measure(_lens) / _measure(_source), 1.0, 0.1)
+
+
+func test_it_says_where_it_stands_on_each_frame() -> void:
+	_start()
+	watch_signals(_lens)
+	_source.global_position += Vector3(0.5, 0.0, 0.0)
+	_lens._process(0.1)
+	assert_signal_emitted_with_parameters(_lens, "placed", [_lens.global_position])
+
+
+func test_it_leaves_when_the_fight_is_gone() -> void:
+	var fight: Node = _ORCHESTRATOR.new()
+	_lens.start(_source, fight.get_fighter_models, 0.0)
+	fight.free()
+	_lens._process(0.1)
+	assert_true(_source.current)
+	assert_true(_lens.is_queued_for_deletion())
 
 
 func test_the_fighter_is_sharp_and_the_back_of_the_room_is_not() -> void:

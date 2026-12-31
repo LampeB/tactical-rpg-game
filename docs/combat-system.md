@@ -574,7 +574,7 @@ if the sprite is unavailable.
 
 Battles outside the dungeon render the VoxelGen hall as background scenery: a
 pillared stone hall with arches, torches, chandeliers, chests and barrels,
-built from the kit pieces in `assets/voxelgen/kit/`. There is one shared
+built from the kit pieces in `assets/voxelgen/kit/` (the stones placed by `StonePattern`). There is one shared
 background for all missions. It replaced the forest clearing on 2026-12-20
 ([decision](decisions/2026-12-20-voxelgen-only.md)).
 

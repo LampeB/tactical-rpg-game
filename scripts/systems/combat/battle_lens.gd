@@ -16,7 +16,8 @@ const TILT := deg_to_rad(15.0)
 const LOWEST := deg_to_rad(8.0)
 const HIGHEST := deg_to_rad(70.0)
 const BLUR := 0.1
-## After the nodes that move the source; what is placed on the picture comes later still.
+## After the nodes that move the source (its tweens show one frame later); what is placed on
+## the picture comes later still.
 const PROCESS_ORDER := 100
 
 const _HALF_FILM_MM := 10.125  ## a 16:9 picture on a 36 mm wide film
@@ -85,7 +86,8 @@ func _give_back() -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(_source):
+	if not is_instance_valid(_source) or not _get_fighters.is_valid():
+		_give_back()
 		return
 	_share = 1.0 if _blend_time <= 0.0 else minf(_share + delta / _blend_time, 1.0)
 	var fighters: Array[Node3D] = _get_fighters.call()

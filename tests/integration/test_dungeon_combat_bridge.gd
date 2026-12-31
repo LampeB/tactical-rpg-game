@@ -67,6 +67,8 @@ func _wait_for_bridge_start() -> void:
 
 func after_each() -> void:
 	if is_instance_valid(_bridge):
+		if is_instance_valid(_bridge._lens):
+			_bridge._lens.queue_free()
 		_bridge.queue_free()
 	if is_instance_valid(_camera):
 		_camera.queue_free()
@@ -177,6 +179,10 @@ func test_the_fight_is_seen_through_the_long_lens() -> void:
 	foe.is_dead = true
 	assert_does_not_have(_bridge._orchestrator.get_fighter_models(), model, "it fades away")
 	foe.is_dead = false
+	_bridge._orchestrator.popup_camera = _camera
+	_bridge._orchestrator._spawn_popup_at_entity(foe, 5, Enums.PopupType.DAMAGE)
+	var popups: Node = _bridge._orchestrator.hud.popup_layer
+	assert_eq(popups.get_child(popups.get_child_count() - 1)._camera, lens)
 	_force_victory()
 	await wait_for_signal(_bridge.combat_ended, SIGNAL_TIMEOUT)
 	assert_true(lens.current, "the last picture stays until the loot screen")
@@ -184,6 +190,15 @@ func test_the_fight_is_seen_through_the_long_lens() -> void:
 	assert_true(_camera.current)
 	await get_tree().process_frame
 	assert_false(is_instance_valid(lens))
+
+
+func test_a_fled_fight_gives_the_picture_back_at_once() -> void:
+	_bridge.start("encounter_slimes")
+	await _wait_for_bridge_start()
+	var lens: BattleLens = _bridge._lens
+	_bridge._on_combat_finished({"victory": false, "player_fled": true})
+	assert_true(_camera.current)
+	assert_true(lens.is_queued_for_deletion())
 
 
 func test_combat_end_restores_camera_lens() -> void:

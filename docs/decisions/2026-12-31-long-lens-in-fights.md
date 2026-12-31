@@ -21,6 +21,8 @@ everything sharp.
 
 - Option 2. The shots, their moves and their timing do not change: only the lens does.
 - When a target is chosen every fighter who can be aimed at is sharp.
+- The hero may shift by a few hundredths of the screen between two menu shots, a small
+  exception to [the menu beside the hero](2026-12-24-combat-menu-beside-the-hero.md).
 - Exploration keeps its camera: the mouse already sets its angle, and from further back
   the walls and houses would stand in front of the party.
 

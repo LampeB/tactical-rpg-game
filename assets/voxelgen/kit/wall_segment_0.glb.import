@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://be1exieecd0fa"
-path="res://.godot/imported/wall_upper.glb-bd82b0999d2b1e15a2e54de3ecd63454.scn"
+uid="uid://dyh6unf4vh1vo"
+path="res://.godot/imported/wall_segment_0.glb-9a47f7c47c2000419db8876c69ea5fb2.scn"
 
 [deps]
 
-source_file="res://assets/voxelgen/kit/wall_upper.glb"
-dest_files=["res://.godot/imported/wall_upper.glb-bd82b0999d2b1e15a2e54de3ecd63454.scn"]
+source_file="res://assets/voxelgen/kit/wall_segment_0.glb"
+dest_files=["res://.godot/imported/wall_segment_0.glb-9a47f7c47c2000419db8876c69ea5fb2.scn"]
 
 [params]
 
