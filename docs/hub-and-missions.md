@@ -429,4 +429,4 @@ hall.
 - **2026-12-24** — The village is heard: ambience, distant sounds, very low music, steps by floor (cobbles, dirt, planks) ([decision](decisions/2026-12-24-steps-and-ambience.md)).
 - **2026-12-25** — Missions have `reward_items`; each gives a Spatial Rune once.
 - **2026-12-31** — Irregular cobbles in the towns ([decision](decisions/2026-12-31-stones-and-darker-rooms.md)).
-- **2026-12-31** — The square is dressed: fountain, great tree, tavern terrace, lamps and flowers.
+- **2026-12-31** — The square is dressed: fountain, great tree, tavern terrace, lamps and flowers; the tree's leaves let the sky and the sun through ([decision](decisions/2026-12-31-dressed-square-and-dungeons.md)).
