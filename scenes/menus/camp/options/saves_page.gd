@@ -10,8 +10,8 @@ signal loaded()
 
 const _LIST_WIDTH := 640.0
 const _NAME_ROOM := 210.0
-const _BRIEF_AT := 760.0
-const _BRIEF_WIDTH := 620.0
+const _BRIEF_AT := 1470.0
+const _BRIEF_WIDTH := 430.0
 const _TEXT_SIZE := 25
 const _READING_MSEC := 500
 const _ACTION_HEIGHT := 92.0

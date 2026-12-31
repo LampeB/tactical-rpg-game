@@ -11,8 +11,8 @@ const _SECTIONS := {
 }
 const _LIST_WIDTH := 640.0
 const _BRUSH_ROOM := 34  ## on the left of the lines, for their brush
-const _BRIEF_AT := 760.0
-const _BRIEF_WIDTH := 620.0
+const _BRIEF_AT := -645.0  ## from the right
+const _BRIEF_WIDTH := 510.0
 const _ACTION_HEIGHT := 92.0
 
 var _rows: Array[Control] = []
@@ -35,11 +35,14 @@ func _ready() -> void:
 	_scroll.add_child(margin)
 	margin.add_child(_list)
 	_brief.width = _BRIEF_WIDTH
-	_brief.position = Vector2(_BRIEF_AT, 0)
 	add_child(_brief)
+	_brief.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_brief.offset_left = _BRIEF_AT
+	_brief.offset_right = _BRIEF_AT + _BRIEF_WIDTH
 	add_child(_action)
-	_action.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_action.offset_left = _BRIEF_AT
+	_action.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_action.offset_left = _BRIEF_AT + CampKit.CURVE / 2.0
+	_action.offset_right = _action.offset_left + _action.custom_minimum_size.x
 	_action.offset_top = -_ACTION_HEIGHT
 	_action.pressed.connect(_act)
 	resized.connect(func() -> void: _brief.room = size.y - _ACTION_HEIGHT - DesignTokens.GAP_L)

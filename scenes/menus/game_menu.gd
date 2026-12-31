@@ -52,7 +52,20 @@ const _OptionsPage := preload("res://scenes/menus/camp/options/options_page.gd")
 const _CampHome := preload("res://scenes/menus/camp/camp_home.gd")
 ## Room left on the sides of a page: beside the hero, or around the fire.
 const _HERO_PAGE_LEFT := 660.0
-const _WIDE_PAGE_SIDE := 250.0
+const _WIDE_PAGE_SIDE := 80.0
+const _TITLE_AT := 100.0
+## Width of the panels under a page, on the left and on the right (CampPanel).
+const _HERO_PANELS := Vector2(CampPanel.SHUT, 1560.0)
+const _PANELS := {
+	HOME: Vector2(720.0, CampPanel.SHUT),
+	Tab.INVENTORY: Vector2(CampPanel.SHUT, 780.0),
+	Tab.SPELLS: _HERO_PANELS,
+	Tab.PASSIVES: _HERO_PANELS,
+	Tab.STATS: _HERO_PANELS,
+	Tab.QUESTS: Vector2(735.0, 870.0),
+	Tab.OPTIONS: Vector2(960.0, 660.0),
+	Tab.GLOSSARY: Vector2(735.0, CampPanel.SHUT),
+}
 const _CAMERA_TIME := 0.75
 const _BURN_TIME := 0.7
 const _FIRE_AT := Vector2(0.6, 0.62)
@@ -82,9 +95,8 @@ var _world_was_hidden: bool = false
 
 var _root: Control
 var _stage: CampStage = null  ## built the first time the menu opens
-var _shade_left: TextureRect
-var _shade_right: TextureRect
-var _shade_tween: Tween = null
+var _left_panel := CampPanel.new(true)
+var _right_panel := CampPanel.new(false)
 var _home: Control  # camp_home.gd
 var _page: Control  ## everything a page shows
 var _hero_tabs: HBoxContainer  # hero_tabs.gd
@@ -125,8 +137,8 @@ func _build_ui() -> void:
 	_root = _full_rect(Control.new())
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
-	_shade_left = _make_shade(true)
-	_shade_right = _make_shade(false)
+	_root.add_child(_left_panel)
+	_root.add_child(_right_panel)
 	_home = _full_rect(_CampHome.new())
 	_root.add_child(_home)
 	_home.chosen.connect(_on_entry_chosen)
@@ -169,14 +181,6 @@ func _full_rect(control: Control) -> Control:
 	control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return control
-
-
-func _make_shade(from_left: bool) -> TextureRect:
-	var shade: TextureRect = CampKit.side_shade(from_left)
-	shade.anchor_left = 0.0 if from_left else 0.28
-	shade.anchor_right = 0.55 if from_left else 1.0
-	_root.add_child(shade)
-	return shade
 
 
 # ---------------------------------------------------------------------------
@@ -272,7 +276,7 @@ func _show_home() -> void:
 	_current_tab = HOME
 	_page.visible = false
 	_hints.text = _HINTS[HOME]
-	_shade(1.0, 0.0)
+	_slide_panels(HOME)
 	_refresh_subtitles()
 	_home.appear(GameManager.party.squad, Tab.INVENTORY if from == Tab.STATS else from)
 	_stage.go(CampStage.WIDE, 1.2)
@@ -316,7 +320,7 @@ func open_tab(tab: int, entrance: bool = true) -> void:
 	if tab in CHARACTER_TABS and not hero_was_shown:
 		_present_hero(true)
 	elif tab not in CHARACTER_TABS:
-		_stage.go(CampStage.FAR, _CAMERA_TIME)
+		_stage.go(CampStage.BETWEEN_WIDE if tab == Tab.OPTIONS else CampStage.BETWEEN, _CAMERA_TIME)
 	_refresh_view(tab)
 	if tab == Tab.INVENTORY:
 		if entrance:
@@ -339,8 +343,8 @@ func _lay_out_page(tab: int) -> void:
 	_page_title.text = "" if tab == Tab.INVENTORY else "All stats" if tab == Tab.STATS \
 		else str(_ENTRIES[_entry_index(tab)][1])
 	var left: float = _HERO_PAGE_LEFT if hero_page else _WIDE_PAGE_SIDE
-	_page_title.position.x = left
-	_shade(0.45 if hero_page else 1.0, 0.8 if tab == Tab.INVENTORY else 1.0)
+	_page_title.position.x = left if hero_page else _TITLE_AT
+	_slide_panels(tab)
 	if tab == Tab.INVENTORY:  # lays itself out on the whole screen
 		_content_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return
@@ -350,13 +354,10 @@ func _lay_out_page(tab: int) -> void:
 	_content_area.offset_bottom = -76.0
 
 
-func _shade(left: float, right: float) -> void:
-	if _shade_tween:
-		_shade_tween.kill()
-	_shade_tween = create_tween()
-	var tween: Tween = _shade_tween.set_parallel()
-	tween.tween_property(_shade_left, "modulate:a", left, 0.4)
-	tween.tween_property(_shade_right, "modulate:a", right, 0.4)
+func _slide_panels(page: int) -> void:
+	var widths: Vector2 = _PANELS[page]
+	_left_panel.slide_to(widths.x)
+	_right_panel.slide_to(widths.y)
 
 
 ## Shows the current hero in a view that comes back on screen.

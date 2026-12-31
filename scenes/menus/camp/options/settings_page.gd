@@ -9,8 +9,8 @@ const _Setting := preload("res://scenes/menus/camp/options/game_setting.gd")
 const _Row := preload("res://scenes/menus/camp/options/setting_row.gd")
 const _LIST_WIDTH := 860.0
 const _BRUSH_ROOM := 34  ## on the left of the lines, for their brush
-const _BRIEF_AT := 930.0
-const _BRIEF_WIDTH := 490.0
+const _BRIEF_AT := 1470.0
+const _BRIEF_WIDTH := 430.0
 
 enum Section { SCREEN, SOUND, KEYS }
 

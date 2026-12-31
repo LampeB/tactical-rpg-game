@@ -6,6 +6,7 @@ extends Control
 const _HeroTabs := preload("res://scenes/menus/camp/hero_tabs.gd")
 const _HeroPlate := preload("res://scenes/menus/camp/hero_plate.gd")
 const _PLATE_TOP := -366.0
+const _PANEL_WIDTH := 780.0
 const _CAMERA_TIME := 0.8
 const _BURN_TIME := 0.6
 const _GOLD_SPARKS := 26
@@ -19,6 +20,7 @@ var _plate: Control = _HeroPlate.new()
 var _front := Control.new()  ## everything over the camp
 var _page: Control  ## inventory page (counter_panel.gd)
 var _sign: Label = CampKit.title("", 170)  ## name of the place, shown on the way in
+var _panel := CampPanel.new(false)  ## under the counter and the item sheet
 var _hints: Label = CampKit.hints_line()
 var _gold: Label = CampKit.gold_label()
 var _sparks := EmberSparks.new()
@@ -31,7 +33,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_add_layer(_stage)
 	_add_layer(_front)
-	_add_shades()
+	_front.add_child(_panel)
+	_panel.width = _PANEL_WIDTH
 	_add_plate()
 	_page = _make_page()
 	_add_layer(_page, _front)
@@ -62,17 +65,6 @@ func _add_layer(layer: Control, parent: Control = self) -> void:
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(layer)
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-
-func _add_shades() -> void:
-	var left: TextureRect = CampKit.side_shade(true)
-	left.anchor_right = 0.55
-	left.modulate.a = 0.45
-	_front.add_child(left)
-	var right: TextureRect = CampKit.side_shade(false)
-	right.anchor_left = 0.28
-	right.modulate.a = 0.8
-	_front.add_child(right)
 
 
 func _add_plate() -> void:

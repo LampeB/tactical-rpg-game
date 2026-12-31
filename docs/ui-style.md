@@ -10,7 +10,11 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
 - **One place**: `CampStage` (`scenes/ui/camp/camp_stage.gd`) draws the camp, the
   squad around the fire and the camera: `go(shot, time)` moves to `WIDE`, `FAR`
   or a hero, `strike(id)` makes a hero move, `flare()` makes the fire jump.
-- **No window**: text and grids lie on the night. A side shade makes them readable.
+- **Panels** (`CampPanel`): every zone of a menu lies on a sheet of night coming from
+  one side of the screen. Its inner edge goes down in steps of cubes along the curve,
+  lit by the fire. The panels never cover the whole scene: the camp, the hero or the
+  map stays in full light beside them. They slide from one page to the next
+  (`slide_to(width)`). The fight menu and the dungeon rooms still use a side shade.
 - **Selected** is a brush stroke of orange cubes (`CubeBrush`; `BrushButton` for
   a filter or a small choice), in the hero's colour for what is theirs (name,
   spells). Nothing else is orange, except weapons.
@@ -35,7 +39,7 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   for every number (Almendra's digits look Roman), Texturina for small choices.
 - **The main action** of a screen is one `BrushAction`: `offer(word, enabled)`.
 - **A screen with its own 3D scene** (the relief map of the departure table)
-  follows the same rules: night, side shades, brush strokes, `CampKit.hints_line`
+  follows the same rules: night, panels, brush strokes, `CampKit.hints_line`
   at the bottom, `CampKit.gold_label` at the right.
 - **Items** are drawn by `ItemArt` everywhere: a cut-corner tile in the colour of
   its **rarity** (thick outline, and a glow from the bottom; a common item stays
@@ -118,6 +122,7 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 
 ## Changelog
 
+- **2026-12-31** — `CampPanel` under every zone of the menus; the side shades and night pools go.
 - **2026-12-30** — Texts on a curve and an axis; `CurveBox`; large numbers on the sheets.
 - **2026-12-24** — The camp heroes are the game's models with their items; the stand-in clothes are gone.
 - **2026-12-24** — Base size 2160 × 1215 (everything 11 % smaller); item tiles in the colour of their rarity.

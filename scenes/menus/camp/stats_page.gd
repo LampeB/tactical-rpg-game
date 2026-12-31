@@ -31,7 +31,6 @@ var _detail := CurveBox.new()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(CampKit.night_pool(_LIST_AT, _LIST_AT + _ROW_WIDTH + CampKit.CURVE))
 	_add_scroll(_scroll, _LIST_AT - _BRUSH_ROOM, _LIST_AT + _ROW_WIDTH + CampKit.CURVE)
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE

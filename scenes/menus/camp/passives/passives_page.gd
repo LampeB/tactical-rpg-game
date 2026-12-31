@@ -10,8 +10,9 @@ signal preview_ended()
 
 const _Map := preload("res://scenes/menus/camp/passives/passive_map.gd")
 const _Detail := preload("res://scenes/menus/camp/passives/passive_detail.gd")
-const _MAP_WIDTH := 800.0
-const _DETAIL_AT := 826.0
+const _MAP_LEFT := 90.0  ## the edge of the panel leans that far
+const _MAP_WIDTH := 740.0
+const _DETAIL_AT := 856.0
 const _ACTION_ROOM := Vector2(400, 92)
 ## Arrows only: on AZERTY the key of move_left is also the one of the previous hero.
 const _DIRECTIONS := {
@@ -31,11 +32,10 @@ var _summary: Label = CampKit.label("", 26, DesignTokens.FLAME_PALE)
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# The camp and its fire would hide the small tiles.
-	add_child(CampKit.night_pool(0.0, _MAP_WIDTH))
 	add_child(_map)
 	_map.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	_map.offset_right = _MAP_WIDTH
+	_map.offset_left = _MAP_LEFT
+	_map.offset_right = _MAP_LEFT + _MAP_WIDTH
 	_map.pointed.connect(_on_pointed)
 	_map.picked.connect(_select)
 	_map.double_picked.connect(_on_double_picked)

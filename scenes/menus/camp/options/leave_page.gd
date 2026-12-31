@@ -4,8 +4,8 @@ extends Control
 signal chosen(to_desktop: bool)
 
 const _CHOICES: Array[String] = ["Main menu", "Desktop"]
-const _BRIEF_AT := 760.0
-const _BRIEF_WIDTH := 620.0
+const _BRIEF_AT := 1470.0
+const _BRIEF_WIDTH := 430.0
 
 var _rows: Array[BrushRow] = []
 var _selected: int = -1
