@@ -472,6 +472,7 @@ func test_a_war_cry_swings_no_weapon() -> void:
 	var warcry: SkillData = load("res://data/skills/warcry.tres")
 	var hero: CombatEntity = _orch._combat_manager.player_entities[0]
 	await _orch._play_from_place(hero, [hero], Enums.CombatAction.SKILL, warcry)
+	await get_tree().process_frame  # out of the signal of the sprite, which the end of the test frees
 	assert_signal_emitted(sprite, "animation_finished")
 	assert_signal_not_emitted(sprite, "strike_started")
 	assert_true(_orch._is_weapon_swung(Enums.CombatAction.ATTACK, null))
