@@ -82,6 +82,7 @@ const _PLANT_WEAPON := Vector3(-0.3, 0.9, 0.3)
 ## `inventory` may be null: nothing is shown.
 static func show_items(model: Node3D, inventory: GridInventory) -> void:
 	_clear(model)
+	_make_room(model, inventory)
 	var right: Node3D = PoseAnimPlayer.add_hand_attach(model)
 	var left: Node3D = PoseAnimPlayer.add_hand_attach(model, "Left")
 	if inventory == null or right == null or left == null:
@@ -184,6 +185,17 @@ static func _add_armor(model: Node3D, inventory: GridInventory) -> Array[Node3D]
 			gear.append_array(_wear(model, _ARMOR % [_get_body(model), material],
 				_ARMOR_PIECES[item.armor_slot]))
 	return gear
+
+
+## The legs of an armour take the place of a skirt.
+static func _make_room(model: Node3D, inventory: GridInventory) -> void:
+	var legs: bool = false
+	if inventory != null:
+		for placed in inventory.get_all_placed_items():
+			var item: ItemData = placed.item_data
+			legs = legs or (item.item_type == Enums.ItemType.PASSIVE_GEAR \
+				and item.armor_slot == Enums.EquipmentCategory.LEGS and not get_armor_material(item).is_empty())
+	LoosePieces.set_shown(model, "loose_skirt", not legs)
 
 
 ## Vines around the arms that hold a big weapon in one hand, then around the free ones

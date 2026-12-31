@@ -51,9 +51,17 @@ static func instantiate(path: String) -> Node3D:
 	if model == null:
 		return null
 	prepare(model)
-	VoxelSurfaces.apply(model)
+	bring_to_life(model)
 	model.set_meta(META_ASSET, path.get_file().get_basename())
 	return model
+
+
+## Surfaces, swinging pieces (LoosePieces) and a living face (FaceMotion), for a character
+## with or without the battle names.
+static func bring_to_life(model: Node3D) -> void:
+	VoxelSurfaces.apply(model)
+	LoosePieces.add_to(model)
+	FaceMotion.add_to(model)
 
 
 ## Renames the parts, sets the pose_rig flag and the rig kind, and adds the

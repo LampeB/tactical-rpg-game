@@ -202,8 +202,8 @@ static func _get_model_top(model: Node3D) -> float:
 	## Excludes the model root's own position since labels are children of root.
 	var max_y: float = -INF
 	for child in model.get_children():
-		var child_max := _compute_model_max_y(child)
-		max_y = maxf(max_y, child_max)
+		if child is Node3D:
+			max_y = maxf(max_y, _compute_model_max_y(child))
 	if max_y == -INF:
 		max_y = 1.0
 	return max_y

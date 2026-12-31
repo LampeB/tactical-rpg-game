@@ -160,6 +160,19 @@ inventory, the departure map, the hub, the dungeon and the fights
 - **Surfaces**: `VoxelSurfaces` gives heroes, enemies and gear the shine and the grain of
   what each voxel is made of ([architecture.md](architecture.md#current-direction-2026-12-19)).
 
+- **Hair, clothes**: the crest and the cape of Kael, the hair and the skirt of Lyra and the
+  hair of Vex are pieces of their own in the `.glb` (`loose_*`). `LoosePieces` swings a small
+  cage of points for each one, 30 times a second, and only near the camera; the shader
+  `voxel_loose.gdshader` bends the voxels with the cage and pushes them out of the body, whose
+  shape is in the `.glb` too. The leg armour takes the place of the skirt
+  (`HeroGear._make_room()`). `LoosePieces.wind` is the wind of a place; the hub sets it.
+- **Faces**: `FaceMotion` shows one drawing of the eyes, the brows and the mouth at a time
+  (`face_*` in the `.glb`). It blinks and looks around by itself; `feel(mood, seconds)` and
+  `speak(seconds)` do the rest. In a fight, `PoseAnimPlayer.play()` gives it the clip: angry to
+  strike or defend, hurt when hit, speaking for a spell, eyes closed when fallen.
+- `VoxelGenModel.bring_to_life(model)` gives all of it to any VoxelGen character. Models
+  without these pieces (enemies) stay as they are. They are cut by VoxelGen's `library/alive.py`.
+
 To hold a weapon up, the elbows bend at rest (`hold_right` / `hold_left` metas,
 read by `ModelAnimator`).
 
@@ -175,5 +188,6 @@ read by `ModelAnimator`).
 
 ## Changelog
 
+- **2026-12-31** — Hair, cape and skirt swing without entering the body; faces blink, speak and show moods.
 - **2026-12-26** — `starting_passive_nodes` is gone: the entrances of the passive tree are the same for every hero.
 - **2026-12-24** — Two-handed weapons are held with both hands; the Plant Arm on the back is longer and stands apart; metal, leather and cloth look like what they are.

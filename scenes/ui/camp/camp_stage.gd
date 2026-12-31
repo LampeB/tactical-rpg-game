@@ -83,6 +83,8 @@ const _SEED := 4
 ## The camp looks like a model on a table: a long lens (85 mm), tipped down, with blur.
 const _LENS_FOV := 13.6
 const _DOWN := deg_to_rad(25.0)  ## below the horizon, at least
+## Seconds a keeper speaks when their counter opens.
+const _WELCOME := 1.6
 const _COUNTER_DOWN := deg_to_rad(3.0)  ## from higher the roof of a stall hides its keeper
 ## What is closer than this share of the shot's distance is not drawn: it was behind the
 ## camera of the shot, or out of its picture.
@@ -410,6 +412,9 @@ func _put(model: String, at: Vector3, turn: float, size: float) -> Node3D:
 	node.position = at
 	node.rotation_degrees.y = turn
 	node.scale = Vector3.ONE * size
+	if model.contains("keeper_"):
+		VoxelGenModel.bring_to_life(node)
+		FaceMotion.of(node).speak(_WELCOME)
 	_world.add_child(node)
 	return node
 

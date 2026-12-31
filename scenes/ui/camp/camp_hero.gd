@@ -116,6 +116,8 @@ func strike() -> void:
 		return
 	if _strike_tween:
 		_strike_tween.kill()
+	if FaceMotion.of(_model):
+		FaceMotion.of(_model).feel(FaceMotion.Mood.HAPPY, 1.6)
 	var rest: Dictionary = _get_rest()
 	_strike_tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for part in pose:
