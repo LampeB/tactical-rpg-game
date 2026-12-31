@@ -21,8 +21,9 @@ func before_each() -> void:
 func after_each() -> void:
 	SaveManager.delete_slot(0)
 	SaveManager.delete_slot(1)
-	for file in DirAccess.get_files_at(_DIR + "auto"):
-		DirAccess.remove_absolute(_DIR + "auto/" + file)
+	if DirAccess.dir_exists_absolute(_DIR + "auto"):
+		for file in DirAccess.get_files_at(_DIR + "auto"):
+			DirAccess.remove_absolute(_DIR + "auto/" + file)
 	SaveManager.saves_dir = _saves_dir
 	GameManager.new_game()
 
@@ -137,6 +138,7 @@ func test_a_setting_is_dark_with_its_arrows_and_cubes() -> void:
 	row.setup(setting, 0)
 	row.select(true)
 	assert_eq(row._value.get_theme_color("font_color"), DesignTokens.INK)
+	assert_eq(row._arrows[0].get_theme_color("font_pressed_color"), DesignTokens.INK)
 	assert_eq(Color(row._cubes[0].color, 1.0), DesignTokens.INK)
 	assert_eq(Color(row._arrows[0].get_theme_color("font_color"), 1.0), DesignTokens.INK)
 

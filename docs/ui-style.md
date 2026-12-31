@@ -20,7 +20,7 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
 - **Selected** is a brush stroke of cubes (`CubeBrush`; `BrushButton` for
   a filter or a small choice) in the colour of the act, or in the hero's colour for what
   is theirs (name, spells). Orange is left to the fire, to Kael, and in a fight to
-  low health, critical hits and the words at its end.
+  low health, critical hits, the trail of a gauge and the words at its end.
 - **Colour of the act** ([decision](decisions/2026-12-31-a-colour-per-act.md)): green,
   turquoise, violet, then golden ivory. `DesignTokens.act_brush` is the stroke, `act_soft`
   the keys and selected names, `act_pale` the secondary text. Read them when the screen is

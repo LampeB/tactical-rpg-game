@@ -26,8 +26,8 @@ The second one:
 | 4, Albe | light | golden ivory, with dark letters |
 
 The main menu has the colour of the last save. The heroes keep their own colours. Fire
-orange stays for the fire, and in a fight for low health, critical hits and the words at
-its end.
+orange stays for the fire, and in a fight for low health, critical hits, the
+trail of a gauge and the words at its end.
 
 ## Consequences
 

@@ -57,6 +57,7 @@ func setup(character_id: String, entrance: bool = false) -> void:
 	_name.text = hero.display_name
 	_name.reset_size()
 	_brush.color = DesignTokens.hero_accent(character_id)
+	_name.add_theme_color_override("font_color", DesignTokens.on_brush(_brush.color))
 	_brush.size = Vector2(_name.size.x + 76, 96)
 	if entrance:
 		_brush.painted = 0.0

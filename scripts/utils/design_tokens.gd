@@ -145,4 +145,4 @@ static func on_brush(brush: Color) -> Color:
 
 ## The outline of that lettering.
 static func edge_on_brush(brush: Color) -> Color:
-	return brush if on_brush(brush) == INK else INK
+	return Color(brush, 1.0) if on_brush(brush) == INK else INK

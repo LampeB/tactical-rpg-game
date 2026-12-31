@@ -278,6 +278,7 @@ func test_the_name_of_a_target_reads_on_the_brush_of_each_act() -> void:
 	plate.set_highlight(FighterPlate.HighlightType.PRIMARY)
 	assert_eq(plate._brush.color, DesignTokens.act_brush)
 	assert_eq(plate._title.get_theme_color("font_color"), DesignTokens.INK)
+	assert_eq(plate._title.get_theme_color("font_outline_color"), DesignTokens.act_brush)
 	plate.set_highlight(FighterPlate.HighlightType.NONE)
 	assert_eq(plate._title.get_theme_color("font_color"), DesignTokens.BONE)
 

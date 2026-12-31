@@ -77,6 +77,8 @@ func _color_words(color: Color) -> void:
 		arrow.add_theme_color_override("font_color", Color(color, DesignTokens.BONE_DIM.a))
 		arrow.add_theme_color_override("font_hover_color",
 			DesignTokens.act_soft if color == DesignTokens.BONE else color)
+		arrow.add_theme_color_override("font_pressed_color", color)
+		arrow.add_theme_color_override("font_hover_pressed_color", color)
 	_color_cubes()
 
 
