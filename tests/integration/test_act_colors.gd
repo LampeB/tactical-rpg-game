@@ -4,6 +4,8 @@ extends GutTest
 const MainMenu = preload("res://scenes/main_menu/main_menu.tscn")
 const _SettingRow = preload("res://scenes/menus/camp/options/setting_row.gd")
 const _Setting = preload("res://scenes/menus/camp/options/game_setting.gd")
+const _CampHome = preload("res://scenes/menus/camp/camp_home.gd")
+const _RoomPanel = preload("res://scenes/dungeon_world/dungeon_room_panel.gd")
 const _DIR := "user://test_saves_act_colors/"
 const _LIGHT := 4  ## the act whose brush is bright
 
@@ -141,6 +143,26 @@ func test_a_setting_is_dark_with_its_arrows_and_cubes() -> void:
 	assert_eq(row._arrows[0].get_theme_color("font_pressed_color"), DesignTokens.INK)
 	assert_eq(Color(row._cubes[0].color, 1.0), DesignTokens.INK)
 	assert_eq(Color(row._arrows[0].get_theme_color("font_color"), 1.0), DesignTokens.INK)
+
+
+func test_the_main_pieces_have_dark_letters_on_a_bright_brush() -> void:
+	DesignTokens.set_act(_LIGHT)
+	var action := BrushAction.new()
+	add_child_autofree(action)
+	assert_eq(action.get_theme_color("font_color"), DesignTokens.INK)
+	var hud := WorldHud.new()
+	add_child_autofree(hud)
+	assert_eq(hud._key.get_theme_color("font_color"), DesignTokens.INK)
+	var room: CanvasLayer = _RoomPanel.new()
+	add_child_autofree(room)
+	room.show_rest("A quiet corner", 0.3)
+	assert_eq(room._title.get_theme_color("font_color"), DesignTokens.INK)
+	var home: Control = _CampHome.new()
+	add_child_autofree(home)
+	home.setup([[0, "Inventory"], [1, "Spells"]], null)
+	home.appear([], 0)
+	assert_eq(home._rows[0].title.get_theme_color("font_color"), DesignTokens.INK)
+	assert_eq(home._rows[1].title.get_theme_color("font_color"), DesignTokens.BONE)
 
 
 func test_lettering_reads_on_every_brush() -> void:

@@ -48,7 +48,7 @@ const FLAME_SOFT := Color("ffb163")
 const FLAME_PALE := Color("ffc98a")
 const GAIN := Color("a8e07a")           ## A stat about to go up
 const LOSS := Color("ff8f73")
-## Brush colour of each hero; the colour of the act for the others.
+## Brush colour of each hero; FLAME for the others: their words stay light.
 const HERO_ACCENTS := {
 	"warrior": Color("d9541a"),
 	"mage": Color("2f5be0"),
@@ -127,7 +127,7 @@ static func on_dark(color: Color) -> Color:
 
 
 static func hero_accent(character_id: String) -> Color:
-	return HERO_ACCENTS.get(character_id, act_brush)
+	return HERO_ACCENTS.get(character_id, FLAME)
 
 
 ## A screen takes the colours of the act as it is built: change act between two screens.

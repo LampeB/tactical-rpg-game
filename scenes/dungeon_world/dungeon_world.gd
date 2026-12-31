@@ -13,6 +13,7 @@ const _DungeonCombatBridge = preload("res://scenes/dungeon_world/dungeon_combat_
 const _QuestTracker        = preload("res://scenes/dungeon_world/dungeon_quest_tracker.gd")
 const _GameMenuScene       = preload("res://scenes/menus/game_menu.tscn")
 const _FollowCamera        = preload("res://scenes/dungeon_world/follow_camera.gd")
+const _BodyRimLight        = preload("res://scenes/dungeon_world/body_rim_light.gd")
 const _LootGen             = preload("res://scripts/systems/loot/loot_generator.gd")
 const _RoomPanel           = preload("res://scenes/dungeon_world/dungeon_room_panel.gd")
 const _CACHE_LOOT_TABLE    = preload("res://data/loot_tables/loot_dungeon_cache.tres")
@@ -374,9 +375,20 @@ func _setup_environment() -> void:
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_environment.ambient_light_color = Color(0.35, 0.30, 0.40)
 	_environment.ambient_light_energy = 1.05
+	# corners and joints darken; almost only the ambient light, not what a torch lights
+	_environment.ssao_enabled = true
+	_environment.ssao_radius = 1.2
+	_environment.ssao_intensity = 2.4
+	_environment.ssao_light_affect = 0.15
+	# a halo around what shines by itself: flames, crystals, runes
+	_environment.glow_enabled = true
+	_environment.glow_intensity = 0.7
+	_environment.glow_bloom = 0.0
+	_environment.glow_hdr_threshold = 1.1
 	var we: WorldEnvironment = WorldEnvironment.new()
 	we.environment = _environment
 	add_child(we)
+	add_child(_BodyRimLight.new())
 
 
 ## Applies the DungeonType theme to ambience. The theme's wall colour is still

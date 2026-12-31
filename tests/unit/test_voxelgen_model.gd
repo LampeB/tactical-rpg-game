@@ -142,6 +142,18 @@ func test_hall_builds_every_kit_piece() -> void:
 				scene.free()
 
 
+func test_stones_are_painted_in_a_sharp_texture() -> void:
+	for piece in StonePattern.GROUNDS + StonePattern.WALLS:
+		var file: String = StonePattern.files(piece)[0]
+		var dir: String = "village" if piece == "cobble_tile" else "kit"
+		var model: Node = _keep((load("res://assets/voxelgen/%s/%s.glb" % [dir, file]) as PackedScene).instantiate())
+		var mesh: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+		var material: StandardMaterial3D = mesh.mesh.surface_get_material(0)
+		assert_not_null(material.albedo_texture, file)
+		assert_has([BaseMaterial3D.TEXTURE_FILTER_NEAREST, BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS],
+			material.texture_filter, file)
+
+
 const WOLF_GLB := "res://assets/voxelgen/enemies/wolf.glb"
 
 

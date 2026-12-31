@@ -62,8 +62,8 @@ user://saves/
 
 Used by the list of saves without loading the full save. `location` is the mission or
 quest of the open dungeon, else the name of the town the party is in; saves made before 2026-12-23 say
-"Overworld". `act` is the act of the story (1 when missing): the main menu takes the
-colours of the last save (`get_last_act()`).
+"Overworld". `act` copies the story flag of that name (1 when missing) for the main menu,
+which takes the colours of the last save (`get_last_act()`); a load reads the flag.
 
 ## Serialized state
 
