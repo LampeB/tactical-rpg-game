@@ -1,7 +1,8 @@
 # Steps, ambiences and quiet music while exploring
 
 - **Decided by**: Thomas, 2026-12-24; levels and times proposed by Claude
-- **Status**: applies
+- **Status**: applies; more floors and distant sounds since
+  [2026-12-31](2026-12-31-layered-fight-sounds.md)
 
 ## Context
 

@@ -10,3 +10,4 @@ domain), 1 to 5 dB under it. Each has about the loudness of its original.
   `death_ko`, `projectile_impact`, one of `slash` and two of `button_click`.
 
 The steps have their own credits: [steps/CREDITS.md](steps/CREDITS.md).
+So do the layers of the blows, the voices and the places: [blows/CREDITS.md](blows/CREDITS.md).

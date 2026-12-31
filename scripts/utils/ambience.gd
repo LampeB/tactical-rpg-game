@@ -49,6 +49,12 @@ func play(stream: AudioStream, volume_db: float, details: Array[AudioStream]) ->
 	set_process(true)
 
 
+## Other distant sounds over the same recording.
+func set_details(details: Array[AudioStream]) -> void:
+	_details = details
+	_last_detail = -1
+
+
 func stop(fade: float) -> void:
 	set_process(false)
 	# All of them: in a paused game (tutorial) a player that is heard says it is not playing

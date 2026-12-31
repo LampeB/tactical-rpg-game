@@ -38,7 +38,7 @@ variation and life: a rise, a fall and a small delay of random lengths, 0.1 to 0
   end as recorded. Real time would silence a sound played after a slow frame.
 - The sound editor plays the sounds as in the game, so they vary there too: listen to a few
   plays before moving a volume.
-- Nothing plays the projectile impact yet; its versions are ready.
+- The projectile impact is played since [2026-12-31](2026-12-31-layered-fight-sounds.md).
 - A first try, with half these amounts and versions close to the original, was too light for Thomas
   (2026-12-25).
 - The new amounts have not been judged by ear in the game: Thomas adjusts them.

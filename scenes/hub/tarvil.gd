@@ -14,6 +14,8 @@ const SEA_COLOR := Color("3f78a8")
 ## The shore goes on behind the houses, from this z.
 const SHORE_FROM := 8.0
 const HOUSE_SEED := 100
+## The waves are heard all along the quay.
+const SEA_SOUNDS_AT: Array[Vector3] = [Vector3(-12.0, 0.0, 19.0), Vector3(12.0, 0.0, 19.0)]
 
 const TARVIL_STATIONS: Array = [
 	{"id": "departure", "label": "Departure table", "asset": "map_table",
@@ -103,6 +105,15 @@ func _build_village() -> void:
 	for side in [-1.0, 1.0]:
 		_add_box(Vector3(side * QUAY_HALF, 2.0, PLAZA_HALF + depth / 2.0), Vector3(0.5, 4.0, depth), 0.0)
 	_add_sea()
+
+
+func _add_sounds() -> void:
+	for at in SEA_SOUNDS_AT:
+		_add_sound("sea", at)
+
+
+func _get_surroundings() -> String:
+	return "harbour"
 
 
 func _add_sea() -> void:

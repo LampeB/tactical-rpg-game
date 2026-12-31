@@ -176,6 +176,16 @@ const AMBIENT_DETAILS: Dictionary[String, Array] = {
 	"dungeon": ["dungeon_creak_1", "dungeon_creak_2", "dungeon_creak_3", "dungeon_stone_1",
 		"dungeon_stone_2", "dungeon_stone_3"],
 }
+## What is heard as well where the party stands: a town by the sea, a kind of dungeon room
+## (RoomDressing.THEMES).
+const SURROUNDINGS: Dictionary[String, Array] = {
+	"harbour": ["harbour_gull_1", "harbour_gull_2", "harbour_gull_3", "harbour_boat_1",
+		"harbour_boat_2", "harbour_boat_3"],
+	"study": ["study_page_1", "study_page_2", "study_page_3", "study_book_1", "study_book_2"],
+	"armoury": ["armoury_metal_1", "armoury_metal_2", "armoury_metal_3", "armoury_metal_4"],
+	"crypt": ["crypt_breath_1", "crypt_breath_2", "crypt_bones_1", "crypt_bones_2",
+		"crypt_drip_1", "crypt_drip_2"],
+}
 
 ## Volume of the music in dB, by track; 0 for the others. Low where the party walks
 ## (docs/decisions/2026-12-24-steps-and-ambience.md).
@@ -195,6 +205,7 @@ const MUSIC_PAUSE_MAX := 120.0
 
 const CROSSFADE_DURATION := 1.0  ## Seconds to crossfade between music tracks
 const SFX_POOL_SIZE := 8  ## Max concurrent SFX players
+const CEILING_DB := -0.5  ## Of everything together: the layers of a blow add up over the music
 
 # --- Audio bus indices (set in _ready) ---
 var _bus_music: int = -1
@@ -209,6 +220,7 @@ var _music_fade: Tween  ## Fade playing: a new one replaces it
 var _music_pause: Timer  ## Runs while the places are left without music
 var _ambience: Ambience
 var _footsteps: Footsteps
+var _blows: BlowSounds
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_envelopes: Array[Tween] = []  ## Rise and fall playing on each player of the pool
 var _sfx_next: int = 0  ## Round-robin index
@@ -217,6 +229,8 @@ var _sfx_last_version: Dictionary[String, int] = {}  ## sfx_key -> version playe
 # --- State ---
 var _current_music_key: String = ""
 var _current_ambient_key: String = ""
+var _place: String = ""  ## Where the party walks, a key of PLACE_MUSIC
+var _surroundings: String = ""  ## Key of SURROUNDINGS, "" for none
 var _place_music_at: float = 0.0  ## Where the music of the places goes on, in seconds
 var _music_before_battle: String = ""  ## Track to resume after battle
 var _ambient_before_battle: String = ""
@@ -263,6 +277,10 @@ func _ready() -> void:
 
 
 func _setup_audio_buses() -> void:
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = CEILING_DB
+	AudioServer.add_bus_effect(0, limiter)
+
 	# Create audio buses: Music, SFX, Ambient — all routed to Master
 	_bus_music = AudioServer.bus_count
 	AudioServer.add_bus(_bus_music)
@@ -318,6 +336,9 @@ func _create_players() -> void:
 	_footsteps = Footsteps.new()
 	add_child(_footsteps)
 	_footsteps.setup(&"Steps")
+	_blows = BlowSounds.new()
+	add_child(_blows)
+	_blows.setup(&"SFX")
 
 	for i in range(SFX_POOL_SIZE):
 		var p := AudioStreamPlayer.new()
@@ -483,12 +504,33 @@ func play_sfx_for_vfx(vfx_type: int) -> void:
 		play_sfx(sfx_key)
 
 
+## `fighter` swings, `lead` seconds before its blow lands. `weapon`: null for its first one.
+func play_swing(fighter: CombatEntity, weapon: ItemData, lead: float) -> void:
+	_blows.play_swing(FighterSounds.blow_of(fighter, weapon)[0], lead)
+
+
+## A blow of `fighter` lands on `target`.
+func play_blow(fighter: CombatEntity, weapon: ItemData, target: CombatEntity) -> void:
+	_blows.play_blow(FighterSounds.blow_of(fighter, weapon)[1], FighterSounds.made_of(target))
+
+
+## The cry of a fighter that is hit, or falls.
+func play_voice(fighter: CombatEntity, is_death: bool = false) -> void:
+	var voice: StringName = FighterSounds.voice_of(fighter)
+	if not voice.is_empty():
+		_blows.play_voice(voice, is_death)
+
+
 ## The party walks in `place` (a key of PLACE_MUSIC): its ambience, and its music very low.
+## The surroundings stay when the place is the same.
 func enter_place(place: String) -> void:
 	if not PLACE_MUSIC.has(place):
 		DebugLogger.log_warn("Unknown place: %s" % place, "Audio")
 		return
 	AudioServer.set_bus_effect_enabled(_bus_steps, 0, place == "dungeon")
+	if place != _place:
+		_place = place
+		set_surroundings("")
 	play_ambient(place)
 	if PLACE_MUSIC[place].is_empty():
 		stop_music(CROSSFADE_DURATION)
@@ -496,8 +538,22 @@ func enter_place(place: String) -> void:
 		play_music(PLACE_MUSIC[place])
 
 
+## Changes the distant sounds of the place, its recording goes on ("" for its own alone).
+func set_surroundings(key: String) -> void:
+	if key == _surroundings:
+		return
+	if not key.is_empty() and not SURROUNDINGS.has(key):
+		DebugLogger.log_warn("Unknown surroundings: %s" % key, "Audio")
+		return
+	_surroundings = key
+	if not _current_ambient_key.is_empty():
+		_ambience.set_details(_load_details(_current_ambient_key))
+
+
 ## Back to the main menu: the next game starts with the music of its place.
 func leave_places() -> void:
+	_place = ""
+	set_surroundings("")
 	stop_ambient()
 	_music_pause.stop()
 	_place_music_at = 0.0
@@ -519,11 +575,15 @@ func play_ambient(key: String) -> void:
 	if not stream:
 		return
 	_current_ambient_key = key
+	_ambience.play(stream, AMBIENT_LEVEL_DB[key], _load_details(key))
+
+
+func _load_details(ambient_key: String) -> Array[AudioStream]:
 	var details: Array[AudioStream] = []
-	var names: Array = AMBIENT_DETAILS.get(key, [])
+	var names: Array = AMBIENT_DETAILS.get(ambient_key, []) + SURROUNDINGS.get(_surroundings, [])
 	for i in range(names.size()):
 		details.append(load(_DETAIL % names[i]))
-	_ambience.play(stream, AMBIENT_LEVEL_DB[key], details)
+	return details
 
 
 func stop_ambient(fade_out: float = 0.5) -> void:
