@@ -160,8 +160,8 @@ inventory, the departure map, the hub, the dungeon and the fights
 - **Surfaces**: `VoxelSurfaces` gives heroes, keepers, enemies and gear the shine and the grain of
   what each voxel is made of ([architecture.md](architecture.md#current-direction-2026-12-19)).
 
-- **Hair, clothes**: the crest and the cape of Kael, the hair and the skirt of Lyra and the
-  hair of Vex are pieces of their own in the `.glb` (`loose_*`). `LoosePieces` swings a small
+- **Hair, clothes**: the crest and the cape of Kael, the hair and the skirt of Lyra, the
+  hair of Vex and the hair of the weaver are pieces of their own in the `.glb` (`loose_*`). `LoosePieces` swings a small
   cage of points for each one, 30 times a second, and only near the camera; the shader
   `voxel_loose.gdshader` bends the voxels with the cage and pushes them out of the body, whose
   shape is in the `.glb` too. The leg armour takes the place of the skirt

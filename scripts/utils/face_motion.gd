@@ -90,6 +90,7 @@ func speak(seconds: float) -> void:
 
 ## A fighter shouts as they strike, says a spell, and closes their eyes when they fall.
 func follow_clip(clip: String, length: float) -> void:
+	_speech_left = 0.0
 	resting = Mood.ASLEEP if clip == "death" else Mood.REST
 	if _CLIP_MOODS.has(clip):
 		feel(_CLIP_MOODS[clip], length)

@@ -412,7 +412,9 @@ func _put(model: String, at: Vector3, turn: float, size: float) -> Node3D:
 	node.scale = Vector3.ONE * size
 	if model.contains("keeper_"):
 		VoxelGenModel.bring_to_life(node)
-		FaceMotion.of(node).greet()
+		var face: FaceMotion = FaceMotion.of(node)
+		if face:
+			face.greet()
 	_world.add_child(node)
 	return node
 
