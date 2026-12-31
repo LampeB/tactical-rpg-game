@@ -54,6 +54,7 @@ func test_instantiate_kael_is_pose_rig_with_hand_attach() -> void:
 			# placed on the glb's grip socket (hand_r extras), not the fallback offset
 			assert_true(marker.position.is_equal_approx(PoseAnimPlayer._vec(PoseAnimPlayer.get_socket(hand, "grip")["pos"])),
 					"marker on grip socket, got %s" % marker.position)
+			assert_between(marker.position.y, -0.13, -0.08, "in the middle of the fist")
 
 
 func test_instantiate_missing_path_returns_null() -> void:

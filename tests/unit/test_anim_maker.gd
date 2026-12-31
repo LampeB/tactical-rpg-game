@@ -55,37 +55,37 @@ func test_the_clip_is_the_one_of_its_sketch() -> void:
 func test_a_kick_at_the_release_is_felt_on_any_picture() -> void:
 	var made: Array[Array] = []
 	for kicked: bool in [true, false]:
-		# a release at 2.1 s falls right on a picture
-		var text: String = FileAccess.get_file_as_string(SKETCH).replace("2.05", "2.1")
+		# a release at 2.3 s falls right on a picture
+		var text: String = FileAccess.get_file_as_string(SKETCH).replace("\"release\": 2.2", "\"release\": 2.3").replace("\"t\": 2.2,", "\"t\": 2.3,")
 		var sketch: Dictionary = JSON.parse_string(text)
 		if not kicked:
 			(sketch["kicks"][0] as Dictionary).erase("RightFist")
 		made.append((_ClipMaker.new() as RefCounted).make(sketch, _model)["keys"])
 	var turn: float = 0.0
-	for i in range(63, 67):
+	for i in range(69, 73):
 		turn = maxf(turn, _player._key_quat(made[0][i]["pose"]["RightForearm"]).angle_to(_player._key_quat(made[1][i]["pose"]["RightForearm"])))
 	assert_gt(rad_to_deg(turn), 1.0)
 
 
 func test_the_feet_do_not_slide_while_shooting() -> void:
-	_player.apply_at(1.1)
+	_player.apply_at(1.25)
 	var left: Vector3 = _at("LeftFoot")
 	var right: Vector3 = _at("RightFoot")
 	for i in range(28):
-		_player.apply_at(1.1 + i * STEP)
+		_player.apply_at(1.25 + i * STEP)
 		assert_lt(_at("LeftFoot").distance_to(left), 0.004)
 		assert_lt(_at("RightFoot").distance_to(right), 0.004)
 
 
 func test_the_draw_opens_the_arms() -> void:
 	var hook: Node3D = StringHand.add_marker(_model)
-	_player.apply_at(1.05)
+	_player.apply_at(1.2)
 	var nocked: float = _at("LeftHandAttach").distance_to(hook.global_position)
-	_player.apply_at(2.0)
+	_player.apply_at(2.15)
 	var drawn: float = _at("LeftHandAttach").distance_to(hook.global_position)
 	assert_almost_eq(nocked, 0.18, 0.03, "the fingers are on the string")
 	assert_almost_eq(drawn, 0.66, 0.03)
-	_player.apply_at(2.0333)
+	_player.apply_at(2.1833)
 	assert_gt(_at("LeftHandAttach").distance_to(hook.global_position), drawn - 0.005, "it does not let go before the release")
 	assert_gt(_at("LeftHandAttach").z, 0.6, "the bow is in front")
 
@@ -93,14 +93,14 @@ func test_the_draw_opens_the_arms() -> void:
 func test_nothing_goes_through_the_body() -> void:
 	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
 	var check: RefCounted = _BodyCheck.new(_model)
-	for i in range(97):
-		var time: float = minf(i * STEP, 3.2)
+	for i in range(202):
+		var time: float = minf(i * STEP * 0.5, 3.35)
 		_player.apply_at(time)
 		shot.place(time)
-		if time > 2.05:
-			shot.string._process(STEP)  # it turns back with time
-		var held: bool = time >= 1.05 and time <= 2.05
-		var contacts: Array = check.find(shot.string, shot.string.get_arrow_rest() if held else Vector3.ZERO)
+		if time > 2.2:
+			shot.string._process(STEP * 0.5)  # it turns back with time
+		var in_hand: bool = time >= 0.5 and time <= 2.2
+		var contacts: Array = check.find(shot.string, _BodyCheck.get_arrow(shot.arrow.global_position, shot.arrow.global_basis.y) if in_hand else PackedVector3Array())
 		for j in range(contacts.size()):
 			# the arm that reaches across lies on the chest
 			var most: float = 0.035 if contacts[j].line == "RightArm" and contacts[j].part == "Chest" else 0.006
@@ -111,16 +111,42 @@ func test_the_check_sees_a_hand_in_the_head() -> void:
 	var clip: Dictionary = {"length": 1.0, "keys": [{"t": 0.0, "pose": {"RightArm": [-90, 0, 0], "RightForearm": [-140, 40, 0]}}, {"t": 1.0, "pose": {}}]}
 	_player.set_clip_data(clip)
 	_player.apply_at(0.0)
-	var contacts: Array = _BodyCheck.new(_model).find(null, Vector3.ZERO)
+	var contacts: Array = _BodyCheck.new(_model).find(null)
 	assert_true(contacts.any(func(c: RefCounted) -> bool: return c.line == "RightHand" and c.part == "Head"))
 	for i in range(contacts.size()):
 		assert_almost_eq((contacts[i].out as Vector3).length(), 1.0, 0.01)
 
 
+func test_the_check_sees_the_string_and_the_arrow_in_the_head() -> void:
+	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
+	_player.apply_at(1.95)
+	var head: Vector3 = _at("Head") + Vector3(0, 0.1, 0)
+	shot.string.pull_to(head)
+	var contacts: Array = _BodyCheck.new(_model).find(shot.string, _BodyCheck.get_arrow(head, Vector3.BACK))
+	for line: String in ["string", "arrow"]:
+		assert_true(contacts.any(func(c: RefCounted) -> bool: return c.line == line and c.part == "Head" and c.depth > 0.05), line)
+
+
+func test_every_hero_has_the_string_hand_hidden() -> void:
+	for hero: String in ["warrior", "mage", "rogue"]:
+		var model: Node3D = autofree(VoxelGenModel.instantiate("res://assets/voxelgen/characters/hero_%s.glb" % hero))
+		var hook: Node3D = model.find_child("hook_r", true, false) as Node3D
+		assert_not_null(hook, hero)
+		assert_false(hook.visible, hero)
+
+
+func test_no_shot_without_its_events_or_a_string() -> void:
+	var clip: Dictionary = PoseAnimPlayer.load_clip("bow_shot")
+	var hand: Node3D = _model.find_child("LeftHandAttach", true, false)
+	assert_null(BowShot.make(_model, _world, {"events": {"grab": 0.5}}))
+	assert_null(BowShot.make(_model, _world, clip, "sword"))
+	assert_eq(hand.get_child_count() + _world.get_child_count(), 0)
+
+
 func test_the_arrow_lies_beside_the_bow_and_over_the_hand() -> void:
 	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
-	_player.apply_at(1.8)
-	shot.place(1.8)
+	_player.apply_at(1.95)
+	shot.place(1.95)
 	var way: Vector3 = shot.arrow.global_basis.y.normalized()
 	var grip: Vector3 = _at("LeftHandAttach")
 	var near: Vector3 = Geometry3D.get_closest_point_to_segment_uncapped(grip, shot.arrow.global_position, shot.arrow.global_position + way)
@@ -135,7 +161,7 @@ func test_the_arrow_comes_from_the_quiver_and_falls_on_its_way() -> void:
 	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
 	var at: Array[Vector3] = []
 	var way: Array[Vector3] = []
-	for time: float in [0.5, 2.05, 2.25, 2.45]:
+	for time: float in [0.5, 2.2, 2.4, 2.6]:
 		_player.apply_at(time)
 		shot.place(time)
 		assert_true(shot.arrow.visible)
@@ -147,14 +173,31 @@ func test_the_arrow_comes_from_the_quiver_and_falls_on_its_way() -> void:
 	assert_gt(at[3].z, at[2].z + 4.0)
 	assert_lt(at[3].y - at[2].y, at[2].y - at[1].y - 0.2, "it falls faster and faster")
 	assert_lt(way[3].y, way[1].y - 0.1, "its point goes down")
-	shot.place(3.2)
+	shot.place(3.35)
 	assert_false(shot.arrow.visible)
+
+
+func test_the_arrow_leaves_the_quiver_by_its_mouth() -> void:
+	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
+	var out_at: float = 0.0
+	for i in range(80):
+		var time: float = 0.5 + i / 120.0
+		_player.apply_at(time)
+		shot.place(time)
+		var arrow: PackedVector3Array = _BodyCheck.get_arrow(shot.arrow.global_position, shot.arrow.global_basis.y)
+		var mouth: Vector3 = shot._quiver.global_transform * BowShot.MOUTH
+		if out_at == 0.0 and arrow[0].distance_to(mouth) > _BodyCheck.ARROW:
+			out_at = time
+		if out_at == 0.0:
+			assert_lt(Geometry3D.get_closest_point_to_segment(mouth, arrow[0], arrow[1]).distance_to(mouth), 0.03, "%.2f s" % time)
+	assert_between(out_at, 0.6, 0.85, "it is pulled right out")
 
 
 func test_a_shot_leaves_nothing_behind() -> void:
 	var hand: Node3D = _model.find_child("LeftHandAttach", true, false)
 	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
-	shot.place(1.5)
+	shot.place(1.65)
+	shot.clear()
 	shot.clear()
 	assert_eq(hand.get_child_count() + _world.get_child_count(), 0)
 	assert_null(_model.find_child("Quiver", true, false))
@@ -172,10 +215,10 @@ func test_two_fingers_hold_the_string() -> void:
 	assert_false(hook.visible)
 	var layers: int = fist.layers
 	var shot: BowShot = BowShot.make(_model, _world, PoseAnimPlayer.load_clip("bow_shot"))
-	shot.place(1.5)
+	shot.place(1.65)
 	assert_true(hook.visible)
 	assert_eq(fist.layers, 0, "no camera sees the fist")
-	shot.place(3.0)
+	shot.place(3.1)
 	assert_false(hook.visible)
 	assert_eq(fist.layers, layers)
 	assert_is(fist.get_active_material(0), ShaderMaterial, "it keeps its surface")
@@ -194,7 +237,7 @@ func test_no_limb_jumps() -> void:
 func test_it_ends_as_it_starts() -> void:
 	_player.apply_at(0.0)
 	var start: Vector3 = _at("LeftHandAttach")
-	_player.apply_at(3.2)
+	_player.apply_at(3.35)
 	assert_lt(_at("LeftHandAttach").distance_to(start), 0.03)
 
 

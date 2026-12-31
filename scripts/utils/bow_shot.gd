@@ -10,7 +10,11 @@ const FLIGHT := 0.5  ## Seconds until it is out of sight; later it would be unde
 const HOOK_BEFORE := 0.15  ## Seconds from the open fingers to the grab.
 const HOOK_AFTER := 0.45
 const TURN := 0.3  ## Seconds the bow takes to turn to the string hand, before the notch.
-const ASIDE := Vector3(-0.55, -0.7, 0.5)  ## On its way to the bow, the arrow passes beside the leg.
+const MOUTH := Vector3(0.0, 0.2, 0.0)  ## Of the quiver.
+## The way of the arrow once it is out of the quiver, seen from the body, and when the arrow is
+## out, on these ways and on the bow: 0 is the grab, 1 the notch.
+const AROUND: Array[Vector3] = [Vector3(-0.6, -0.7, -0.1), Vector3(-0.45, -0.7, 0.55)]
+const AROUND_AT: Array[float] = [0.0, 0.36, 0.5, 0.68, 1.0]
 
 var string: BowString
 var arrow: Node3D
@@ -21,6 +25,7 @@ var _bow: Node3D
 var _hand: Node3D
 var _way := Vector3.BACK
 var _left_from: Vector3
+var _drawn: bool = false
 
 
 ## Puts the bow in the left hand, the quiver on the hip and an arrow in `world`. Null when the
@@ -54,10 +59,14 @@ static func make(model: Node3D, world: Node, clip: Dictionary, bow: String = "bo
 
 ## Takes the bow, the quiver and the arrow away, and gives the fist back.
 func clear() -> void:
-	StringHand.set_shown(_model, false)
-	for node: Node3D in [_bow, _quiver, arrow]:
-		if is_instance_valid(node):
-			node.free()
+	if is_instance_valid(_model):
+		StringHand.set_shown(_model, false)
+	if is_instance_valid(_bow):
+		_bow.free()
+	if is_instance_valid(_quiver):
+		_quiver.free()
+	if is_instance_valid(arrow):
+		arrow.free()
 
 
 ## The string, the hand and the arrow at `time` of the clip.
@@ -72,11 +81,17 @@ func place(time: float) -> void:
 		string.rest()  # a clip may have been cut while it was drawn
 		string.turn_to(at, smoothstep(nock - TURN, nock, time))
 		_way = _get_way_to_bow(at, inverse_lerp(grab, nock, time))
+		_drawn = false
 	elif time <= release:
 		string.pull_to(at)
 		_way = (string.get_arrow_rest() - at).normalized()
 		_left_from = at
+		_drawn = true
 	else:
+		if not _drawn:  # no picture fell between the notch and the release
+			_way = (string.get_arrow_rest() - at).normalized()
+			_left_from = at
+			_drawn = true
 		string.release()
 		# it falls on its way, and its point goes down with it
 		var flown: float = time - release
@@ -87,11 +102,20 @@ func place(time: float) -> void:
 	arrow.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, _way)), at)
 
 
-## Out of the quiver, beside the leg, then on the bow; `part` from 0 to 1.
+## Through the mouth of the quiver, then around the thigh, then on the bow; `part` from 0 to 1.
 func _get_way_to_bow(at: Vector3, part: float) -> Vector3:
-	var out: Vector3 = -_quiver.global_basis.y.normalized()
-	var aside: Vector3 = (_model.global_basis.orthonormalized() * ASIDE).normalized()
-	var on_bow: Vector3 = (string.get_arrow_rest() - at).normalized()
-	if part < 0.5:
-		return out.slerp(aside, smoothstep(0.15, 0.5, part))
-	return aside.slerp(on_bow, smoothstep(0.5, 1.0, part))
+	var body: Basis = _model.global_basis.orthonormalized()
+	var mouth: Vector3 = _quiver.global_transform * MOUTH - at
+	if part <= AROUND_AT[1]:
+		return mouth.normalized()
+	var ways: Array[Vector3] = [mouth, mouth]
+	for way: Vector3 in AROUND:
+		ways.append(body * way)
+	ways.append(string.get_arrow_rest() - at)
+	var i: int = 0
+	while i < AROUND_AT.size() - 2 and part > AROUND_AT[i + 1]:
+		i += 1
+	var before: Vector3 = ways[maxi(i - 1, 0)].normalized()
+	var after: Vector3 = ways[mini(i + 2, ways.size() - 1)].normalized()
+	var share: float = clampf(inverse_lerp(AROUND_AT[i], AROUND_AT[i + 1], part), 0.0, 1.0)
+	return ways[i].normalized().cubic_interpolate(ways[i + 1].normalized(), before, after, share).normalized()

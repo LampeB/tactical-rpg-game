@@ -4,7 +4,7 @@ extends RefCounted
 ## arms, the string and the arrow are lines with a thickness. clip_maker.gd pushes the limbs
 ## out with it, and reports what is left.
 
-const SOLID: Array[String] = ["Head", "Neck", "Chest", "Hip", "LeftThigh", "RightThigh"]
+const SOLID: Array[String] = ["Head", "Neck", "Chest", "Hip", "LeftThigh", "RightThigh", "LeftLeg", "RightLeg"]
 const ROUND := 0.05  ## Of the corners of the boxes, metres.
 const POINTS := 9  ## Along a line.
 const ARROW := 0.7
@@ -32,8 +32,8 @@ func _init(model: Node3D) -> void:
 
 
 ## The deepest contact of each line with each part. `string` is null without a bow;
-## `rest` is where the arrow lies on it, zero without an arrow.
-func find(string: BowString, rest: Vector3) -> Array[Contact]:
+## The bow is in the left hand. `arrow` is its two ends, empty without one.
+func find(string: BowString, arrow: PackedVector3Array = []) -> Array[Contact]:
 	var found: Array[Contact] = []
 	for side: String in ["Left", "Right"]:
 		var elbow: Vector3 = _at(side + "Forearm")
@@ -49,9 +49,15 @@ func find(string: BowString, rest: Vector3) -> Array[Contact]:
 			_add_line(found, "string", notch, tips[i])
 			_add_crossing(found, "string", notch, tips[i], "LeftArm", 0.045)
 			_add_crossing(found, "string", notch, tips[i], "LeftForearm", 0.045)
-		if rest != Vector3.ZERO:
-			_add_line(found, "arrow", notch, notch + (rest - notch).normalized() * ARROW)
+	if not arrow.is_empty():
+		_add_line(found, "arrow", arrow[0], arrow[1])
+		_add_crossing(found, "arrow", arrow[0], arrow[1], "LeftForearm", 0.045)
 	return found
+
+
+## The two ends of an arrow, from its notch.
+static func get_arrow(notch: Vector3, way: Vector3) -> PackedVector3Array:
+	return [notch, notch + way.normalized() * ARROW]
 
 
 func _at(part: String) -> Vector3:

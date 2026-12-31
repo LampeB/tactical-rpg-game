@@ -51,8 +51,8 @@ static func _find(model: Node3D) -> MeshInstance3D:
 ## A quiver on the right hip, its mouth to the front.
 static func add_quiver(model: Node3D) -> Node3D:
 	var hip: Node3D = model.find_child("Hip", true, false) as Node3D
-	var quiver: Node3D = HeroGear.make_weapon("quiver")
-	if hip == null or quiver == null:
+	var quiver: Node3D = HeroGear.make_weapon("quiver") if hip != null else null
+	if quiver == null:
 		return null
 	quiver.name = "Quiver"
 	hip.add_child(quiver)

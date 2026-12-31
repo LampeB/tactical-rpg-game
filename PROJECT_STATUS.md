@@ -138,7 +138,8 @@ started on 2026-12-21 with the mission loop.
   a free library ([decision](docs/decisions/2026-12-24-library-animations.md)); the bow
   and the creatures keep hand-made ones. An animation maker (`tools/anim_maker/`), which pushes
   out what would go through the body, is in trial on a bow shot that the battles do not use yet
-  ([decision](docs/decisions/2026-12-31-animation-maker.md)).
+  ([decision](docs/decisions/2026-12-31-animation-maker.md)). The three heroes have
+  smaller hands and lower shoulder joints since.
 - Sounds: the files are kept, each with its own volume and without a late start; the
   levels are measured, to adjust by ear ([decision](docs/decisions/2026-12-24-sound-levels.md)).
   No music on the loot screen of a fight. Pitch, volume and, except for the
@@ -155,7 +156,7 @@ started on 2026-12-21 with the mission loop.
   chosen and levelled by measure, to judge by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1202 tests, all passing (2026-12-31).
+- GUT: the runner reports 1206 tests, all passing (2026-12-31).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

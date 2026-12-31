@@ -298,12 +298,12 @@ func _pose(time: float, hips: Vector3) -> Vector3:
 ## What touches at this moment, with the bow in its hand.
 func _find_contacts(time: float) -> Array[_BodyCheck.Contact]:
 	if _bow == null:
-		return _check.find(null, Vector3.ZERO)
+		return _check.find(null)
 	if not _is_drawing(time):
 		_bow.rest()
-		return _check.find(_bow, Vector3.ZERO)
+		return _check.find(_bow)
 	_bow.pull_to(_poser.get_place(_sketch["string"]["hand"] + "HandAttach"))
-	return _check.find(_bow, _bow.get_arrow_rest())
+	return _check.find(_bow, _BodyCheck.get_arrow(_bow.get_notch(), _bow.get_arrow_rest() - _bow.get_notch()))
 
 
 ## Moves the limbs, for the next try, out of what they are in. False when nothing touches.
