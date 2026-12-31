@@ -24,7 +24,7 @@ func show_passive(node: PassiveNodeData, route: Array[PassiveNodeData], known: b
 	rule.paint()
 	for line in describe(node):
 		_add_text(line, 25)
-	_add_text(node.description, 21, DesignTokens.FLAME_PALE)
+	_add_text(node.description, 21, DesignTokens.act_pale)
 	if known:
 		_add_text("Learnt.", 22, DesignTokens.GAIN)
 	elif route.is_empty():

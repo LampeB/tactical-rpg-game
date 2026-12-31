@@ -55,13 +55,15 @@ user://saves/
   "playtime_seconds": 3600.5,
   "gold": 1500,
   "location": "The village",
+  "act": 1,
   "squad_names": ["Kael", "Lyra", "Vex"]
 }
 ```
 
 Used by the list of saves without loading the full save. `location` is the mission or
 quest of the open dungeon, else the name of the town the party is in; saves made before 2026-12-23 say
-"Overworld".
+"Overworld". `act` copies the story flag of that name (1 when missing) for the main menu,
+which takes the colours of the last save (`get_last_act()`); a load reads the flag.
 
 ## Serialized state
 
@@ -210,6 +212,7 @@ date, place, squad, time played and gold.
 
 ## Changelog
 
+- **2026-12-31** — `act` in the metadata, from the story flag of that name.
 - **2026-12-27** — A game loads in the town the party was in.
 - **2026-12-26** — `dungeon_run.game_before`, `snapshot_game()` and `restore_game()`: a defeat in a dungeon undoes it.
 - **2026-12-24** — `dungeon_run.left_items`; vault and cache loot keeps its rarity.

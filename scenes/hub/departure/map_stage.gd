@@ -219,7 +219,7 @@ func _get_bounds(model: Node3D) -> AABB:
 func _add_trail() -> void:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = DesignTokens.FLAME * 1.5
+	material.albedo_color = DesignTokens.act_brush * 1.5
 	var cube := BoxMesh.new()
 	cube.size = Vector3.ONE * _TRAIL_SIDE
 	cube.material = material

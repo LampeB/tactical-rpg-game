@@ -252,7 +252,7 @@ func _add_spells(inventory: GridInventory, placed: GridInventory.PlacedItem) -> 
 	for assembly in SpellBook.keep_strongest(SpellBook.get_assembled_on(inventory, placed)):
 		var label := Label.new()
 		label.text = "Spell: %s" % assembly.recipe.skill.display_name
-		label.add_theme_color_override("font_color", DesignTokens.FLAME_PALE)
+		label.add_theme_color_override("font_color", DesignTokens.act_pale)
 		UIThemes.set_font_size(label, _text_size())
 		_stats_container.add_child(label)
 

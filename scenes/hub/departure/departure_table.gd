@@ -241,7 +241,6 @@ func _make_tags(departures: Array[Departures.Departure]) -> void:
 		if place == null or place in _tags.values():
 			continue
 		var tag := BrushButton.new(place.display_name, 23)
-		tag.add_theme_color_override("font_outline_color", DesignTokens.INK)
 		tag.add_theme_constant_override("outline_size", 8)
 		tag.pressed.connect(_on_tag_pressed.bind(place, i))
 		_tag_layer.add_child(tag)

@@ -151,7 +151,7 @@ func _show_brief() -> void:
 		_brief.add_child(CampKit.label("Nothing is saved here yet.", _TEXT_SIZE, DesignTokens.BONE_DIM))
 		return
 	var entry: Dictionary = entries[_version]
-	_brief.add_child(CampKit.label(_format_when(entry), _TEXT_SIZE, DesignTokens.FLAME_PALE))
+	_brief.add_child(CampKit.label(_format_when(entry), _TEXT_SIZE, DesignTokens.act_pale))
 	_brief.add_child(CampKit.fitted_title(str(entry.get("location", "")), Vector2(_BRIEF_WIDTH, 52), 40))
 	_brief.add_child(CampKit.label(", ".join(entry.get("squad_names", [])), _TEXT_SIZE))
 	_brief.add_child(CampKit.label("%s played     %d gold" % [
@@ -169,7 +169,7 @@ func _add_versions(entries: Array) -> void:
 		note.custom_minimum_size.x = _BRIEF_WIDTH
 		_brief.add_child(note)
 		return
-	_brief.add_child(CampKit.title("Earlier saves", 25, DesignTokens.FLAME_PALE))
+	_brief.add_child(CampKit.title("Earlier saves", 25, DesignTokens.act_pale))
 	for i in range(entries.size()):
 		var button := BrushButton.new("%s     %d gold" % [
 			_format_when(entries[i]), int(entries[i].get("gold", 0))], 21)

@@ -14,7 +14,6 @@ const DOOR_GAP  := 10.0   # px — opening width cut into the wall line
 const COLOR_BG      := Color(DesignTokens.INK, 0.8)
 const COLOR_FILL    := Color(0.22, 0.18, 0.27)  # fallback / junction rooms
 const COLOR_BORDER  := DesignTokens.BONE_DIM
-const COLOR_CURRENT := DesignTokens.FLAME_SOFT
 
 ## Per-RoomType fill colours — index matches Enums.RoomType order.
 const ROOM_COLORS := [
@@ -133,7 +132,7 @@ func _draw_corridors(rd: RoomData, cx: float, cy: float) -> void:
 		if _revealed.has(nbr_id):
 			var rx: float = cx + half - dh
 			var ry: float = cy + CELL_SIZE
-			var col: Color = COLOR_CURRENT if (rd.id == _current_room_id or nbr_id == _current_room_id) else COLOR_BORDER
+			var col: Color = DesignTokens.act_soft if (rd.id == _current_room_id or nbr_id == _current_room_id) else COLOR_BORDER
 			draw_rect(Rect2(rx, ry, DOOR_GAP, gap), COLOR_FILL)
 			draw_line(Vector2(rx,            ry), Vector2(rx,            ry + gap), col, LINE_W)
 			draw_line(Vector2(rx + DOOR_GAP, ry), Vector2(rx + DOOR_GAP, ry + gap), col, LINE_W)
@@ -143,7 +142,7 @@ func _draw_corridors(rd: RoomData, cx: float, cy: float) -> void:
 		if _revealed.has(nbr_id):
 			var rx: float = cx + CELL_SIZE
 			var ry: float = cy + half - dh
-			var col: Color = COLOR_CURRENT if (rd.id == _current_room_id or nbr_id == _current_room_id) else COLOR_BORDER
+			var col: Color = DesignTokens.act_soft if (rd.id == _current_room_id or nbr_id == _current_room_id) else COLOR_BORDER
 			draw_rect(Rect2(rx, ry, gap, DOOR_GAP), COLOR_FILL)
 			draw_line(Vector2(rx,       ry           ), Vector2(rx + gap, ry           ), col, LINE_W)
 			draw_line(Vector2(rx,       ry + DOOR_GAP), Vector2(rx + gap, ry + DOOR_GAP), col, LINE_W)
@@ -161,7 +160,7 @@ func _draw_room(rd: RoomData, cx: float, cy: float) -> void:
 		fill = fill.lerp(COLOR_USED_FILL, USED_FILL_WEIGHT)
 	draw_rect(Rect2(cx, cy, w, h), fill)
 	_draw_icon(idx, Vector2(cx + w * 0.5, cy + h * 0.5), fill, used)
-	var col: Color = COLOR_CURRENT if rd.id == _current_room_id else COLOR_BORDER
+	var col: Color = DesignTokens.act_soft if rd.id == _current_room_id else COLOR_BORDER
 	_wall_h(cx, cy,     w, col, rd.connections.has("N"))  # top
 	_wall_h(cx, cy + h, w, col, rd.connections.has("S"))  # bottom
 	_wall_v(cx,     cy, h, col, rd.connections.has("W"))  # left

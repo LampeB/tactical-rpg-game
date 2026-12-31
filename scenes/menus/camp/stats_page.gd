@@ -102,7 +102,7 @@ func _show_detail(line: HeroSheet.Line) -> void:
 	_detail_scroll.scroll_vertical = 0
 	_detail.add_child(_make_total(line.value))
 	_detail.add_child(CampKit.fitted_title(line.name, Vector2(_DETAIL_WIDTH, 52), 42))
-	_detail.add_child(_wrapped(line.about, _DETAIL_WIDTH, DesignTokens.FLAME_PALE))
+	_detail.add_child(_wrapped(line.about, _DETAIL_WIDTH, DesignTokens.act_pale))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = DesignTokens.GAP_M
 	_detail.add_child(gap)
@@ -118,7 +118,7 @@ func _make_total(value: String) -> Control:
 	var box := Control.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.custom_minimum_size = Vector2(_DETAIL_WIDTH, UIThemes.scaled_font_size(_TOTAL_SIZE) * _DIGITS_SHARE)
-	var total: Label = CampKit.label(value, _TOTAL_SIZE, DesignTokens.FLAME_PALE)
+	var total: Label = CampKit.label(value, _TOTAL_SIZE, DesignTokens.act_pale)
 	box.add_child(total)
 	total.position.y = -UIThemes.scaled_font_size(_TOTAL_SIZE) * _DIGITS_DROP
 	return box

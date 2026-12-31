@@ -56,3 +56,4 @@ consequences, and who decided (Thomas, with the date).
 | 2026-12-31 | [Fights are seen through a long lens, like a model on a table](2026-12-31-long-lens-in-fights.md) |
 | 2026-12-31 | [Irregular stones, and darker dungeon rooms lit by their torches](2026-12-31-stones-and-darker-rooms.md) |
 | 2026-12-31 | [The camp of the menus is seen through the same long lens](2026-12-31-long-lens-at-the-camp.md) |
+| 2026-12-31 | [The menus take a colour in each act](2026-12-31-a-colour-per-act.md) |

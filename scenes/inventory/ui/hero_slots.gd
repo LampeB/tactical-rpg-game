@@ -155,9 +155,9 @@ func _add_tile(at: Vector2, side: float, placed: GridInventory.PlacedItem, pictu
 	tile.position = at
 	tile.takes_held = _held != null and get_slot_category(_held) in categories
 	if tile.takes_held:
-		tile.outline = DesignTokens.FLAME if placed == null else DesignTokens.FLAME_PALE
+		tile.outline = DesignTokens.act_brush if placed == null else DesignTokens.act_pale
 	elif _listed == categories:
-		tile.outline = DesignTokens.FLAME_PALE
+		tile.outline = DesignTokens.act_pale
 	tile.pointed.connect(_on_tile_pointed.bind(placed))
 	tile.clicked.connect(_on_tile_clicked.bind(categories))
 	add_child(tile)

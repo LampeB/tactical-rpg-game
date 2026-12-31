@@ -29,7 +29,7 @@ var _selected: String = ""
 var _pointed: String = ""
 var _clicked: String = ""
 var _bounds := Rect2()
-var _accent: Color = DesignTokens.FLAME
+var _accent: Color = DesignTokens.act_brush
 var _fresh: Array = []  ## just learnt
 var _distances: Dictionary = {}  ## id -> 0 (the entrances of the tree) to 1, for the entrance
 var _reveal: float = 1.0
@@ -192,7 +192,7 @@ func _draw_node(node: PassiveNodeData, at: Vector2) -> void:
 	var open: bool = node.id in _open
 	var seen: float = _seen(node.id)
 	if node.id == _selected:
-		ItemArt.draw_tile(self, tile.grow(_OUTLINE + 3.0), Color(DesignTokens.FLAME_SOFT, seen))
+		ItemArt.draw_tile(self, tile.grow(_OUTLINE + 3.0), Color(DesignTokens.act_soft, seen))
 	var outline: Color = DesignTokens.BONE if on_the_way or open else DesignTokens.CELL_LINE
 	ItemArt.draw_tile(self, tile, Color(_accent if known else outline, seen))
 	if not known and not on_the_way:

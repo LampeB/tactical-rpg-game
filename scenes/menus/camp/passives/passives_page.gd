@@ -25,8 +25,8 @@ var _shown: String = ""  ## the one told on the right: pointed at, or selected
 var _map: Control = _Map.new()
 var _detail: VBoxContainer = _Detail.new()
 var _action := BrushAction.new()
-var _price: Label = CampKit.label("", 24, DesignTokens.FLAME_PALE)
-var _summary: Label = CampKit.label("", 22, DesignTokens.FLAME_PALE)
+var _price: Label = CampKit.label("", 24, DesignTokens.act_pale)
+var _summary: Label = CampKit.label("", 22, DesignTokens.act_pale)
 
 
 func _ready() -> void:
@@ -132,7 +132,7 @@ func _offer(count: int) -> void:
 	_price.text = "" if count == 0 else "%d gold" % cost if missing <= 0 \
 		else "%d gold, %d missing" % [cost, missing]
 	_price.add_theme_color_override("font_color",
-		DesignTokens.LOSS if missing > 0 else DesignTokens.FLAME_PALE)
+		DesignTokens.LOSS if missing > 0 else DesignTokens.act_pale)
 	_action.offer("" if count == 0 else "Learn it" if count == 1 else "Learn them all",
 		missing <= 0)
 
