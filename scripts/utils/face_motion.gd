@@ -26,6 +26,9 @@ const BLINK_EVERY := Vector2(1.8, 5.0)
 const BLINK := [0.05, 0.13, 0.18]
 const GLANCE_EVERY := Vector2(1.2, 4.0)
 const AHEAD := 1
+## Seconds a welcome lasts: the smile, the word.
+const SMILE := 3.0
+const WORD := 1.6
 
 ## The mood it comes back to.
 var resting: Mood = Mood.REST:
@@ -42,6 +45,7 @@ var _clock: float = 0.0
 var _next_blink: float = randf_range(BLINK_EVERY.x, BLINK_EVERY.y)
 var _next_glance: float = randf_range(GLANCE_EVERY.x, GLANCE_EVERY.y)
 var _gaze: int = AHEAD
+var _shown: Dictionary = {}  ## kind -> the drawing shown
 
 
 ## Brings the face of a VoxelGen model to life; does nothing on a model without drawings.
@@ -71,6 +75,12 @@ func feel(mood: Mood, seconds: float) -> void:
 	_mood = mood
 	_mood_left = seconds
 	_draw()
+
+
+## A keeper's welcome: a smile and a word.
+func greet() -> void:
+	feel(Mood.HAPPY, SMILE)
+	speak(WORD)
 
 
 ## Moves the mouth for `seconds`.
@@ -118,9 +128,10 @@ func _draw() -> void:
 
 
 func _show(kind: String, wanted: String) -> void:
+	if _shown.get(kind) == wanted:
+		return
+	_shown[kind] = wanted
 	var drawings: Dictionary = _drawings[kind]
 	for drawing in drawings:
 		var mesh: MeshInstance3D = drawings[drawing]
-		var shown: bool = drawing == wanted
-		if mesh.visible != shown:
-			mesh.visible = shown
+		mesh.visible = drawing == wanted

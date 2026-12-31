@@ -290,8 +290,7 @@ func _show_prompt(station: String) -> void:
 func _greet(keeper: String) -> void:
 	var face: FaceMotion = FaceMotion.of(_keepers.get(keeper))
 	if face:
-		face.feel(FaceMotion.Mood.HAPPY, 3.0)
-		face.speak(1.6)
+		face.greet()
 
 
 ## The hub holds the cursor only while it is the current scene and no

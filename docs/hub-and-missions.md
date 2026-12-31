@@ -59,7 +59,7 @@ service stall has its keeper standing behind it. Everything is laid out in
   asset's front is +Z, turned by `yaw`) with a collision box. The merchant,
   weaver, doctor and blacksmith have a keeper (`keeper_*`, VoxelGen
   `library/keepers.py`) `KEEPER_BACK` metres behind the stall. Their faces are alive, and they
-  smile and speak when the leader comes to the stall (`_greet()`) and when their counter opens.
+  smile and speak when the leader comes to the stall (`_greet()`) and when their counter opens (the doctor has no counter).
   See [characters-and-party.md](characters-and-party.md).
 - `SCENERY`: a fountain in the middle; a great tree, taller than the roofs, in the north-east, with a
   tavern's terrace under it (`TERRACE_TABLES`, turned into tables, benches and chairs by `terrace()`) and

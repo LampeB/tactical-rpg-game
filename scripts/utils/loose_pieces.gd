@@ -25,6 +25,8 @@ const LOCK_RISE := 0.22
 const LOCK_SWING := 0.7
 const CAPE_RISE := 0.3
 const CAPE_SWING := 0.65
+const SKIRT_RISE := 0.6
+const SKIRT_SWING := 1.0
 ## A cape stays spread: the share of the way back to its width at each step.
 const CAPE_SPREAD := 0.12
 const CLOTH_TURNS := 3
@@ -74,6 +76,7 @@ class Piece:
 	var legs: Array[Array] = []
 	var owed: float = 0.0
 	var place := Vector3.INF
+	var size: float = 0.0
 
 
 ## Makes the loose pieces of a VoxelGen model swing; does nothing on a model without any.
@@ -244,14 +247,19 @@ func _is_seen(piece: Piece, camera: Camera3D) -> bool:
 func advance(piece: Piece, delta: float) -> void:
 	var home: Transform3D = piece.mesh.global_transform
 	var size: float = home.basis.get_scale().x
+	if size < 0.001:
+		return
 	# the swing is computed at the size of the model, whatever its scale
 	home = Transform3D(home.basis.orthonormalized(), home.origin / size)
-	if piece.at.is_empty() or piece.place.distance_to(home.origin) > JUMP / size:
+	# a model that grows or shrinks starts again too: its place slides with its size
+	if piece.at.is_empty() or not is_equal_approx(size, piece.size) \
+			or piece.place.distance_to(home.origin) > JUMP / size:
 		piece.at = home * piece.rest
 		piece.before = piece.at.duplicate()
 		piece.shown.fill(Vector3.ZERO)
 		piece.last = piece.shown.duplicate()
 	piece.place = home.origin
+	piece.size = size
 	piece.owed = minf(piece.owed + delta, MAX_STEPS / RATE)
 	while piece.owed >= 1.0 / RATE:
 		piece.owed -= 1.0 / RATE
@@ -301,6 +309,28 @@ func _step(piece: Piece, home: Transform3D) -> void:
 		p[i] = next.lerp(rest[i], 1.0 - (1.0 - hold) * (1.0 - hold))
 		if piece.behind:
 			p[i].x = lerpf(p[i].x, rest[i].x, CAPE_SPREAD)
+	_hold_lengths(piece, p, back, count)
+	if piece.behind:
+		_limit(piece, p, CAPE_RISE, CAPE_SWING)
+	elif not cloth:
+		_limit(piece, p, LOCK_RISE, LOCK_SWING)
+	if piece.wrap:
+		for i in range(rows):
+			p[count + i] = p[i]
+			q[count + i] = q[i]
+	piece.last = piece.shown
+	piece.shown = PackedVector3Array()
+	piece.shown.resize(p.size())
+	for i in range(p.size()):
+		piece.shown[i] = p[i] - rest[i]
+	piece.at = home * p
+	piece.before = home * q
+
+
+## Brings the points back to their distance from each other, and cloth to its side of the legs.
+func _hold_lengths(piece: Piece, p: PackedVector3Array, back: Transform3D, count: int) -> void:
+	var rows: int = piece.rows
+	var cloth: bool = piece.cloth
 	var bones: Array[PackedVector3Array] = []
 	for leg in piece.legs:
 		var line := PackedVector3Array()
@@ -332,26 +362,13 @@ func _step(piece: Piece, home: Transform3D) -> void:
 					line *= (length - piece.gaps[i]) / length * 0.5 * piece.side
 					p[i] += line
 					p[beside] -= line
+	if piece.wrap:
+		_limit(piece, p, SKIRT_RISE, SKIRT_SWING)
 	if cloth:
 		_leave_legs(piece, p, bones, count)
-	if piece.behind:
-		_limit(piece, p, CAPE_RISE, CAPE_SWING)
-	elif not cloth:
-		_limit(piece, p, LOCK_RISE, LOCK_SWING)
-	if piece.wrap:
-		for i in range(rows):
-			p[count + i] = p[i]
-			q[count + i] = q[i]
-	piece.last = piece.shown
-	piece.shown = PackedVector3Array()
-	piece.shown.resize(p.size())
-	for i in range(p.size()):
-		piece.shown[i] = p[i] - rest[i]
-	piece.at = home * p
-	piece.before = home * q
 
 
-## A lock or a cape swings, it does not fold up onto itself.
+## A piece swings, it does not fold up onto itself.
 static func _limit(piece: Piece, p: PackedVector3Array, rise: float, swing: float) -> void:
 	for i in range(p.size()):
 		var off: Vector3 = p[i] - piece.rest[i]

@@ -114,6 +114,17 @@ func test_a_skirt_goes_over_the_knees_of_who_sits() -> void:
 		assert_gt(front, knee.z + 0.08, "the cloth is in front of the knee")
 
 
+func test_a_character_that_shrinks_and_grows_keeps_its_clothes() -> void:
+	var model: Node3D = _hero("mage")
+	model.position = Vector3(12.0, 0.0, 7.0)
+	_swing(model, 30)
+	for size: float in [0.7, 0.3, 0.0, 0.01, 0.4, 1.0]:
+		model.scale = Vector3.ONE * size
+		_swing(model, 1)
+		for piece in _pieces(model)._pieces:
+			assert_lt(_get_offset(piece, true), 1.2, "%s at size %s" % [piece.mesh.name, size])
+
+
 func test_the_wind_pushes() -> void:
 	var calm: Node3D = _hero("mage")
 	_swing(calm, 60)

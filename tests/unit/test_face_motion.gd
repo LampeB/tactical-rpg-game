@@ -92,8 +92,17 @@ func test_the_face_follows_the_fight() -> void:
 	assert_eq(_get_shown(face)[0], "open_1", "and open them when they rise")
 
 
+func test_a_clip_of_the_body_changes_the_face() -> void:
+	var face: FaceMotion = _face()
+	var player := PoseAnimPlayer.new()
+	face.get_parent().add_child(player)
+	player.bind(face.get_parent())
+	player.play("hurt")
+	assert_eq(_get_shown(face), ["closed_1", "angry", "open"] as Array[String])
+
+
 func test_the_moods_name_real_clips() -> void:
-	for clip: String in FaceMotion._CLIP_MOODS:
+	for clip: String in FaceMotion._CLIP_MOODS.keys() + ["death", "cast"]:
 		assert_true(FileAccess.file_exists("res://data/animations/%s.json" % clip), clip)
 
 

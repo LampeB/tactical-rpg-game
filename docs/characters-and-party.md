@@ -157,7 +157,7 @@ inventory, the departure map, the hub, the dungeon and the fights
   picks one, else the weapon's category does. A new weapon family needs a line in
   `_FAMILY_MODELS` only when the category's model does not fit.
 - Rings and amulets are not shown.
-- **Surfaces**: `VoxelSurfaces` gives heroes, enemies and gear the shine and the grain of
+- **Surfaces**: `VoxelSurfaces` gives heroes, keepers, enemies and gear the shine and the grain of
   what each voxel is made of ([architecture.md](architecture.md#current-direction-2026-12-19)).
 
 - **Hair, clothes**: the crest and the cape of Kael, the hair and the skirt of Lyra and the

@@ -245,6 +245,9 @@ func test_keepers_are_alive_and_greet_the_leader() -> void:
 		assert_gt(face._speech_left, 0.0, "%s speaks" % st["keeper"])
 	_hub._greet("")
 	assert_ne(LoosePieces.wind, Vector3.ZERO, "a breeze in the streets")
+	get_tree().root.remove_child(_hub)
+	assert_eq(LoosePieces.wind, Vector3.ZERO, "that stays there")
+	get_tree().root.add_child(_hub)
 
 
 func test_entering_a_house_keeps_its_roof_and_brings_the_camera_in() -> void:
