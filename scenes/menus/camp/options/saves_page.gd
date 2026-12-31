@@ -8,13 +8,13 @@ signal saved(at: Vector2)
 ## A game was read: the hub can open on it.
 signal loaded()
 
-const _LIST_WIDTH := 640.0
-const _NAME_ROOM := 210.0
-const _BRIEF_AT := -530.0  ## from the right
-const _BRIEF_WIDTH := 430.0
-const _TEXT_SIZE := 25
+const _LIST_WIDTH := 520.0
+const _NAME_ROOM := 175.0
+const _BRIEF_AT := -470.0  ## from the right
+const _BRIEF_WIDTH := 380.0
+const _TEXT_SIZE := 22
 const _READING_MSEC := 500
-const _ACTION_HEIGHT := 92.0
+const _ACTION_HEIGHT := BrushAction.ROOM.y
 ## In letters: the digits of the titles read like Roman ones.
 const _NAMES: Array[String] = ["Quick save", "Slot one", "Slot two", "Slot three", "Slot four",
 	"Slot five"]
@@ -32,8 +32,8 @@ var _erase_armed: bool = false
 var _armed_at: int = 0
 var _list: VBoxContainer = UiKit.vbox(DesignTokens.GAP_S)
 var _brief := CurveBox.new()
-var _action := BrushAction.new(Vector2(420, _ACTION_HEIGHT))
-var _erase := BrushButton.new("", 24)
+var _action := BrushAction.new()
+var _erase := BrushButton.new("", 21)
 
 
 func _ready() -> void:
@@ -152,7 +152,7 @@ func _show_brief() -> void:
 		return
 	var entry: Dictionary = entries[_version]
 	_brief.add_child(CampKit.label(_format_when(entry), _TEXT_SIZE, DesignTokens.FLAME_PALE))
-	_brief.add_child(CampKit.fitted_title(str(entry.get("location", "")), Vector2(_BRIEF_WIDTH, 66), 52))
+	_brief.add_child(CampKit.fitted_title(str(entry.get("location", "")), Vector2(_BRIEF_WIDTH, 52), 40))
 	_brief.add_child(CampKit.label(", ".join(entry.get("squad_names", [])), _TEXT_SIZE))
 	_brief.add_child(CampKit.label("%s played     %d gold" % [
 		format_playtime(entry.get("playtime_seconds", 0.0)), int(entry.get("gold", 0))], _TEXT_SIZE))
@@ -169,10 +169,10 @@ func _add_versions(entries: Array) -> void:
 		note.custom_minimum_size.x = _BRIEF_WIDTH
 		_brief.add_child(note)
 		return
-	_brief.add_child(CampKit.title("Earlier saves", 30, DesignTokens.FLAME_PALE))
+	_brief.add_child(CampKit.title("Earlier saves", 25, DesignTokens.FLAME_PALE))
 	for i in range(entries.size()):
 		var button := BrushButton.new("%s     %d gold" % [
-			_format_when(entries[i]), int(entries[i].get("gold", 0))], 24)
+			_format_when(entries[i]), int(entries[i].get("gold", 0))], 21)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		button.pressed.connect(_choose_version.bind(i))
 		_brief.add_child(button)
@@ -224,7 +224,7 @@ func _save() -> void:
 	AudioManager.play_sfx("item_place")
 	message_requested.emit("Game saved!")
 	refresh(slot)
-	saved.emit(_rows[_selected].global_position + Vector2(300, 32))
+	saved.emit(_rows[_selected].global_position + Vector2(300, BrushRow.SIZE.y / 2.0))
 
 
 func _load() -> void:

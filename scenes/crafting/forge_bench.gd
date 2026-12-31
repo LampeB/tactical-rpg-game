@@ -10,9 +10,9 @@ signal slot_left()
 signal forge_requested()
 
 const _Slot := preload("res://scenes/crafting/forge_slot.gd")
-const _RECIPE_SIZE := 27
+const _RECIPE_SIZE := 24
 const _TILE := 84.0
-const _TEXT_SIZE := 21
+const _TEXT_SIZE := 20
 const _READY := "ready"
 
 var recipe: CraftingRecipeData = null
@@ -30,7 +30,7 @@ var _list := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _tiles: HBoxContainer = UiKit.hbox(DesignTokens.GAP_S)
 var _story: Label = CampKit.label("", _TEXT_SIZE)
-var _action := BrushAction.new(Vector2(420, 78))
+var _action := BrushAction.new()
 
 
 func _init() -> void:

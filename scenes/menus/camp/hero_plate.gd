@@ -4,8 +4,8 @@ extends Control
 
 signal all_stats_requested()
 
-const _NAME_SIZE := 140
-const _BAR_SIZE := Vector2(170, 7)
+const _NAME_SIZE := 108
+const _BAR_SIZE := Vector2(150, 6)
 const _STATS: Array[Array] = [
 	["Attack", Enums.Stat.PHYSICAL_ATTACK], ["Magic", Enums.Stat.MAGICAL_ATTACK],
 	["Speed", Enums.Stat.SPEED], ["Defense", Enums.Stat.PHYSICAL_DEFENSE],
@@ -31,17 +31,17 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_brush.step = 20.0
+	_brush.step = 16.0
 	_brush.position = Vector2(-60, 12)
 	add_child(_brush)
 	_name = CampKit.title("", _NAME_SIZE)
-	_name.position = Vector2(40, -34)
+	_name.position = Vector2(34, -26)
 	add_child(_name)
-	_pack = CampKit.label("", 23, DesignTokens.FLAME_PALE)
-	_pack.position = Vector2(8, 150)
+	_pack = CampKit.label("", 21, DesignTokens.FLAME_PALE)
+	_pack.position = Vector2(8, 120)
 	add_child(_pack)
-	_hp = _add_gauge(Vector2(8, 186), DesignTokens.MOSS)
-	_mp = _add_gauge(Vector2(300, 186), DesignTokens.INDIGO)
+	_hp = _add_gauge(Vector2(8, 154), DesignTokens.MOSS)
+	_mp = _add_gauge(Vector2(270, 154), DesignTokens.INDIGO)
 	_add_stats()
 	EventBus.inventory_changed.connect(_on_backpack_changed)
 	EventBus.backpack_expanded.connect(func(id: String, _cells: int) -> void: _on_backpack_changed(id))
@@ -57,7 +57,7 @@ func setup(character_id: String, entrance: bool = false) -> void:
 	_name.text = hero.display_name
 	_name.reset_size()
 	_brush.color = DesignTokens.hero_accent(character_id)
-	_brush.size = Vector2(_name.size.x + 80, 124)
+	_brush.size = Vector2(_name.size.x + 76, 96)
 	if entrance:
 		_brush.painted = 0.0
 		_brush.paint(0.4)
@@ -133,7 +133,7 @@ func _refresh_backpack() -> void:
 func _add_stats() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 3
-	grid.position = Vector2(8, 216)
+	grid.position = Vector2(8, 182)
 	if has_stats_page:
 		grid.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		grid.tooltip_text = "All stats"
@@ -144,12 +144,12 @@ func _add_stats() -> void:
 	for i in range(_STATS.size()):
 		var stat: Enums.Stat = _STATS[i][1]
 		var row: HBoxContainer = UiKit.hbox(DesignTokens.GAP_S)
-		row.custom_minimum_size = Vector2(188, 0)
+		row.custom_minimum_size = Vector2(170, 0)
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(CampKit.label(_STATS[i][0], 21, DesignTokens.BONE_DIM))
-		_values[stat] = CampKit.label("", 27)
+		row.add_child(CampKit.label(_STATS[i][0], 19, DesignTokens.BONE_DIM))
+		_values[stat] = CampKit.label("", 23)
 		row.add_child(_values[stat])
-		_changes[stat] = CampKit.label("", 19)
+		_changes[stat] = CampKit.label("", 18)
 		row.add_child(_changes[stat])
 		grid.add_child(row)
 
@@ -162,7 +162,7 @@ func _on_stats_input(event: InputEvent) -> void:
 func _add_gauge(at: Vector2, color: Color) -> Dictionary:
 	var row: HBoxContainer = UiKit.hbox(DesignTokens.GAP_S)
 	row.position = at
-	var text: Label = CampKit.label("", 19)
+	var text: Label = CampKit.label("", 18)
 	row.add_child(text)
 	var bar: ProgressBar = UiKit.bar(0, 1, color, int(_BAR_SIZE.y))
 	bar.custom_minimum_size = _BAR_SIZE

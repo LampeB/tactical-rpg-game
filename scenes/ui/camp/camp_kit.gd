@@ -72,7 +72,7 @@ static func curve_of(node: Control) -> float:
 static func list_heading(text: String, axis: float) -> CurveBox:
 	var box := CurveBox.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var heading: Label = title(text, 32, DesignTokens.FLAME_PALE)
+	var heading: Label = title(text, 26, DesignTokens.FLAME_PALE)
 	heading.custom_minimum_size.x = axis
 	heading.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -108,22 +108,22 @@ static func key_name(key: Key) -> String:
 
 ## The keys that work now, along the bottom of the screen.
 static func hints_line(text: String = "") -> Label:
-	var hints: Label = label(text, 22, DesignTokens.BONE_DIM)
+	var hints: Label = label(text, 20, DesignTokens.BONE_DIM)
 	hints.add_theme_color_override("font_outline_color", DesignTokens.INK)
 	hints.add_theme_constant_override("outline_size", 8)  # over the fire too
 	hints.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	hints.offset_left = SCREEN_MARGIN
-	hints.offset_top = -50.0
+	hints.offset_top = -48.0
 	return hints
 
 
 ## The party's gold, in the bottom right corner.
 static func gold_label() -> Label:
-	var gold: Label = label("", 28, DesignTokens.FLAME_PALE)
+	var gold: Label = label("", 24, DesignTokens.FLAME_PALE)
 	gold.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	gold.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	gold.offset_right = -40.0
-	gold.offset_top = -54.0
+	gold.offset_top = -50.0
 	return gold
 
 

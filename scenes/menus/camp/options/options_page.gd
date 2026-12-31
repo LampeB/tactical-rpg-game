@@ -10,13 +10,13 @@ signal saved(at: Vector2)
 enum Section { SAVE, LOAD, SCREEN, SOUND, KEYS, LEAVE }
 
 ## Panels under the page, on the left and on the right (CampPanel), and its margin.
-const PANELS := Vector2(925.0, 640.0)
+const PANELS := Vector2(790.0, 610.0)
 const SIDE := 80.0
 const _SettingsPage := preload("res://scenes/menus/camp/options/settings_page.gd")
 const _SavesPage := preload("res://scenes/menus/camp/options/saves_page.gd")
 const _LeavePage := preload("res://scenes/menus/camp/options/leave_page.gd")
 const _MAIN_MENU := "res://scenes/main_menu/main_menu.tscn"
-const _TOP := 84.0
+const _TOP := 74.0
 const _NAMES := {
 	Section.SAVE: "Save",
 	Section.LOAD: "Load",
@@ -63,13 +63,13 @@ func setup(sections: Array[int]) -> void:
 
 func _make_tabs() -> HBoxContainer:
 	var bar: HBoxContainer = UiKit.hbox(DesignTokens.GAP_XL)
-	bar.add_child(CampKit.label(CampKit.key_name(KEY_Q), 26, DesignTokens.FLAME_SOFT))
+	bar.add_child(CampKit.label(CampKit.key_name(KEY_Q), 23, DesignTokens.FLAME_SOFT))
 	for id in _sections:
-		var tab := BrushButton.new(_NAMES[id], 28)
+		var tab := BrushButton.new(_NAMES[id], 25)
 		tab.pressed.connect(open.bind(id))
 		bar.add_child(tab)
 		_tabs[id] = tab
-	bar.add_child(CampKit.label(CampKit.key_name(KEY_E), 26, DesignTokens.FLAME_SOFT))
+	bar.add_child(CampKit.label(CampKit.key_name(KEY_E), 23, DesignTokens.FLAME_SOFT))
 	return bar
 
 

@@ -2,13 +2,14 @@ class_name BrushAction
 extends Button
 ## The one main action of a camp screen: a big word on a brush stroke.
 
-const _TEXT_SIZE := 54
+const ROOM := Vector2(330, 72)
+const _TEXT_SIZE := 42
 
 var _brush := CubeBrush.new()
 var _tween: Tween = null
 
 
-func _init(room: Vector2 = Vector2(420, 92)) -> void:
+func _init(room: Vector2 = ROOM) -> void:
 	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	custom_minimum_size = room
@@ -21,7 +22,8 @@ func _init(room: Vector2 = Vector2(420, 92)) -> void:
 	add_theme_color_override("font_pressed_color", DesignTokens.FLAME_PALE)
 	add_theme_color_override("font_disabled_color", DesignTokens.BONE_DIM)
 	_brush.show_behind_parent = true
-	_brush.size = room - Vector2(40, 0)
+	_brush.step = 11.0
+	_brush.size = room - Vector2(32, 0)
 	_brush.variant = 6
 	add_child(_brush)
 	mouse_entered.connect(_swell.bind(1.06))

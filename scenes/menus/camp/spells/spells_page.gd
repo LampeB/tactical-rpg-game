@@ -10,8 +10,8 @@ signal item_requested(item: GridInventory.PlacedItem)
 
 const _Row := preload("res://scenes/menus/camp/spells/spell_row.gd")
 const _Detail := preload("res://scenes/menus/camp/spells/spell_detail.gd")
-const _LIST_WIDTH := 770.0
-const _DETAIL_AT := 920.0
+const _LIST_WIDTH := 690.0
+const _DETAIL_AT := 830.0
 const _ROW_GAP := 8
 const _UNKNOWN_TITLE := "???"
 
@@ -22,7 +22,7 @@ var _selected: int = -1
 var _scroll := ScrollContainer.new()
 var _list: VBoxContainer = UiKit.vbox(_ROW_GAP)
 var _detail: VBoxContainer = _Detail.new()
-var _summary: Label = CampKit.label("", 26, DesignTokens.FLAME_PALE)
+var _summary: Label = CampKit.label("", 22, DesignTokens.FLAME_PALE)
 
 
 func _ready() -> void:
@@ -34,7 +34,7 @@ func _ready() -> void:
 	_scroll.add_child(_list)
 	_detail.position = Vector2(_DETAIL_AT, 0)
 	add_child(_detail)
-	_summary.position = Vector2(240, -56)
+	_summary.position = Vector2(205, -52)
 	add_child(_summary)
 
 
@@ -62,7 +62,7 @@ func _list_spells(inventory: GridInventory) -> void:
 	for assembly in ready_spells:
 		_add_entry(_describe(assembly.recipe, inventory, assembly))
 	if ready_spells.is_empty():
-		_list.add_child(CampKit.label("Link gems to a weapon or a shield to wake a spell.", 26,
+		_list.add_child(CampKit.label("Link gems to a weapon or a shield to wake a spell.", 22,
 			DesignTokens.BONE_DIM))
 	var in_place: Array = assembled.map(func(a: SpellBook.Assembly) -> SpellRecipe: return a.recipe)
 	var apart: Array[SpellRecipe] = []
@@ -93,7 +93,7 @@ func _list_unknown(unknown: Array[SpellRecipe], inventory: GridInventory) -> voi
 			_add_entry(_describe(recipe, inventory))
 	var hidden: int = unknown.size() - shown_lines.size()
 	if hidden > 0:
-		_list.add_child(CampKit.label("and %d stronger" % hidden, 26, DesignTokens.BONE_DIM))
+		_list.add_child(CampKit.label("and %d stronger" % hidden, 22, DesignTokens.BONE_DIM))
 
 
 func _describe(recipe: SpellRecipe, inventory: GridInventory, assembly: SpellBook.Assembly = null) -> Dictionary:

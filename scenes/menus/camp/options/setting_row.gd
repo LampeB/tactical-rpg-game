@@ -8,12 +8,12 @@ signal key_requested()
 signal changed()
 
 const _Setting := preload("res://scenes/menus/camp/options/game_setting.gd")
-const _ROOM := Vector2(840, 62)
-const _VALUE_AT := 380.0
-const _ARROW_WIDTH := 44.0
-const _VALUE_WIDTH := 330.0
-const _VALUE_SIZE := 28
-const _CUBE := 20.0
+const _ROOM := Vector2(710, 50)
+const _VALUE_AT := 310.0
+const _ARROW_WIDTH := 38.0
+const _VALUE_WIDTH := 290.0
+const _VALUE_SIZE := 24
+const _CUBE := 16.0
 const _CUBE_GAP := 6
 const _UNUSABLE_ALPHA := 0.35
 
@@ -86,7 +86,7 @@ func _show_change() -> void:
 
 
 func _add_arrow(word: String, step: int, at: float) -> void:
-	var arrow := BrushButton.new(word, 30)
+	var arrow := BrushButton.new(word, 26)
 	arrow.toggle_mode = false
 	arrow.position.x = at
 	arrow.size = Vector2(_ARROW_WIDTH, size.y)

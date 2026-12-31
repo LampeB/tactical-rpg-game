@@ -13,8 +13,8 @@ const BETWEEN := "between"  ## the whole squad, in the gap between two panels
 const BETWEEN_WIDE := "between_wide"  ## the same, beside a wider panel
 const COUNTER := "counter"
 const _SHOTS := {
-	BETWEEN_WIDE: [Vector3(-1.3, 2.6, 10.9), Vector3(-1.45, 0.7, 0), 40.0],
-	BETWEEN: [Vector3(0.1, 2.6, 10.9), Vector3(-0.05, 0.7, 0), 40.0],
+	BETWEEN_WIDE: [Vector3(-0.95, 2.3, 9.3), Vector3(-1.05, 0.8, 0), 40.0],
+	BETWEEN: [Vector3(0.0, 2.0, 7.6), Vector3(-0.15, 0.85, 0), 40.0],
 	FAR: [Vector3(-0.6, 2.6, 8.2), Vector3(-1.5, 1.1, 0), 40.0],
 	COUNTER: [Vector3(-0.75, 1.7, -0.75), Vector3(-0.5, 1.25, -3.6), 46.0],
 	SPOILS: [Vector3(-0.5, 2.3, -1.3), Vector3(-0.5, 0.55, -3.6), 46.0],

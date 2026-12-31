@@ -3,7 +3,7 @@ extends GutTest
 
 const Menu = preload("res://scenes/menus/game_menu.gd")
 ## Teeth and loose cubes beyond the edge (TEETH, STEP and REACH of camp_panel.gdshader).
-const _CUBES := 5 * 24.0 + 330.0
+const _CUBES := 5 * 18.0 + 230.0
 
 
 func after_each() -> void:

@@ -19,17 +19,17 @@ const _GROUPS := {
 }
 const _HINTS := "Up / Down  choose     %s / %s  other lists     " \
 	+ "Enter  go     Esc  back to the town"
-const _LIST_AT := Vector2(CampKit.SCREEN_MARGIN, 236)
-const _ROW_STEP := 72.0
-const _BRIEF_AT := -590.0  ## from the right of the screen
-const _ACTION_TOP := -190.0  ## from the bottom
+const _LIST_AT := Vector2(CampKit.SCREEN_MARGIN, 190)
+const _ROW_STEP := 58.0
+const _BRIEF_AT := -545.0  ## from the right of the screen
+const _ACTION_TOP := -166.0  ## from the bottom
 ## Width of the panels under the list and the brief (CampPanel).
-const _LIST_PANEL := 720.0
-const _BRIEF_PANEL := 650.0
+const _LIST_PANEL := 580.0
+const _BRIEF_PANEL := 605.0
 const _BURN_TIME := 0.6
 ## The names of the places show only between the list and the brief.
 const _TAG_DROP := 96.0  ## under the pawns
-const _TAG_LEFT := 860.0
+const _TAG_LEFT := 730.0
 const _TAG_MARGIN := 40.0
 const _TAG_BOTTOM := 90.0
 
@@ -73,7 +73,7 @@ func _build_ui() -> void:
 	_add_panel(true, _LIST_PANEL)
 	_add_panel(false, _BRIEF_PANEL)
 	_add_layer(_tag_layer)
-	var heading: Label = CampKit.title("Where to?", 84)
+	var heading: Label = CampKit.title("Where to?", 64)
 	heading.position = Vector2(CampKit.SCREEN_MARGIN, 30)
 	add_child(heading)
 	_add_group_buttons()
@@ -114,10 +114,10 @@ func _add_corner(preset: Control.LayoutPreset) -> Control:
 
 func _add_group_buttons() -> void:
 	var row: HBoxContainer = UiKit.hbox(DesignTokens.GAP_XL)
-	row.position = Vector2(CampKit.SCREEN_MARGIN, 156)
+	row.position = Vector2(CampKit.SCREEN_MARGIN, 120)
 	add_child(row)
 	for group in _GROUPS:
-		var button := BrushButton.new(_GROUPS[group], 30)
+		var button := BrushButton.new(_GROUPS[group], 25)
 		button.pressed.connect(open_group.bind(group))
 		row.add_child(button)
 		_group_buttons[group] = button
@@ -240,7 +240,7 @@ func _make_tags(departures: Array[Departures.Departure]) -> void:
 		var place: MapLocationData = departures[i].place
 		if place == null or place in _tags.values():
 			continue
-		var tag := BrushButton.new(place.display_name, 26)
+		var tag := BrushButton.new(place.display_name, 23)
 		tag.add_theme_color_override("font_outline_color", DesignTokens.INK)
 		tag.add_theme_constant_override("outline_size", 8)
 		tag.pressed.connect(_on_tag_pressed.bind(place, i))

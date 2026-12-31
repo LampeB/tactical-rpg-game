@@ -10,15 +10,15 @@ const _PICK_PAYER := "pick_payer"
 const _BACK := "back"
 const _LEFT := 74.0
 const _TITLE_TOP := 270.0
-const _TITLE_ROOM := Vector2(900, 120)
+const _TITLE_ROOM := Vector2(900, 100)
 const _TEXT_WIDTH := 800.0
-const _ROW_ROOM := Vector2(760, 64)
+const _ROW_ROOM := Vector2(760, 52)
 const _NIGHT_WIDTH := 0.75  ## share of the screen
 
 var _night: TextureRect = CampKit.side_shade(true)
 var _brush := CubeBrush.new()
 var _title: Label = null
-var _text: Label = CampKit.label("", 30)
+var _text: Label = CampKit.label("", 26)
 var _list := BrushList.new()
 var _hints: Label = CampKit.hints_line()
 var _deals: Array[BrushList.Answer] = []
@@ -201,7 +201,7 @@ func _tell(title: String, text: String) -> void:
 		return
 	if _title:
 		_title.queue_free()
-	_title = CampKit.fitted_title(title, _TITLE_ROOM, 92)
+	_title = CampKit.fitted_title(title, _TITLE_ROOM, 74)
 	_title.position = Vector2(_LEFT, _TITLE_TOP)
 	add_child(_title)
 	var font_size: int = _title.get_theme_font_size("font_size")

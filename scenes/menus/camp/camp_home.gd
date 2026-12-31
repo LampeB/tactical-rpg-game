@@ -7,20 +7,21 @@ signal chosen(entry: int)
 ## The cursor or the arrows reached another entry.
 signal selection_changed(at: Vector2)
 
-const PANEL := 690.0  ## width of the panel under the list (CampPanel)
+const PANEL := 570.0  ## width of the panel under the list (CampPanel)
+const LIST_TOP := 240.0
 const _LIST_X := 84.0
-const _NAME_ROOM := 560.0  ## the entries end on the curve
-const _ROW_HEIGHT := 104.0
-const _SUBTITLE_ROOM := 34.0
-const _TEXT_SIZE := 78
-const _TITLE_HEIGHT := 104.0
+const _NAME_ROOM := 450.0  ## the entries end on the curve
+const ROW_HEIGHT := 84.0
+const _SUBTITLE_ROOM := 33.0
+const _TEXT_SIZE := 62
+const _TITLE_HEIGHT := 84.0
 const _RESTING_SCALE := 0.72
 const _SELECTED_SCALE := 1.35
 const _RESTING_ALPHA := 0.55
 const _SELECTED_SHIFT := 14.0
-const _BRUSH_RECT := Rect2(-240, -6, _NAME_ROOM + 290.0, 108)
-const _SUBTITLE_AT := Vector2(-30, 109)
-const _TAG_BAR := Vector2(150, 6)
+const _BRUSH_RECT := Rect2(-240, -6, _NAME_ROOM + 285.0, 88)
+const _SUBTITLE_AT := Vector2(-30, 90)
+const _TAG_BAR := Vector2(120, 5)
 
 
 ## One line of the list.
@@ -35,7 +36,7 @@ class Row:
 
 
 ## Top of the list. Set before setup().
-var list_top: float = 210.0
+var list_top: float = LIST_TOP
 
 var _rows: Array[Row] = []
 var _selected: int = -1
@@ -103,7 +104,7 @@ func _make_row(index: int, entry: int, text: String) -> Row:
 	var row := Row.new()
 	row.entry = entry
 	row.node = Control.new()
-	row.node.size = Vector2(_NAME_ROOM + 60.0, _ROW_HEIGHT - 6)
+	row.node.size = Vector2(_NAME_ROOM + 60.0, ROW_HEIGHT - 6)
 	row.node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	row.node.mouse_entered.connect(_select.bind(index))
 	row.node.gui_input.connect(_on_row_input.bind(index))
@@ -121,20 +122,20 @@ func _make_row(index: int, entry: int, text: String) -> Row:
 	row.title.scale = Vector2.ONE * _RESTING_SCALE
 	row.title.modulate.a = _RESTING_ALPHA
 	row.node.add_child(row.title)
-	row.subtitle = CampKit.label("", 28)
+	row.subtitle = CampKit.label("", 23)
 	row.subtitle.custom_minimum_size.x = _NAME_ROOM
 	row.subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.subtitle.position = _SUBTITLE_AT
 	row.subtitle.modulate.a = 0.0
 	row.node.add_child(row.subtitle)
 	add_child(row.node)
-	row.node.position = Vector2(_left_of(index), list_top + index * _ROW_HEIGHT)
+	row.node.position = Vector2(_left_of(index), list_top + index * ROW_HEIGHT)
 	return row
 
 
 ## The curve does not move with the selection.
 func _left_of(index: int) -> float:
-	return _LIST_X + CampKit.curve_at(list_top + (index + 0.5) * _ROW_HEIGHT, get_viewport_rect().size.y)
+	return _LIST_X + CampKit.curve_at(list_top + (index + 0.5) * ROW_HEIGHT, get_viewport_rect().size.y)
 
 
 func _on_row_input(event: InputEvent, index: int) -> void:
@@ -150,7 +151,7 @@ func _select(index: int) -> void:
 	_selected = index
 	for i in range(_rows.size()):
 		_show_selected(_rows[i], i == index)
-		var top: float = list_top + i * _ROW_HEIGHT + (_SUBTITLE_ROOM if i > index else 0.0)
+		var top: float = list_top + i * ROW_HEIGHT + (_SUBTITLE_ROOM if i > index else 0.0)
 		if _rows[i].move:
 			_rows[i].move.kill()
 		_rows[i].move = _rows[i].node.create_tween()
@@ -158,7 +159,7 @@ func _select(index: int) -> void:
 		_rows[i].move.tween_property(_rows[i].node, "position:y", top, 0.24)
 	if not first:
 		AudioManager.play_sfx("button_click")
-	selection_changed.emit(Vector2(_left_of(index) + _NAME_ROOM, list_top + index * _ROW_HEIGHT + 50))
+	selection_changed.emit(Vector2(_left_of(index) + _NAME_ROOM, list_top + (index + 0.5) * ROW_HEIGHT))
 
 
 func _show_selected(row: Row, on: bool) -> void:
@@ -192,14 +193,14 @@ func _make_tags(squad: Array) -> void:
 		var id: String = squad[i]
 		var tag := Control.new()
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var hero_name: Label = CampKit.title(party.roster[id].display_name, 44)
+		var hero_name: Label = CampKit.title(party.roster[id].display_name, 34)
 		hero_name.size.x = 220
 		hero_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hero_name.position = Vector2(-110, 0)
 		tag.add_child(hero_name)
-		_add_tag_bar(tag, 60.0, DesignTokens.MOSS,
+		_add_tag_bar(tag, 47.0, DesignTokens.MOSS,
 			float(party.get_current_hp(id)) / maxi(party.get_max_hp(id, tree), 1))
-		_add_tag_bar(tag, 70.0, DesignTokens.INDIGO,
+		_add_tag_bar(tag, 55.0, DesignTokens.INDIGO,
 			float(party.get_current_mp(id)) / maxi(party.get_max_mp(id, tree), 1))
 		tag.modulate.a = 0.0
 		add_child(tag)
@@ -221,4 +222,4 @@ func _process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	for id in _tags:
-		_tags[id].position = _stage.above_head(id) + Vector2(0, -70)
+		_tags[id].position = _stage.above_head(id) + Vector2(0, -56)

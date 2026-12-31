@@ -4,12 +4,12 @@ extends Control
 signal chosen(to_desktop: bool)
 
 const _CHOICES: Array[String] = ["Main menu", "Desktop"]
-const _BRIEF_AT := -530.0  ## from the right
-const _BRIEF_WIDTH := 430.0
+const _BRIEF_AT := -470.0  ## from the right
+const _BRIEF_WIDTH := 380.0
 
 var _rows: Array[BrushRow] = []
 var _selected: int = -1
-var _action := BrushAction.new(Vector2(420, 92))
+var _action := BrushAction.new()
 
 
 func _ready() -> void:
@@ -23,7 +23,7 @@ func _ready() -> void:
 		row.confirmed.connect(_act)
 		add_child(row)
 		_rows.append(row)
-	var note: Label = CampKit.label("The game is saved first, as a quick save.", 25)
+	var note: Label = CampKit.label("The game is saved first, as a quick save.", 22)
 	note.custom_minimum_size.x = _BRIEF_WIDTH
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var brief := CurveBox.new()
@@ -37,7 +37,7 @@ func _ready() -> void:
 	_action.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_action.offset_left = _BRIEF_AT
 	_action.offset_right = _BRIEF_AT + _action.custom_minimum_size.x
-	_action.offset_top = 70.0
+	_action.offset_top = 84.0
 	_action.pressed.connect(_act)
 	_select(0)
 	_action.offer("Leave", true)

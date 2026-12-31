@@ -37,6 +37,10 @@ A new screen reuses the pieces below and adds no colour, font or frame of its ow
   it. The stroke is as long as the words. Answers without a note begin on the left.
 - **Sizes tell what matters**: the number of a sheet (total, reward) is much larger
   than its title; captions are small and dim.
+- **Text sizes** at the 2160 px base ([decision](decisions/2026-12-31-smaller-menu-texts.md)):
+  page title 50, title of a sheet 42 to 48, names of a list 30, heading in a list 26,
+  reading 22, captions and keys 18 to 20. A player who wants more has the font size of
+  the options: check a new screen at 140 % too.
 - **Fonts** (`CampKit`): Almendra for names and titles, Newsreader for reading and
   for every number (Almendra's digits look Roman), Texturina for small choices.
 - **The main action** of a screen is one `BrushAction`: `offer(word, enabled)`.
@@ -124,7 +128,8 @@ godot --headless --path . tools/ui_theme/build_ui_theme.tscn
 
 ## Changelog
 
-- **2026-12-31** — `CampPanel` under every zone of the menus; the side shades and night pools go.
+- **2026-12-31** — Smaller texts and narrower panels: the scene has more room.
+- **2026-12-31** — `CampPanel` under every zone of the menus; their side shades and the night pools go.
 - **2026-12-30** — Texts on a curve and an axis; `CurveBox`; large numbers on the sheets.
 - **2026-12-24** — The camp heroes are the game's models with their items; the stand-in clothes are gone.
 - **2026-12-24** — Base size 2160 × 1215 (everything 11 % smaller); item tiles in the colour of their rarity.

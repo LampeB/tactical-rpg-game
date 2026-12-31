@@ -2,7 +2,7 @@ extends PanelContainer
 ## Tooltip popup showing item details on hover.
 
 const FONT_SIZE := 15  ## Font size used for all dynamically-created labels in the tooltip
-const _BARE_FONT_SIZE := 22
+const _BARE_FONT_SIZE := 20
 const _BARE_ICON_SIZE := 132
 const _DEFAULT_BG := DesignTokens.SURFACE
 const _DEFAULT_BORDER := DesignTokens.LINE
@@ -411,7 +411,7 @@ func _dress_for_camp() -> void:
 	lettering.set_font("font", "Label", CampKit.READING)
 	theme = lettering
 	_name_label.add_theme_font_override("font", CampKit.TITLE)
-	UIThemes.set_font_size(_name_label, 44)
+	UIThemes.set_font_size(_name_label, 36)
 	for label in [_rarity_label, _type_label, _price_label, _description_label]:
 		UIThemes.set_font_size(label, _BARE_FONT_SIZE)
 	_icon.custom_minimum_size = Vector2.ONE * _BARE_ICON_SIZE

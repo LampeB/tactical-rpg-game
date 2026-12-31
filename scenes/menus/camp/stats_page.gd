@@ -2,22 +2,22 @@ extends Control
 ## All stats page of the game menu: every number of the hero, and what the chosen
 ## one is made of.
 
-const _ROW_WIDTH := 560.0
-const _NAME_ROOM := 340.0
+const _ROW_WIDTH := 470.0
+const _NAME_ROOM := 280.0
 ## The first line of a group is what the group is about: it is told louder.
-const _MAIN_HEIGHT := 86.0
-const _MAIN_SIZE := 52
-const _MAIN_VALUE_SIZE := 64
-const _LINE_HEIGHT := 44.0
-const _LINE_SIZE := 31
-const _VALUE_SIZE := 30
-const _TOTAL_SIZE := 170
+const _MAIN_HEIGHT := 68.0
+const _MAIN_SIZE := 40
+const _MAIN_VALUE_SIZE := 50
+const _LINE_HEIGHT := 38.0
+const _LINE_SIZE := 26
+const _VALUE_SIZE := 25
+const _TOTAL_SIZE := 128
 const _DIGITS_SHARE := 0.9  ## of the font size, from the first to the last pixel
 const _DIGITS_DROP := 0.04  ## of the font size, left empty over the digits
 const _BRUSH_ROOM := 34  ## on the left of the lines, for their brush
 const _LIST_AT := 50.0
-const _DETAIL_AT := 750.0
-const _DETAIL_WIDTH := 500.0
+const _DETAIL_AT := 690.0
+const _DETAIL_WIDTH := 440.0
 const _GROUP_GAP := 14.0
 
 var _lines: Array[HeroSheet.Line] = []
@@ -101,13 +101,13 @@ func _show_detail(line: HeroSheet.Line) -> void:
 		child.queue_free()
 	_detail_scroll.scroll_vertical = 0
 	_detail.add_child(_make_total(line.value))
-	_detail.add_child(CampKit.fitted_title(line.name, Vector2(_DETAIL_WIDTH, 66), 54))
+	_detail.add_child(CampKit.fitted_title(line.name, Vector2(_DETAIL_WIDTH, 52), 42))
 	_detail.add_child(_wrapped(line.about, _DETAIL_WIDTH, DesignTokens.FLAME_PALE))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = DesignTokens.GAP_M
 	_detail.add_child(gap)
 	if line.sources.is_empty():
-		_detail.add_child(CampKit.label("Nothing yet.", 25, DesignTokens.BONE_DIM))
+		_detail.add_child(CampKit.label("Nothing yet.", 22, DesignTokens.BONE_DIM))
 	for source in line.sources:
 		_detail.add_child(_make_source(source))
 
@@ -132,12 +132,12 @@ func _make_source(source: PackedStringArray) -> Control:
 	from.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.custom_minimum_size.x = _DETAIL_WIDTH
 	row.add_child(from)
-	row.add_child(CampKit.label(source[1], 27))
+	row.add_child(CampKit.label(source[1], 23))
 	return row
 
 
 func _wrapped(text: String, width: float, color: Color) -> Label:
-	var label: Label = CampKit.label(text, 25, color)
+	var label: Label = CampKit.label(text, 22, color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size.x = width
 	return label
