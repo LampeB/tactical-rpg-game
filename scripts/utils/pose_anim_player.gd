@@ -25,6 +25,8 @@ extends Node
 ##   ]
 ## }
 ## "root" moves the whole model (metres, model space: x side, y up, z forward).
+## "shape" [wide, high, deep, lean to the left, lean forward] stretches the Body part (the slime):
+## 1 is its size at rest, a lean is metres per metre of height.
 ## "ease" shapes the segment that ends at that key: linear, in, out, inout (default).
 ## "loop": true makes the clip cycle (its last key should equal its first); a looping
 ## clip never emits `finished`. "hold": true keeps the last pose at the end (a body on the
@@ -49,20 +51,25 @@ const PARTS: Array[String] = [
 	"Hip", "Chest", "Neck", "Head",
 	"LeftArm", "LeftForearm", "LeftHand", "RightArm", "RightForearm", "RightHand",
 	"LeftThigh", "LeftLeg", "LeftFoot", "RightThigh", "RightLeg", "RightFoot",
-	# four-legged creatures (VoxelGenModel.QUADRUPED_PART_NAMES); Head is shared
-	"Body", "Tail", "FrontLeftLeg", "FrontRightLeg", "BackLeftLeg", "BackRightLeg",
+	# the beasts (VoxelGenModel.BEAST_PART_NAMES), a part after the one that carries it
+	"Body", "Rump", "Jaw", "Tail", "TailTip",
+	"FrontLeftLeg", "FrontLeftShin", "FrontLeftFoot", "FrontRightLeg", "FrontRightShin", "FrontRightFoot",
+	"BackLeftLeg", "BackLeftShin", "BackLeftFoot", "BackRightLeg", "BackRightShin", "BackRightFoot",
+	"LeftWing", "LeftWingMid", "LeftWingTip", "RightWing", "RightWingMid", "RightWingTip",
+	"Abdomen", "Fangs", "LeftLeg1", "LeftShin1", "RightLeg1", "RightShin1", "LeftLeg2", "LeftShin2", "RightLeg2", "RightShin2",
+	"LeftLeg3", "LeftShin3", "RightLeg3", "RightShin3", "LeftLeg4", "LeftShin4", "RightLeg4", "RightShin4", "Tip",
 ]
 
-## Clip used on a four-legged rig for each humanoid clip name. A name missing here
-## has no quadruped version (rig_clip returns "").
-const QUADRUPED_CLIPS: Dictionary = {
-	"run": "quadruped_run",
-	"attack_slash": "quadruped_bite",
-	"attack_slash_back": "quadruped_bite",
-	"attack_heavy": "quadruped_bite",
-	"stance_melee": "quadruped_stance",
-	"stance_guard": "quadruped_stance",
+## Clip of a beast for each humanoid clip name, "%s_" being its rig. A name missing here has no
+## version for them (rig_clip returns "").
+const BEAST_CLIPS: Dictionary[String, String] = {
+	"idle": "%s_idle", "walk": "%s_walk", "run": "%s_run", "stance_melee": "%s_idle", "stance_guard": "%s_idle",
+	"attack_slash": "%s_bite", "attack_slash_back": "%s_bite", "attack_heavy": "%s_bite",
+	"hurt": "%s_hurt", "death": "%s_death",
 }
+const BEASTS: Array[String] = [
+	VoxelGenModel.RIG_QUADRUPED, VoxelGenModel.RIG_BAT, VoxelGenModel.RIG_SPIDER, VoxelGenModel.RIG_SLIME,
+]
 
 ## Grip point in the hand (hand pivot is at the wrist) and weapon orientation.
 const HAND_GRIP_OFFSET := Vector3(0, -0.07, 0)
@@ -75,6 +82,7 @@ var _clip: Dictionary = {}
 var _keys: Array = []
 var _length: float = 0.0
 var _time: float = 0.0
+var _from: float = 0.0  ## Where the clip was started.
 var _playing: bool = false
 var _nodes: Dictionary = {}       ## part name -> Node3D
 var _rest: Dictionary = {}        ## part name -> Basis
@@ -89,6 +97,8 @@ var _root_scale: float = 1.0
 var _blend: float = 0.0
 var _blend_from: Dictionary = {}  ## part name -> Quaternion (local) at play() time
 var _blend_root: Vector3 = Vector3.ZERO
+var _shape: Array[Vector3] = [Vector3.ONE, Vector3.ZERO]  ## Of the Body now: size, lean.
+var _blend_shape: Array[Vector3] = [Vector3.ONE, Vector3.ZERO]
 
 static var _cache: Dictionary = {}
 
@@ -162,12 +172,11 @@ static func get_socket(node: Node, socket_name: String) -> Variant:
 
 
 static func rig_clip(model: Node, clip_name: String) -> String:
-	## The clip to play on `model` for a humanoid clip name: the quadruped version on a
-	## four-legged rig, "" on a creature with no rig clips (bat, slime, spider), else
-	## the name itself.
+	## The clip to play on `model` for a humanoid clip name: the version of its rig for a beast, ""
+	## on a creature with no rig clips, else the name itself.
 	var rig: String = String(model.get_meta("rig", "")) if model != null else ""
-	if rig == VoxelGenModel.RIG_QUADRUPED:
-		return String(QUADRUPED_CLIPS.get(clip_name, ""))
+	if rig in BEASTS:
+		return String(BEAST_CLIPS.get(clip_name, "")).replace("%s", rig)
 	if rig == VoxelGenModel.RIG_CREATURE:
 		return ""
 	return clip_name
@@ -249,8 +258,10 @@ func play(clip_name: String, blend: float = 0.0, from: float = 0.0) -> bool:
 		for part_name in _nodes:
 			_blend_from[part_name] = (_nodes[part_name] as Node3D).transform.basis.get_rotation_quaternion()
 		_blend_root = _model.position
+		_blend_shape = _shape.duplicate()
 	_set_clip(clip)
 	_time = from
+	_from = from
 	_fired.clear()
 	var face: FaceMotion = FaceMotion.of(_model)
 	if face:
@@ -281,11 +292,29 @@ func get_length() -> float:
 	return _length
 
 
+## The pose the model is in, to give back with set_pose: the parts, then the whole model.
+func get_pose() -> Dictionary:
+	var pose: Dictionary = {}
+	for part_name: String in _nodes:
+		pose[part_name] = (_nodes[part_name] as Node3D).transform.basis
+	pose["root"] = _model.position
+	pose["shape"] = _shape.duplicate()
+	return pose
+
+
+func set_pose(pose: Dictionary) -> void:
+	for part_name: String in _nodes:
+		(_nodes[part_name] as Node3D).transform.basis = pose.get(part_name, _rest[part_name])
+	_model.position = pose["root"]
+	_shape.assign(pose["shape"])
+
+
 func reset_pose() -> void:
 	for part_name in _nodes:
 		(_nodes[part_name] as Node3D).transform.basis = _held.get(part_name, _rest[part_name])
 	if _model:
 		_model.position = _rest_pos
+	_shape = [Vector3.ONE, Vector3.ZERO]
 
 
 func _set_clip(clip: Dictionary) -> void:
@@ -367,12 +396,39 @@ func apply_at(t: float) -> void:
 	if bw2 < 1.0 and not _blend_from.is_empty():
 		root_pos = _blend_root.lerp(root_pos, bw2)
 	_model.position = root_pos
+	_apply_shape(a.get("shape", null), b.get("shape", null), f)
+
+
+func _apply_shape(from: Variant, to: Variant, share: float) -> void:
+	var size: Vector3 = _read_size(from).lerp(_read_size(to), share)
+	var lean: Vector3 = _read_lean(from).lerp(_read_lean(to), share)
+	var weight: float = _blend_weight()
+	if weight < 1.0:
+		size = _blend_shape[0].lerp(size, weight)
+		lean = _blend_shape[1].lerp(lean, weight)
+	_shape = [size, lean]
+	if _nodes.has("Body") and not (size.is_equal_approx(Vector3.ONE) and lean.is_zero_approx()):
+		var body: Node3D = _nodes["Body"]
+		body.transform.basis = body.transform.basis * get_shape(size, lean)
+
+
+static func _read_size(shape: Variant) -> Vector3:
+	return Vector3.ONE if shape == null else _vec(shape)
+
+
+static func _read_lean(shape: Variant) -> Vector3:
+	return Vector3.ZERO if shape == null else Vector3(float(shape[3]), 0.0, float(shape[4]))
+
+
+## Axes of a body `size` times as wide, high and deep, whose top leans by `lean`.
+static func get_shape(size: Vector3, lean: Vector3) -> Basis:
+	return Basis(Vector3(size.x, 0, 0), Vector3(lean.x, 1.0, lean.z) * size.y, Vector3(0, 0, size.z))
 
 
 func _blend_weight() -> float:
 	if _blend <= 0.0 or not _playing:
 		return 1.0
-	var x: float = clampf(_time / _blend, 0.0, 1.0)
+	var x: float = clampf((_time - _from) / _blend, 0.0, 1.0)
 	return x * x * (3.0 - 2.0 * x)
 
 

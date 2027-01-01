@@ -1,0 +1,16 @@
+{
+ "name": "bat_death",
+ "body": "res://assets/voxelgen/enemies/bat.glb",
+ "length": 1.7,
+ "hold": true,
+ "keys": [
+  {"t": 0, "ease": "inout", "Body": [14, 0, 0], "Head": [-10, 0, 0], "LeftWing": [0, 0, 8], "RightWing": [0, 0, -8], "LeftWingMid": [0, 0, -6], "RightWingMid": [0, 0, 6], "LeftWingTip": [0, 0, -8], "RightWingTip": [0, 0, 8]},
+  {"t": 0.12, "ease": "out", "at": [0, 0.08, -0.14], "Body": [-30, 0, 20], "Head": [-24, 0, 0], "LeftWing": [0, 0, -40], "RightWing": [0, 0, 40], "LeftWingMid": [0, 0, -40], "RightWingMid": [0, 0, 40], "LeftWingTip": [0, 0, -50], "RightWingTip": [0, 0, 50]},
+  {"t": 0.3, "ease": "inout", "at": [0, 0.02, -0.2], "Body": [-50, 30, 30], "Head": [-10, 0, 0], "LeftWing": [0, 0, 56], "RightWing": [0, 0, -56], "LeftWingMid": [0, 0, 30], "RightWingMid": [0, 0, -30], "LeftWingTip": [0, 0, 36], "RightWingTip": [0, 0, -36]},
+  {"t": 0.72, "ease": "in", "at": [0, -0.86, -0.24], "Body": [-88, 70, 0], "Head": [10, 0, 0], "LeftWing": [0, 0, 36], "RightWing": [0, 0, -36], "LeftWingMid": [0, 0, 26], "RightWingMid": [0, 0, -26], "LeftWingTip": [0, 0, 30], "RightWingTip": [0, 0, -30]},
+  {"t": 0.84, "ease": "out", "at": [0, -0.8, -0.25], "Body": [-80, 78, 0], "Head": [24, 0, 0], "LeftWing": [0, 0, -4], "RightWing": [0, 0, 4], "LeftWingMid": [0, 0, 4], "RightWingMid": [0, 0, -4], "LeftWingTip": [0, 0, 10], "RightWingTip": [0, 0, -10]},
+  {"t": 0.98, "ease": "in", "at": [0, -0.87, -0.25], "Body": [-90, 80, 0], "Head": [0, 0, 0], "LeftWing": [0, 0, 6], "RightWing": [0, 0, -6], "LeftWingMid": [0, 0, -4], "RightWingMid": [0, 0, 4], "LeftWingTip": [0, 0, -6], "RightWingTip": [0, 0, 6]},
+  {"t": 1.2, "ease": "inout", "at": [0, -0.87, -0.25], "Body": [-90, 80, 0], "Head": [0, 20, 0], "LeftWing": [0, 0, 8], "RightWing": [0, 0, -8], "LeftWingMid": [0, 0, -10], "RightWingMid": [0, 0, 10], "LeftWingTip": [0, 0, 10], "RightWingTip": [0, 0, -10]},
+  {"t": 1.7, "ease": "inout", "at": [0, -0.87, -0.25], "Body": [-90, 80, 0], "Head": [0, 20, 0], "LeftWing": [0, 0, 8], "RightWing": [0, 0, -8], "LeftWingMid": [0, 0, -10], "RightWingMid": [0, 0, 10], "LeftWingTip": [0, 0, 10], "RightWingTip": [0, 0, -10]}
+ ]
+}

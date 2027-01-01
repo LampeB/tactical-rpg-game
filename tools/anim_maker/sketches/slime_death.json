@@ -1,0 +1,14 @@
+{
+ "name": "slime_death",
+ "body": "res://assets/voxelgen/enemies/slime.glb",
+ "length": 1.7,
+ "hold": true,
+ "keys": [
+  {"t": 0, "ease": "inout"},
+  {"t": 0.16, "ease": "out", "shape": [0.877, 1.3, 0.877], "lean": [0, 0, -0.2]},
+  {"t": 0.45, "ease": "in", "shape": [1.25, 0.55, 1.25]},
+  {"t": 0.7, "ease": "inout", "shape": [1.45, 0.3, 1.45], "Tip": [20, 0, 30]},
+  {"t": 1.1, "ease": "inout", "shape": [1.62, 0.12, 1.62], "Tip": [30, 0, 60]},
+  {"t": 1.7, "ease": "inout", "shape": [1.68, 0.07, 1.68], "Tip": [30, 0, 70]}
+ ]
+}

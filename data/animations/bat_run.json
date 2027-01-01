@@ -1,0 +1,18 @@
+{
+ "name": "bat_run",
+ "comment": "Made by tools/anim_maker from sketches/bat_run.json.",
+ "length": 0.3,
+ "loop": true,
+ "keys": [
+  {"t":0.0,"ease":"linear","pose":{"Head":[-36.0,0.0,0.0],"Body":[45.1,0.0,0.0],"LeftWing":[0.0,-26.0,10.0],"LeftWingMid":[0.0,0.0,-31.2],"LeftWingTip":[0.0,0.0,-44.5],"RightWing":[0.0,26.0,-10.0],"RightWingMid":[0.0,0.0,31.2],"RightWingTip":[0.0,0.0,44.5]},"root":[0.0,0.01,0.0]},
+  {"t":0.0333,"ease":"linear","pose":{"Head":[-38.8,0.0,0.0],"Body":[48.3,0.0,0.0],"LeftWing":[0.0,-23.2,48.3],"LeftWingMid":[0.0,0.0,-12.2],"LeftWingTip":[0.0,0.0,-41.5],"RightWing":[0.0,23.2,-48.3],"RightWingMid":[0.0,0.0,12.2],"RightWingTip":[0.0,0.0,41.5]},"root":[0.0,-0.004,0.0]},
+  {"t":0.0667,"ease":"linear","pose":{"Head":[-42.2,0.0,0.0],"Body":[51.5,0.0,0.0],"LeftWing":[0.0,-16.1,57.3],"LeftWingMid":[0.0,0.0,10.4],"LeftWingTip":[0.0,0.0,-15.4],"RightWing":[0.0,16.1,-57.3],"RightWingMid":[0.0,0.0,-10.4],"RightWingTip":[0.0,0.0,15.4]},"root":[0.0,-0.04,0.0]},
+  {"t":0.1,"ease":"linear","pose":{"Head":[-44.6,0.0,0.0],"Body":[53.0,0.0,0.0],"LeftWing":[0.0,-8.0,42.5],"LeftWingMid":[0.0,0.0,18.4],"LeftWingTip":[0.0,0.0,15.3],"RightWing":[0.0,8.0,-42.5],"RightWingMid":[0.0,0.0,-18.4],"RightWingTip":[0.0,0.0,-15.3]},"root":[0.0,-0.08,0.0]},
+  {"t":0.1333,"ease":"linear","pose":{"Head":[-44.8,0.0,0.0],"Body":[52.1,0.0,0.0],"LeftWing":[0.0,-2.7,20.9],"LeftWingMid":[0.0,0.0,11.7],"LeftWingTip":[0.0,0.0,26.0],"RightWing":[0.0,2.7,-20.9],"RightWingMid":[0.0,0.0,-11.7],"RightWingTip":[0.0,0.0,-26.0]},"root":[0.0,-0.106,0.0]},
+  {"t":0.1667,"ease":"linear","pose":{"Head":[-42.8,0.0,0.0],"Body":[49.4,0.0,0.0],"LeftWing":[0.0,-2.7,-0.9],"LeftWingMid":[0.0,0.0,0.1],"LeftWingTip":[0.0,0.0,16.8],"RightWing":[0.0,2.7,0.9],"RightWingMid":[0.0,0.0,-0.1],"RightWingTip":[0.0,0.0,-16.8]},"root":[0.0,-0.106,0.0]},
+  {"t":0.2,"ease":"linear","pose":{"Head":[-39.5,0.0,0.0],"Body":[46.0,0.0,0.0],"LeftWing":[0.0,-8.0,-22.5],"LeftWingMid":[0.0,0.0,-12.0],"LeftWingTip":[0.0,0.0,0.8],"RightWing":[0.0,8.0,22.5],"RightWingMid":[0.0,0.0,12.0],"RightWingTip":[0.0,0.0,-0.8]},"root":[0.0,-0.08,0.0]},
+  {"t":0.2333,"ease":"linear","pose":{"Head":[-36.4,0.0,0.0],"Body":[43.5,0.0,0.0],"LeftWing":[0.0,-16.1,-37.3],"LeftWingMid":[0.0,0.0,-23.9],"LeftWingTip":[0.0,0.0,-15.6],"RightWing":[0.0,16.1,37.3],"RightWingMid":[0.0,0.0,23.9],"RightWingTip":[0.0,0.0,15.6]},"root":[0.0,-0.04,0.0]},
+  {"t":0.2667,"ease":"linear","pose":{"Head":[-35.0,0.0,0.0],"Body":[43.1,0.0,0.0],"LeftWing":[0.0,-23.2,-28.3],"LeftWingMid":[0.0,0.0,-33.3],"LeftWingTip":[0.0,0.0,-31.9],"RightWing":[0.0,23.2,28.3],"RightWingMid":[0.0,0.0,33.3],"RightWingTip":[0.0,0.0,31.9]},"root":[0.0,-0.004,0.0]},
+  {"t":0.3,"ease":"linear","pose":{"Head":[-36.0,0.0,0.0],"Body":[45.1,0.0,0.0],"LeftWing":[0.0,-26.0,10.0],"LeftWingMid":[0.0,0.0,-31.2],"LeftWingTip":[0.0,0.0,-44.5],"RightWing":[0.0,26.0,-10.0],"RightWingMid":[0.0,0.0,31.2],"RightWingTip":[0.0,0.0,44.5]},"root":[0.0,0.01,0.0]}
+ ]
+}

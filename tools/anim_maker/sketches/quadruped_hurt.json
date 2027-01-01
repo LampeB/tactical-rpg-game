@@ -1,0 +1,12 @@
+{
+ "name": "quadruped_hurt",
+ "body": "res://assets/voxelgen/enemies/wolf.glb",
+ "length": 0.7,
+ "keys": [
+  {"t": 0, "ease": "inout"},
+  {"t": 0.1, "ease": "out", "at": [0.04, -0.08, -0.14], "Body": [-4, 6, 9], "Rump": [-8, 8, 4], "Neck": [-16, 22, 0], "Head": [-14, 20, 16], "Jaw": [34, 0, 0], "Tail": [-8, 0, 0]},
+  {"t": 0.28, "ease": "inout", "at": [0.03, -0.12, -0.16], "Body": [3, 5, 6], "Rump": [-6, 5, 2], "Neck": [14, 10, 0], "Head": [6, 8, 8], "Jaw": [12, 0, 0], "Tail": [-10, 0, 0], "feet": {"Front": [0, 0, -0.1], "Back": [0, 0, -0.1]}},
+  {"t": 0.45, "ease": "inout", "at": [0, -0.07, -0.08], "Neck": [12, 0, 0], "Jaw": [6, 0, 0], "feet": {"Front": [0, 0, -0.1], "Back": [0, 0, -0.1]}},
+  {"t": 0.7, "ease": "inout"}
+ ]
+}

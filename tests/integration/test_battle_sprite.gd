@@ -36,7 +36,7 @@ func test_a_flash_shows_on_one_fighter_only() -> void:
 	assert_gt(hit_materials[0].get_shader_parameter("glow_energy"), 0.0)
 	for i in range(other_materials.size()):
 		assert_true(other_materials[i].get_shader_parameter("glow_energy") in [null, 0.0])
-	await wait_seconds(1.0)
+	await wait_seconds(hit.FALL_TIME + 0.4)  # it falls first
 	assert_eq(hit_materials[0].shader, VoxelSurfaces._FADE_SHADER)
 	assert_gt(hit_materials[0].get_shader_parameter("fade"), 0.0)
 	for i in range(other_materials.size()):
@@ -55,8 +55,8 @@ func test_the_rush_looks_where_it_runs_from_every_door() -> void:
 		assert_gt(looks.dot(way), 0.99, "arena turned by %d degrees" % (turns * 90))
 
 
-func test_a_creature_without_clips_goes_to_its_target() -> void:
-	var all_species: Array[String] = ["bat", "slime", "spider"]
+func test_a_beast_goes_to_its_target() -> void:
+	var all_species: Array[String] = ["wolf", "bat", "slime", "spider"]
 	for i in range(all_species.size()):
 		var species: String = all_species[i]
 		var attacker: Node3D = _spawn(species, Vector3(4, 0, 0))
@@ -69,6 +69,17 @@ func test_a_creature_without_clips_goes_to_its_target() -> void:
 		await wait_for_signal(attacker.animation_finished, _TIMEOUT)
 		assert_almost_eq(attacker.global_position, home, Vector3.ONE * 0.01)
 		assert_false(attacker.is_rushing())
+
+
+func test_a_beast_goes_on_from_the_beat_of_its_wings() -> void:
+	var bat: Node3D = _spawn("bat", Vector3(4, 0, 0))
+	await wait_seconds(0.5)
+	var wing: Node3D = bat._model.find_child("LeftWing", true, false)
+	bat._animator._clips.apply_at(0.1)
+	var before: Basis = wing.basis
+	assert_false(before.is_equal_approx(Basis.IDENTITY))
+	bat._play_clip("hurt")
+	assert_true(wing.basis.is_equal_approx(before))
 
 
 func test_two_strikes_in_one_rush() -> void:
@@ -177,12 +188,16 @@ func test_a_dead_enemy_is_seen_falling_then_fades() -> void:
 	assert_almost_eq(enemy._own_copies[0].get_shader_parameter("fade"), 1.0, 0.01)
 
 
-func test_a_dead_creature_fades_at_once() -> void:
+func test_a_dead_beast_falls_then_fades() -> void:
 	var wolf: Node3D = _spawn("wolf", Vector3(5, 0, 0))
 	wolf._entity.is_dead = true
 	wolf.play_death_animation()
 	assert_false(wolf._animator.is_processing(), "it does not breathe any more")
-	await wait_seconds(0.7)
+	await wait_seconds(1.3)
+	var body: Node3D = wolf._model.find_child("Body", true, false)
+	assert_lt(body.global_position.y, 0.3, "on the ground")
+	assert_eq(wolf._own_copies[0].shader, VoxelSurfaces._SHADER, "still there")
+	await wait_for_signal(wolf.animation_finished, _TIMEOUT)
 	assert_almost_eq(wolf._own_copies[0].get_shader_parameter("fade"), 1.0, 0.01)
 
 

@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-31.
+Last updated: 2027-01-01.
 
 This file says what is actually delivered, what is being worked on and what is
 open. It is the first file to read (see [AGENTS.md](AGENTS.md)). Update it in
@@ -136,8 +136,9 @@ started on 2026-12-21 with the mission loop.
   tool (`tools/anim_preview/`, [docs/animation_format.md](docs/animation_format.md)).
 - Fight animations: blows, run, spells, Defend, blow taken, fall and getting up come from
   a free library ([decision](docs/decisions/2026-12-24-library-animations.md)); the bow
-  and the creatures keep hand-made ones. An animation maker (`tools/anim_maker/`), which pushes
-  out what would go through the body, is in trial on a bow shot that the battles do not use yet
+  keeps a hand-made one. An animation maker (`tools/anim_maker/`) makes those of the wolf, the bat,
+  the spider and the slime, whose models bend at the joints (2027-01-01), and is in trial on a bow
+  shot that the battles do not use yet
   ([decision](docs/decisions/2026-12-31-animation-maker.md)). The three heroes have
   smaller hands and lower shoulder joints since.
 - Sounds: the files are kept, each with its own volume and without a late start; the
@@ -156,7 +157,7 @@ started on 2026-12-21 with the mission loop.
   chosen and levelled by measure, to judge by ear.
 - A lost fight in a dungeon brings the party back to the village as it was before it left
   ([decision](docs/decisions/2026-12-26-defeat-undoes-the-dungeon.md)).
-- GUT: the runner reports 1206 tests, all passing (2026-12-31).
+- GUT: the runner reports 1211 tests, all passing (2027-01-01).
 - Debug window: with Developer tools on, F1 gives gold, a Spatial Rune and any item, in the village, a dungeon or a menu
   ([scene-management-and-ui.md](docs/scene-management-and-ui.md#debug-window)).
 

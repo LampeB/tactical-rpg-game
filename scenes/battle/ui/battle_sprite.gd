@@ -759,8 +759,11 @@ func _take_pose() -> void:
 	## The clips take the body over from the idle animation.
 	if _posed:
 		return
+	var pose: Dictionary = _animator.get_beast_pose() if _animator else {}
 	_pause_animator()
 	_bind_pose_player()
+	if not pose.is_empty():
+		_pose_player.set_pose(pose)  # a beast goes on from the beat of its wings
 	_posed = true
 
 

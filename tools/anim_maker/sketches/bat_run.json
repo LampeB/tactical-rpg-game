@@ -1,0 +1,20 @@
+{
+ "name": "bat_run",
+ "body": "res://assets/voxelgen/enemies/bat.glb",
+ "length": 0.3,
+ "loop": true,
+ "waves": {
+  "LeftWing": [[0, 0, 48, 1, 0, 0.35], [0, 12.0, 0, 1, 0.25]],
+  "LeftWingMid": [[0, 0, 26.400000000000002, 1, 0.13, 0.35]],
+  "LeftWingTip": [[0, 0, 36.0, 1, 0.24, 0.35]],
+  "RightWing": [[0, 0, -48, 1, 0, 0.35], [0, -12.0, 0, 1, 0.25]],
+  "RightWingMid": [[0, 0, -26.400000000000002, 1, 0.13, 0.35]],
+  "RightWingTip": [[0, 0, -36.0, 1, 0.24, 0.35]],
+  "at": [[0, 0.06, 0, 1, -0.25]],
+  "Body": [[5, 0, 0, 1, 0.1]],
+  "Head": [[-5, 0, 0, 1, 0.15]]
+ },
+ "keys": [
+  {"t": 0, "ease": "inout", "at": [0, -0.05, 0], "Body": [48, 0, 0], "Head": [-40, 0, 0], "LeftWing": [0, -14, 10], "RightWing": [0, 14, -10], "LeftWingMid": [0, 0, -8], "RightWingMid": [0, 0, 8], "LeftWingTip": [0, 0, -10], "RightWingTip": [0, 0, 10]}
+ ]
+}

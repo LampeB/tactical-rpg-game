@@ -17,8 +17,8 @@ func _initialize() -> void:
 		push_error("[AnimMaker] no sketch " + path)
 		quit(1)
 		return
-	if not (sketch as Dictionary).has_all(["name", "body", "length", "events", "keys"]):
-		push_error("[AnimMaker] a sketch needs a name, a body, a length, events and keys: " + path)
+	if not (sketch as Dictionary).has_all(["name", "body", "length"]):
+		push_error("[AnimMaker] a sketch needs a name, a body and a length: " + path)
 		quit(1)
 		return
 	var model: Node3D = VoxelGenModel.instantiate(sketch["body"])
@@ -28,7 +28,8 @@ func _initialize() -> void:
 		return
 	root.add_child(model)
 	# loaded here: the script needs the autoloads of the game
-	var maker: RefCounted = load("res://tools/anim_maker/clip_maker.gd").new()
+	var beast: bool = model.get_meta("rig") != VoxelGenModel.RIG_HUMANOID
+	var maker: RefCounted = load("res://tools/anim_maker/%s_maker.gd" % ("beast" if beast else "clip")).new()
 	var clip: Dictionary = maker.make(sketch, model)
 	var out: String = options.get("out", PoseAnimPlayer.ANIM_DIR + str(sketch["name"]) + ".json")
 	var file := FileAccess.open(out, FileAccess.WRITE)

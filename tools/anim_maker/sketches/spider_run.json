@@ -1,0 +1,15 @@
+{
+ "name": "spider_run",
+ "body": "res://assets/voxelgen/enemies/spider.glb",
+ "length": 0.27,
+ "loop": true,
+ "gait": {"duty": 0.5, "stride": 0.58, "lift": 0.15, "late": {"Left1": 0, "Right2": 0.04, "Left3": 0.0, "Right4": 0.04, "Right1": 0.5, "Left2": 0.54, "Right3": 0.5, "Left4": 0.54}},
+ "waves": {
+  "at": [[0, 0.014, 0, 2, 0], [0.012, 0, 0, 1, 0]],
+  "Body": [[1.5, 0, 0, 2, 0.2], [0, 3, 2, 1, 0]],
+  "Abdomen": [[3, 0, 0, 2, 0.3], [0, -5, 0, 1, 0.1]]
+ },
+ "keys": [
+  {"t": 0, "ease": "inout", "at": [0, -0.06, 0], "Body": [4, 0, 0], "Abdomen": [6, 0, 0], "Fangs": [-14, 0, 0]}
+ ]
+}

@@ -30,6 +30,8 @@ checked with the preview tool (`tools/anim_preview/`).
   stays on the ground) instead of going back to rest.
 - `hip_height`: height of the hips of the body the clip was made for; `root` is scaled to
   the hips of the model. Without it, `root` is used as written.
+- `shape`: `[wide, high, deep, lean to the left, lean forward]` stretches the `Body` part (the
+  slime); 1 is its size at rest, a lean is metres per metre of height.
 - `events`: named times. The player emits `event_fired(name)`; the preview marks them.
 
 ## Animation maker
@@ -91,6 +93,23 @@ Before the battles use it: the check holds for the `body` of the sketch, Vex, wi
 On Lyra the hand enters the head, on Kael the arm enters the chest, and the string of the longbow
 enters a thigh, so each needs its own clip or its own push; and the string hand has no gloves.
 
+### Beasts
+
+A sketch whose body is a beast goes to `beast_maker.gd`, with the same command. It has a `name`, a
+`body`, a `length`, `loop` or `hold`, `events`, and:
+
+| In a sketch | |
+|---|---|
+| `keys` | poses at moments: `at` (the body moves, metres), a part by its name (degrees), `shape` and `lean`, `feet` (places from rest, `[x, y, z, tilt]`, by the name of a foot or the start of it: `Front`, `Left1`), `limp` (1: the legs go with the body, not with the ground), `curl` (the legs fold) |
+| `waves` | what comes back at each turn, on top of the keys: `[x, y, z, times per clip, share of a turn it is late by, how sharp]`; the wings, the breath, the back of a gallop |
+| `gait` | the legs of a walk or a run: `stride` (metres covered with a foot on the ground), `duty` (share of the step on the ground), `lift`, `heel` and `curl` (tilts of the foot), `late` (share of a step each foot is late by) |
+
+Each part follows its keys with a spring of its own weight (`SPRINGS`); the tail, the abdomen and
+the top of the slime hang from the body and are dragged by its moves (`HANGING`); the knees bend so
+that each foot is where the gait or the key asks. The report says when a leg is too short: in a
+gallop or a leap the foot then leaves the ground, which is what one wants. The tests refuse a part
+that enters the ground by more than 4 cm and a foot that slips in a walk.
+
 ## Clips of the library
 
 Most humanoid clips come from the Universal Animation Library 1 and 2 (Standard) by
@@ -115,36 +134,45 @@ godot --headless --path . -s res://tools/convert_animations.gd -- \
 | `death`, `stand_up` | falling, and getting up when healed |
 | `stance_melee`, `stance_spell`, `stance_guard` | ready poses in the menu |
 
-`stance_bow` and the four-legged clips are hand-made: the library has no bow and no creature. `bow_shot` comes from the [animation maker](#animation-maker).
+`stance_bow` is hand-made: the library has no bow. `bow_shot` and the clips of the beasts come from the [animation maker](#animation-maker).
 
 ## Parts
 
 `Hip, Chest, Neck, Head, LeftArm, LeftForearm, LeftHand, RightArm, RightForearm,
 RightHand, LeftThigh, LeftLeg, LeftFoot, RightThigh, RightLeg, RightFoot`.
 
-### Four-legged creatures
+### Beasts
 
-`VoxelGenModel.prepare` renames a creature's VoxelGen parts (`body`, `tail`, `leg_fl`,
-`leg_fr`, `leg_bl`, `leg_br`, plus `head`) to `Body, Tail, FrontLeftLeg, FrontRightLeg,
-BackLeftLeg, BackRightLeg, Head` and sets the model meta `rig` to `quadruped` (`humanoid`
-for bodies). Legs are one piece: x < 0 swings a leg forward, x > 0 back. `Body` and
-`Head`: x > 0 dips the nose. `Tail`: x > 0 lifts it, y wags it.
+`VoxelGenModel.prepare` renames the parts of a beast (`BEAST_PART_NAMES`) and sets the model meta
+`rig` (`humanoid` for bodies):
 
-The battle asks for clips by their humanoid name; `PoseAnimPlayer.rig_clip(model, name)`
-gives the clip to play on that rig (`PoseAnimPlayer.QUADRUPED_CLIPS`):
+| Rig | Beast | Parts |
+|---|---|---|
+| `quadruped` | wolf | `Body, Rump, Neck, Head, Jaw, Tail, TailTip`, and for each leg (`FrontLeft`, `FrontRight`, `BackLeft`, `BackRight`) `...Leg, ...Shin, ...Foot` |
+| `bat` | bat | `Body, Head`, and for each side `...Wing, ...WingMid, ...WingTip` |
+| `spider` | spider | `Body, Abdomen, Fangs`, and eight legs `LeftLeg1, LeftShin1` ... `RightLeg4, RightShin4`, counted from the front |
+| `slime` | slime | `Body, Tip` |
 
-| Humanoid clip | Quadruped clip |
+Angles are from the rest pose. x > 0 dips the nose, opens the jaw and lifts the tail; a leg goes
+forward with x < 0; z > 0 lifts the left wing, z < 0 the right one. A `joint_*` node under a part is
+a ball of the same voxels, hidden just under the surface: it fills the gap of a bent joint.
+
+The battle asks for clips by their humanoid name; `PoseAnimPlayer.rig_clip(model, name)` gives the
+clip of the rig (`PoseAnimPlayer.BEAST_CLIPS`):
+
+| Humanoid clip | Beast clip |
 |---|---|
-| `run` | `quadruped_run` (gallop, loops) |
-| `attack_slash`, `attack_slash_back`, `attack_heavy` | `quadruped_bite` (crouch, leap, bite on `hit`) |
-| `stance_melee`, `stance_guard` | `quadruped_stance` (head low, loops) |
+| `idle`, `stance_melee`, `stance_guard` | `<rig>_idle` |
+| `walk` | `<rig>_walk`; the bat and the slime have none and use `<rig>_run` |
+| `run` | `<rig>_run` |
+| `attack_slash`, `attack_slash_back`, `attack_heavy` | `<rig>_bite`, which lands on `hit` |
+| `hurt`, `death` | `<rig>_hurt`, `<rig>_death` |
 
-A name with no quadruped version (spell and bow stances) plays nothing. A model with
-neither a `Hip` nor four legs (bat, slime, spider) gets `rig` = `creature`: `rig_clip`
-returns "" for every clip, so it runs with its walk cycle and strikes with a body lunge
-([melee rush](#melee-rush-cinematic-attack)). Outside clips,
-`ModelAnimator` gives a quadruped a trot (diagonal legs together), breathing and a tail
-wag.
+A name without a version for beasts (spells, bow) plays nothing. A model of no known rig gets
+`creature`: `rig_clip` returns "" for every clip, so it runs with a walk cycle and strikes with a
+body lunge ([melee rush](#melee-rush-cinematic-attack)). Between two actions `ModelAnimator` plays
+the idle and walk clips of a beast, each starting somewhere else in its clip so that a pack does
+not move as one; an action goes on from the pose the beast is in.
 
 ## Conventions (model faces +Z, Y up)
 
@@ -174,7 +202,7 @@ godot --path . res://tools/anim_preview/anim_preview.tscn -- --anim=attack_slash
 A bow with its string, the quiver, an arrow and the string hand: `--bow` (or `--bow=longbow`), for a clip with the events
 `grab`, `nock` and `release`.
 
-A creature: `--anim=quadruped_bite --model=res://assets/voxelgen/enemies/wolf.glb`.
+A beast: `--anim=quadruped_bite --model=res://assets/voxelgen/enemies/wolf.glb`.
 
 Writes `<anim>_sheet.png`: side view (top) and three-quarter view (bottom), one column per
 sampled time plus one per event. Video: add `--write-movie out.avi --fixed-fps 30` before
@@ -205,6 +233,7 @@ and shake on the hit, then it follows the attacker back.
 
 ## Changelog
 
+- **2027-01-01** — the beasts: joints, rigs `bat`, `spider`, `slime`, `beast_maker.gd`, `shape`; their idle, run, bite, hurt and death. `quadruped_stance` gave way to `quadruped_idle`.
 - **2026-12-31** — animation maker, `bow_shot`, bows that bend; nothing goes through the body, `BowShot`, the string hand and the quiver.
 - **2026-12-24** — clips of the Universal Animation Library, `hold`, `hip_height`, `tools/convert_animations.gd`.
 - **2026-12-24** — enemies and models without clips also run to their target.

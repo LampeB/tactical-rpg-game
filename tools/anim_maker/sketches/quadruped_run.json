@@ -1,0 +1,19 @@
+{
+ "name": "quadruped_run",
+ "body": "res://assets/voxelgen/enemies/wolf.glb",
+ "length": 0.44,
+ "loop": true,
+ "gait": {"duty": 0.25, "stride": 0.62, "lift": 0.17, "heel": 32, "curl": 55, "late": {"BackLeft": 0, "BackRight": 0.11, "FrontLeft": 0.47, "FrontRight": 0.6}, "base": {"Back": [0, 0.06], "Fron": [0, 0.02]}},
+ "waves": {
+  "at": [[0, 0.045, 0, 1, 0.6], [0, 0.012, 0, 2, 0.1]],
+  "Body": [[6, 0, 0, 1, 0.3], [0, 0, 1.5, 1, 0.1]],
+  "Rump": [[15, 0, 0, 1, 0.27]],
+  "Neck": [[-7, 0, 0, 1, 0.34]],
+  "Head": [[-4, 0, 0, 1, 0.4]],
+  "Jaw": [[5, 0, 0, 1, 0.1]],
+  "TailTip": [[0, 5, 0, 1, 0]]
+ },
+ "keys": [
+  {"t": 0, "ease": "inout", "at": [0, -0.06, 0], "Body": [0, 0, 0], "Neck": [16, 0, 0], "Head": [-12, 0, 0], "Jaw": [10, 0, 0], "Tail": [34, 0, 0], "TailTip": [14, 0, 0]}
+ ]
+}

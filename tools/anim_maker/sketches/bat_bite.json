@@ -1,0 +1,24 @@
+{
+ "name": "bat_bite",
+ "body": "res://assets/voxelgen/enemies/bat.glb",
+ "length": 1.2,
+ "events": {"hit": 0.5},
+ "waves": {
+  "LeftWing": [[0.0, 0.0, 12.6, 5, 0, 0.35], [0.0, 3.15, 0.0, 5, 0.25]],
+  "LeftWingMid": [[0.0, 0.0, 6.93, 5, 0.13, 0.35]],
+  "LeftWingTip": [[0.0, 0.0, 9.45, 5, 0.24, 0.35]],
+  "RightWing": [[0.0, 0.0, -12.6, 5, 0, 0.35], [0.0, -3.15, 0.0, 5, 0.25]],
+  "RightWingMid": [[0.0, 0.0, -6.93, 5, 0.13, 0.35]],
+  "RightWingTip": [[0.0, 0.0, -9.45, 5, 0.24, 0.35]]
+ },
+ "keys": [
+  {"t": 0, "ease": "inout", "Body": [14, 0, 0], "Head": [-10, 0, 0], "LeftWing": [0, 0, 8], "RightWing": [0, 0, -8], "LeftWingMid": [0, 0, -6], "RightWingMid": [0, 0, 6], "LeftWingTip": [0, 0, -8], "RightWingTip": [0, 0, 8]},
+  {"t": 0.28, "ease": "out", "at": [0, 0.3, -0.25], "Body": [-18, 0, 0], "Head": [4, 0, 0], "LeftWing": [0, 0, 52], "RightWing": [0, 0, -52], "LeftWingMid": [0, 0, 14], "RightWingMid": [0, 0, -14], "LeftWingTip": [0, 0, 18], "RightWingTip": [0, 0, -18]},
+  {"t": 0.44, "ease": "in", "at": [0, 0.05, 0.65], "Body": [62, 0, 0], "Head": [-50, 0, 0], "LeftWing": [0, -34, 20], "RightWing": [0, 34, -20], "LeftWingMid": [0, 0, -30], "RightWingMid": [0, 0, 30], "LeftWingTip": [0, 0, -46], "RightWingTip": [0, 0, 46]},
+  {"t": 0.5, "ease": "in", "at": [0, 0.0, 1.08], "Body": [36, 0, 0], "Head": [10, 0, 0], "LeftWing": [0, -20, -30], "RightWing": [0, 20, 30], "LeftWingMid": [0, 0, -34], "RightWingMid": [0, 0, 34], "LeftWingTip": [0, 0, -40], "RightWingTip": [0, 0, 40]},
+  {"t": 0.66, "ease": "inout", "at": [0, 0.02, 1.02], "Body": [-6, 0, 0], "Head": [22, 0, 10], "LeftWing": [0, 0, 44], "RightWing": [0, 0, -44], "LeftWingMid": [0, 0, -10], "RightWingMid": [0, 0, 10], "LeftWingTip": [0, 0, -14], "RightWingTip": [0, 0, 14]},
+  {"t": 0.8, "ease": "inout", "at": [0, 0.16, 0.7], "Body": [-14, 0, 0], "Head": [-4, 0, 0], "LeftWing": [0, 0, -26], "RightWing": [0, 0, 26], "LeftWingMid": [0, 0, -12], "RightWingMid": [0, 0, 12], "LeftWingTip": [0, 0, -20], "RightWingTip": [0, 0, 20]},
+  {"t": 0.95, "ease": "inout", "at": [0, 0.14, 0.2], "Body": [-4, 0, 0], "Head": [-4, 0, 0], "LeftWing": [0, 0, 40], "RightWing": [0, 0, -40], "LeftWingMid": [0, 0, 0], "RightWingMid": [0, 0, 0], "LeftWingTip": [0, 0, 4], "RightWingTip": [0, 0, -4]},
+  {"t": 1.2, "ease": "inout"}
+ ]
+}

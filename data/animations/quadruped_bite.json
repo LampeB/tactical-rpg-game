@@ -1,157 +1,50 @@
 {
  "name": "quadruped_bite",
- "comment": "Four-legged lunge and bite (wolf): crouch, leap, snap the head down on 'hit', back to rest.",
- "length": 1.0,
- "events": {
-  "hit": 0.5
- },
+ "comment": "Made by tools/anim_maker from sketches/quadruped_bite.json.",
+ "length": 1.35,
+ "events": {"hit":0.54},
  "keys": [
-  {
-   "t": 0.0,
-   "pose": {}
-  },
-  {
-   "t": 0.3,
-   "ease": "out",
-   "root": [
-    0,
-    -0.04,
-    -0.12
-   ],
-   "pose": {
-    "FrontLeftLeg": [
-     -12,
-     0,
-     0
-    ],
-    "FrontRightLeg": [
-     -8,
-     0,
-     0
-    ],
-    "BackLeftLeg": [
-     14,
-     0,
-     0
-    ],
-    "BackRightLeg": [
-     10,
-     0,
-     0
-    ],
-    "Body": [
-     6,
-     0,
-     0
-    ],
-    "Head": [
-     -22,
-     0,
-     0
-    ],
-    "Tail": [
-     25,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "t": 0.5,
-   "ease": "in",
-   "root": [
-    0,
-    0.06,
-    0.45
-   ],
-   "pose": {
-    "FrontLeftLeg": [
-     -60,
-     0,
-     0
-    ],
-    "FrontRightLeg": [
-     -55,
-     0,
-     0
-    ],
-    "BackLeftLeg": [
-     35,
-     0,
-     0
-    ],
-    "BackRightLeg": [
-     40,
-     0,
-     0
-    ],
-    "Body": [
-     -8,
-     0,
-     0
-    ],
-    "Head": [
-     28,
-     0,
-     0
-    ],
-    "Tail": [
-     10,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "t": 0.62,
-   "ease": "out",
-   "root": [
-    0,
-    0.0,
-    0.42
-   ],
-   "pose": {
-    "FrontLeftLeg": [
-     -25,
-     0,
-     0
-    ],
-    "FrontRightLeg": [
-     -20,
-     0,
-     0
-    ],
-    "BackLeftLeg": [
-     15,
-     0,
-     0
-    ],
-    "BackRightLeg": [
-     20,
-     0,
-     0
-    ],
-    "Body": [
-     3,
-     0,
-     0
-    ],
-    "Head": [
-     32,
-     0,
-     0
-    ],
-    "Tail": [
-     12,
-     0,
-     0
-    ]
-   }
-  },
-  {
-   "t": 1.0,
-   "ease": "inout",
-   "pose": {}
-  }
+  {"t":0.0,"ease":"linear","pose":{"FrontLeftLeg":[5.7,0.0,0.0],"FrontLeftShin":[-9.0,0.0,0.0],"FrontLeftFoot":[3.3,0.0,0.0],"FrontRightLeg":[5.7,0.0,0.0],"FrontRightShin":[-9.0,0.0,0.0],"FrontRightFoot":[3.3,0.0,0.0],"BackLeftLeg":[-0.2,0.0,-1.0],"BackLeftShin":[0.3,0.0,1.9],"BackLeftFoot":[-0.2,0.0,-0.9],"BackRightLeg":[-0.2,0.0,1.0],"BackRightShin":[0.3,0.0,-1.9],"BackRightFoot":[-0.2,0.0,0.9]}},
+  {"t":0.0329,"ease":"linear","pose":{"Neck":[4.3,0.0,0.0],"Head":[-3.0,0.0,0.0],"Body":[0.8,0.0,0.0],"Rump":[-0.9,0.0,0.0],"Jaw":[2.2,0.0,0.0],"Tail":[4.5,0.0,0.0],"TailTip":[-4.3,0.0,0.0],"FrontLeftLeg":[24.2,0.0,0.0],"FrontLeftShin":[-45.6,0.0,0.0],"FrontLeftFoot":[20.5,0.0,0.0],"FrontRightLeg":[24.2,0.0,0.0],"FrontRightShin":[-45.6,0.0,0.0],"FrontRightFoot":[20.5,0.0,0.0],"BackLeftLeg":[-22.3,0.4,-1.1],"BackLeftShin":[36.2,0.0,1.9],"BackLeftFoot":[-13.9,0.5,-0.9],"BackRightLeg":[-22.3,-0.4,1.1],"BackRightShin":[36.2,0.0,-1.9],"BackRightFoot":[-13.9,-0.5,0.9]},"root":[0.0,-0.028,-0.03]},
+  {"t":0.0659,"ease":"linear","pose":{"Neck":[11.0,0.0,0.0],"Head":[-7.8,0.0,0.0],"Body":[2.2,0.0,0.0],"Rump":[-2.4,0.0,0.0],"Jaw":[4.3,0.0,0.0],"Tail":[11.1,0.0,0.0],"TailTip":[-8.8,0.0,0.0],"FrontLeftLeg":[30.9,0.0,0.0],"FrontLeftShin":[-67.8,0.0,0.0],"FrontLeftFoot":[34.8,0.0,0.0],"FrontRightLeg":[30.9,0.0,0.0],"FrontRightShin":[-67.8,0.0,0.0],"FrontRightFoot":[34.8,0.0,0.0],"BackLeftLeg":[-39.6,1.0,-1.5],"BackLeftShin":[58.4,0.0,1.9],"BackLeftFoot":[-18.5,0.6,-0.9],"BackRightLeg":[-39.6,-1.0,1.5],"BackRightShin":[58.4,0.0,-1.9],"BackRightFoot":[-18.5,-0.6,0.9]},"root":[0.0,-0.068,-0.073]},
+  {"t":0.0988,"ease":"linear","pose":{"Neck":[16.5,0.0,0.0],"Head":[-11.5,0.0,0.0],"Body":[3.3,0.0,0.0],"Rump":[-3.8,0.0,0.0],"Jaw":[5.7,0.0,0.0],"Tail":[16.0,0.0,0.0],"TailTip":[-8.9,0.0,0.0],"FrontLeftLeg":[31.5,0.0,0.0],"FrontLeftShin":[-79.6,0.0,0.0],"FrontLeftFoot":[44.8,0.0,0.0],"FrontRightLeg":[31.5,0.0,0.0],"FrontRightShin":[-79.6,0.0,0.0],"FrontRightFoot":[44.8,0.0,0.0],"BackLeftLeg":[-51.4,1.6,-2.0],"BackLeftShin":[70.7,0.0,1.9],"BackLeftFoot":[-18.8,0.7,-0.8],"BackRightLeg":[-51.4,-1.6,2.0],"BackRightShin":[70.7,0.0,-1.9],"BackRightFoot":[-18.8,-0.7,0.8]},"root":[0.0,-0.1,-0.107]},
+  {"t":0.1317,"ease":"linear","pose":{"Neck":[20.0,0.0,0.0],"Head":[-13.7,0.0,0.0],"Body":[4.1,0.0,0.0],"Rump":[-4.9,0.0,0.0],"Jaw":[6.7,0.0,0.0],"Tail":[18.6,0.0,0.0],"TailTip":[-5.6,0.0,0.0],"FrontLeftLeg":[30.3,0.0,0.0],"FrontLeftShin":[-85.7,0.0,0.0],"FrontLeftFoot":[51.4,0.0,0.0],"FrontRightLeg":[30.3,0.0,0.0],"FrontRightShin":[-85.7,0.0,0.0],"FrontRightFoot":[51.4,0.0,0.0],"BackLeftLeg":[-59.0,2.2,-2.6],"BackLeftShin":[77.4,0.0,1.9],"BackLeftFoot":[-17.6,0.6,-0.7],"BackRightLeg":[-59.0,-2.2,2.6],"BackRightShin":[77.4,0.0,-1.9],"BackRightFoot":[-17.6,-0.6,0.7]},"root":[0.0,-0.122,-0.13]},
+  {"t":0.1646,"ease":"linear","pose":{"Neck":[22.1,0.0,0.0],"Head":[-14.9,0.0,0.0],"Body":[4.6,0.0,0.0],"Rump":[-5.5,0.0,0.0],"Jaw":[7.3,0.0,0.0],"Tail":[19.5,0.0,0.0],"TailTip":[-0.8,0.0,0.0],"FrontLeftLeg":[28.8,0.0,0.0],"FrontLeftShin":[-88.7,0.0,0.0],"FrontLeftFoot":[55.4,0.0,0.0],"FrontRightLeg":[28.8,0.0,0.0],"FrontRightShin":[-88.7,0.0,0.0],"FrontRightFoot":[55.4,0.0,0.0],"BackLeftLeg":[-63.7,2.8,-3.1],"BackLeftShin":[81.0,0.0,1.9],"BackLeftFoot":[-16.4,0.6,-0.6],"BackRightLeg":[-63.7,-2.8,3.1],"BackRightShin":[81.0,0.0,-1.9],"BackRightFoot":[-16.4,-0.6,0.6]},"root":[0.0,-0.136,-0.145]},
+  {"t":0.1976,"ease":"linear","pose":{"Neck":[23.3,0.0,0.0],"Head":[-15.6,0.0,0.0],"Body":[4.8,0.0,0.0],"Rump":[-5.8,0.0,0.0],"Jaw":[7.7,0.0,0.0],"Tail":[19.5,0.0,0.0],"TailTip":[3.5,0.0,0.0],"FrontLeftLeg":[27.7,0.0,0.0],"FrontLeftShin":[-90.3,0.0,0.0],"FrontLeftFoot":[57.7,0.0,0.0],"FrontRightLeg":[27.7,0.0,0.0],"FrontRightShin":[-90.3,0.0,0.0],"FrontRightFoot":[57.7,0.0,0.0],"BackLeftLeg":[-66.3,3.2,-3.5],"BackLeftShin":[82.9,0.0,1.9],"BackLeftFoot":[-15.5,0.6,-0.6],"BackRightLeg":[-66.3,-3.2,3.5],"BackRightShin":[82.9,0.0,-1.9],"BackRightFoot":[-15.5,-0.6,0.6]},"root":[0.0,-0.144,-0.153]},
+  {"t":0.2305,"ease":"linear","pose":{"Neck":[23.8,0.0,0.0],"Head":[-15.9,0.0,0.0],"Body":[5.0,0.0,0.0],"Rump":[-6.0,0.0,0.0],"Jaw":[7.9,0.0,0.0],"Tail":[19.0,0.0,0.0],"TailTip":[6.2,0.0,0.0],"FrontLeftLeg":[27.1,0.0,0.0],"FrontLeftShin":[-91.0,0.0,0.0],"FrontLeftFoot":[58.9,0.0,0.0],"FrontRightLeg":[27.1,0.0,0.0],"FrontRightShin":[-91.0,0.0,0.0],"FrontRightFoot":[58.9,0.0,0.0],"BackLeftLeg":[-67.7,3.5,-3.8],"BackLeftShin":[83.8,0.0,1.9],"BackLeftFoot":[-15.0,0.5,-0.5],"BackRightLeg":[-67.7,-3.5,3.8],"BackRightShin":[83.8,0.0,-1.9],"BackRightFoot":[-15.0,-0.5,0.5]},"root":[0.0,-0.148,-0.158]},
+  {"t":0.2634,"ease":"linear","pose":{"Neck":[24.0,0.0,0.0],"Head":[-16.0,0.0,0.0],"Body":[5.0,0.0,0.0],"Rump":[-6.0,0.0,0.0],"Jaw":[8.0,0.0,0.0],"Tail":[18.5,0.0,0.0],"TailTip":[6.9,0.0,0.0],"FrontLeftLeg":[26.9,0.0,0.0],"FrontLeftShin":[-91.2,0.0,0.0],"FrontLeftFoot":[59.4,0.0,0.0],"FrontRightLeg":[26.9,0.0,0.0],"FrontRightShin":[-91.2,0.0,0.0],"FrontRightFoot":[59.4,0.0,0.0],"BackLeftLeg":[-68.3,3.6,-3.9],"BackLeftShin":[84.2,0.0,1.9],"BackLeftFoot":[-14.7,0.5,-0.5],"BackRightLeg":[-68.3,-3.6,3.9],"BackRightShin":[84.2,0.0,-1.9],"BackRightFoot":[-14.7,-0.5,0.5]},"root":[0.0,-0.149,-0.159]},
+  {"t":0.2963,"ease":"linear","pose":{"Neck":[24.0,0.0,0.0],"Head":[-16.0,0.0,0.0],"Body":[4.9,0.0,0.0],"Rump":[-5.9,0.0,0.0],"Jaw":[8.0,0.0,0.0],"Tail":[18.2,0.0,0.0],"TailTip":[5.9,0.0,0.0],"FrontLeftLeg":[27.3,0.0,0.0],"FrontLeftShin":[-91.2,0.0,0.0],"FrontLeftFoot":[59.0,0.0,0.0],"FrontRightLeg":[27.3,0.0,0.0],"FrontRightShin":[-91.2,0.0,0.0],"FrontRightFoot":[59.0,0.0,0.0],"BackLeftLeg":[-68.0,3.6,-3.9],"BackLeftShin":[84.1,0.0,1.9],"BackLeftFoot":[-15.0,0.5,-0.5],"BackRightLeg":[-68.0,-3.6,3.9],"BackRightShin":[84.1,0.0,-1.9],"BackRightFoot":[-15.0,-0.5,0.5]},"root":[0.0,-0.149,-0.158]},
+  {"t":0.3293,"ease":"linear","pose":{"Neck":[23.4,0.0,0.0],"Head":[-16.0,0.0,0.0],"Body":[4.2,0.0,0.0],"Rump":[-5.2,0.0,0.0],"Jaw":[8.6,0.0,0.0],"Tail":[18.1,0.0,0.0],"TailTip":[3.6,0.0,0.0],"FrontLeftLeg":[30.0,0.0,0.0],"FrontLeftShin":[-90.2,0.0,0.0],"FrontLeftFoot":[55.7,0.0,0.0],"FrontRightLeg":[30.8,0.0,0.0],"FrontRightShin":[-90.2,0.0,0.0],"FrontRightFoot":[55.2,0.0,0.0],"BackLeftLeg":[-64.2,2.9,-3.2],"BackLeftShin":[82.8,0.0,1.9],"BackLeftFoot":[-17.1,0.6,-0.6],"BackRightLeg":[-63.9,-2.9,3.2],"BackRightShin":[82.8,0.0,-1.9],"BackRightFoot":[-17.8,-0.6,0.6]},"root":[0.0,-0.139,-0.14]},
+  {"t":0.3622,"ease":"linear","pose":{"Neck":[21.0,0.0,0.0],"Head":[-16.0,0.0,0.0],"Body":[1.8,0.0,0.0],"Rump":[-2.9,0.0,0.0],"Jaw":[11.7,0.0,0.0],"Tail":[17.8,0.0,0.0],"TailTip":[0.6,0.0,0.0],"FrontLeftLeg":[33.6,0.0,0.0],"FrontLeftShin":[-85.8,0.0,0.0],"FrontLeftFoot":[47.2,0.0,0.0],"FrontRightLeg":[38.9,0.0,0.0],"FrontRightShin":[-83.0,0.0,0.0],"FrontRightFoot":[42.0,0.0,0.0],"BackLeftLeg":[-52.0,1.7,-2.1],"BackLeftShin":[75.8,0.0,1.9],"BackLeftFoot":[-18.7,0.8,-0.8],"BackRightLeg":[-49.2,-1.5,2.0],"BackRightShin":[75.2,0.0,-1.9],"BackRightFoot":[-24.5,-0.9,0.8]},"root":[0.0,-0.104,-0.078]},
+  {"t":0.3951,"ease":"linear","pose":{"Neck":[15.3,0.0,0.0],"Head":[-16.0,0.0,0.0],"Body":[-3.6,0.0,0.0],"Rump":[2.3,0.0,0.0],"Jaw":[19.8,0.0,0.0],"Tail":[17.0,0.0,0.0],"TailTip":[-2.0,0.0,0.0],"FrontLeftLeg":[34.8,0.0,0.0],"FrontLeftShin":[-72.9,0.0,0.0],"FrontLeftFoot":[30.7,0.0,0.0],"FrontRightLeg":[37.6,0.0,0.0],"FrontRightShin":[-50.0,0.0,0.0],"FrontRightFoot":[13.2,0.0,0.0],"BackLeftLeg":[-21.8,0.4,-1.2],"BackLeftShin":[45.2,0.0,1.9],"BackLeftFoot":[-8.0,0.6,-0.9],"BackRightLeg":[-12.2,-0.2,1.1],"BackRightShin":[38.1,0.0,-1.9],"BackRightFoot":[-21.0,-0.8,1.0]},"root":[0.0,-0.027,0.06]},
+  {"t":0.428,"ease":"linear","pose":{"Neck":[7.6,0.0,0.0],"Head":[-16.0,0.0,0.0],"Body":[-9.7,0.0,0.0],"Rump":[8.3,0.0,0.0],"Jaw":[34.0,0.0,0.0],"Tail":[14.9,0.0,0.0],"TailTip":[-2.9,0.0,0.0],"FrontLeftLeg":[17.5,0.0,0.0],"FrontLeftShin":[-54.3,0.0,0.0],"FrontLeftFoot":[19.7,0.0,0.0],"FrontRightLeg":[22.4,0.0,0.0],"FrontRightShin":[-9.0,0.0,0.0],"FrontRightFoot":[-14.0,0.0,0.0],"BackLeftLeg":[8.5,-0.1,-0.9],"BackLeftShin":[-0.2,0.0,1.9],"BackLeftFoot":[27.5,-0.4,-1.2],"BackRightLeg":[18.1,0.3,1.0],"BackRightShin":[-0.2,0.0,-1.9],"BackRightFoot":[-3.3,-0.3,1.0]},"root":[0.0,0.06,0.218]},
+  {"t":0.461,"ease":"linear","pose":{"Neck":[3.9,0.0,0.0],"Head":[-15.3,0.0,0.0],"Body":[-12.4,0.0,0.0],"Rump":[12.0,0.0,0.0],"Jaw":[39.0,0.0,0.0],"Tail":[13.3,0.0,0.0],"TailTip":[-3.6,0.0,0.0],"FrontLeftLeg":[10.7,0.0,0.0],"FrontLeftShin":[-43.5,0.0,0.0],"FrontLeftFoot":[10.3,0.0,0.0],"FrontRightLeg":[30.5,0.0,0.0],"FrontRightShin":[-41.9,0.0,0.0],"FrontRightFoot":[-1.8,0.0,0.0],"BackLeftLeg":[12.1,-0.2,-0.8],"BackLeftShin":[-0.2,0.0,1.9],"BackLeftFoot":[33.6,-0.6,-1.4],"BackRightLeg":[17.3,0.3,0.9],"BackRightShin":[-0.2,0.0,-1.9],"BackRightFoot":[16.1,0.1,1.2]},"root":[0.0,0.107,0.326]},
+  {"t":0.4939,"ease":"linear","pose":{"Neck":[6.4,0.0,0.0],"Head":[-10.9,0.0,0.0],"Body":[-10.2,0.0,0.0],"Rump":[12.9,0.0,0.0],"Jaw":[31.5,0.0,0.0],"Tail":[14.9,0.0,0.0],"TailTip":[-6.3,0.0,0.0],"FrontLeftLeg":[29.4,0.0,0.0],"FrontLeftShin":[-58.4,0.0,0.0],"FrontLeftFoot":[6.5,0.0,0.0],"FrontRightLeg":[43.4,0.0,0.0],"FrontRightShin":[-72.7,0.0,0.0],"FrontRightFoot":[4.6,0.0,0.0],"BackLeftLeg":[14.9,-0.2,-0.8],"BackLeftShin":[-0.2,0.0,1.9],"BackLeftFoot":[30.0,-0.5,-1.4],"BackRightLeg":[18.4,0.2,0.8],"BackRightShin":[-0.2,0.0,-1.9],"BackRightFoot":[24.2,0.3,1.3]},"root":[0.0,0.117,0.446]},
+  {"t":0.5268,"ease":"linear","pose":{"Neck":[13.5,0.3,0.0],"Head":[-0.3,0.1,0.1],"Body":[-5.1,0.0,0.0],"Rump":[11.4,0.0,0.0],"Jaw":[10.8,0.0,0.0],"Tail":[18.8,0.0,0.0],"TailTip":[-7.6,0.0,0.0],"FrontLeftLeg":[18.5,0.0,0.0],"FrontLeftShin":[-46.6,0.0,0.0],"FrontLeftFoot":[8.0,0.0,0.0],"FrontRightLeg":[63.9,0.0,0.0],"FrontRightShin":[-88.0,0.0,0.0],"FrontRightFoot":[-3.7,0.0,0.0],"BackLeftLeg":[9.4,-0.1,-0.8],"BackLeftShin":[-0.2,0.0,1.9],"BackLeftFoot":[39.3,-0.8,-1.4],"BackRightLeg":[21.3,0.3,0.8],"BackRightShin":[-0.2,0.0,-1.9],"BackRightFoot":[19.6,0.2,1.3]},"root":[0.0,0.104,0.576]},
+  {"t":0.5598,"ease":"linear","pose":{"Neck":[17.8,2.5,0.0],"Head":[7.0,1.9,1.9],"Body":[-0.5,0.0,0.0],"Rump":[7.7,0.0,0.0],"Jaw":[0.3,0.0,0.0],"Tail":[23.0,0.0,0.0],"TailTip":[0.0,0.0,0.0],"FrontLeftLeg":[13.9,0.0,0.0],"FrontLeftShin":[-49.1,0.0,0.0],"FrontLeftFoot":[17.2,0.0,0.0],"FrontRightLeg":[52.2,0.0,0.0],"FrontRightShin":[-88.2,0.0,0.0],"FrontRightFoot":[10.7,0.0,0.0],"BackLeftLeg":[5.4,-0.1,-0.9],"BackLeftShin":[-0.2,0.0,1.9],"BackLeftFoot":[43.3,-0.9,-1.4],"BackRightLeg":[17.6,0.3,0.9],"BackRightShin":[-0.2,0.0,-1.9],"BackRightFoot":[29.6,0.4,1.3]},"root":[0.0,0.066,0.648]},
+  {"t":0.5927,"ease":"linear","pose":{"Neck":[18.5,7.2,0.0],"Head":[7.9,6.7,6.7],"Body":[3.0,0.0,0.0],"Rump":[2.1,0.0,0.0],"Jaw":[0.5,0.0,0.0],"Tail":[26.5,0.0,0.0],"TailTip":[13.7,0.0,0.0],"FrontLeftLeg":[30.6,0.0,0.0],"FrontLeftShin":[-73.0,0.0,0.0],"FrontLeftFoot":[27.5,0.0,0.0],"FrontRightLeg":[37.9,0.0,0.0],"FrontRightShin":[-89.8,0.0,0.0],"FrontRightFoot":[30.0,0.0,0.0],"BackLeftLeg":[-9.8,0.2,-1.1],"BackLeftShin":[32.6,0.0,1.9],"BackLeftFoot":[7.6,0.3,-0.9],"BackRightLeg":[6.5,0.1,1.1],"BackRightShin":[13.5,0.0,-1.9],"BackRightFoot":[31.3,0.2,1.1]},"root":[0.0,0.004,0.675]},
+  {"t":0.6256,"ease":"linear","pose":{"Neck":[17.4,12.3,0.0],"Head":[5.9,12.5,12.5],"Body":[5.5,0.0,0.0],"Rump":[-3.3,0.0,0.0],"Jaw":[1.6,0.0,0.0],"Tail":[26.2,0.0,0.0],"TailTip":[26.5,0.0,0.0],"FrontLeftLeg":[36.8,0.0,0.0],"FrontLeftShin":[-81.2,0.0,0.0],"FrontLeftFoot":[35.0,0.0,0.0],"FrontRightLeg":[46.1,0.0,0.0],"FrontRightShin":[-101.4,0.0,0.0],"FrontRightFoot":[37.4,0.0,0.0],"BackLeftLeg":[-22.6,0.5,-1.3],"BackLeftShin":[54.9,0.0,1.9],"BackLeftFoot":[-22.6,1.0,-1.0],"BackRightLeg":[-18.8,-0.4,1.4],"BackRightShin":[64.2,0.0,-1.9],"BackRightFoot":[-10.5,-1.1,1.0]},"root":[0.0,-0.053,0.682]},
+  {"t":0.6585,"ease":"linear","pose":{"Neck":[16.2,13.4,0.0],"Head":[4.1,15.0,15.0],"Body":[6.6,0.0,0.0],"Rump":[-6.6,0.0,0.0],"Jaw":[2.0,0.0,0.0],"Tail":[19.9,0.0,0.0],"TailTip":[33.2,0.0,0.0],"FrontLeftLeg":[38.7,0.0,0.0],"FrontLeftShin":[-84.8,0.0,0.0],"FrontLeftFoot":[39.6,0.0,0.0],"FrontRightLeg":[44.4,0.0,0.0],"FrontRightShin":[-96.3,0.0,0.0],"FrontRightFoot":[40.9,0.0,0.0],"BackLeftLeg":[-26.2,0.6,-1.3],"BackLeftShin":[59.3,0.0,1.9],"BackLeftFoot":[-33.1,1.2,-1.1],"BackRightLeg":[-28.1,-0.7,1.5],"BackRightShin":[72.3,0.0,-1.9],"BackRightFoot":[-31.0,-1.5,1.1]},"root":[0.0,-0.086,0.679]},
+  {"t":0.6915,"ease":"linear","pose":{"Neck":[14.9,6.7,0.0],"Head":[3.2,8.8,8.8],"Body":[6.8,0.0,0.0],"Rump":[-7.6,0.0,0.0],"Jaw":[2.0,0.0,0.0],"Tail":[9.1,0.0,0.0],"TailTip":[33.3,0.0,0.0],"FrontLeftLeg":[39.2,0.0,0.0],"FrontLeftShin":[-88.8,0.0,0.0],"FrontLeftFoot":[42.8,0.0,0.0],"FrontRightLeg":[39.3,0.0,0.0],"FrontRightShin":[-88.9,0.0,0.0],"FrontRightFoot":[42.8,0.0,0.0],"BackLeftLeg":[-30.5,0.7,-1.4],"BackLeftShin":[66.7,0.0,1.9],"BackLeftFoot":[-35.4,1.4,-1.1],"BackRightLeg":[-30.5,-0.7,1.4],"BackRightShin":[66.9,0.0,-1.9],"BackRightFoot":[-35.4,-1.4,1.1]},"root":[0.0,-0.098,0.668]},
+  {"t":0.7244,"ease":"linear","pose":{"Neck":[13.4,-5.0,0.0],"Head":[2.6,-4.4,-4.4],"Body":[6.5,0.0,0.0],"Rump":[-7.3,0.0,0.0],"Jaw":[2.0,0.0,0.0],"Tail":[-2.6,0.0,0.0],"TailTip":[26.4,0.0,0.0],"FrontLeftLeg":[36.7,0.0,0.0],"FrontLeftShin":[-88.0,0.0,0.0],"FrontLeftFoot":[44.7,0.0,0.0],"FrontRightLeg":[36.7,0.0,0.0],"FrontRightShin":[-88.0,0.0,0.0],"FrontRightFoot":[44.7,0.0,0.0],"BackLeftLeg":[-33.8,0.8,-1.5],"BackLeftShin":[69.1,0.0,1.9],"BackLeftFoot":[-34.4,1.3,-1.1],"BackRightLeg":[-33.8,-0.8,1.5],"BackRightShin":[69.1,0.0,-1.9],"BackRightFoot":[-34.4,-1.3,1.1]},"root":[0.0,-0.101,0.654]},
+  {"t":0.7573,"ease":"linear","pose":{"Neck":[12.3,-13.5,0.0],"Head":[2.1,-15.4,-15.4],"Body":[6.2,0.0,0.0],"Rump":[-6.4,0.0,0.0],"Jaw":[2.0,0.0,0.0],"Tail":[-11.2,0.0,0.0],"TailTip":[12.2,0.0,0.0],"FrontLeftLeg":[34.1,0.0,0.0],"FrontLeftShin":[-86.1,0.0,0.0],"FrontLeftFoot":[45.8,0.0,0.0],"FrontRightLeg":[34.1,0.0,0.0],"FrontRightShin":[-86.1,0.0,0.0],"FrontRightFoot":[45.8,0.0,0.0],"BackLeftLeg":[-36.2,0.9,-1.5],"BackLeftShin":[69.2,0.0,1.9],"BackLeftFoot":[-32.7,1.2,-1.0],"BackRightLeg":[-36.2,-0.9,1.5],"BackRightShin":[69.2,0.0,-1.9],"BackRightFoot":[-32.7,-1.2,1.0]},"root":[0.0,-0.101,0.643]},
+  {"t":0.7902,"ease":"linear","pose":{"Neck":[11.5,-12.5,0.0],"Head":[1.6,-15.8,-15.8],"Body":[5.8,0.0,0.0],"Rump":[-4.8,0.0,0.0],"Jaw":[3.4,0.0,0.0],"Tail":[-15.8,0.0,0.0],"TailTip":[-6.5,0.0,0.0],"FrontLeftLeg":[30.9,0.0,0.0],"FrontLeftShin":[-83.5,0.0,0.0],"FrontLeftFoot":[46.9,0.0,0.0],"FrontRightLeg":[30.9,0.0,0.0],"FrontRightShin":[-83.5,0.0,0.0],"FrontRightFoot":[46.9,0.0,0.0],"BackLeftLeg":[-38.8,1.0,-1.6],"BackLeftShin":[68.0,0.0,1.9],"BackLeftFoot":[-30.2,1.1,-1.0],"BackRightLeg":[-38.8,-1.0,1.6],"BackRightShin":[68.0,0.0,-1.9],"BackRightFoot":[-30.2,-1.1,1.0]},"root":[0.0,-0.1,0.631]},
+  {"t":0.8232,"ease":"linear","pose":{"Neck":[10.8,-4.1,0.0],"Head":[0.9,-6.6,-6.6],"Body":[5.4,0.0,0.0],"Rump":[-2.7,0.0,0.0],"Jaw":[6.7,0.0,0.0],"Tail":[-17.1,0.0,0.0],"TailTip":[-24.2,0.0,0.0],"FrontLeftLeg":[27.1,0.0,0.0],"FrontLeftShin":[-80.5,0.0,0.0],"FrontLeftFoot":[47.9,0.0,0.0],"FrontRightLeg":[27.1,0.0,0.0],"FrontRightShin":[-80.5,0.0,0.0],"FrontRightFoot":[47.9,0.0,0.0],"BackLeftLeg":[-41.7,1.1,-1.6],"BackLeftShin":[66.2,0.0,1.9],"BackLeftFoot":[-27.2,0.9,-0.9],"BackRightLeg":[-41.7,-1.1,1.6],"BackRightShin":[66.2,0.0,-1.9],"BackRightFoot":[-27.2,-0.9,0.9]},"root":[0.0,-0.1,0.616]},
+  {"t":0.8561,"ease":"linear","pose":{"Neck":[10.2,3.9,0.0],"Head":[0.2,3.2,3.2],"Body":[5.0,0.0,0.0],"Rump":[-0.9,0.0,0.0],"Jaw":[9.5,0.0,0.0],"Tail":[-15.3,0.0,0.0],"TailTip":[-34.4,0.0,0.0],"FrontLeftLeg":[23.1,0.0,0.0],"FrontLeftShin":[-76.7,0.0,0.0],"FrontLeftFoot":[48.5,0.0,0.0],"FrontRightLeg":[23.1,0.0,0.0],"FrontRightShin":[-76.7,0.0,0.0],"FrontRightFoot":[48.5,0.0,0.0],"BackLeftLeg":[-43.9,1.1,-1.7],"BackLeftShin":[63.9,0.0,1.9],"BackLeftFoot":[-24.1,0.8,-0.9],"BackRightLeg":[-43.9,-1.1,1.7],"BackRightShin":[63.9,0.0,-1.9],"BackRightFoot":[-24.1,-0.8,0.9]},"root":[0.0,-0.098,0.602]},
+  {"t":0.889,"ease":"linear","pose":{"Neck":[10.0,7.3,0.0],"Head":[-0.3,7.0,7.0],"Body":[4.2,0.0,0.0],"Rump":[0.5,0.0,0.0],"Jaw":[10.3,0.0,0.0],"Tail":[-12.4,0.0,0.0],"TailTip":[-34.4,0.0,0.0],"FrontLeftLeg":[17.1,0.0,0.0],"FrontLeftShin":[-69.2,0.0,0.0],"FrontLeftFoot":[48.7,0.0,0.0],"FrontRightLeg":[13.9,0.0,0.0],"FrontRightShin":[-65.8,0.0,0.0],"FrontRightFoot":[47.7,0.0,0.0],"BackLeftLeg":[-45.4,1.2,-1.7],"BackLeftShin":[60.6,0.0,1.9],"BackLeftFoot":[-19.4,0.6,-0.8],"BackRightLeg":[-45.9,-1.2,1.7],"BackRightShin":[59.1,0.0,-1.9],"BackRightFoot":[-17.9,-0.5,0.8]},"root":[0.0,-0.089,0.576]},
+  {"t":0.922,"ease":"linear","pose":{"Neck":[9.9,7.2,0.0],"Head":[-1.1,6.3,6.3],"Body":[2.6,0.0,0.0],"Rump":[2.1,0.0,0.0],"Jaw":[10.7,0.0,0.0],"Tail":[-10.1,0.0,0.0],"TailTip":[-33.3,0.0,0.0],"FrontLeftLeg":[16.2,0.0,0.0],"FrontLeftShin":[-65.5,0.0,0.0],"FrontLeftFoot":[51.3,0.0,0.0],"FrontRightLeg":[-5.2,0.0,0.0],"FrontRightShin":[-39.5,0.0,0.0],"FrontRightFoot":[42.6,0.0,0.0],"BackLeftLeg":[-44.8,1.2,-1.6],"BackLeftShin":[59.5,0.0,1.9],"BackLeftFoot":[-16.3,0.5,-0.8],"BackRightLeg":[-46.4,-1.2,1.6],"BackRightShin":[49.1,0.0,-1.9],"BackRightFoot":[-7.0,-0.1,0.8]},"root":[0.0,-0.069,0.528]},
+  {"t":0.9549,"ease":"linear","pose":{"Neck":[10.0,5.4,0.0],"Head":[-2.2,4.3,4.3],"Body":[0.3,0.0,0.0],"Rump":[4.0,0.0,0.0],"Jaw":[11.5,0.0,0.0],"Tail":[-8.3,0.0,0.0],"TailTip":[-28.0,0.0,0.0],"FrontLeftLeg":[17.2,0.0,0.0],"FrontLeftShin":[-62.2,0.0,0.0],"FrontLeftFoot":[55.4,0.0,0.0],"FrontRightLeg":[-23.7,0.0,0.0],"FrontRightShin":[-9.0,0.0,0.0],"FrontRightFoot":[36.7,0.0,0.0],"BackLeftLeg":[-43.1,1.1,-1.6],"BackLeftShin":[59.2,0.0,1.9],"BackLeftFoot":[-13.3,0.5,-0.8],"BackRightLeg":[-44.7,-1.1,1.6],"BackRightShin":[41.3,0.0,-1.9],"BackRightFoot":[2.0,0.1,0.8]},"root":[0.0,-0.04,0.461]},
+  {"t":0.9878,"ease":"linear","pose":{"Neck":[10.0,3.4,0.0],"Head":[-3.6,2.4,2.4],"Body":[-2.3,0.0,0.0],"Rump":[6.1,0.0,0.0],"Jaw":[12.5,0.0,0.0],"Tail":[-6.4,0.0,0.0],"TailTip":[-19.8,0.0,0.0],"FrontLeftLeg":[18.1,0.0,0.0],"FrontLeftShin":[-57.7,0.0,0.0],"FrontLeftFoot":[59.6,0.0,0.0],"FrontRightLeg":[-20.9,0.0,0.0],"FrontRightShin":[-9.0,0.0,0.0],"FrontRightFoot":[42.4,0.0,0.0],"BackLeftLeg":[-40.5,1.0,-1.5],"BackLeftShin":[58.4,0.0,1.9],"BackLeftFoot":[-9.9,0.5,-0.8],"BackRightLeg":[-43.0,-1.0,1.5],"BackRightShin":[38.8,0.0,-1.9],"BackRightFoot":[7.2,0.2,0.8]},"root":[0.0,-0.008,0.386]},
+  {"t":1.0207,"ease":"linear","pose":{"Neck":[10.0,1.6,0.0],"Head":[-4.9,0.9,0.9],"Body":[-4.6,0.0,0.0],"Rump":[8.0,0.0,0.0],"Jaw":[13.3,0.0,0.0],"Tail":[-3.4,0.0,0.0],"TailTip":[-10.1,0.0,0.0],"FrontLeftLeg":[18.7,0.0,0.0],"FrontLeftShin":[-52.8,0.0,0.0],"FrontLeftFoot":[62.9,0.0,0.0],"FrontRightLeg":[-16.8,0.0,0.0],"FrontRightShin":[-9.0,0.0,0.0],"FrontRightFoot":[47.7,0.0,0.0],"BackLeftLeg":[-37.7,0.9,-1.4],"BackLeftShin":[57.2,0.0,1.9],"BackLeftFoot":[-6.8,0.5,-0.8],"BackRightLeg":[-41.6,-1.0,1.5],"BackRightShin":[41.8,0.0,-1.9],"BackRightFoot":[7.9,0.1,0.8]},"root":[0.0,0.02,0.319]},
+  {"t":1.0537,"ease":"linear","pose":{"Neck":[10.0,0.4,0.0],"Head":[-5.8,0.1,0.1],"Body":[-6.1,0.0,0.0],"Rump":[9.2,0.0,0.0],"Jaw":[13.8,0.0,0.0],"Tail":[1.1,0.0,0.0],"TailTip":[-0.2,0.0,0.0],"FrontLeftLeg":[19.6,0.0,0.0],"FrontLeftShin":[-50.2,0.0,0.0],"FrontLeftFoot":[65.4,0.0,0.0],"FrontRightLeg":[-12.4,0.0,0.0],"FrontRightShin":[-9.0,0.0,0.0],"FrontRightFoot":[51.3,0.0,0.0],"BackLeftLeg":[-35.5,0.8,-1.4],"BackLeftShin":[56.5,0.0,1.9],"BackLeftFoot":[-5.0,0.5,-0.8],"BackRightLeg":[-40.0,-0.9,1.4],"BackRightShin":[48.3,0.0,-1.9],"BackRightFoot":[4.4,-0.1,0.8]},"root":[0.0,0.039,0.274]},
+  {"t":1.0866,"ease":"linear","pose":{"Neck":[10.0,0.0,0.0],"Head":[-6.1,-0.1,-0.1],"Body":[-6.1,0.0,0.0],"Rump":[9.2,0.0,0.0],"Jaw":[13.7,0.0,0.0],"Tail":[6.1,0.0,0.0],"TailTip":[8.8,0.0,0.0],"FrontLeftLeg":[14.6,0.0,0.0],"FrontLeftShin":[-46.6,0.0,0.0],"FrontLeftFoot":[68.0,0.0,0.0],"FrontRightLeg":[5.7,0.0,0.0],"FrontRightShin":[-36.1,0.0,0.0],"FrontRightFoot":[65.0,0.0,0.0],"BackLeftLeg":[-39.5,1.0,-1.5],"BackLeftShin":[58.5,0.0,1.9],"BackLeftFoot":[-2.1,0.4,-0.8],"BackRightLeg":[-41.5,-1.0,1.5],"BackRightShin":[56.5,0.0,-1.9],"BackRightFoot":[1.0,-0.3,0.8]},"root":[0.0,0.039,0.235]},
+  {"t":1.1195,"ease":"linear","pose":{"Neck":[10.0,-0.1,0.0],"Head":[-5.7,-0.1,-0.1],"Body":[-4.6,0.0,0.0],"Rump":[7.5,0.0,0.0],"Jaw":[11.9,0.0,0.0],"Tail":[9.7,0.0,0.0],"TailTip":[16.3,0.0,0.0],"FrontLeftLeg":[19.1,0.0,0.0],"FrontLeftShin":[-52.8,0.0,0.0],"FrontLeftFoot":[62.5,0.0,0.0],"FrontRightLeg":[2.5,0.0,0.0],"FrontRightShin":[-42.7,0.0,0.0],"FrontRightFoot":[74.6,0.0,0.0],"BackLeftLeg":[-39.3,0.9,-1.5],"BackLeftShin":[57.5,0.0,1.9],"BackLeftFoot":[-5.0,0.4,-0.8],"BackRightLeg":[-51.0,-1.5,1.9],"BackRightShin":[64.2,0.0,-1.9],"BackRightFoot":[3.9,-0.2,0.7]},"root":[0.0,0.021,0.179]},
+  {"t":1.1524,"ease":"linear","pose":{"Neck":[10.0,-0.1,0.0],"Head":[-5.0,0.0,0.0],"Body":[-2.1,0.0,0.0],"Rump":[4.8,0.0,0.0],"Jaw":[8.9,0.0,0.0],"Tail":[11.2,0.0,0.0],"TailTip":[21.8,0.0,0.0],"FrontLeftLeg":[30.4,0.0,0.0],"FrontLeftShin":[-61.6,0.0,0.0],"FrontLeftFoot":[47.6,0.0,0.0],"FrontRightLeg":[4.9,0.0,0.0],"FrontRightShin":[-52.5,0.0,0.0],"FrontRightFoot":[74.4,0.0,0.0],"BackLeftLeg":[-32.9,0.7,-1.3],"BackLeftShin":[52.5,0.0,1.9],"BackLeftFoot":[-12.8,0.6,-0.9],"BackRightLeg":[-55.2,-1.8,2.2],"BackRightShin":[66.2,0.0,-1.9],"BackRightFoot":[2.8,-0.2,0.7]},"root":[0.0,-0.006,0.107]},
+  {"t":1.1854,"ease":"linear","pose":{"Neck":[10.0,0.0,0.0],"Head":[-4.3,0.0,0.0],"Body":[0.2,0.0,0.0],"Rump":[2.2,0.0,0.0],"Jaw":[6.2,0.0,0.0],"Tail":[11.2,0.0,0.0],"TailTip":[24.2,0.0,0.0],"FrontLeftLeg":[37.2,0.0,0.0],"FrontLeftShin":[-61.5,0.0,0.0],"FrontLeftFoot":[28.8,0.0,0.0],"FrontRightLeg":[21.4,0.0,0.0],"FrontRightShin":[-67.7,0.0,0.0],"FrontRightFoot":[61.1,0.0,0.0],"BackLeftLeg":[-23.6,0.5,-1.2],"BackLeftShin":[43.2,0.0,1.9],"BackLeftFoot":[-18.9,0.7,-0.9],"BackRightLeg":[-48.3,-1.3,1.8],"BackRightShin":[63.6,0.0,-1.9],"BackRightFoot":[-7.8,-0.4,0.8]},"root":[0.0,-0.031,0.046]},
+  {"t":1.2183,"ease":"linear","pose":{"Neck":[9.6,0.0,0.0],"Head":[-3.9,0.0,0.0],"Body":[1.4,0.0,0.0],"Rump":[0.6,0.0,0.0],"Jaw":[5.0,0.0,0.0],"Tail":[10.0,0.0,0.0],"TailTip":[23.1,0.0,0.0],"FrontLeftLeg":[37.3,0.0,0.0],"FrontLeftShin":[-57.8,0.0,0.0],"FrontLeftFoot":[19.1,0.0,0.0],"FrontRightLeg":[34.6,0.0,0.0],"FrontRightShin":[-67.9,0.0,0.0],"FrontRightFoot":[37.1,0.0,0.0],"BackLeftLeg":[-18.5,0.4,-1.1],"BackLeftShin":[36.9,0.0,1.9],"BackLeftFoot":[-20.3,0.7,-1.0],"BackRightLeg":[-32.7,-0.7,1.3],"BackRightShin":[51.8,0.0,-1.9],"BackRightFoot":[-17.7,-0.6,0.9]},"root":[0.0,-0.041,0.014]},
+  {"t":1.2512,"ease":"linear","pose":{"Neck":[7.8,0.0,0.0],"Head":[-3.2,0.0,0.0],"Body":[1.5,0.0,0.0],"Rump":[-0.1,0.0,0.0],"Jaw":[4.0,0.0,0.0],"Tail":[7.7,0.0,0.0],"TailTip":[19.2,0.0,0.0],"FrontLeftLeg":[33.8,0.0,0.0],"FrontLeftShin":[-55.1,0.0,0.0],"FrontLeftFoot":[19.8,0.0,0.0],"FrontRightLeg":[33.8,0.0,0.0],"FrontRightShin":[-55.3,0.0,0.0],"FrontRightFoot":[20.0,0.0,0.0],"BackLeftLeg":[-19.2,0.4,-1.1],"BackLeftShin":[36.0,0.0,1.9],"BackLeftFoot":[-18.2,0.6,-0.9],"BackRightLeg":[-19.4,-0.4,1.1],"BackRightShin":[36.2,0.0,-1.9],"BackRightFoot":[-18.2,-0.6,0.9]},"root":[0.0,-0.037,0.002]},
+  {"t":1.2841,"ease":"linear","pose":{"Neck":[4.8,0.0,0.0],"Head":[-2.0,0.0,0.0],"Body":[1.1,0.0,0.0],"Rump":[-0.3,0.0,0.0],"Jaw":[2.3,0.0,0.0],"Tail":[4.7,0.0,0.0],"TailTip":[13.4,0.0,0.0],"FrontLeftLeg":[27.3,0.0,0.0],"FrontLeftShin":[-44.8,0.0,0.0],"FrontLeftFoot":[16.5,0.0,0.0],"FrontRightLeg":[27.3,0.0,0.0],"FrontRightShin":[-44.8,0.0,0.0],"FrontRightFoot":[16.5,0.0,0.0],"BackLeftLeg":[-15.1,0.3,-1.1],"BackLeftShin":[28.2,0.0,1.9],"BackLeftFoot":[-13.8,0.5,-0.9],"BackRightLeg":[-15.1,-0.3,1.1],"BackRightShin":[28.2,0.0,-1.9],"BackRightFoot":[-13.8,-0.5,0.9]},"root":[0.0,-0.023,-0.001]},
+  {"t":1.3171,"ease":"linear","pose":{"Neck":[1.9,0.0,0.0],"Head":[-0.7,0.0,0.0],"Body":[0.5,0.0,0.0],"Rump":[-0.2,0.0,0.0],"Jaw":[0.7,0.0,0.0],"Tail":[1.9,0.0,0.0],"TailTip":[6.5,0.0,0.0],"FrontLeftLeg":[19.2,0.0,0.0],"FrontLeftShin":[-31.2,0.0,0.0],"FrontLeftFoot":[11.6,0.0,0.0],"FrontRightLeg":[19.2,0.0,0.0],"FrontRightShin":[-31.2,0.0,0.0],"FrontRightFoot":[11.6,0.0,0.0],"BackLeftLeg":[-9.3,0.2,-1.0],"BackLeftShin":[17.5,0.0,1.9],"BackLeftFoot":[-8.5,0.3,-0.9],"BackRightLeg":[-9.3,-0.2,1.0],"BackRightShin":[17.5,0.0,-1.9],"BackRightFoot":[-8.5,-0.3,0.9]},"root":[0.0,-0.01,-0.001]},
+  {"t":1.35,"ease":"linear","pose":{"Neck":[0.3,0.0,0.0],"Head":[0.0,0.0,0.0],"Body":[0.2,0.0,0.0],"Rump":[-0.1,0.0,0.0],"Jaw":[0.0,0.0,0.0],"Tail":[-0.2,0.0,0.0],"TailTip":[-0.5,0.0,0.0],"FrontLeftLeg":[11.9,0.0,0.0],"FrontLeftShin":[-19.2,0.0,0.0],"FrontLeftFoot":[7.1,0.0,0.0],"FrontRightLeg":[11.9,0.0,0.0],"FrontRightShin":[-19.2,0.0,0.0],"FrontRightFoot":[7.1,0.0,0.0],"BackLeftLeg":[-4.5,0.1,-1.0],"BackLeftShin":[8.5,0.0,1.9],"BackLeftFoot":[-4.1,0.1,-0.9],"BackRightLeg":[-4.5,-0.1,1.0],"BackRightShin":[8.5,0.0,-1.9],"BackRightFoot":[-4.1,-0.1,0.9]},"root":[0.0,-0.003,0.0]}
  ]
 }

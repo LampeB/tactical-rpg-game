@@ -1,0 +1,19 @@
+{
+ "name": "quadruped_walk",
+ "body": "res://assets/voxelgen/enemies/wolf.glb",
+ "length": 0.8,
+ "loop": true,
+ "gait": {"duty": 0.6, "stride": 0.42, "lift": 0.09, "heel": 20, "curl": 32, "late": {"BackLeft": 0, "FrontLeft": 0.22, "BackRight": 0.5, "FrontRight": 0.72}},
+ "waves": {
+  "at": [[0, 0.009, 0, 2, 0.1], [0.008, 0, 0, 1, 0]],
+  "Body": [[1, 0, 0, 2, 0.2], [0, 2, 1.5, 1, 0]],
+  "Rump": [[0, -4, 2.5, 1, 0.05]],
+  "Neck": [[3, 0, 0, 2, 0.3], [0, -2, 0, 1, 0]],
+  "Head": [[-2, 0, 0, 2, 0.3]],
+  "Tail": [[0, 8, 0, 1, 0.1]],
+  "TailTip": [[0, 8, 0, 1, 0.3]]
+ },
+ "keys": [
+  {"t": 0, "ease": "inout", "at": [0, -0.04, 0], "Neck": [12, 0, 0], "Head": [-6, 0, 0], "Jaw": [4, 0, 0], "Tail": [2, 0, 0]}
+ ]
+}

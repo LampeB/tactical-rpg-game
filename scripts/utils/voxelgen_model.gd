@@ -18,20 +18,37 @@ const PART_NAMES: Dictionary = {
 	"upper_leg_r": "RightThigh", "lower_leg_r": "RightLeg", "foot_r": "RightFoot",
 }
 
-## VoxelGen creature part name -> battle part name, for four-legged creatures
-## (the wolf: body, head, tail and four one-piece legs).
-const QUADRUPED_PART_NAMES: Dictionary = {
-	"body": "Body", "tail": "Tail",
-	"leg_fl": "FrontLeftLeg", "leg_fr": "FrontRightLeg",
-	"leg_bl": "BackLeftLeg", "leg_br": "BackRightLeg",
+## VoxelGen part name -> battle part name, for the beasts. A leg of the wolf has three pieces
+## (leg, shin, foot), a wing too, a leg of the spider two (they are counted from the front).
+const BEAST_PART_NAMES: Dictionary = {
+	"body": "Body", "rump": "Rump", "jaw": "Jaw", "tail": "Tail", "tail_tip": "TailTip",
+	"leg_fl": "FrontLeftLeg", "shin_fl": "FrontLeftShin", "foot_fl": "FrontLeftFoot",
+	"leg_fr": "FrontRightLeg", "shin_fr": "FrontRightShin", "foot_fr": "FrontRightFoot",
+	"leg_bl": "BackLeftLeg", "shin_bl": "BackLeftShin", "foot_bl": "BackLeftFoot",
+	"leg_br": "BackRightLeg", "shin_br": "BackRightShin", "foot_br": "BackRightFoot",
+	"wing_l": "LeftWing", "wing_mid_l": "LeftWingMid", "wing_tip_l": "LeftWingTip",
+	"wing_r": "RightWing", "wing_mid_r": "RightWingMid", "wing_tip_r": "RightWingTip",
+	"abdomen": "Abdomen", "fangs": "Fangs", "tip": "Tip",
+	"leg_l1": "LeftLeg1", "shin_l1": "LeftShin1", "leg_r1": "RightLeg1", "shin_r1": "RightShin1",
+	"leg_l2": "LeftLeg2", "shin_l2": "LeftShin2", "leg_r2": "RightLeg2", "shin_r2": "RightShin2",
+	"leg_l3": "LeftLeg3", "shin_l3": "LeftShin3", "leg_r3": "RightLeg3", "shin_r3": "RightShin3",
+	"leg_l4": "LeftLeg4", "shin_l4": "LeftShin4", "leg_r4": "RightLeg4", "shin_r4": "RightShin4",
 }
 
 ## Rig kinds, stored in the "rig" meta. Clips are picked per rig kind
 ## (PoseAnimPlayer.rig_clip).
 const RIG_HUMANOID := "humanoid"
 const RIG_QUADRUPED := "quadruped"
-## Neither a body nor four legs (bat, slime, spider): no clip fits, attacks use tweens.
+const RIG_BAT := "bat"
+const RIG_SPIDER := "spider"
+const RIG_SLIME := "slime"
+## None of them: no clip fits, attacks use tweens.
 const RIG_CREATURE := "creature"
+## A part that only this rig has.
+const RIG_SIGNS: Dictionary[String, String] = {
+	RIG_QUADRUPED: "FrontLeftShin", RIG_BAT: "LeftWingTip", RIG_SPIDER: "LeftShin1", RIG_SLIME: "Tip",
+	RIG_HUMANOID: "Hip",
+}
 
 
 ## Meta: the file name of the model, without its extension ("hero_warrior").
@@ -71,17 +88,16 @@ static func prepare(model: Node3D) -> void:
 		var part: Node = model.find_child(src, true, false)
 		if part:
 			part.name = PART_NAMES[src]
-	for src in QUADRUPED_PART_NAMES:
+	for src in BEAST_PART_NAMES:
 		var part: Node = model.find_child(src, true, false)
 		if part:
-			part.name = QUADRUPED_PART_NAMES[src]
+			part.name = BEAST_PART_NAMES[src]
 	StringHand.set_shown(model, false)
 	model.name = "VoxelGenModel"
 	model.set_meta("pose_rig", true)
 	var rig: String = RIG_CREATURE
-	if model.find_child("FrontLeftLeg", true, false) != null:
-		rig = RIG_QUADRUPED
-	elif model.find_child("Hip", true, false) != null:
-		rig = RIG_HUMANOID
+	for kind: String in RIG_SIGNS:
+		if model.find_child(RIG_SIGNS[kind], true, false) != null:
+			rig = kind
 	model.set_meta("rig", rig)
 	PoseAnimPlayer.add_hand_attach(model)

@@ -155,19 +155,25 @@ func test_stones_are_painted_in_a_sharp_texture() -> void:
 			material.texture_filter, file)
 
 
-const WOLF_GLB := "res://assets/voxelgen/enemies/wolf.glb"
+const BEASTS: Dictionary = {"wolf": "quadruped", "bat": "bat", "spider": "spider", "slime": "slime"}
 
 
-func test_instantiate_wolf_is_quadruped_rig() -> void:
-	var model: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
-	assert_not_null(model, "the wolf glb should instantiate")
-	if model == null:
-		return
-	assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_QUADRUPED)
-	for battle_name in VoxelGenModel.QUADRUPED_PART_NAMES.values():
-		assert_not_null(model.find_child(battle_name, true, false), "missing part %s" % battle_name)
-	assert_not_null(model.find_child("Head", true, false), "head -> Head")
-	assert_null(model.find_child("RightHandAttach", true, false), "no weapon marker on a creature")
+func _make_beast(id: String) -> Node3D:
+	return _keep(VoxelGenModel.instantiate("res://assets/voxelgen/enemies/%s.glb" % id)) as Node3D
+
+
+func test_each_beast_has_its_rig_and_all_its_parts() -> void:
+	var seen: Dictionary = {}
+	for id: String in BEASTS:
+		var model: Node3D = _make_beast(id)
+		assert_eq(String(model.get_meta("rig", "")), BEASTS[id])
+		for part: String in VoxelGenModel.BEAST_PART_NAMES.values():
+			if model.find_child(part, true, false) != null:
+				seen[part] = id
+				assert_has(PoseAnimPlayer.PARTS, part)
+		assert_null(model.find_child("RightHandAttach", true, false), "no weapon marker on a beast")
+	for part: String in VoxelGenModel.BEAST_PART_NAMES.values():
+		assert_has(seen, part, "no beast has it")
 
 
 func test_kael_is_humanoid_rig() -> void:
@@ -177,44 +183,45 @@ func test_kael_is_humanoid_rig() -> void:
 		assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_HUMANOID)
 
 
-func test_rig_clip_picks_quadruped_clips() -> void:
-	var wolf: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
+func test_rig_clip_picks_the_clips_of_the_beasts() -> void:
 	var kael: Node3D = _keep(VoxelGenModel.instantiate(KAEL_GLB)) as Node3D
 	assert_eq(PoseAnimPlayer.rig_clip(kael, "run"), "run")
-	assert_eq(PoseAnimPlayer.rig_clip(wolf, "run"), "quadruped_run")
-	assert_eq(PoseAnimPlayer.rig_clip(wolf, "attack_slash"), "quadruped_bite")
-	assert_eq(PoseAnimPlayer.rig_clip(wolf, "stance_spell"), "", "no quadruped spell stance")
-	for clip in PoseAnimPlayer.QUADRUPED_CLIPS.values():
-		assert_true(PoseAnimPlayer.has_clip(clip), "clip file %s should exist" % clip)
-	assert_true(PoseAnimPlayer.load_clip("quadruped_bite").get("events", {}).has("hit"),
-			"the bite needs a hit event for the rush attack")
+	for id: String in BEASTS:
+		var model: Node3D = _make_beast(id)
+		assert_eq(PoseAnimPlayer.rig_clip(model, "stance_spell"), "", "no beast casts a spell")
+		for clip: String in PoseAnimPlayer.BEAST_CLIPS:
+			if clip != "walk":  # the bat and the slime have none
+				assert_true(PoseAnimPlayer.has_clip(PoseAnimPlayer.rig_clip(model, clip)), "%s of %s" % [clip, id])
+		assert_has(PoseAnimPlayer.load_clip(PoseAnimPlayer.rig_clip(model, "attack_slash"))["events"], "hit",
+			"the rush needs to know when it bites")
 
 
-func test_wolf_run_moves_the_legs() -> void:
-	var wolf: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
-	var player := PoseAnimPlayer.new()
-	_keep(player)
-	player.bind(wolf)
-	var leg: Node3D = wolf.find_child("FrontLeftLeg", true, false) as Node3D
-	var rest: Basis = leg.transform.basis
-	player.set_clip_data(PoseAnimPlayer.load_clip("quadruped_run"))
-	player.apply_at(0.0)
-	assert_false(leg.transform.basis.is_equal_approx(rest), "the run clip swings the legs")
+func test_the_beasts_live_between_two_actions() -> void:
+	for id: String in BEASTS:
+		var model: Node3D = _make_beast(id)
+		add_child(model)
+		var animator := ModelAnimator.new()
+		_keep(animator)
+		add_child(animator)
+		animator.setup(model)
+		var rest: Dictionary = animator._clips.get_pose()
+		assert_true(animator.get_beast_pose().is_empty())
+		animator._process(0.1)
+		assert_eq(animator._clip, BEASTS[id] + "_idle")
+		animator.set_walking(true)
+		animator._process(0.1)
+		assert_eq(animator._clip, BEASTS[id] + ("_walk" if id in ["wolf", "spider"] else "_run"))
+		animator._clips._process(0.3)
+		assert_false(animator.get_beast_pose().hash() == rest.hash(), id)
+		animator.reset_pose()
+		assert_true(animator.get_beast_pose().is_empty())
+		assert_eq(animator._clips.get_pose().hash(), rest.hash(), id + " is back at rest")
 
 
-func test_model_animator_detects_quadruped() -> void:
-	var wolf: Node3D = _keep(VoxelGenModel.instantiate(WOLF_GLB)) as Node3D
-	var animator := ModelAnimator.new()
-	_keep(animator)
-	animator.setup(wolf)
-	assert_eq(animator._model_type, ModelAnimator.ModelType.QUADRUPED)
+func test_a_creature_of_no_known_rig_has_no_clips() -> void:
+	var model := Node3D.new()
+	_keep(model)
+	VoxelGenModel.prepare(model)
+	assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_CREATURE)
+	assert_eq(PoseAnimPlayer.rig_clip(model, "run"), "")
 
-
-func test_creatures_without_rig_clips_use_tweens() -> void:
-	for id in ["bat", "slime", "spider"]:
-		var model: Node3D = _keep(VoxelGenModel.instantiate("res://assets/voxelgen/enemies/%s.glb" % id)) as Node3D
-		assert_not_null(model)
-		if model:
-			assert_eq(String(model.get_meta("rig", "")), VoxelGenModel.RIG_CREATURE, id)
-			assert_eq(PoseAnimPlayer.rig_clip(model, "attack_slash"), "", "%s has no slash clip" % id)
-			assert_eq(PoseAnimPlayer.rig_clip(model, "run"), "", "%s has no run clip" % id)

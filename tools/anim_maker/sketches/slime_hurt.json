@@ -1,0 +1,12 @@
+{
+ "name": "slime_hurt",
+ "body": "res://assets/voxelgen/enemies/slime.glb",
+ "length": 0.8,
+ "keys": [
+  {"t": 0, "ease": "inout"},
+  {"t": 0.1, "ease": "out", "shape": [1.195, 0.7, 1.195], "at": [0, 0, -0.16], "lean": [0.12, 0, -0.4]},
+  {"t": 0.26, "ease": "inout", "shape": [0.913, 1.2, 0.913], "at": [0, 0, -0.14], "lean": [-0.06, 0, 0.16]},
+  {"t": 0.42, "ease": "inout", "shape": [1.043, 0.92, 1.043], "at": [0, 0, -0.06], "lean": [0, 0, -0.06]},
+  {"t": 0.8, "ease": "inout"}
+ ]
+}

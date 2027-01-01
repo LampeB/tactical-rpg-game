@@ -1,0 +1,14 @@
+{
+ "name": "slime_run",
+ "body": "res://assets/voxelgen/enemies/slime.glb",
+ "length": 0.5,
+ "loop": true,
+ "keys": [
+  {"t": 0, "ease": "inout", "shape": [1.179, 0.72, 1.179]},
+  {"t": 0.1, "ease": "out", "shape": [0.884, 1.28, 0.884], "at": [0, 0.05, 0], "lean": [0, 0, 0.1]},
+  {"t": 0.24, "ease": "out", "shape": [0.945, 1.12, 0.945], "at": [0, 0.3, 0], "lean": [0, 0, 0.16]},
+  {"t": 0.38, "ease": "in", "shape": [0.933, 1.15, 0.933], "at": [0, 0.03, 0], "lean": [0, 0, 0.0]},
+  {"t": 0.44, "ease": "out", "shape": [1.231, 0.66, 1.231], "lean": [0, 0, 0.08]},
+  {"t": 0.5, "ease": "inout", "shape": [1.179, 0.72, 1.179]}
+ ]
+}

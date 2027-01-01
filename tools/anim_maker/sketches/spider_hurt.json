@@ -1,0 +1,11 @@
+{
+ "name": "spider_hurt",
+ "body": "res://assets/voxelgen/enemies/spider.glb",
+ "length": 0.7,
+ "keys": [
+  {"t": 0, "ease": "inout"},
+  {"t": 0.1, "ease": "out", "at": [0.04, -0.11, -0.16], "Body": [-14, 8, 8], "Abdomen": [-14, 10, 0], "Fangs": [-40, 0, 0], "feet": {"Left1": [0, 0.3, -0.1], "Right1": [0, 0.3, -0.1], "Left2": [0, 0.14, 0]}},
+  {"t": 0.3, "ease": "inout", "at": [0.03, -0.14, -0.14], "Body": [6, 4, -4], "Abdomen": [6, 0, 0], "Fangs": [6, 0, 0], "feet": {"Left1": [0, 0, -0.1], "Right1": [0, 0, -0.1]}},
+  {"t": 0.7, "ease": "inout"}
+ ]
+}

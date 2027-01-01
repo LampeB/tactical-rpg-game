@@ -23,6 +23,8 @@ and asked to take up the general idea in our own tool.
 - The maker knows how thick the body is: what would go through it is pushed out, and the tests
   refuse the bow shot if something still does beyond a small tolerance, on the body it is made
   for. Thomas asked for it after the first bow shot, whose string and hand crossed the head.
+- It makes the clips of the beasts too (2027-01-01): Thomas found that their animations did not do,
+  the bat beat no wing and the spider moved no leg. Their models are cut at the joints for it.
 - First trial on the bow shot. Thomas sees it on video before it goes further.
 
 ## Consequences
